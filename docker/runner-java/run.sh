@@ -22,8 +22,8 @@ while IFS= read -r input; do
     printf '%s' "${input%$'\r'}" | base64 --decode > "tests/$test_count.in"
 done
 
-keep_first_64k() {
-    head -c 65536 || return
+keep_prefix() {
+    head -c "$1" || return
     # Drain the rest so a full output buffer does not change the exit status.
     cat >/dev/null
 }
@@ -35,7 +35,7 @@ emit_file() {
 
 set +e
 timeout --kill-after=1s 15s javac -J-XX:ActiveProcessorCount=1 -proc:none \
-    -encoding UTF-8 -d classes Main.java 2>&1 | keep_first_64k > compile.txt
+    -encoding UTF-8 -d classes Main.java 2>&1 | keep_prefix 65536 > compile.txt
 statuses=("${PIPESTATUS[@]}")
 set -e
 if (( statuses[1] != 0 )); then
@@ -53,7 +53,7 @@ for ((test=1; test<=test_count; test++)); do
     set +e
     timeout --kill-after=1s "$time_limit" java -XX:ActiveProcessorCount=1 \
         -cp /work/classes Main < "tests/$test.in" 2>/dev/null |
-        keep_first_64k > "out/$test.out"
+        keep_prefix 65537 > "out/$test.out"
     statuses=("${PIPESTATUS[@]}")
     set -e
     if (( statuses[1] != 0 )); then
@@ -65,8 +65,12 @@ for ((test=1; test<=test_count; test++)); do
         elapsed=0
     fi
     printf '%d %d\n' "${statuses[0]}" "$elapsed" > "out/$test.meta"
-    printf 'TEST '
-    cat -- "out/$test.meta"
+    truncated=0
+    if (( $(wc -c < "out/$test.out") > 65536 )); then
+        truncate -s 65536 -- "out/$test.out"
+        truncated=1
+    fi
+    printf 'TEST %d %d %d\n' "${statuses[0]}" "$elapsed" "$truncated"
     emit_file "out/$test.out"
 done
 printf 'DONE\n'
