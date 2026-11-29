@@ -1,18 +1,11 @@
 {
-  "name": "CodeArena",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "name": "codearena",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
-    "ghcr.io/devcontainers/features/java:1": {
-      "version": "21",
-      "installMaven": true
-    },
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
-    }
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": "true" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/sshd:1": {}
   },
-  "forwardPorts": [
-    4200,
-    8080
-  ]
+  "forwardPorts": [4200, 8080]
 }
