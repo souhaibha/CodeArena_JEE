@@ -1,17 +1,67 @@
 services:
-    db:
-      image: postgres:16-alpine
-      container_name: codearena-db
-      restart: unless-stopped
-      environment:
-        POSTGRES_DB: codearena
-        POSTGRES_USER: codearena
-        POSTGRES_PASSWORD: codearena
-      ports:
-        - "127.0.0.1:5434:5432"
-      volumes:
-        - pgdata:/var/lib/postgresql/data
-        - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+  db:
+    image: postgres:16-alpine
+    container_name: codearena-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: codearena
+      POSTGRES_USER: codearena
+      POSTGRES_PASSWORD: codearena
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codearena -d codearena"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  runner-java:
+    profiles: ["fullstack"]
+    build:
+      context: ./docker/runner-java
+    image: codearena-runner-java:local
+    entrypoint: ["true"]
+    restart: "no"
+
+  runner-python:
+    profiles: ["fullstack"]
+    build:
+      context: ./docker/runner-python
+    image: codearena-runner-python:local
+    entrypoint: ["true"]
+    restart: "no"
+
+  app:
+    profiles: ["fullstack"]
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: codearena-app
+    depends_on:
+      db:
+        condition: service_healthy
+      runner-java:
+        condition: service_completed_successfully
+      runner-python:
+        condition: service_completed_successfully
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  web:
+    profiles: ["fullstack"]
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    container_name: codearena-web
+    depends_on:
+      - app
+    ports:
+      - "8088:80"
+    restart: unless-stopped
 
 volumes:
   pgdata:

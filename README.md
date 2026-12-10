@@ -1,72 +1,98 @@
 # CodeArena_JEE
-CodeArena is an online programming judge with a standalone Java judge, a Jakarta EE backend, and an Angular frontend.
 
-## Development environment
+CodeArena is a teacher-curated academic online programming judge built with **Jakarta EE 10 (WildFly)**, **PostgreSQL 16**, **Docker** (isolated execution sandboxes & deployment), and **Angular 19 + Tailwind CSS**.
 
-Open the repository in a GitHub Codespace and wait for the dev container to finish building. The first build downloads Java 21, Maven, Docker, and Node.js 22. A two-core Codespace is sufficient for the judge checks. Run the Docker and Maven checks sequentially.
+---
 
+## Architecture Overview
+
+- **`judge/`** *(Person A)* — Standalone Java 21 execution engine (`JudgeService`, `DockerJudgeService`, `OutputComparator`, `VerdictMapper`) that runs submitted code inside hardened, short-lived Docker containers (`--network none`, `--read-only`, `--memory`, `--pids-limit 64`, `--cap-drop ALL`, non-root user `1000:1000`).
+- **`backend/`** *(Person B + Person A)* — Jakarta EE 10 WAR on WildFly:
+  - `model/` & `repository/`: 9-table PostgreSQL schema (`db/init.sql`), JPA/Hibernate entities, and `@Stateless` repositories.
+  - `service/` & `rest/`: Problem catalog (filters, search, pagination, strict DTO-layer hidden test filtering), async bounded `SubmissionWorker` (`ManagedExecutorService`), sample `Run` endpoint, submission history, teacher problem workflow (`DRAFT -> PENDING -> PUBLISHED -> RETIRED`), and admin validation gate.
+  - `startup/`: `StartupBean` & `SeedProblems` (seeds `admin`, `teacher`, `student`, Java & Python runner languages, 12 course-aligned problems across chapters, cleans up orphan judge containers, and resumes unfinished `PENDING`/`RUNNING` submissions).
+- **`frontend/`** *(Person B + Person A)* — Angular 19 standalone SPA with Tailwind CSS dark minimal theme, `proxy.conf.json` for zero-CORS development, role guards, problem catalog, split-pane problem detail + `<app-code-editor>`, submission history, teacher problem creator, and admin validation studio.
+
+---
+
+## 1. Local Development Setup (Recommended while coding)
+
+In development, PostgreSQL and the runner images run in Docker while WildFly and Angular run directly on the developer machine (avoiding port collisions and enabling instant hot-reload in IntelliJ).
+
+### Step 1 — Start PostgreSQL & Build Runner Images
 ```bash
-java -version
-mvn -v
-docker run --rm hello-world
+# Start PostgreSQL (exposed locally on 127.0.0.1:5434 -> container 5432)
+docker compose up -d db
+
+# Build the isolated Java 21 and Python 3 runner images
+docker build -t codearena-runner-java:local docker/runner-java
+docker build -t codearena-runner-python:local docker/runner-python
 ```
 
-## Java submission spike
+### Step 2 — Build & Run Backend on WildFly
+```bash
+# Compile and install judge.jar + backend.war
+mvn -DskipTests install
+```
+Deploy `backend/target/backend.war` (or `backend:war exploded` in IntelliJ IDEA) to WildFly (`http://localhost:8080`) with context root `/`.
+- The PostgreSQL datasource (`java:app/jdbc/CodeArenaDS`) and driver are bundled portably inside `backend/src/main/webapp/WEB-INF/web.xml` and `backend/pom.xml` — **no manual `standalone.xml` edit is required**.
+- Health check: `GET http://localhost:8080/api/hello` → `{"status":"UP","tablesInDb":9,"message":"Hello from CodeArena!"}`
+- *(Optional)* To test without Docker runner images, set environment variable `CODEARENA_JUDGE_MODE=fake` (always returns `AC`).
 
-Run from the repository root on Linux with Docker running. The first run pulls the Temurin 21 image. The script stops at the first failed check and leaves all Docker limits enabled.
+### Step 3 — Start Angular Frontend
+```bash
+cd frontend
+npm install
+npm start
+```
+Open **`http://localhost:4200`** (`/api` is automatically proxied to `http://127.0.0.1:8080`).
+
+---
+
+## 2. Full-Stack Docker Compose Deployment (`B12`)
+
+To package and launch the entire stack (`db` + `runner-java` + `runner-python` + `app` WildFly + `web` nginx/Angular) in one command:
+
+```bash
+docker compose --profile fullstack up --build -d
+```
+
+Then open **`http://localhost:8088`** in your browser.
+*(Known limitation documented per Section 3.3: `app` mounts `/var/run/docker.sock` to spawn sibling runner containers. In a production multi-tenant deployment, isolate container spawning behind a dedicated runner daemon).*
+
+---
+
+## 3. Seeded Accounts & Demo Walkthrough Script
+
+At startup, `StartupBean` automatically seeds 3 accounts and **12 course-aligned problems** (5 Easy, 5 Medium, 2 Hard):
+
+| Role | Username | Email | Default Password |
+|------|----------|-------|------------------|
+| Student (`CANDIDATE`) | `student` | `student@codearena.edu` | `student123` |
+| Teacher (`CREATOR`) | `teacher` | `teacher@codearena.edu` | `teacher123` |
+| Admin (`ADMIN`) | `admin` | `admin@codearena.edu` | `admin123` |
+
+### 5-Minute Defense Demo Script
+1. **Student Flow (`Student`)**:
+   - Open `/problems`, filter by `EASY` or chapter `Chapitre 1 : Entrées-Sorties`, and select **"Somme de deux entiers"**.
+   - Inspect visible sample tests (`3 5` → `8`, `-10 4` → `-6`); notice hidden tests are never returned by `GET /api/problems/1`.
+   - Enter a Java solution reading two `long` integers (`System.out.println(sc.nextLong() + sc.nextLong());`) and click **▶ Run (Exemples)** (executes visible tests only, nothing stored).
+   - Click **Soumettre**: observe immediate `PENDING` → `RUNNING` → `DONE` (`AC · Accepted`, `4/4` tests passed) via 1s polling, then check `/submissions` history.
+2. **Teacher Workflow (`Teacher`)**:
+   - Switch to `Teacher` and open **Espace Enseignant** (`/creator/problems/new`).
+   - Create a problem with 1 visible sample test and 1 hidden edge-case test, then click **Enregistrer & Envoyer en validation** (`DRAFT` → `PENDING`).
+3. **Admin Quality Gate (`Admin`)**:
+   - Switch to `Admin` and open **Validation Admin** (`/admin/problems`).
+   - Inspect the `PENDING` problem (including its hidden test cases) and click **✓ Publier** (`PENDING` → `PUBLISHED`).
+   - Return to `/problems` as `Student` to see the newly published problem live in the catalog.
+
+---
+
+## 4. Judge Standalone Verification (`judge/` module)
 
 ```bash
 bash docker/spike-java.sh
-```
-
-Expected exits are 0 for normal output, 124 for the infinite loop, 1 for an uncaught exception, and 65 for a compile error. The bounded process test checks the cgroup v2 rejection counter and the network test checks that an outbound connection fails. Both probes exit 0 when containment works.
-
-## Build the runner and test the judge
-
-Run from the repository root. The first Maven run downloads the compiler, test runner, and JUnit dependencies. The suite runs serially and each submission container is capped at one CPU and 256 MiB. Java 21, Maven, and a reachable Docker engine are sufficient.
-
-```bash
 docker build -t codearena-runner-java:local docker/runner-java
 docker build -t codearena-runner-python:local docker/runner-python
 mvn -f judge/pom.xml test
 ```
-
-To check the Java runner by itself, stream the source as base64 followed by an empty test input.
-
-```bash
-{
-  printf '%s' 'class Main { public static void main(String[] args) { System.out.println("ok"); } }' | base64 -w0
-  printf '\n\n'
-} | docker run --rm -i --init --network none --memory 256m --memory-swap 256m \
-    --cpus 1 --pids-limit 64 --read-only --tmpfs /tmp:rw,size=64m \
-    --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
-    --log-driver none codearena-runner-java:local 1500
-```
-
-Expect a test header like `TEST 0 100 0`, a line containing `b2sK`, and `DONE`. The runtime varies. After the image build, you can also run a single JUnit case.
-
-```bash
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#acceptsNormalizedOutputInPositionOrder' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#reportsTheFirstFailingVerdict' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#timesOutAnInfiniteLoopAndRunsTheNextTest' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#recordsCompilerDiagnosticsWithoutRunningTests' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#mapsAnUncaughtExceptionToRuntimeError' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#containsABoundedProcessExhaustionAttempt' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#blocksAnOutboundNetworkConnection' test
-mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#truncatesExcessOutputWithoutAcceptingAMatchingPrefix' test
-```
-
-Python is also available with the `python` language code. Its runner checks syntax before running tests and applies the same timeout, output, and verdict protocol as Java. Python-specific checks can be run with:
-
-```bash
-mvn -f judge/pom.xml '-Dtest=PythonDockerJudgeServiceTest' test
-```
-
-The module uses the `com.codearena.judge` contract. It runs test cases in ascending position order in one container per submission and applies the first failing verdict. For a normally exiting test, exceeding 64 KiB of stdout yields WA and returns the retained prefix. The memory limit is the smaller of the request and 256 MiB. The overall deadline allows startup and per-test overhead, up to a five-minute ceiling. Docker failures and an overall deadline return an exception to the caller.
-
-## Sandbox limits
-
-- Docker containers share the Linux kernel. The Codespaces Docker-in-Docker feature uses a privileged development container. Keep the Docker socket and developer credentials away from submissions.
-- The runner uses a read-only root, drops capabilities, disables networking and Docker log storage, and stages submissions in a size-limited temporary filesystem. The host workspace has no submission bind mount, and host cleanup traverses its private temporary directory without following symlinks. Abrupt JVM or host termination can leave host temporary files or a container behind.
-- Tests and the runner share a container and UID. A hostile submission can tamper with in-container files, consume the shared temporary space, or leave child processes that affect later tests. The overall deadline triggers a Docker kill and forced removal attempt. A disconnected or stuck Docker daemon can prevent cleanup. Use isolated workers and stronger per-test separation before exposing the judge to hostile public workloads.
-- Exit code 124 is reserved for TLE. A submission can return that code itself. If GNU `timeout` escalates to SIGKILL, it may report 137, which maps to RE. Timing and process limits depend on the engine and kernel. Repeat the spike after rebuilding the Codespace.
