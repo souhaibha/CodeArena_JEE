@@ -27,10 +27,11 @@ Run from the repository root. The first Maven run downloads the compiler, test r
 
 ```bash
 docker build -t codearena-runner-java:local docker/runner-java
+docker build -t codearena-runner-python:local docker/runner-python
 mvn -f judge/pom.xml test
 ```
 
-To check the runner by itself, stream the source as base64 followed by an empty test input.
+To check the Java runner by itself, stream the source as base64 followed by an empty test input.
 
 ```bash
 {
@@ -55,7 +56,13 @@ mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#blocksAnOutboundNetworkConne
 mvn -f judge/pom.xml '-Dtest=DockerJudgeServiceTest#truncatesExcessOutputWithoutAcceptingAMatchingPrefix' test
 ```
 
-The module uses the `com.codearena.judge` contract. It runs test cases in ascending position order in one container per submission and applies the first failing verdict. For a normally exiting test, exceeding 64 KiB of stdout yields WA and returns the retained prefix. The memory limit is the smaller of the request and 256 MiB. The Java deadline allows startup and per-test overhead, up to a five-minute ceiling. Docker failures and an overall deadline return an exception to the caller.
+Python is also available with the `python` language code. Its runner checks syntax before running tests and applies the same timeout, output, and verdict protocol as Java. Python-specific checks can be run with:
+
+```bash
+mvn -f judge/pom.xml '-Dtest=PythonDockerJudgeServiceTest' test
+```
+
+The module uses the `com.codearena.judge` contract. It runs test cases in ascending position order in one container per submission and applies the first failing verdict. For a normally exiting test, exceeding 64 KiB of stdout yields WA and returns the retained prefix. The memory limit is the smaller of the request and 256 MiB. The overall deadline allows startup and per-test overhead, up to a five-minute ceiling. Docker failures and an overall deadline return an exception to the caller.
 
 ## Sandbox limits
 
