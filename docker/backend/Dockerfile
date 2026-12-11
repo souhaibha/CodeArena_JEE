@@ -16,7 +16,8 @@ FROM quay.io/wildfly/wildfly:34.0.0.Final-jdk21
 USER root
 COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=build /workspace/backend/target/backend.war /opt/jboss/wildfly/standalone/deployments/backend.war
-RUN chown jboss:jboss /opt/jboss/wildfly/standalone/deployments/backend.war
+RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --server-config=standalone.xml,/subsystem=undertow/application-security-domain=other:write-attribute(name=integrated-jaspi,value=false),stop-embedded-server" \
+ && chown -R jboss:jboss /opt/jboss/wildfly/standalone/
 
 # Note (Section 3.3): WildFly runs with access to the mounted Docker socket to spawn isolated runner containers.
 EXPOSE 8080
