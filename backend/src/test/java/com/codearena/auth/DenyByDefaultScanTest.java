@@ -2,6 +2,7 @@ package com.codearena.auth;
 
 import com.codearena.auth.filter.DenyByDefaultFeature;
 import com.codearena.auth.rest.AdminPingResource;
+import com.codearena.auth.rest.AdminUserResource;
 import com.codearena.auth.rest.AuthResource;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -27,7 +28,7 @@ class DenyByDefaultScanTest {
 
     @Test
     void everyAuthEndpointMethodHasSecurityAnnotation() {
-        List<Class<?>> resources = List.of(AuthResource.class, AdminPingResource.class);
+        List<Class<?>> resources = List.of(AuthResource.class, AdminPingResource.class, AdminUserResource.class);
         for (Class<?> clazz : resources) {
             for (Method m : clazz.getDeclaredMethods()) {
                 if (isHttpMethod(m)) {
