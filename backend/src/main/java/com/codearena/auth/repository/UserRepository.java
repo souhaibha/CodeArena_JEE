@@ -1,5 +1,6 @@
 package com.codearena.auth.repository;
 
+import com.codearena.auth.model.AdminUserDto;
 import com.codearena.auth.model.AuthException;
 import com.codearena.auth.model.AuthUser;
 import com.codearena.auth.model.UserStatusRole;
@@ -11,6 +12,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -157,6 +161,62 @@ public class UserRepository {
             return rs.next() ? rs.getLong(1) : 0L;
         } catch (SQLException e) {
             throw new AuthException(500, "Database error while counting admin users");
+        }
+    }
+
+    public List<AdminUserDto> listAllUsers() {
+        String sql = """
+                SELECT u.id, u.username, u.email, u.role, u.active, u.created_at,
+                       COUNT(s.id) AS submissions_count
+                FROM users u
+                LEFT JOIN submissions s ON s.user_id = u.id
+                GROUP BY u.id
+                ORDER BY u.id ASC
+                """;
+        List<AdminUserDto> result = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Timestamp ts = rs.getTimestamp("created_at");
+                String createdAt = ts != null ? ts.toInstant().toString() : null;
+                result.add(new AdminUserDto(
+                        rs.getLong("id"),
+                        rs.getString("username"),
+                        rs.getString("email"),
+                        rs.getString("role"),
+                        rs.getBoolean("active"),
+                        rs.getLong("submissions_count"),
+                        createdAt
+                ));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while listing users");
+        }
+    }
+
+    public boolean updateRole(long id, String role) {
+        String sql = "UPDATE users SET role = ? WHERE id = ?";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, role);
+            ps.setLong(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while updating user role");
+        }
+    }
+
+    public boolean setActive(long id, boolean active) {
+        String sql = "UPDATE users SET active = ? WHERE id = ?";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, active);
+            ps.setLong(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while updating user status");
         }
     }
 
