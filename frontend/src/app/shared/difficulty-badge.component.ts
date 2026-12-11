@@ -8,12 +8,12 @@ import { Difficulty } from '../core/models';
   imports: [CommonModule],
   template: `
     <span
-      class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium border"
+      class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border font-label text-label-sm"
       [ngClass]="badgeClass"
     >
       {{ label }}
       @if (showPoints) {
-        <span class="opacity-75">· {{ points }}pt{{ points > 1 ? 's' : '' }}</span>
+        <span class="opacity-75 font-code text-code-sm tabular-nums">· {{ points }}pt{{ points > 1 ? 's' : '' }}</span>
       }
     </span>
   `
@@ -43,13 +43,13 @@ export class DifficultyBadgeComponent {
   get badgeClass(): string {
     switch (this.difficulty) {
       case 'EASY':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25';
+        return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
       case 'MEDIUM':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/25';
+        return 'border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg';
       case 'HARD':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/25';
+        return 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg';
       default:
-        return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
     }
   }
 }

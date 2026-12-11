@@ -12,173 +12,206 @@ import { PaginationComponent } from '../../shared/pagination.component';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent],
   template: `
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight text-zinc-50">Catalogue des problèmes</h1>
-          <p class="mt-1 text-sm text-zinc-400">
-            Exercices validés et classés par chapitre de cours et niveau de difficulté.
-          </p>
-        </div>
-        <div class="text-xs text-zinc-500">
-          {{ totalElements }} problème{{ totalElements > 1 ? 's' : '' }} disponible{{ totalElements > 1 ? 's' : '' }}
-        </div>
+    <div class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+      <!-- Page Title + Count -->
+      <div class="flex items-baseline gap-md">
+        <h1 class="font-title text-page-title text-on-surface">Problems</h1>
+        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          {{ totalElements }} problem{{ totalElements !== 1 ? 's' : '' }}
+        </span>
       </div>
 
-      <!-- Filters bar -->
-      <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 mb-6">
-        <div class="grid gap-3 sm:grid-cols-12 items-center">
-          <div class="sm:col-span-5">
-            <input
-              type="text"
-              [(ngModel)]="searchQuery"
-              (keyup.enter)="applyFilters()"
-              placeholder="Rechercher un problème par titre..."
-              class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-emerald-500/60 focus:outline-none"
-            />
-          </div>
+      <!-- Content + 280px Right Sidebar -->
+      <div class="flex flex-col lg:flex-row items-start gap-2xl">
+        <!-- Left Main Column -->
+        <div class="flex-1 min-w-0 w-full flex flex-col gap-lg">
+          <!-- Single-Line Filter Bar -->
+          <div class="flex flex-wrap lg:flex-nowrap items-center gap-md">
+            <div class="relative flex-1 min-w-0 flex items-center">
+              <span class="absolute left-md text-on-surface-muted pointer-events-none" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <input
+                type="search"
+                [(ngModel)]="searchQuery"
+                (keyup.enter)="applyFilters()"
+                aria-label="Search by title"
+                placeholder="Search by title"
+                class="w-full pl-2xl pr-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+              />
+            </div>
 
-          <div class="sm:col-span-3">
             <select
               [(ngModel)]="selectedDifficulty"
               (change)="applyFilters()"
-              class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-500/60 focus:outline-none"
+              aria-label="Difficulty"
+              class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
             >
-              <option value="">Toutes les difficultés</option>
-              <option value="EASY">Easy (1 pt)</option>
-              <option value="MEDIUM">Medium (2 pts)</option>
-              <option value="HARD">Hard (3 pts)</option>
+              <option value="">Difficulty: All</option>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HARD">Hard</option>
             </select>
-          </div>
 
-          <div class="sm:col-span-3">
             <select
               [(ngModel)]="selectedTag"
               (change)="applyFilters()"
-              class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-500/60 focus:outline-none"
+              aria-label="Tags"
+              class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
             >
-              <option value="">Tous les chapitres / tags</option>
+              <option value="">Tags: All</option>
               @for (t of tags; track t.id) {
                 <option [value]="t.name">{{ t.name }}</option>
               }
             </select>
-          </div>
 
-          <div class="sm:col-span-1 flex gap-2 justify-end">
-            <button
-              type="button"
-              (click)="applyFilters()"
-              class="w-full rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition"
+            <select
+              [(ngModel)]="selectedStatus"
+              aria-label="Status"
+              class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
             >
-              Filtrer
-            </button>
+              <option value="all">Status: All</option>
+              <option value="solved">Solved</option>
+              <option value="unsolved">Not attempted</option>
+            </select>
           </div>
+
+          @if (selectedDifficulty || selectedTag || searchQuery || selectedStatus !== 'all') {
+            <div class="flex items-center justify-between text-body-sm text-on-surface-muted">
+              <span>Filters applied</span>
+              <button type="button" (click)="resetFilters()" class="font-label text-label-md text-primary hover:underline">
+                Reset filters
+              </button>
+            </div>
+          }
+
+          @if (errorMessage) {
+            <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+              {{ errorMessage }}
+            </div>
+          }
+
+          @if (loading) {
+            <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+              Loading problems...
+            </div>
+          } @else if (filteredProblems.length === 0) {
+            <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
+              <p class="font-body text-body-sm text-on-surface-muted">No published problems match your criteria.</p>
+              <button
+                type="button"
+                (click)="resetFilters()"
+                class="inline-flex items-center justify-center px-lg py-sm rounded bg-surface text-on-surface border border-outline hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change"
+              >
+                Show all problems
+              </button>
+            </div>
+          } @else {
+            <!-- Main Table -->
+            <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-outline">
+                    <th scope="col" class="pl-lg pr-sm py-md w-10 text-on-surface-muted">
+                      <span class="sr-only">Status</span>
+                    </th>
+                    <th scope="col" class="px-md py-md w-14 font-label text-label-sm text-on-surface-muted">#</th>
+                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Title</th>
+                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Tags</th>
+                    <th scope="col" class="px-md py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
+                    <th scope="col" class="px-md py-md w-20 text-right font-label text-label-sm text-on-surface-muted">Points</th>
+                    <th scope="col" class="pl-md pr-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  @for (p of filteredProblems; track p.id) {
+                    <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                      <td class="pl-lg pr-sm py-md">
+                        @if (p.solved) {
+                          <span title="Solved" aria-label="Solved" class="inline-flex items-center justify-center text-verdict-accepted">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                          </span>
+                        } @else {
+                          <span title="Not attempted" aria-label="Not attempted" class="inline-flex items-center justify-center text-outline-strong">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <circle cx="12" cy="12" r="9"/>
+                            </svg>
+                          </span>
+                        }
+                      </td>
+                      <td class="px-md py-md">
+                        <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ p.id | number:'2.0-0' }}</span>
+                      </td>
+                      <td class="px-md py-md">
+                        <a [routerLink]="['/problems', p.id]" class="font-label text-label-md text-primary hover:underline">
+                          {{ p.title }}
+                        </a>
+                      </td>
+                      <td class="px-md py-md">
+                        <div class="flex flex-wrap items-center gap-xs">
+                          @for (tag of p.tags; track tag) {
+                            <button
+                              type="button"
+                              (click)="filterByTag(tag)"
+                              class="inline-flex items-center px-sm py-xs rounded-sm border border-outline bg-surface font-label text-label-sm text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors"
+                            >
+                              {{ tag }}
+                            </button>
+                          }
+                        </div>
+                      </td>
+                      <td class="px-md py-md">
+                        <app-difficulty-badge [difficulty]="p.difficulty" />
+                      </td>
+                      <td class="px-md py-md text-right">
+                        <span class="font-code text-code-sm text-on-surface tabular-nums">{{ p.points }}</span>
+                      </td>
+                      <td class="pl-md pr-lg py-md text-right hidden md:table-cell">
+                        <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ p.timeLimitMs }} ms</span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <app-pagination
+              [page]="page"
+              [totalPages]="totalPages"
+              [totalElements]="totalElements"
+              (pageChange)="onPageChange($event)"
+            />
+          }
         </div>
 
-        @if (selectedDifficulty || selectedTag || searchQuery) {
-          <div class="mt-3 flex items-center justify-between text-xs text-zinc-400 pt-2 border-t border-zinc-800/70">
-            <span>Filtres actifs appliqués</span>
-            <button type="button" (click)="resetFilters()" class="text-emerald-400 hover:underline">
-              Réinitialiser les filtres
-            </button>
+        <!-- Narrow Right Sidebar (280px) -->
+        <aside class="w-full lg:w-[280px] lg:shrink-0">
+          <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-md">
+            <h2 class="font-title text-card-title text-on-surface">Your progress</h2>
+            <p class="font-body text-body-sm text-on-surface tabular-nums">
+              {{ solvedCount }} solved out of {{ problems.length }}
+            </p>
+            <div
+              role="progressbar"
+              [attr.aria-valuenow]="solvedCount"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="problems.length || 1"
+              aria-label="Solved problems progress"
+              class="w-full h-2 rounded-sm bg-surface-subtle border border-outline overflow-hidden"
+            >
+              <div class="h-full bg-primary transition-all duration-state-change" [style.width.%]="progressPercent"></div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
+              Easy {{ solvedEasy }} · Medium {{ solvedMedium }} · Hard {{ solvedHard }}
+            </p>
           </div>
-        }
+        </aside>
       </div>
-
-      @if (errorMessage) {
-        <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300 mb-6">
-          {{ errorMessage }}
-        </div>
-      }
-
-      @if (loading) {
-        <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-12 text-center text-sm text-zinc-400">
-          Chargement du catalogue...
-        </div>
-      } @else if (problems.length === 0) {
-        <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-12 text-center">
-          <p class="text-sm text-zinc-400">Aucun problème publié ne correspond à vos critères.</p>
-          <button
-            type="button"
-            (click)="resetFilters()"
-            class="mt-4 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-1.5 text-xs text-zinc-200 hover:bg-zinc-700"
-          >
-            Afficher tous les problèmes
-          </button>
-        </div>
-      } @else {
-        <div class="overflow-hidden rounded-xl border border-zinc-800/90 bg-zinc-900/40">
-          <table class="min-w-full divide-y divide-zinc-800/80 text-sm">
-            <thead class="bg-zinc-900/90 text-xs uppercase tracking-wider text-zinc-400">
-              <tr>
-                <th class="w-14 px-4 py-3 text-center">État</th>
-                <th class="px-4 py-3 text-left">Problème & Chapitres</th>
-                <th class="px-4 py-3 text-left">Difficulté</th>
-                <th class="hidden md:table-cell px-4 py-3 text-left">Limites</th>
-                <th class="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-800/60">
-              @for (p of problems; track p.id) {
-                <tr class="hover:bg-zinc-900/80 transition group">
-                  <td class="px-4 py-3.5 text-center">
-                    @if (p.solved) {
-                      <span
-                        title="Résolu (AC)"
-                        class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30"
-                      >
-                        ✓
-                      </span>
-                    } @else {
-                      <span class="inline-block h-2.5 w-2.5 rounded-full border border-zinc-700"></span>
-                    }
-                  </td>
-                  <td class="px-4 py-3.5">
-                    <a
-                      [routerLink]="['/problems', p.id]"
-                      class="font-medium text-zinc-100 group-hover:text-emerald-400 transition"
-                    >
-                      {{ p.title }}
-                    </a>
-                    <div class="mt-1.5 flex flex-wrap gap-1.5">
-                      @for (tag of p.tags; track tag) {
-                        <button
-                          type="button"
-                          (click)="filterByTag(tag)"
-                          class="rounded bg-zinc-800/90 px-2 py-0.5 text-[11px] text-zinc-400 hover:text-zinc-200 border border-zinc-700/60"
-                        >
-                          {{ tag }}
-                        </button>
-                      }
-                    </div>
-                  </td>
-                  <td class="px-4 py-3.5">
-                    <app-difficulty-badge [difficulty]="p.difficulty" [showPoints]="true" />
-                  </td>
-                  <td class="hidden md:table-cell px-4 py-3.5 text-xs text-zinc-400 font-mono">
-                    {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
-                  </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a
-                      [routerLink]="['/problems', p.id]"
-                      class="inline-flex items-center rounded-lg border border-zinc-700/80 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 transition"
-                    >
-                      Résoudre →
-                    </a>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <app-pagination
-          [page]="page"
-          [totalPages]="totalPages"
-          [totalElements]="totalElements"
-          (pageChange)="onPageChange($event)"
-        />
-      }
     </div>
   `
 })
@@ -190,6 +223,7 @@ export class ProblemListComponent implements OnInit {
 
   selectedDifficulty: Difficulty | '' = '';
   selectedTag = '';
+  selectedStatus: 'all' | 'solved' | 'unsolved' = 'all';
   searchQuery = '';
 
   page = 0;
@@ -199,6 +233,37 @@ export class ProblemListComponent implements OnInit {
 
   loading = true;
   errorMessage = '';
+
+  get filteredProblems(): ProblemSummary[] {
+    if (this.selectedStatus === 'solved') {
+      return this.problems.filter((p) => p.solved);
+    }
+    if (this.selectedStatus === 'unsolved') {
+      return this.problems.filter((p) => !p.solved);
+    }
+    return this.problems;
+  }
+
+  get solvedCount(): number {
+    return this.problems.filter((p) => p.solved).length;
+  }
+
+  get solvedEasy(): number {
+    return this.problems.filter((p) => p.solved && p.difficulty === 'EASY').length;
+  }
+
+  get solvedMedium(): number {
+    return this.problems.filter((p) => p.solved && p.difficulty === 'MEDIUM').length;
+  }
+
+  get solvedHard(): number {
+    return this.problems.filter((p) => p.solved && p.difficulty === 'HARD').length;
+  }
+
+  get progressPercent(): number {
+    if (!this.problems.length) return 0;
+    return Math.round((this.solvedCount / this.problems.length) * 100);
+  }
 
   ngOnInit() {
     this.api.getTags().subscribe({
@@ -229,7 +294,7 @@ export class ProblemListComponent implements OnInit {
         },
         error: (err) => {
           this.loading = false;
-          this.errorMessage = err?.error?.message || 'Impossible de charger le catalogue des problèmes.';
+          this.errorMessage = err?.error?.message || 'Unable to load problem catalog.';
         }
       });
   }
@@ -247,6 +312,7 @@ export class ProblemListComponent implements OnInit {
   resetFilters() {
     this.selectedDifficulty = '';
     this.selectedTag = '';
+    this.selectedStatus = 'all';
     this.searchQuery = '';
     this.page = 0;
     this.loadProblems();

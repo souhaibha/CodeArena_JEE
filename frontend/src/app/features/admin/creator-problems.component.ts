@@ -1,0 +1,215 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { ProblemStatus, ProblemSummary } from '../../core/models';
+import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
+
+@Component({
+  selector: 'app-creator-problems',
+  standalone: true,
+  imports: [CommonModule, RouterLink, DifficultyBadgeComponent],
+  template: `
+    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+      <!-- Page Header -->
+      <div class="flex flex-wrap items-center justify-between gap-lg">
+        <h1 class="font-title text-page-title text-on-surface">My problems</h1>
+        <a
+          routerLink="/creator/problems/new"
+          class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change font-label text-label-md"
+        >
+          New problem
+        </a>
+      </div>
+
+      <!-- Status Tabs with Counts -->
+      <div role="tablist" aria-label="Problem status filter" class="border-b border-outline flex flex-wrap items-center gap-xl">
+        @for (tab of tabs; track tab.value) {
+          <button
+            type="button"
+            role="tab"
+            (click)="activeFilter = tab.value"
+            [attr.aria-selected]="activeFilter === tab.value"
+            [ngClass]="activeFilter === tab.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
+            class="pb-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+          >
+            {{ tab.label }}
+            <span class="font-code text-code-sm text-on-surface-muted ml-xs tabular-nums">({{ countByStatus(tab.value) }})</span>
+          </button>
+        }
+      </div>
+
+      @if (feedbackMessage) {
+        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
+          {{ feedbackMessage }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (loading) {
+        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+          Loading problems...
+        </div>
+      } @else if (filteredProblems.length === 0) {
+        <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
+          <p class="font-body text-body-sm text-on-surface-muted">No problems found in this category.</p>
+          <a
+            routerLink="/creator/problems/new"
+            class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md"
+          >
+            Create a problem
+          </a>
+        </div>
+      } @else {
+        <!-- Problems Table -->
+        <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Title</th>
+                <th scope="col" class="px-lg py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
+                <th scope="col" class="px-lg py-md w-36 font-label text-label-sm text-on-surface-muted">Status</th>
+                <th scope="col" class="px-lg py-md w-40 font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
+                <th scope="col" class="px-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Created</th>
+                <th scope="col" class="px-lg py-md w-48 text-right font-label text-label-sm text-on-surface-muted">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              @for (p of filteredProblems; track p.id) {
+                <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
+                  <td class="px-lg py-md">
+                    <a [routerLink]="['/creator/problems', p.id, 'edit']" class="font-label text-label-md text-primary hover:underline">
+                      {{ p.title }}
+                    </a>
+                  </td>
+                  <td class="px-lg py-md">
+                    <app-difficulty-badge [difficulty]="p.difficulty" />
+                  </td>
+                  <td class="px-lg py-md">
+                    <span
+                      class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
+                      [ngClass]="statusClass(p.status)"
+                    >
+                      {{ statusLabel(p.status) }}
+                    </span>
+                  </td>
+                  <td class="px-lg py-md font-code text-code-sm text-on-surface-muted tabular-nums hidden md:table-cell">
+                    {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
+                  </td>
+                  <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
+                    {{ p.createdAt | date:'dd MMM yyyy' }}
+                  </td>
+                  <td class="px-lg py-md text-right">
+                    <div class="inline-flex items-center gap-sm">
+                      <a
+                        [routerLink]="['/creator/problems', p.id, 'edit']"
+                        class="inline-flex items-center justify-center px-md py-xs rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-sm"
+                      >
+                        Edit
+                      </a>
+                      @if (p.status === 'DRAFT' || p.status === 'RETIRED') {
+                        <button
+                          type="button"
+                          (click)="submitForReview(p)"
+                          class="inline-flex items-center justify-center px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm"
+                        >
+                          Submit
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </main>
+  `
+})
+export class CreatorProblemsComponent implements OnInit {
+  private readonly api = inject(ApiService);
+
+  problems: ProblemSummary[] = [];
+  loading = true;
+  activeFilter: 'ALL' | ProblemStatus = 'ALL';
+  feedbackMessage = '';
+  errorMessage = '';
+
+  readonly tabs: { label: string; value: 'ALL' | ProblemStatus }[] = [
+    { label: 'All', value: 'ALL' },
+    { label: 'Draft', value: 'DRAFT' },
+    { label: 'Pending review', value: 'PENDING' },
+    { label: 'Published', value: 'PUBLISHED' },
+    { label: 'Retired', value: 'RETIRED' }
+  ];
+
+  get filteredProblems(): ProblemSummary[] {
+    if (this.activeFilter === 'ALL') return this.problems;
+    return this.problems.filter((p) => p.status === this.activeFilter);
+  }
+
+  ngOnInit() {
+    this.loadProblems();
+  }
+
+  loadProblems() {
+    this.loading = true;
+    this.api.getCreatorProblems().subscribe({
+      next: (list) => {
+        this.problems = list;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.loading = false;
+        this.errorMessage = err?.error?.message || 'Unable to load your problems.';
+      }
+    });
+  }
+
+  countByStatus(status: 'ALL' | ProblemStatus): number {
+    if (status === 'ALL') return this.problems.length;
+    return this.problems.filter((p) => p.status === status).length;
+  }
+
+  submitForReview(p: ProblemSummary) {
+    this.feedbackMessage = '';
+    this.errorMessage = '';
+    this.api.submitForValidation(p.id).subscribe({
+      next: () => {
+        this.feedbackMessage = `Problem "${p.title}" submitted for admin review.`;
+        this.loadProblems();
+      },
+      error: (err) => {
+        this.errorMessage = err?.error?.message || 'Failed to submit problem for review.';
+      }
+    });
+  }
+
+  statusLabel(status: ProblemStatus): string {
+    switch (status) {
+      case 'DRAFT': return 'Draft';
+      case 'PENDING': return 'Pending review';
+      case 'PUBLISHED': return 'Published';
+      case 'RETIRED': return 'Retired';
+    }
+  }
+
+  statusClass(status: ProblemStatus): string {
+    switch (status) {
+      case 'PUBLISHED':
+        return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
+      case 'PENDING':
+        return 'border-verdict-tle bg-surface text-on-verdict-tle-bg';
+      case 'RETIRED':
+        return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
+      case 'DRAFT':
+      default:
+        return 'border-outline-strong bg-surface text-on-surface-muted';
+    }
+  }
+}

@@ -1,107 +1,149 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { SubmissionHistoryItem } from '../../core/models';
-import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 
 @Component({
   selector: 'app-submission-history',
   standalone: true,
-  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, VerdictBadgeComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent],
   template: `
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight text-zinc-50">Mes soumissions</h1>
-          <p class="mt-1 text-sm text-zinc-400">
-            Historique complet de vos tentatives et verdicts d'évaluation.
-          </p>
+    <div class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+      <!-- Page Title -->
+      <div class="flex flex-wrap items-baseline justify-between gap-md">
+        <div class="flex items-baseline gap-md">
+          <h1 class="font-title text-page-title text-on-surface">My submissions</h1>
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+            {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }}
+          </span>
         </div>
 
         @if (filterProblemId) {
           <button
             type="button"
             (click)="clearProblemFilter()"
-            class="self-start sm:self-auto rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-emerald-400 hover:bg-zinc-800 transition"
+            class="inline-flex items-center gap-xs px-md py-xs rounded border border-outline bg-surface text-label-sm font-label text-primary hover:bg-surface-subtle transition-colors"
           >
-            Filtre problème #{{ filterProblemId }} ✕ (Voir tout)
+            Problem #{{ filterProblemId }} × (Show all)
           </button>
         }
       </div>
 
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap lg:flex-nowrap items-center gap-md">
+        <div class="relative flex-1 min-w-0 flex items-center">
+          <span class="absolute left-md text-on-surface-muted pointer-events-none" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input
+            type="search"
+            [(ngModel)]="searchQuery"
+            aria-label="Search by problem"
+            placeholder="Search by problem"
+            class="w-full pl-2xl pr-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+          />
+        </div>
+
+        <select
+          [(ngModel)]="selectedVerdict"
+          aria-label="Verdict"
+          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+        >
+          <option value="">Verdict: All</option>
+          <option value="AC">AC</option>
+          <option value="WA">WA</option>
+          <option value="TLE">TLE</option>
+          <option value="CE">CE</option>
+          <option value="RE">RE</option>
+        </select>
+
+        <select
+          [(ngModel)]="selectedLanguage"
+          aria-label="Language"
+          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+        >
+          <option value="">Language: All</option>
+          @for (lang of languageOptions; track lang) {
+            <option [value]="lang">{{ lang }}</option>
+          }
+        </select>
+      </div>
+
       @if (errorMessage) {
-        <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300 mb-6">
+        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       }
 
       @if (loading) {
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-12 text-center text-sm text-zinc-400">
-          Chargement de l'historique...
+        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+          Loading submissions...
         </div>
-      } @else if (items.length === 0) {
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-12 text-center">
-          <p class="text-sm text-zinc-400">Vous n'avez encore envoyé aucune soumission.</p>
-          <a
-            routerLink="/problems"
-            class="mt-4 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition"
-          >
-            Parcourir les problèmes →
-          </a>
+      } @else if (filteredItems.length === 0) {
+        <!-- Empty State -->
+        <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
+          <h2 class="font-title text-section-heading text-on-surface">No submissions yet</h2>
+          <p class="font-body text-body-sm text-on-surface-muted max-w-md">
+            Your submitted solutions and their automatic verdicts will appear here.
+          </p>
+          <div class="pt-xs">
+            <a
+              routerLink="/problems"
+              class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
+            >
+              Browse problems
+            </a>
+          </div>
         </div>
       } @else {
-        <div class="overflow-hidden rounded-xl border border-zinc-800/90 bg-zinc-900/40">
-          <table class="min-w-full divide-y divide-zinc-800/80 text-sm">
-            <thead class="bg-zinc-900/90 text-xs uppercase tracking-wider text-zinc-400">
-              <tr>
-                <th class="px-4 py-3 text-left">#</th>
-                <th class="px-4 py-3 text-left">Problème</th>
-                <th class="px-4 py-3 text-left">Langage</th>
-                <th class="px-4 py-3 text-left">Verdict</th>
-                <th class="hidden sm:table-cell px-4 py-3 text-left">Tests</th>
-                <th class="hidden md:table-cell px-4 py-3 text-left">Temps</th>
-                <th class="hidden lg:table-cell px-4 py-3 text-left">Date</th>
-                <th class="px-4 py-3 text-right">Détail</th>
+        <!-- Submissions Table -->
+        <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md w-24 font-label text-label-sm text-on-surface-muted">ID</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Problem</th>
+                <th scope="col" class="px-lg py-md w-44 font-label text-label-sm text-on-surface-muted">Verdict</th>
+                <th scope="col" class="px-lg py-md w-24 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Tests</th>
+                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted hidden md:table-cell">Runtime</th>
+                <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted">Language</th>
+                <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted hidden lg:table-cell">Submitted</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-zinc-800/60">
-              @for (s of items; track s.id) {
-                <tr class="hover:bg-zinc-900/80 transition">
-                  <td class="px-4 py-3.5 font-mono text-xs text-zinc-400">#{{ s.id }}</td>
-                  <td class="px-4 py-3.5">
-                    <div class="flex items-center gap-2">
-                      <a
-                        [routerLink]="['/problems', s.problemId]"
-                        class="font-medium text-zinc-100 hover:text-emerald-400 transition"
-                      >
-                        {{ s.problemTitle }}
-                      </a>
-                      <app-difficulty-badge [difficulty]="s.problemDifficulty" />
-                    </div>
+            <tbody class="divide-y divide-outline">
+              @for (s of filteredItems; track s.id) {
+                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <td class="px-lg py-md">
+                    <a [routerLink]="['/submissions', s.id]" class="font-code text-code-sm text-primary hover:underline">
+                      #{{ s.id }}
+                    </a>
                   </td>
-                  <td class="px-4 py-3.5 text-xs text-zinc-300 font-mono">{{ s.languageName }}</td>
-                  <td class="px-4 py-3.5">
+                  <td class="px-lg py-md">
+                    <a [routerLink]="['/problems', s.problemId]" class="font-label text-label-md text-primary hover:underline">
+                      {{ s.problemTitle }}
+                    </a>
+                  </td>
+                  <td class="px-lg py-md">
                     <app-verdict-badge [verdict]="s.verdict" [status]="s.status" />
                   </td>
-                  <td class="hidden sm:table-cell px-4 py-3.5 font-mono text-xs text-zinc-300">
-                    {{ s.passedCount }} / {{ s.totalCount }}
+                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums hidden sm:table-cell">
+                    {{ s.totalCount > 0 ? (s.passedCount + '/' + s.totalCount) : '—' }}
                   </td>
-                  <td class="hidden md:table-cell px-4 py-3.5 font-mono text-xs text-zinc-400">
+                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums hidden md:table-cell">
                     {{ s.runtimeMs != null ? s.runtimeMs + ' ms' : '—' }}
                   </td>
-                  <td class="hidden lg:table-cell px-4 py-3.5 text-xs text-zinc-400">
-                    {{ s.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
+                  <td class="px-lg py-md font-code text-code-sm text-on-surface-muted">
+                    {{ s.languageName }}
                   </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a
-                      [routerLink]="['/submissions', s.id]"
-                      class="rounded-lg border border-zinc-700/80 bg-zinc-900 px-3 py-1 text-xs text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 transition"
-                    >
-                      Résultat →
-                    </a>
+                  <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden lg:table-cell">
+                    {{ s.createdAt | date:'dd/MM/yyyy HH:mm' }}
                   </td>
                 </tr>
               }
@@ -126,6 +168,10 @@ export class SubmissionHistoryComponent implements OnInit {
 
   items: SubmissionHistoryItem[] = [];
   filterProblemId: number | null = null;
+  searchQuery = '';
+  selectedVerdict = '';
+  selectedLanguage = '';
+
   page = 0;
   size = 15;
   totalElements = 0;
@@ -133,6 +179,25 @@ export class SubmissionHistoryComponent implements OnInit {
 
   loading = true;
   errorMessage = '';
+
+  get languageOptions(): string[] {
+    return Array.from(new Set(this.items.map((i) => i.languageName).filter(Boolean)));
+  }
+
+  get filteredItems(): SubmissionHistoryItem[] {
+    return this.items.filter((item) => {
+      if (this.searchQuery.trim() && !item.problemTitle.toLowerCase().includes(this.searchQuery.trim().toLowerCase())) {
+        return false;
+      }
+      if (this.selectedVerdict && item.verdict !== this.selectedVerdict) {
+        return false;
+      }
+      if (this.selectedLanguage && item.languageName !== this.selectedLanguage) {
+        return false;
+      }
+      return true;
+    });
+  }
 
   ngOnInit() {
     this.route.queryParamMap.subscribe((qp) => {
@@ -156,7 +221,7 @@ export class SubmissionHistoryComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Impossible de récupérer vos soumissions.';
+        this.errorMessage = err?.error?.message || 'Unable to load submissions.';
       }
     });
   }

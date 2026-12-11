@@ -5,8 +5,8 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #FFFFFF;
+    color: #1A1D21;
   }
 
   code, pre, textarea.code-font {

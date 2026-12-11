@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { LanguageDto, RunResultDto, SubmissionDetail, TestResultDto } from '../../core/models';
+import { LanguageDto, RunResultDto, SubmissionDetail } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { Subscription, timer, switchMap, takeWhile } from 'rxjs';
 
@@ -13,7 +13,7 @@ const STARTER_TEMPLATES: Record<string, string> = {
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        // Écrivez votre solution ici (lecture sur System.in, affichage sur System.out)
+        // Write your solution here
         
     }
 }
@@ -22,31 +22,28 @@ public class Main {
 
 def solve():
     data = sys.stdin.read().strip().split()
-    # Écrivez votre solution ici
+    # Write your solution here
 
 if __name__ == "__main__":
     solve()
 `
 };
 
-/**
- * Editor slot component (<app-code-editor>) inside Person B's Problem Detail page (Section 4.1 & 11.3).
- * Ready for Person A's CodeMirror 6 upgrade while providing full Run & async Submit polling against B7/B8 APIs.
- */
 @Component({
   selector: 'app-code-editor',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent],
   template: `
-    <div class="flex flex-col h-full rounded-xl border border-zinc-800/90 bg-zinc-900/60 overflow-hidden">
-      <!-- Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900 px-4 py-2.5">
-        <div class="flex items-center gap-2">
-          <label class="text-xs text-zinc-400">Langage :</label>
+    <div class="flex flex-col flex-1 h-full bg-surface">
+      <!-- Editor Toolbar -->
+      <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
+        <div class="flex items-center gap-sm">
+          <label for="language-select" class="sr-only">Language</label>
           <select
+            id="language-select"
             [(ngModel)]="selectedLanguage"
             (ngModelChange)="onLanguageChange($event)"
-            class="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs font-medium text-zinc-200 focus:border-emerald-500 focus:outline-none"
+            class="px-md py-xs rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
           >
             @for (lang of availableLanguages; track lang.code) {
               <option [value]="lang.code">{{ lang.name }} ({{ lang.fileName }})</option>
@@ -54,151 +51,154 @@ if __name__ == "__main__":
           </select>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            (click)="resetTemplate()"
-            class="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition"
-          >
-            Réinitialiser
-          </button>
+        <button
+          type="button"
+          (click)="resetTemplate()"
+          aria-label="Reset code to template"
+          title="Reset code"
+          class="inline-flex items-center gap-xs px-sm py-xs rounded text-on-surface-muted hover:bg-surface hover:text-on-surface border border-transparent hover:border-outline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="font-label text-label-sm">Reset</span>
+        </button>
+      </div>
+
+      <!-- Light-Theme Code Editor with Line Numbers -->
+      <div class="flex-1 flex bg-surface border-b border-outline overflow-auto min-h-[320px]">
+        <div
+          aria-hidden="true"
+          class="py-lg px-md bg-surface-subtle border-r border-outline text-right select-none font-code text-code-md text-on-surface-muted tabular-nums leading-[20px]"
+        >
+          @for (line of lineNumbers; track line) {
+            <div>{{ line }}</div>
+          }
+        </div>
+        <textarea
+          [(ngModel)]="sourceCode"
+          spellcheck="false"
+          aria-label="Source code editor"
+          placeholder="Write your solution here..."
+          class="code-font flex-1 p-lg font-code text-code-md text-on-surface bg-surface leading-[20px] resize-none focus:outline-none min-h-[320px]"
+        ></textarea>
+      </div>
+
+      <!-- Bottom Console Panel -->
+      @if (errorBanner || runResult || activeSubmission) {
+        <div class="flex flex-col border-b border-outline bg-surface max-h-80 overflow-y-auto">
+          <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
+            <span class="font-label text-label-md text-primary">Test results</span>
+            @if (activeSubmission) {
+              <a
+                [routerLink]="['/submissions', activeSubmission.id]"
+                class="font-label text-label-sm text-primary hover:underline"
+              >
+                Submission #{{ activeSubmission.id }} →
+              </a>
+            }
+          </div>
+
+          <div class="p-lg flex flex-col gap-md">
+            @if (errorBanner) {
+              <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-md py-sm font-body text-body-sm text-on-verdict-wa-bg">
+                {{ errorBanner }}
+              </div>
+            }
+
+            @if (runResult; as rr) {
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-md">
+                  <app-verdict-badge [verdict]="rr.verdict" />
+                  <span class="font-code text-code-sm text-on-surface tabular-nums">
+                    {{ rr.passedCount }}/{{ rr.totalCount }} sample tests passed
+                  </span>
+                </div>
+                <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ rr.runtimeMs }} ms</span>
+              </div>
+
+              @if (rr.compileOutput) {
+                <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto">{{ rr.compileOutput }}</pre>
+              }
+
+              @for (t of rr.tests; track t.testNumber) {
+                <div class="p-md rounded border border-outline bg-surface flex flex-col gap-sm">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-md">
+                      <span class="font-label text-label-md text-on-surface">Sample {{ t.testNumber }}</span>
+                      <app-verdict-badge [verdict]="t.verdict" />
+                    </div>
+                    <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
+                      {{ t.runtimeMs != null ? t.runtimeMs + ' ms' : '' }}
+                    </span>
+                  </div>
+
+                  @if (t.verdict !== 'AC' && (t.expectedOutput || t.actualOutput)) {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                      <div class="flex flex-col gap-xs">
+                        <span class="font-label text-label-sm text-on-surface-muted">Expected</span>
+                        <pre class="px-md py-sm rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto">{{ t.expectedOutput }}</pre>
+                      </div>
+                      <div class="flex flex-col gap-xs">
+                        <span class="font-label text-label-sm text-on-surface-muted">Your output</span>
+                        <pre class="px-md py-sm rounded border border-verdict-wa bg-verdict-wa-bg font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ t.actualOutput }}</pre>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+
+            @if (activeSubmission; as sub) {
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-md">
+                  <app-verdict-badge [verdict]="sub.verdict" [status]="sub.status" />
+                  @if (sub.status === 'DONE') {
+                    <span class="font-code text-code-sm text-on-surface tabular-nums">
+                      {{ sub.passedCount }}/{{ sub.totalCount }} tests passed
+                    </span>
+                  } @else {
+                    <span class="font-body text-body-sm text-on-surface-muted">
+                      Running in isolated sandbox...
+                    </span>
+                  }
+                </div>
+                @if (sub.runtimeMs != null) {
+                  <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ sub.runtimeMs }} ms</span>
+                }
+              </div>
+
+              @if (sub.compileOutput) {
+                <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto">{{ sub.compileOutput }}</pre>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Bottom Action Bar -->
+      <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+        <span class="font-body text-body-sm text-on-surface-muted">Submit runs all tests, including hidden ones.</span>
+        <div class="flex items-center gap-md">
           <button
             type="button"
             (click)="runSamples()"
             [disabled]="busy"
-            class="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700 disabled:opacity-50 transition"
+            class="inline-flex items-center justify-center px-lg py-sm rounded bg-surface text-on-surface border border-outline hover:bg-surface-subtle hover:border-outline-strong disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
           >
-            {{ running ? 'Run en cours...' : '▶ Run (Exemples)' }}
+            {{ running ? 'Running...' : 'Run (sample tests)' }}
           </button>
           <button
             type="button"
             (click)="submitCode()"
             [disabled]="busy"
-            class="rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition"
+            class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
           >
-            {{ submitting ? 'Évaluation...' : 'Soumettre' }}
+            {{ submitting ? 'Submitting...' : 'Submit' }}
           </button>
         </div>
       </div>
-
-      <!-- Code editor textarea -->
-      <div class="relative flex-1 min-h-[300px]">
-        <textarea
-          [(ngModel)]="sourceCode"
-          spellcheck="false"
-          class="code-font w-full h-full min-h-[300px] resize-y bg-zinc-950 p-4 text-sm text-zinc-100 leading-relaxed focus:outline-none"
-          placeholder="Écrivez votre code ici..."
-        ></textarea>
-      </div>
-
-      <!-- Console / Result output panel -->
-      @if (errorBanner || runResult || activeSubmission) {
-        <div class="border-t border-zinc-800 bg-zinc-900/95 p-4 max-h-80 overflow-y-auto">
-          @if (errorBanner) {
-            <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-              {{ errorBanner }}
-            </div>
-          }
-
-          @if (runResult) {
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Résultat Run (exemples visibles)</span>
-                  <app-verdict-badge [verdict]="runResult.verdict" status="DONE" />
-                </div>
-                <span class="text-xs font-mono text-zinc-400">
-                  {{ runResult.passedCount }}/{{ runResult.totalCount }} réussis · {{ runResult.runtimeMs }} ms
-                </span>
-              </div>
-
-              @if (runResult.compileOutput) {
-                <pre class="rounded-lg bg-zinc-950 border border-zinc-800 p-3 text-xs text-orange-300 overflow-x-auto mb-3">{{ runResult.compileOutput }}</pre>
-              }
-
-              <div class="space-y-2">
-                @for (t of runResult.tests; track t.testNumber) {
-                  <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-xs">
-                    <div class="flex items-center justify-between mb-1.5">
-                      <span class="font-medium text-zinc-200">Exemple #{{ t.testNumber }}</span>
-                      <div class="flex items-center gap-2">
-                        @if (t.runtimeMs != null) {
-                          <span class="font-mono text-zinc-500">{{ t.runtimeMs }} ms</span>
-                        }
-                        <app-verdict-badge [verdict]="t.verdict" status="DONE" />
-                      </div>
-                    </div>
-                    @if (t.verdict !== 'AC') {
-                      <div class="grid gap-2 sm:grid-cols-3 mt-2 font-mono text-[11px]">
-                        <div>
-                          <div class="text-zinc-500 mb-0.5">Entrée</div>
-                          <pre class="rounded bg-zinc-900 p-1.5 text-zinc-300 overflow-x-auto">{{ t.input }}</pre>
-                        </div>
-                        <div>
-                          <div class="text-zinc-500 mb-0.5">Attendu</div>
-                          <pre class="rounded bg-zinc-900 p-1.5 text-emerald-300 overflow-x-auto">{{ t.expectedOutput }}</pre>
-                        </div>
-                        <div>
-                          <div class="text-zinc-500 mb-0.5">Obtenu</div>
-                          <pre class="rounded bg-zinc-900 p-1.5 text-rose-300 overflow-x-auto">{{ t.actualOutput || '(vide)' }}</pre>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (activeSubmission; as sub) {
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                    Soumission #{{ sub.id }}
-                  </span>
-                  <app-verdict-badge [verdict]="sub.verdict" [status]="sub.status" />
-                </div>
-                <div class="flex items-center gap-3 text-xs">
-                  @if (sub.status === 'DONE') {
-                    <span class="font-mono text-zinc-400">
-                      {{ sub.passedCount }}/{{ sub.totalCount }} tests · {{ sub.runtimeMs ?? 0 }} ms
-                    </span>
-                  }
-                  <a
-                    [routerLink]="['/submissions', sub.id]"
-                    class="text-emerald-400 hover:underline font-medium"
-                  >
-                    Détails →
-                  </a>
-                </div>
-              </div>
-
-              @if (sub.compileOutput) {
-                <pre class="rounded-lg bg-zinc-950 border border-zinc-800 p-3 text-xs text-orange-300 overflow-x-auto mb-3">{{ sub.compileOutput }}</pre>
-              }
-
-              @if (sub.status === 'DONE' && sub.testResults.length > 0) {
-                <div class="grid gap-2 sm:grid-cols-2">
-                  @for (tr of sub.testResults; track tr.testNumber) {
-                    <div class="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs">
-                      <span class="text-zinc-300">
-                        {{ tr.visible ? 'Exemple #' + tr.testNumber : 'Test caché #' + tr.testNumber }}
-                      </span>
-                      <div class="flex items-center gap-2">
-                        @if (tr.runtimeMs != null) {
-                          <span class="font-mono text-zinc-500">{{ tr.runtimeMs }} ms</span>
-                        }
-                        <app-verdict-badge [verdict]="tr.verdict" status="DONE" />
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
     </div>
   `
 })
@@ -220,6 +220,11 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
   activeSubmission: SubmissionDetail | null = null;
 
   private pollSub?: Subscription;
+
+  get lineNumbers(): number[] {
+    const count = Math.max(12, this.sourceCode.split('\n').length);
+    return Array.from({ length: count }, (_, i) => i + 1);
+  }
 
   get availableLanguages(): LanguageDto[] {
     return this.languages.length > 0
@@ -253,7 +258,7 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
 
   runSamples() {
     if (!this.sourceCode.trim()) {
-      this.errorBanner = 'Veuillez saisir du code source avant de lancer Run.';
+      this.errorBanner = 'Please enter source code before running.';
       return;
     }
     this.stopPolling();
@@ -269,14 +274,14 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
       },
       error: (err) => {
         this.running = false;
-        this.errorBanner = err?.error?.message || 'Erreur lors de l’exécution des tests visibles.';
+        this.errorBanner = err?.error?.message || 'Error running sample tests.';
       }
     });
   }
 
   submitCode() {
     if (!this.sourceCode.trim()) {
-      this.errorBanner = 'Veuillez saisir du code source avant de soumettre.';
+      this.errorBanner = 'Please enter source code before submitting.';
       return;
     }
     this.stopPolling();
@@ -287,7 +292,6 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
 
     this.api.submitSolution(this.problemId, this.selectedLanguage, this.sourceCode).subscribe({
       next: (created) => {
-        // Poll GET /api/submissions/{id} every 1 second until status === 'DONE' (Section 3.2)
         this.pollSub = timer(0, 1000)
           .pipe(
             switchMap(() => this.api.getSubmission(created.id)),
@@ -305,13 +309,13 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
             },
             error: (err) => {
               this.submitting = false;
-              this.errorBanner = err?.error?.message || 'Erreur lors de la récupération du verdict.';
+              this.errorBanner = err?.error?.message || 'Error retrieving verdict.';
             }
           });
       },
       error: (err) => {
         this.submitting = false;
-        this.errorBanner = err?.error?.message || 'La soumission a échoué.';
+        this.errorBanner = err?.error?.message || 'Submission failed.';
       }
     });
   }

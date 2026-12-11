@@ -1,28 +1,50 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { NavbarComponent } from './shared/navbar.component';
 import { AuthService } from './core/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent],
   template: `
-    <div class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100">
-      <app-navbar />
-      <main class="flex-1">
-        <router-outlet />
-      </main>
-      <footer class="border-t border-zinc-900 py-5 text-center text-xs text-zinc-600">
-        CodeArena · Jakarta EE, WildFly, PostgreSQL, Docker & Angular
-      </footer>
-    </div>
+    @if (isAuthPage) {
+      <router-outlet />
+    } @else {
+      <div class="min-h-screen flex flex-col bg-surface text-on-surface font-body">
+        <app-navbar />
+        <main class="flex-1">
+          <router-outlet />
+        </main>
+        <footer class="w-full border-t border-outline bg-surface">
+          <div class="max-w-7xl mx-auto px-page-x py-lg">
+            <p class="font-body text-body-sm text-on-surface-muted">
+              CodeArena, Jakarta EE mini-project, ENSIASD Taroudant
+            </p>
+          </div>
+        </footer>
+      </div>
+    }
   `
 })
 export class AppComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  isAuthPage = false;
 
   ngOnInit() {
+    this.auth.initCsrf();
     this.auth.refreshSession().subscribe();
+    this.updateRouteFlags(this.router.url);
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => this.updateRouteFlags(e.urlAfterRedirects));
+  }
+
+  private updateRouteFlags(url: string) {
+    const clean = url.split('?')[0];
+    this.isAuthPage = clean === '/login' || clean === '/register';
   }
 }
