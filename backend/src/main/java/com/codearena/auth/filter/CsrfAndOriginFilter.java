@@ -72,12 +72,42 @@ public class CsrfAndOriginFilter implements ContainerRequestFilter {
         if (configured != null) {
             return origin.equalsIgnoreCase(configured);
         }
+
+        URI originUri;
+        try {
+            originUri = URI.create(origin);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        String originHost = formatHostPort(originUri.getHost(), originUri.getPort());
+        if (originHost == null) {
+            return false;
+        }
+
+        String forwardedHost = requestContext.getHeaderString("X-Forwarded-Host");
+        if (forwardedHost != null && !forwardedHost.isBlank()) {
+            String first = forwardedHost.split(",")[0].trim();
+            return originHost.equalsIgnoreCase(first);
+        }
+
+        String hostHeader = requestContext.getHeaderString("Host");
+        if (hostHeader != null && !hostHeader.isBlank()) {
+            return originHost.equalsIgnoreCase(hostHeader.trim());
+        }
+
         URI requestUri = requestContext.getUriInfo() != null ? requestContext.getUriInfo().getBaseUri() : null;
         if (requestUri == null || requestUri.getScheme() == null || requestUri.getHost() == null) {
             return false;
         }
         String expected = buildOrigin(requestUri.getScheme(), requestUri.getHost(), requestUri.getPort());
         return origin.equalsIgnoreCase(expected);
+    }
+
+    private static String formatHostPort(String host, int port) {
+        if (host == null || host.isBlank()) {
+            return null;
+        }
+        return port == -1 ? host : (host + ":" + port);
     }
 
     private static String buildOrigin(String scheme, String host, int port) {
