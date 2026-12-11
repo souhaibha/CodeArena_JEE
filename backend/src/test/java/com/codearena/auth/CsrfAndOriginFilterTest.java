@@ -7,52 +7,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.ws.rs.container.ContainerRequestContext;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import jakarta.ws.rs.ext.RuntimeDelegate;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.net.URI;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class CsrfAndOriginFilterTest {
-
-    @BeforeEach
-    void installMockRuntimeDelegate() {
-        RuntimeDelegate delegate = mock(RuntimeDelegate.class);
-        when(delegate.createResponseBuilder()).thenAnswer(inv -> {
-            Response.ResponseBuilder builder = mock(Response.ResponseBuilder.class);
-            final int[] statusHolder = {200};
-            when(builder.status(anyInt())).thenAnswer(s -> {
-                statusHolder[0] = s.getArgument(0);
-                return builder;
-            });
-            when(builder.type(any(MediaType.class))).thenReturn(builder);
-            when(builder.entity(any())).thenReturn(builder);
-            when(builder.build()).thenAnswer(b -> {
-                Response r = mock(Response.class);
-                when(r.getStatus()).thenReturn(statusHolder[0]);
-                return r;
-            });
-            return builder;
-        });
-        RuntimeDelegate.setInstance(delegate);
-    }
-
-    @AfterEach
-    void resetRuntimeDelegate() {
-        RuntimeDelegate.setInstance(null);
-    }
 
     @Test
     void rejectsMissingAndWrongTokensAndAllowsValidAndGet() {
