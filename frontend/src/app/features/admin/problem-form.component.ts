@@ -10,286 +10,316 @@ import {
   ProblemSummary,
   TestCaseDto
 } from '../../core/models';
-import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 
 @Component({
   selector: 'app-problem-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight text-zinc-50">
-            {{ editId ? 'Modifier le problème #' + editId : 'Espace Enseignant · Nouveau problème' }}
-          </h1>
-          <p class="mt-1 text-sm text-zinc-400">
-            Rédigez un énoncé aligné sur votre cours, définissez les cas de test visibles et cachés, puis envoyez-le en validation.
-          </p>
+    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+      <!-- Breadcrumb + Status Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-md pb-lg border-b border-outline">
+        <div class="flex items-center gap-md">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-md text-on-surface-muted">
+            <a routerLink="/creator/problems" class="text-primary hover:underline">My problems</a>
+            <span aria-hidden="true">/</span>
+            <span class="font-title text-section-heading text-on-surface">
+              {{ editId ? 'Edit: ' + (title || 'Problem #' + editId) : 'New problem' }}
+            </span>
+          </nav>
+          @if (currentStatus) {
+            <span
+              class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
+              [ngClass]="statusClass(currentStatus)"
+            >
+              {{ statusLabel(currentStatus) }}
+            </span>
+          }
         </div>
+
         @if (editId) {
           <a
             routerLink="/creator/problems/new"
-            class="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition"
+            class="inline-flex items-center justify-center px-md py-xs rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-sm"
           >
-            + Créer un nouveau problème
+            + New problem
           </a>
         }
       </div>
 
-      <div class="grid gap-8 lg:grid-cols-12">
-        <!-- Left sidebar: Teacher's problems -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-5">
-            <h2 class="text-sm font-semibold text-zinc-100 mb-3">Mes problèmes ({{ myProblems.length }})</h2>
-
-            @if (myProblems.length === 0) {
-              <p class="text-xs text-zinc-500">Aucun problème créé pour le moment.</p>
-            } @else {
-              <div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
-                @for (p of myProblems; track p.id) {
-                  <div
-                    class="rounded-lg border p-3 transition"
-                    [ngClass]="editId === p.id ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-700'"
-                  >
-                    <div class="flex items-start justify-between gap-2">
-                      <a
-                        [routerLink]="['/creator/problems', p.id, 'edit']"
-                        class="text-sm font-medium text-zinc-100 hover:text-emerald-400 transition"
-                      >
-                        {{ p.title }}
-                      </a>
-                      <span
-                        class="shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold uppercase border"
-                        [ngClass]="statusClass(p.status)"
-                      >
-                        {{ p.status }}
-                      </span>
-                    </div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-zinc-500">
-                      <app-difficulty-badge [difficulty]="p.difficulty" />
-                      <a
-                        [routerLink]="['/creator/problems', p.id, 'edit']"
-                        class="text-emerald-400 hover:underline"
-                      >
-                        Éditer →
-                      </a>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
+      @if (successMessage) {
+        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
+          {{ successMessage }}
         </div>
+      }
+      @if (errorMessage) {
+        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+          {{ errorMessage }}
+        </div>
+      }
 
-        <!-- Right form: Problem & Test Cases -->
-        <div class="lg:col-span-8">
-          <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-6 space-y-6">
-            @if (successMessage) {
-              <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-300">
-                {{ successMessage }}
-              </div>
-            }
-            @if (errorMessage) {
-              <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
-                {{ errorMessage }}
-              </div>
-            }
+      <!-- Two-Column Layout -->
+      <div class="flex flex-col lg:flex-row items-start gap-2xl">
+        <!-- Left (Wide) Form Sections -->
+        <div class="flex-1 min-w-0 w-full flex flex-col gap-2xl">
+          <!-- 1 General -->
+          <section aria-labelledby="section-general" class="flex flex-col gap-lg">
+            <h2 id="section-general" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
+              1. General
+            </h2>
 
-            @if (currentStatus) {
-              <div class="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-xs">
-                <div class="flex items-center gap-2">
-                  <span class="text-zinc-400">Statut actuel :</span>
-                  <span class="rounded px-2 py-0.5 font-semibold border" [ngClass]="statusClass(currentStatus)">
-                    {{ currentStatus }}
-                  </span>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Title</span>
+              <input
+                type="text"
+                [(ngModel)]="title"
+                placeholder="e.g. Matrix Transpose"
+                class="w-full px-md py-sm rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Difficulty</span>
+              <div class="flex flex-wrap items-center gap-md">
+                <div role="radiogroup" aria-label="Difficulty" class="inline-flex rounded border border-outline bg-surface-subtle p-xs gap-xs">
+                  <button
+                    type="button"
+                    (click)="difficulty = 'EASY'"
+                    [ngClass]="difficulty === 'EASY' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
+                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
+                  >
+                    Easy
+                  </button>
+                  <button
+                    type="button"
+                    (click)="difficulty = 'MEDIUM'"
+                    [ngClass]="difficulty === 'MEDIUM' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
+                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    (click)="difficulty = 'HARD'"
+                    [ngClass]="difficulty === 'HARD' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
+                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
+                  >
+                    Hard
+                  </button>
                 </div>
-                @if (hasSubmissions) {
-                  <span class="text-amber-300">Des soumissions existent (suppression désactivée, retrait uniquement)</span>
-                }
+                <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
+                  {{ difficulty === 'EASY' ? '1 point' : difficulty === 'MEDIUM' ? '2 points' : '3 points' }}
+                </span>
               </div>
-            }
+            </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Titre du problème *</label>
-                <input
-                  type="text"
-                  [(ngModel)]="title"
-                  placeholder="Ex: Tri fusion d'une liste d'entiers"
-                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Difficulté *</label>
-                <select
-                  [(ngModel)]="difficulty"
-                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="EASY">Easy (1 point)</option>
-                  <option value="MEDIUM">Medium (2 points)</option>
-                  <option value="HARD">Hard (3 points)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Chapitres / Tags (séparés par des virgules)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-on-surface">Tags (comma-separated)</span>
                 <input
                   type="text"
                   [(ngModel)]="tagsInput"
-                  placeholder="Chapitre 3 : Tableaux & Chaînes, Tri"
-                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  placeholder="Arrays, Math"
+                  class="w-full px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                 />
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Limite de temps par test (ms)</label>
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-on-surface">Time limit (ms)</span>
                 <input
                   type="number"
                   [(ngModel)]="timeLimitMs"
-                  min="250"
-                  max="15000"
-                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  min="100"
+                  max="10000"
+                  class="w-full px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                 />
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Limite mémoire (MB, max 256)</label>
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-on-surface">Memory limit (MB)</span>
                 <input
                   type="number"
                   [(ngModel)]="memoryLimitMb"
-                  min="32"
-                  max="256"
-                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  min="16"
+                  max="1024"
+                  class="w-full px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-zinc-300 mb-1.5">
-                Énoncé complet (précisez toujours le format exact d'entrée stdin et de sortie stdout) *
               </label>
-              <textarea
-                [(ngModel)]="statement"
-                rows="8"
-                placeholder="### Énoncé&#10;Décrivez le problème...&#10;&#10;### Format d'entrée&#10;...&#10;&#10;### Format de sortie&#10;..."
-                class="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
-              ></textarea>
             </div>
+          </section>
 
-            <!-- Test cases editor (Section 9.1) -->
-            <div class="border-t border-zinc-800 pt-6">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div>
-                  <h3 class="text-sm font-semibold text-zinc-100">
-                    Cas de test ({{ testCases.length }})
-                  </h3>
-                  <p class="text-xs text-zinc-400 mt-0.5">
-                    Conseil : ajoutez le cas minimal/vide, les valeurs négatives et la borne maximale. Au moins <strong>1 visible</strong> et <strong>1 caché</strong> sont requis pour la validation.
-                  </p>
+          <!-- 2 Statement -->
+          <section aria-labelledby="section-statement" class="flex flex-col gap-lg">
+            <h2 id="section-statement" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
+              2. Statement
+            </h2>
+
+            <div class="rounded border border-outline bg-surface overflow-hidden">
+              <div class="px-md py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
+                <div role="tablist" aria-label="Statement editor mode" class="inline-flex rounded border border-outline bg-surface p-xs gap-xs">
+                  <button
+                    type="button"
+                    (click)="statementMode = 'write'"
+                    [ngClass]="statementMode === 'write' ? 'bg-primary-tint text-primary' : 'text-on-surface-muted hover:text-on-surface'"
+                    class="px-md py-xs rounded-sm font-label text-label-sm"
+                  >
+                    Write
+                  </button>
+                  <button
+                    type="button"
+                    (click)="statementMode = 'preview'"
+                    [ngClass]="statementMode === 'preview' ? 'bg-primary-tint text-primary' : 'text-on-surface-muted hover:text-on-surface'"
+                    class="px-md py-xs rounded-sm font-label text-label-sm"
+                  >
+                    Preview
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  (click)="addTestCaseRow()"
-                  class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition"
-                >
-                  + Ajouter un test
-                </button>
               </div>
 
-              <div class="space-y-3 mt-4">
-                @for (tc of testCases; track $index; let idx = $index) {
-                  <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-                    <div class="flex items-center justify-between mb-3">
-                      <span class="text-xs font-mono font-semibold text-zinc-300">Test #{{ idx + 1 }}</span>
-                      <div class="flex items-center gap-4">
-                        <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="tc.visible"
-                            class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0"
-                          />
-                          <span [ngClass]="tc.visible ? 'text-emerald-300 font-medium' : 'text-zinc-400'">
-                            {{ tc.visible ? 'Exemple visible (Run + Submit)' : 'Test caché (Submit uniquement)' }}
-                          </span>
-                        </label>
-                        @if (testCases.length > 1) {
-                          <button
-                            type="button"
-                            (click)="removeTestCaseRow(idx)"
-                            class="text-xs text-rose-400 hover:underline"
-                          >
-                            Supprimer
-                          </button>
-                        }
-                      </div>
-                    </div>
+              @if (statementMode === 'write') {
+                <textarea
+                  [(ngModel)]="statement"
+                  aria-label="Problem statement"
+                  rows="10"
+                  placeholder="Describe the problem statement, input format, output format, and constraints..."
+                  class="w-full p-lg border-0 bg-surface font-code text-code-sm text-on-surface focus:ring-0 focus:outline-none"
+                ></textarea>
+              } @else {
+                <div class="p-lg font-body text-body-md text-on-surface whitespace-pre-line min-h-[220px]">
+                  {{ statement || 'Nothing to preview yet.' }}
+                </div>
+              }
+            </div>
+          </section>
 
-                    <div class="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label class="block text-[11px] text-zinc-500 mb-1">Entrée standard (stdin)</label>
-                        <textarea
-                          [(ngModel)]="tc.input"
-                          rows="3"
-                          class="code-font w-full rounded border border-zinc-800 bg-zinc-900 p-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
-                        ></textarea>
-                      </div>
-                      <div>
-                        <label class="block text-[11px] text-zinc-500 mb-1">Sortie attendue exacte (stdout)</label>
-                        <textarea
-                          [(ngModel)]="tc.expectedOutput"
-                          rows="3"
-                          class="code-font w-full rounded border border-zinc-800 bg-zinc-900 p-2 text-xs text-emerald-300 focus:border-emerald-500 focus:outline-none"
-                        ></textarea>
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
+          <!-- 3 Test Cases -->
+          <section aria-labelledby="section-tests" class="flex flex-col gap-lg">
+            <div class="flex items-center justify-between pb-sm border-b border-outline">
+              <h2 id="section-tests" class="font-title text-card-title text-on-surface">
+                3. Test cases ({{ testCases.length }})
+              </h2>
+              <button
+                type="button"
+                (click)="addTestCaseRow()"
+                class="inline-flex items-center justify-center px-md py-xs rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-sm"
+              >
+                + Add test case
+              </button>
             </div>
 
-            <!-- Action buttons -->
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-5">
-              <div>
-                @if (editId && !hasSubmissions) {
-                  <button
-                    type="button"
-                    (click)="deleteDraft()"
-                    [disabled]="saving"
-                    class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 transition"
-                  >
-                    Supprimer ce brouillon
-                  </button>
-                }
-              </div>
+            <div class="flex flex-col gap-md">
+              @for (tc of testCases; track $index) {
+                <div class="rounded border border-outline bg-surface p-lg flex flex-col gap-md">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-md">
+                      <span class="font-code text-code-sm text-on-surface-muted tabular-nums">#{{ $index + 1 }}</span>
+                      <label class="inline-flex items-center gap-xs cursor-pointer">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="tc.visible"
+                          class="rounded-sm border-outline-strong text-primary focus:ring-primary"
+                        />
+                        <span class="font-label text-label-sm text-on-surface">
+                          {{ tc.visible ? 'Visible sample' : 'Hidden test' }}
+                        </span>
+                      </label>
+                    </div>
 
-              <div class="flex flex-wrap items-center gap-3">
+                    @if (testCases.length > 1) {
+                      <button
+                        type="button"
+                        (click)="removeTestCaseRow($index)"
+                        class="font-label text-label-sm text-on-verdict-wa-bg hover:underline"
+                      >
+                        Remove
+                      </button>
+                    }
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                    <label class="flex flex-col gap-xs">
+                      <span class="font-label text-label-sm text-on-surface-muted">Input (stdin)</span>
+                      <textarea
+                        [(ngModel)]="tc.input"
+                        rows="3"
+                        class="w-full p-sm rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      ></textarea>
+                    </label>
+                    <label class="flex flex-col gap-xs">
+                      <span class="font-label text-label-sm text-on-surface-muted">Expected output (stdout)</span>
+                      <textarea
+                        [(ngModel)]="tc.expectedOutput"
+                        rows="3"
+                        class="w-full p-sm rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      ></textarea>
+                    </label>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+
+          <!-- Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-md pt-lg border-t border-outline">
+            <div>
+              @if (editId && !hasSubmissions) {
                 <button
                   type="button"
-                  (click)="saveProblem(false)"
+                  (click)="deleteDraft()"
                   [disabled]="saving"
-                  class="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 disabled:opacity-50 transition"
+                  class="inline-flex items-center justify-center px-lg py-sm rounded border border-verdict-wa bg-surface text-on-verdict-wa-bg hover:bg-verdict-wa-bg disabled:opacity-50 font-label text-label-md transition-colors"
                 >
-                  {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+                  Delete draft
                 </button>
+              }
+            </div>
 
-                @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'RETIRED') {
-                  <button
-                    type="button"
-                    (click)="saveProblem(true)"
-                    [disabled]="saving"
-                    class="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition"
-                  >
-                    Enregistrer & Envoyer en validation →
-                  </button>
-                }
-              </div>
+            <div class="flex flex-wrap items-center gap-md">
+              <button
+                type="button"
+                (click)="saveProblem(false)"
+                [disabled]="saving"
+                class="inline-flex items-center justify-center px-lg py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle hover:border-outline-strong disabled:opacity-50 font-label text-label-md transition-colors"
+              >
+                {{ saving ? 'Saving...' : 'Save draft' }}
+              </button>
+
+              @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'RETIRED') {
+                <button
+                  type="button"
+                  (click)="saveProblem(true)"
+                  [disabled]="saving"
+                  class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors"
+                >
+                  Save & submit for review
+                </button>
+              }
             </div>
           </div>
         </div>
+
+        <!-- Right Sidebar: My Problems quick list -->
+        <aside class="w-full lg:w-[280px] lg:shrink-0">
+          <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-md">
+            <h2 class="font-title text-card-title text-on-surface">My problems ({{ myProblems.length }})</h2>
+            @if (myProblems.length === 0) {
+              <p class="font-body text-body-sm text-on-surface-muted">No problems created yet.</p>
+            } @else {
+              <div class="flex flex-col divide-y divide-outline max-h-[480px] overflow-y-auto">
+                @for (p of myProblems; track p.id) {
+                  <a
+                    [routerLink]="['/creator/problems', p.id, 'edit']"
+                    [ngClass]="editId === p.id ? 'text-primary font-semibold' : 'text-on-surface hover:text-primary'"
+                    class="py-sm flex items-center justify-between gap-sm font-body text-body-sm transition-colors"
+                  >
+                    <span class="truncate">{{ p.title }}</span>
+                    <span class="font-code text-code-sm text-on-surface-muted shrink-0">{{ p.status }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        </aside>
       </div>
-    </div>
+    </main>
   `
 })
 export class ProblemFormComponent implements OnInit {
@@ -301,6 +331,7 @@ export class ProblemFormComponent implements OnInit {
   editId: number | null = null;
   currentStatus: ProblemStatus | null = null;
   hasSubmissions = false;
+  statementMode: 'write' | 'preview' = 'write';
 
   title = '';
   difficulty: Difficulty = 'EASY';
@@ -359,7 +390,7 @@ export class ProblemFormComponent implements OnInit {
               ];
       },
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Impossible de charger ce problème.';
+        this.errorMessage = err?.error?.message || 'Unable to load problem.';
       }
     });
   }
@@ -393,11 +424,11 @@ export class ProblemFormComponent implements OnInit {
     this.successMessage = '';
 
     if (!this.title.trim() || this.title.trim().length < 3) {
-      this.errorMessage = 'Le titre doit contenir au moins 3 caractères.';
+      this.errorMessage = 'Title must be at least 3 characters.';
       return;
     }
     if (!this.statement.trim() || this.statement.trim().length < 10) {
-      this.errorMessage = 'L’énoncé doit contenir au moins 10 caractères.';
+      this.errorMessage = 'Statement must be at least 10 characters.';
       return;
     }
 
@@ -434,7 +465,7 @@ export class ProblemFormComponent implements OnInit {
               this.saving = false;
               this.currentStatus = submitted.status;
               this.loadMyProblems();
-              this.successMessage = 'Problème enregistré et envoyé en attente de validation Admin (PENDING) !';
+              this.successMessage = 'Problem saved and submitted for admin review.';
               if (!this.editId) {
                 this.router.navigate(['/creator/problems', submitted.id, 'edit']);
               }
@@ -443,7 +474,7 @@ export class ProblemFormComponent implements OnInit {
               this.saving = false;
               this.loadMyProblems();
               this.errorMessage =
-                err?.error?.message || 'Enregistré en brouillon, mais l’envoi en validation a été refusé.';
+                err?.error?.message || 'Saved as draft, but submission for review failed.';
               if (!this.editId) {
                 this.router.navigate(['/creator/problems', saved.id, 'edit']);
               }
@@ -453,7 +484,7 @@ export class ProblemFormComponent implements OnInit {
           this.saving = false;
           this.currentStatus = saved.status;
           this.loadMyProblems();
-          this.successMessage = 'Problème enregistré avec succès.';
+          this.successMessage = 'Problem saved successfully.';
           if (!this.editId) {
             this.router.navigate(['/creator/problems', saved.id, 'edit']);
           }
@@ -461,7 +492,7 @@ export class ProblemFormComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.errorMessage = err?.error?.message || 'Erreur lors de l’enregistrement du problème.';
+        this.errorMessage = err?.error?.message || 'Error saving problem.';
       }
     });
   }
@@ -477,22 +508,31 @@ export class ProblemFormComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.errorMessage = err?.error?.message || 'Impossible de supprimer ce problème.';
+        this.errorMessage = err?.error?.message || 'Unable to delete draft.';
       }
     });
+  }
+
+  statusLabel(status: ProblemStatus): string {
+    switch (status) {
+      case 'DRAFT': return 'Draft';
+      case 'PENDING': return 'Pending review';
+      case 'PUBLISHED': return 'Published';
+      case 'RETIRED': return 'Retired';
+    }
   }
 
   statusClass(status: ProblemStatus): string {
     switch (status) {
       case 'PUBLISHED':
-        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
       case 'PENDING':
-        return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        return 'border-verdict-tle bg-surface text-on-verdict-tle-bg';
       case 'RETIRED':
-        return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
       case 'DRAFT':
       default:
-        return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        return 'border-outline-strong bg-surface text-on-surface-muted';
     }
   }
 }

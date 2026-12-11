@@ -7,28 +7,28 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     @if (totalPages > 1) {
-      <div class="flex items-center justify-between border-t border-zinc-800/80 pt-4 mt-6 text-sm text-zinc-400">
-        <div>
-          Page <span class="font-medium text-zinc-200">{{ page + 1 }}</span> sur
-          <span class="font-medium text-zinc-200">{{ totalPages }}</span>
-          <span class="hidden sm:inline"> ({{ totalElements }} éléments)</span>
-        </div>
-        <div class="flex items-center gap-2">
+      <div class="flex items-center justify-between pt-md border-t border-outline mt-md">
+        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          Page <span class="font-medium text-on-surface">{{ page + 1 }}</span> of
+          <span class="font-medium text-on-surface">{{ totalPages }}</span>
+          <span class="hidden sm:inline"> ({{ totalElements }} items)</span>
+        </span>
+        <div class="flex items-center gap-sm">
           <button
             type="button"
             (click)="changePage(page - 1)"
             [disabled]="page <= 0"
-            class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            class="inline-flex items-center gap-xs px-md py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md transition-colors duration-state-change ease-state-change"
           >
-            ← Précédent
+            Previous
           </button>
           <button
             type="button"
             (click)="changePage(page + 1)"
             [disabled]="page + 1 >= totalPages"
-            class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            class="inline-flex items-center gap-xs px-md py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md transition-colors duration-state-change ease-state-change"
           >
-            Suivant →
+            Next
           </button>
         </div>
       </div>

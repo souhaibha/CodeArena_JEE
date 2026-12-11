@@ -1,28 +1,29 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-not-found',
   standalone: true,
   imports: [RouterLink],
   template: `
-    <div class="mx-auto max-w-lg px-4 py-24 text-center">
-      <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono font-bold mb-4">
-        404
-      </div>
-      <h1 class="text-2xl font-bold text-zinc-100">Page introuvable</h1>
-      <p class="mt-2 text-sm text-zinc-400">
-        La ressource ou l'adresse demandée n'existe pas sur CodeArena.
-      </p>
-      <div class="mt-6 flex justify-center gap-3">
-        <a routerLink="/problems" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition">
-          Catalogue des problèmes
-        </a>
-        <a routerLink="/" class="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 transition">
-          Accueil
-        </a>
+    <div class="max-w-7xl mx-auto px-page-x py-section">
+      <div class="w-full rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
+        <h1 class="font-title text-section-heading text-on-surface">404: Page not found</h1>
+        <p class="font-code text-code-sm text-on-surface-muted px-md py-xs rounded-sm border border-outline bg-surface-subtle">
+          GET {{ currentUrl }} → not found
+        </p>
+        <div class="pt-xs">
+          <a
+            routerLink="/problems"
+            class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
+          >
+            Back to problems
+          </a>
+        </div>
       </div>
     </div>
   `
 })
-export class NotFoundComponent {}
+export class NotFoundComponent {
+  readonly currentUrl = inject(Router).url;
+}

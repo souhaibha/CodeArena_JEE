@@ -1,4 +1,4 @@
-export type Role = 'CANDIDATE' | 'CREATOR' | 'ADMIN';
+export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export type ProblemStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'RETIRED';
 export type SubmissionStatus = 'PENDING' | 'RUNNING' | 'DONE';

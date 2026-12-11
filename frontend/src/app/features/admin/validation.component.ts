@@ -9,24 +9,25 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
   standalone: true,
   imports: [CommonModule, DifficultyBadgeComponent],
   template: `
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div class="mb-8">
-        <h1 class="text-2xl font-bold tracking-tight text-zinc-50">Validation & Modération des problèmes</h1>
-        <p class="mt-1 text-sm text-zinc-400">
-          Contrôlez l'énoncé et l'exactitude des cas de test cachés avant publication dans le catalogue étudiant.
-        </p>
+    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+      <!-- Page Title -->
+      <div class="flex flex-wrap items-baseline justify-between gap-md">
+        <h1 class="font-title text-page-title text-on-surface">Problems pending review</h1>
+        <span class="font-body text-body-sm text-on-surface-muted">
+          Problems are never deleted. Published problems can only be retired.
+        </span>
       </div>
 
-      <!-- Status tabs -->
-      <div class="flex flex-wrap gap-2 mb-6">
+      <!-- Tabs: Pending review | Published | Retired -->
+      <div role="tablist" aria-label="Review queue status" class="border-b border-outline flex items-center gap-xl">
         @for (tab of tabs; track tab.value) {
           <button
             type="button"
+            role="tab"
             (click)="selectTab(tab.value)"
-            class="rounded-lg px-3.5 py-1.5 text-xs font-semibold border transition"
-            [ngClass]="activeStatus === tab.value
-              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-              : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'"
+            [attr.aria-selected]="activeStatus === tab.value"
+            [ngClass]="activeStatus === tab.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
+            class="pb-md border-b-2 font-label text-label-md transition-colors duration-state-change"
           >
             {{ tab.label }}
           </button>
@@ -34,171 +35,173 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
       </div>
 
       @if (feedbackMessage) {
-        <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-300 mb-6">
+        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
           {{ feedbackMessage }}
         </div>
       }
       @if (errorMessage) {
-        <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300 mb-6">
+        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       }
 
-      <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Left list -->
-        <div class="lg:col-span-5">
-          <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-4">
-            @if (loading) {
-              <p class="p-6 text-center text-xs text-zinc-400">Chargement...</p>
-            } @else if (problems.length === 0) {
-              <p class="p-6 text-center text-xs text-zinc-500">
-                Aucun problème avec le statut {{ activeStatus }}.
-              </p>
-            } @else {
-              <div class="space-y-2.5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+        <!-- Left List -->
+        <div class="lg:col-span-5 w-full overflow-x-auto rounded border border-outline bg-surface">
+          @if (loading) {
+            <p class="p-xl text-center font-body text-body-sm text-on-surface-muted">Loading...</p>
+          } @else if (problems.length === 0) {
+            <p class="p-xl text-center font-body text-body-sm text-on-surface-muted">
+              No problems with status {{ activeStatus }}.
+            </p>
+          } @else {
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-outline">
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Title</th>
+                  <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Author</th>
+                  <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
                 @for (p of problems; track p.id) {
-                  <button
-                    type="button"
-                    (click)="inspectProblem(p.id)"
-                    class="w-full text-left rounded-lg border p-3.5 transition"
-                    [ngClass]="selectedProblem?.id === p.id
-                      ? 'border-emerald-500/50 bg-emerald-500/5'
-                      : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-700'"
+                  <tr
+                    class="transition-colors duration-state-change"
+                    [ngClass]="selectedProblem?.id === p.id ? 'bg-primary-tint/40' : 'hover:bg-surface-subtle'"
                   >
-                    <div class="flex items-start justify-between gap-2">
-                      <span class="font-medium text-sm text-zinc-100">{{ p.title }}</span>
-                      <span class="rounded px-2 py-0.5 text-[10px] font-semibold border" [ngClass]="statusClass(p.status)">
-                        {{ p.status }}
-                      </span>
-                    </div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-zinc-400">
-                      <span>par <strong class="text-zinc-300">{{ p.authorUsername }}</strong></span>
-                      <app-difficulty-badge [difficulty]="p.difficulty" [showPoints]="true" />
-                    </div>
-                  </button>
+                    <td class="px-lg py-md">
+                      <div class="flex flex-col gap-xs">
+                        <span class="font-label text-label-md text-on-surface">{{ p.title }}</span>
+                        <app-difficulty-badge [difficulty]="p.difficulty" />
+                      </div>
+                    </td>
+                    <td class="px-lg py-md font-code text-code-sm text-on-surface-muted">{{ p.authorUsername }}</td>
+                    <td class="px-lg py-md text-right">
+                      <button
+                        type="button"
+                        (click)="inspectProblem(p.id)"
+                        class="inline-flex items-center justify-center px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm transition-colors"
+                      >
+                        Review
+                      </button>
+                    </td>
+                  </tr>
                 }
-              </div>
-            }
-          </div>
+              </tbody>
+            </table>
+          }
         </div>
 
-        <!-- Right inspection panel (shows BOTH visible and hidden test cases to Admin) -->
+        <!-- Right Inspection Panel -->
         <div class="lg:col-span-7">
           @if (!selectedProblem) {
-            <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-12 text-center text-sm text-zinc-500">
-              Sélectionnez un problème à gauche pour inspecter son énoncé et ses cas de test (visibles et cachés).
+            <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+              Select a problem on the left to inspect its statement and test cases.
             </div>
           } @else {
-            <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-6 space-y-5">
-              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800 pb-4">
-                <div>
-                  <div class="flex items-center gap-2 mb-2">
-                    <app-difficulty-badge [difficulty]="selectedProblem.difficulty" [showPoints]="true" />
-                    <span class="rounded px-2 py-0.5 text-xs font-semibold border" [ngClass]="statusClass(selectedProblem.status)">
+            <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-start justify-between gap-md pb-md border-b border-outline">
+                <div class="flex flex-col gap-xs">
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <h2 class="font-title text-section-heading text-on-surface">{{ selectedProblem.title }}</h2>
+                    <span class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm" [ngClass]="statusClass(selectedProblem.status)">
                       {{ selectedProblem.status }}
                     </span>
-                    <span class="text-xs font-mono text-zinc-500">
-                      {{ selectedProblem.timeLimitMs }} ms · {{ selectedProblem.memoryLimitMb }} MB
-                    </span>
                   </div>
-                  <h2 class="text-xl font-bold text-zinc-50">{{ selectedProblem.title }}</h2>
-                  <p class="text-xs text-zinc-400 mt-1">
-                    Auteur : <span class="text-zinc-200">{{ selectedProblem.authorUsername }}</span>
-                  </p>
+                  <div class="flex flex-wrap items-center gap-sm font-body text-body-sm text-on-surface-muted">
+                    <app-difficulty-badge [difficulty]="selectedProblem.difficulty" [showPoints]="true" />
+                    <span>Author: <code class="font-code text-code-sm text-on-surface">{{ selectedProblem.authorUsername }}</code></span>
+                    <span aria-hidden="true">·</span>
+                    <span class="font-code text-code-sm">{{ selectedProblem.timeLimitMs }} ms · {{ selectedProblem.memoryLimitMb }} MB</span>
+                  </div>
                 </div>
 
-                <div class="flex flex-wrap gap-2">
-                  @if (selectedProblem.status !== 'PUBLISHED') {
-                    <button
-                      type="button"
-                      (click)="publish(selectedProblem.id)"
-                      [disabled]="acting"
-                      class="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition"
-                    >
-                      ✓ Publier
-                    </button>
-                  }
+                <div class="flex flex-wrap items-center gap-sm">
                   @if (selectedProblem.status === 'PENDING') {
                     <button
                       type="button"
                       (click)="reject(selectedProblem.id)"
                       [disabled]="acting"
-                      class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-50 transition"
+                      class="inline-flex items-center justify-center px-lg py-sm rounded border border-verdict-wa bg-surface text-on-verdict-wa-bg hover:bg-verdict-wa-bg disabled:opacity-50 font-label text-label-md transition-colors"
                     >
-                      ↩ Rejeter (Brouillon)
+                      Reject
                     </button>
-                  }
-                  @if (selectedProblem.status === 'PUBLISHED' || selectedProblem.status === 'PENDING') {
+                    <button
+                      type="button"
+                      (click)="publish(selectedProblem.id)"
+                      [disabled]="acting"
+                      class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors"
+                    >
+                      Publish
+                    </button>
+                  } @else if (selectedProblem.status === 'PUBLISHED') {
                     <button
                       type="button"
                       (click)="retire(selectedProblem.id)"
                       [disabled]="acting"
-                      class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 transition"
+                      class="inline-flex items-center justify-center px-lg py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-50 font-label text-label-md transition-colors"
                     >
-                      Retirer (RETIRED)
+                      Retire
                     </button>
                   }
                 </div>
               </div>
 
-              <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Énoncé</h3>
-                <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-200 whitespace-pre-line">
-                  {{ selectedProblem.statement }}
-                </div>
+              <div class="font-body text-body-md text-on-surface whitespace-pre-line max-w-prose">
+                {{ selectedProblem.statement }}
               </div>
 
-              <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-                  Revue qualité des cas de test ({{ selectedProblem.testCases.length }})
+              <!-- Test Cases Table -->
+              <div class="flex flex-col gap-md">
+                <h3 class="font-title text-card-title text-on-surface">
+                  Test cases ({{ selectedProblem.testCases.length }})
                 </h3>
-                <div class="space-y-3">
-                  @for (tc of selectedProblem.testCases; track tc.id ?? $index) {
-                    <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-xs">
-                      <div class="flex items-center justify-between mb-2">
-                        <span class="font-mono font-semibold text-zinc-300">Test #{{ tc.position }}</span>
-                        <span
-                          class="rounded px-2 py-0.5 text-[10px] font-semibold border"
-                          [ngClass]="tc.visible
-                            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
-                            : 'bg-zinc-800 text-zinc-300 border-zinc-700'"
-                        >
-                          {{ tc.visible ? 'VISIBLE (Sample)' : 'CACHÉ (Évaluation)' }}
-                        </span>
-                      </div>
-                      <div class="grid gap-2 sm:grid-cols-2 font-mono">
-                        <div>
-                          <div class="text-[11px] text-zinc-500 mb-0.5">Entrée</div>
-                          <pre class="rounded bg-zinc-900 p-2 text-zinc-200 overflow-x-auto">{{ tc.input || '(vide)' }}</pre>
-                        </div>
-                        <div>
-                          <div class="text-[11px] text-zinc-500 mb-0.5">Sortie attendue</div>
-                          <pre class="rounded bg-zinc-900 p-2 text-emerald-300 overflow-x-auto">{{ tc.expectedOutput }}</pre>
-                        </div>
-                      </div>
-                    </div>
-                  }
+                <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+                  <table class="w-full text-left border-collapse table-fixed">
+                    <thead>
+                      <tr class="bg-surface-subtle border-b border-outline">
+                        <th scope="col" class="px-md py-sm w-12 font-label text-label-sm text-on-surface-muted">#</th>
+                        <th scope="col" class="px-md py-sm w-24 font-label text-label-sm text-on-surface-muted">Type</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Input</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Expected</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline">
+                      @for (tc of selectedProblem.testCases; track $index) {
+                        <tr>
+                          <td class="px-md py-sm font-code text-code-sm text-on-surface-muted tabular-nums">{{ $index + 1 }}</td>
+                          <td class="px-md py-sm">
+                            @if (tc.visible) {
+                              <span class="inline-flex items-center px-xs py-xs rounded-sm border border-primary bg-primary-tint text-on-primary-tint font-label text-label-sm">Sample</span>
+                            } @else {
+                              <span class="inline-flex items-center px-xs py-xs rounded-sm border border-outline bg-surface-subtle text-on-surface-muted font-label text-label-sm">Hidden</span>
+                            }
+                          </td>
+                          <td class="px-md py-sm font-code text-code-sm text-on-surface truncate">{{ tc.input || '(empty)' }}</td>
+                          <td class="px-md py-sm font-code text-code-sm text-on-surface truncate">{{ tc.expectedOutput }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           }
         </div>
       </div>
-    </div>
+    </main>
   `
 })
 export class AdminProblemValidationComponent implements OnInit {
   private readonly api = inject(ApiService);
 
-  readonly tabs = [
-    { label: 'En attente (PENDING)', value: 'PENDING' },
-    { label: 'Publiés (PUBLISHED)', value: 'PUBLISHED' },
-    { label: 'Brouillons (DRAFT)', value: 'DRAFT' },
-    { label: 'Retirés (RETIRED)', value: 'RETIRED' },
-    { label: 'Tous', value: 'ALL' }
+  readonly tabs: { label: string; value: ProblemStatus }[] = [
+    { label: 'Pending review', value: 'PENDING' },
+    { label: 'Published', value: 'PUBLISHED' },
+    { label: 'Retired', value: 'RETIRED' }
   ];
 
-  activeStatus = 'PENDING';
+  activeStatus: ProblemStatus = 'PENDING';
   problems: ProblemSummary[] = [];
   selectedProblem: CreatorProblemDetail | null = null;
 
@@ -211,7 +214,7 @@ export class AdminProblemValidationComponent implements OnInit {
     this.loadList();
   }
 
-  selectTab(status: string) {
+  selectTab(status: ProblemStatus) {
     this.activeStatus = status;
     this.selectedProblem = null;
     this.feedbackMessage = '';
@@ -231,7 +234,7 @@ export class AdminProblemValidationComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Erreur de chargement des problèmes.';
+        this.errorMessage = err?.error?.message || 'Unable to load problems.';
       }
     });
   }
@@ -239,7 +242,7 @@ export class AdminProblemValidationComponent implements OnInit {
   inspectProblem(id: number) {
     this.api.getAdminProblemDetail(id).subscribe({
       next: (detail) => (this.selectedProblem = detail),
-      error: (err) => (this.errorMessage = err?.error?.message || 'Impossible de charger les détails.')
+      error: (err) => (this.errorMessage = err?.error?.message || 'Unable to load problem detail.')
     });
   }
 
@@ -251,12 +254,12 @@ export class AdminProblemValidationComponent implements OnInit {
       next: (updated) => {
         this.acting = false;
         this.selectedProblem = updated;
-        this.feedbackMessage = `Le problème « ${updated.title} » est maintenant PUBLIÉ dans le catalogue !`;
+        this.feedbackMessage = `Problem "${updated.title}" is now published.`;
         this.loadList();
       },
       error: (err) => {
         this.acting = false;
-        this.errorMessage = err?.error?.message || 'La publication a échoué.';
+        this.errorMessage = err?.error?.message || 'Failed to publish problem.';
       }
     });
   }
@@ -269,12 +272,12 @@ export class AdminProblemValidationComponent implements OnInit {
       next: (updated) => {
         this.acting = false;
         this.selectedProblem = updated;
-        this.feedbackMessage = `Le problème « ${updated.title} » a été renvoyé en brouillon (DRAFT).`;
+        this.feedbackMessage = `Problem "${updated.title}" returned to draft.`;
         this.loadList();
       },
       error: (err) => {
         this.acting = false;
-        this.errorMessage = err?.error?.message || 'Le rejet a échoué.';
+        this.errorMessage = err?.error?.message || 'Failed to reject problem.';
       }
     });
   }
@@ -287,12 +290,12 @@ export class AdminProblemValidationComponent implements OnInit {
       next: (updated) => {
         this.acting = false;
         this.selectedProblem = updated;
-        this.feedbackMessage = `Le problème « ${updated.title} » a été retiré du catalogue (soumissions conservées).`;
+        this.feedbackMessage = `Problem "${updated.title}" retired from catalog.`;
         this.loadList();
       },
       error: (err) => {
         this.acting = false;
-        this.errorMessage = err?.error?.message || 'Le retrait a échoué.';
+        this.errorMessage = err?.error?.message || 'Failed to retire problem.';
       }
     });
   }
@@ -300,14 +303,14 @@ export class AdminProblemValidationComponent implements OnInit {
   statusClass(status: ProblemStatus): string {
     switch (status) {
       case 'PUBLISHED':
-        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
       case 'PENDING':
-        return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        return 'border-verdict-tle bg-surface text-on-verdict-tle-bg';
       case 'RETIRED':
-        return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
       case 'DRAFT':
       default:
-        return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        return 'border-outline-strong bg-surface text-on-surface-muted';
     }
   }
 }

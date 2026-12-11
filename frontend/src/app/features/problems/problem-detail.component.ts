@@ -2,115 +2,205 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { LanguageDto, ProblemDetail } from '../../core/models';
+import { LanguageDto, ProblemDetail, SubmissionHistoryItem } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
+import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { CodeEditorComponent } from '../editor/code-editor.component';
 
 @Component({
   selector: 'app-problem-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, CodeEditorComponent],
+  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, VerdictBadgeComponent, CodeEditorComponent],
   template: `
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div class="mb-4 flex items-center justify-between">
-        <a routerLink="/problems" class="text-xs text-zinc-400 hover:text-zinc-200 transition">
-          ← Retour au catalogue
-        </a>
-        @if (problem) {
-          <a
-            routerLink="/submissions"
-            [queryParams]="{ problemId: problem.id }"
-            class="text-xs text-emerald-400 hover:underline"
-          >
-            Mes soumissions sur ce problème →
-          </a>
-        }
-      </div>
-
-      @if (loading) {
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-12 text-center text-sm text-zinc-400">
-          Chargement de l'énoncé...
+    @if (loading) {
+      <div class="max-w-7xl mx-auto px-page-x py-section">
+        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+          Loading problem...
         </div>
-      } @else if (errorMessage) {
-        <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-300">
+      </div>
+    } @else if (errorMessage) {
+      <div class="max-w-7xl mx-auto px-page-x py-section">
+        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
-      } @else {
-        @if (problem; as p) {
-        <div class="grid gap-6 lg:grid-cols-12">
-          <!-- Left column: Statement & visible sample tests -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-6">
-              <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                <app-difficulty-badge [difficulty]="p.difficulty" [showPoints]="true" />
-                @if (p.solved) {
-                  <span class="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-xs font-medium text-emerald-300">
-                    ✓ Résolu
-                  </span>
-                }
-                <span class="text-xs font-mono text-zinc-500">
-                  {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
+      </div>
+    } @else {
+      @if (problem; as p) {
+      <div class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-3.5rem)] border-b border-outline">
+        <!-- LEFT PANE (45%): Problem Statement & Submissions -->
+        <section aria-label="Problem description" class="w-full lg:w-[45%] flex flex-col border-b lg:border-b-0 lg:border-r border-outline bg-surface">
+          <!-- Problem Header -->
+          <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-sm text-on-surface-muted">
+              <a routerLink="/problems" class="text-primary hover:underline">Problems</a>
+              <span aria-hidden="true">/</span>
+              <span class="text-on-surface">{{ p.id }}. {{ p.title }}</span>
+            </nav>
+
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <h1 class="font-title text-page-title text-on-surface">{{ p.id }}. {{ p.title }}</h1>
+              @if (p.solved) {
+                <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-label-sm">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Solved
                 </span>
-              </div>
+              }
+            </div>
 
-              <h1 class="text-xl font-bold text-zinc-50">{{ p.title }}</h1>
-
-              <div class="mt-3 flex flex-wrap gap-1.5">
+            <!-- Metadata Row -->
+            <div class="flex flex-wrap items-center gap-sm">
+              <app-difficulty-badge [difficulty]="p.difficulty" />
+              <span class="font-body text-body-sm text-on-surface tabular-nums">
+                {{ p.points }} point{{ p.points > 1 ? 's' : '' }}
+              </span>
+              @if (p.tags.length > 0) {
+                <span class="text-outline-strong" aria-hidden="true">·</span>
                 @for (tag of p.tags; track tag) {
-                  <span class="rounded bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300 border border-zinc-700/70">
+                  <span class="inline-flex items-center px-sm py-xs rounded-sm border border-outline bg-surface font-label text-label-sm text-on-surface-muted">
                     {{ tag }}
                   </span>
                 }
-              </div>
+              }
+            </div>
 
-              <div class="mt-6 border-t border-zinc-800/80 pt-5 text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
+            <p class="font-code text-code-sm text-on-surface-muted tabular-nums">
+              Time limit {{ p.timeLimitMs }} ms · Memory {{ p.memoryLimitMb }} MB
+            </p>
+          </div>
+
+          <!-- Left Pane Tabs: Statement | Submissions -->
+          <div role="tablist" aria-label="Problem sections" class="px-xl border-b border-outline bg-surface-subtle flex items-center gap-xl">
+            <button
+              type="button"
+              role="tab"
+              (click)="activeTab = 'statement'"
+              [attr.aria-selected]="activeTab === 'statement'"
+              [ngClass]="activeTab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
+              class="py-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+            >
+              Statement
+            </button>
+            <button
+              type="button"
+              role="tab"
+              (click)="openSubmissionsTab()"
+              [attr.aria-selected]="activeTab === 'submissions'"
+              [ngClass]="activeTab === 'submissions' ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
+              class="py-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+            >
+              Submissions
+            </button>
+          </div>
+
+          @if (activeTab === 'statement') {
+            <div class="p-xl flex flex-col gap-xl overflow-y-auto">
+              <div class="font-body text-body-md text-on-surface max-w-prose whitespace-pre-line">
                 {{ p.statement }}
               </div>
-            </div>
 
-            <!-- Sample visible test cases -->
-            <div class="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-6">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-semibold text-zinc-100">
-                  Exemples visibles ({{ p.sampleTests.length }})
-                </h2>
-                <span class="text-xs text-zinc-500">
-                  + {{ p.totalTestsCount - p.sampleTests.length }} test(s) caché(s) à la soumission
-                </span>
-              </div>
-
-              <div class="space-y-4">
-                @for (sample of p.sampleTests; track sample.id) {
-                  <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 text-xs">
-                    <div class="font-medium text-zinc-400 mb-2">Exemple #{{ sample.position }}</div>
-                    <div class="grid gap-3 sm:grid-cols-2 font-mono">
-                      <div>
-                        <div class="text-[11px] text-zinc-500 mb-1">Entrée (stdin)</div>
-                        <pre class="rounded bg-zinc-900 p-2 text-zinc-200 overflow-x-auto">{{ sample.input || '(vide)' }}</pre>
-                      </div>
-                      <div>
-                        <div class="text-[11px] text-zinc-500 mb-1">Sortie attendue (stdout)</div>
-                        <pre class="rounded bg-zinc-900 p-2 text-emerald-300 overflow-x-auto">{{ sample.expectedOutput }}</pre>
-                      </div>
+              <!-- Sample Tests -->
+              @for (sample of p.sampleTests; track sample.id) {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-label text-label-sm text-on-surface-muted">Sample input {{ sample.position }}</span>
+                      <button
+                        type="button"
+                        (click)="copyText(sample.input)"
+                        [attr.aria-label]="'Copy sample input ' + sample.position"
+                        title="Copy"
+                        class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface"
+                      >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                      </button>
                     </div>
+                    <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.input || '(empty)' }}</code></pre>
                   </div>
-                }
-              </div>
-            </div>
-          </div>
 
-          <!-- Right column: Code editor slot (<app-code-editor>) -->
-          <div class="lg:col-span-7">
-            <app-code-editor
-              [problemId]="p.id"
-              [languages]="languages"
-              (solvedChange)="reloadProblem()"
-            />
-          </div>
-        </div>
-        }
+                  <div class="flex flex-col gap-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-label text-label-sm text-on-surface-muted">Sample output {{ sample.position }}</span>
+                      <button
+                        type="button"
+                        (click)="copyText(sample.expectedOutput)"
+                        [attr.aria-label]="'Copy sample output ' + sample.position"
+                        title="Copy"
+                        class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface"
+                      >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.expectedOutput }}</code></pre>
+                  </div>
+                </div>
+              }
+
+              <p class="font-body text-body-sm text-on-surface-muted">
+                {{ p.totalTestsCount }} total test case{{ p.totalTestsCount !== 1 ? 's' : '' }} ({{ p.sampleTests.length }} sample, {{ p.totalTestsCount - p.sampleTests.length }} hidden).
+              </p>
+            </div>
+          } @else {
+            <div class="p-xl flex flex-col gap-md">
+              @if (loadingSubmissions) {
+                <p class="font-body text-body-sm text-on-surface-muted">Loading submissions...</p>
+              } @else if (problemSubmissions.length === 0) {
+                <p class="font-body text-body-sm text-on-surface-muted">No submissions for this problem yet.</p>
+              } @else {
+                <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-surface-subtle border-b border-outline">
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">ID</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Verdict</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Language</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted text-right">Runtime</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline">
+                      @for (sub of problemSubmissions; track sub.id) {
+                        <tr class="hover:bg-surface-subtle transition-colors">
+                          <td class="px-md py-sm">
+                            <a [routerLink]="['/submissions', sub.id]" class="font-code text-code-sm text-primary hover:underline">
+                              #{{ sub.id }}
+                            </a>
+                          </td>
+                          <td class="px-md py-sm">
+                            <app-verdict-badge [verdict]="sub.verdict" [status]="sub.status" />
+                          </td>
+                          <td class="px-md py-sm font-code text-code-sm text-on-surface-muted">{{ sub.languageName }}</td>
+                          <td class="px-md py-sm font-code text-code-sm text-on-surface text-right tabular-nums">
+                            {{ sub.runtimeMs != null ? sub.runtimeMs + ' ms' : '—' }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- RIGHT PANE (55%): Code Editor + Console + Action Bar -->
+        <section aria-label="Code editor and test console" class="w-full lg:w-[55%] flex flex-col bg-surface">
+          <app-code-editor
+            class="flex-1 flex flex-col"
+            [problemId]="p.id"
+            [languages]="languages"
+            (solvedChange)="reloadProblem()"
+          />
+        </section>
+      </div>
       }
-    </div>
+    }
   `
 })
 export class ProblemDetailComponent implements OnInit {
@@ -122,6 +212,10 @@ export class ProblemDetailComponent implements OnInit {
   loading = true;
   errorMessage = '';
 
+  activeTab: 'statement' | 'submissions' = 'statement';
+  loadingSubmissions = false;
+  problemSubmissions: SubmissionHistoryItem[] = [];
+
   ngOnInit() {
     this.api.getLanguages().subscribe({
       next: (langs) => (this.languages = langs),
@@ -131,7 +225,7 @@ export class ProblemDetailComponent implements OnInit {
     this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
       if (!id || Number.isNaN(id)) {
-        this.errorMessage = 'Identifiant de problème invalide.';
+        this.errorMessage = 'Invalid problem ID.';
         this.loading = false;
         return;
       }
@@ -149,9 +243,30 @@ export class ProblemDetailComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Problème introuvable.';
+        this.errorMessage = err?.error?.message || 'Problem not found.';
       }
     });
+  }
+
+  openSubmissionsTab() {
+    this.activeTab = 'submissions';
+    if (!this.problem) return;
+    this.loadingSubmissions = true;
+    this.api.getMySubmissions(this.problem.id, 0, 20).subscribe({
+      next: (res) => {
+        this.problemSubmissions = res.items;
+        this.loadingSubmissions = false;
+      },
+      error: () => {
+        this.loadingSubmissions = false;
+      }
+    });
+  }
+
+  copyText(text: string) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
   }
 
   reloadProblem() {

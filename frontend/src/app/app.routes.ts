@@ -1,34 +1,43 @@
 import { Routes } from '@angular/router';
 import { LandingComponent } from './features/landing/landing.component';
+import { LoginComponent } from './features/auth/login.component';
+import { RegisterComponent } from './features/auth/register.component';
 import { ProblemListComponent } from './features/problems/problem-list.component';
 import { ProblemDetailComponent } from './features/problems/problem-detail.component';
 import { SubmissionHistoryComponent } from './features/submissions/history.component';
+import { SubmissionDetailComponent } from './features/submissions/submission-detail.component';
+import { RankingComponent } from './features/ranking/ranking.component';
+import { CreatorProblemsComponent } from './features/admin/creator-problems.component';
 import { ProblemFormComponent } from './features/admin/problem-form.component';
 import { AdminProblemValidationComponent } from './features/admin/validation.component';
+import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { ForbiddenComponent } from './features/errors/forbidden.component';
 import { NotFoundComponent } from './features/errors/not-found.component';
-import { PersonARouteSlotComponent, SubmissionSlotViewerComponent } from './core/route-placeholders.component';
 import { authGuard, roleGuard } from './core/guards';
 
-// Routes strictly aligned with Section 4.1 (Table of Frontend pages and routes, page 8)
 export const routes: Routes = [
   { path: '', component: LandingComponent },
-  { path: 'login', component: PersonARouteSlotComponent },
-  { path: 'register', component: PersonARouteSlotComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
   { path: 'problems', component: ProblemListComponent, canActivate: [authGuard] },
   { path: 'problems/:id', component: ProblemDetailComponent, canActivate: [authGuard] },
   { path: 'submissions', component: SubmissionHistoryComponent, canActivate: [authGuard] },
-  { path: 'submissions/:id', component: SubmissionSlotViewerComponent, canActivate: [authGuard] },
-  { path: 'ranking', component: PersonARouteSlotComponent, canActivate: [authGuard] },
+  { path: 'submissions/:id', component: SubmissionDetailComponent, canActivate: [authGuard] },
+  { path: 'ranking', component: RankingComponent, canActivate: [authGuard] },
+  {
+    path: 'creator/problems',
+    component: CreatorProblemsComponent,
+    canActivate: [roleGuard(['TEACHER', 'ADMIN'])]
+  },
   {
     path: 'creator/problems/new',
     component: ProblemFormComponent,
-    canActivate: [roleGuard(['CREATOR', 'ADMIN'])]
+    canActivate: [roleGuard(['TEACHER', 'ADMIN'])]
   },
   {
     path: 'creator/problems/:id/edit',
     component: ProblemFormComponent,
-    canActivate: [roleGuard(['CREATOR', 'ADMIN'])]
+    canActivate: [roleGuard(['TEACHER', 'ADMIN'])]
   },
   {
     path: 'admin/problems',
@@ -37,7 +46,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin/users',
-    component: PersonARouteSlotComponent,
+    component: AdminUsersComponent,
     canActivate: [roleGuard(['ADMIN'])]
   },
   { path: 'forbidden', component: ForbiddenComponent },

@@ -6,8 +6,8 @@ import { catchError, of, tap } from 'rxjs';
 const DEV_ROLE_KEY = 'codearena_dev_role';
 
 const STUB_USERS: Record<Role, UserSummary> = {
-  CANDIDATE: { username: 'student', email: 'student@codearena.edu', role: 'CANDIDATE', active: true },
-  CREATOR: { username: 'teacher', email: 'teacher@codearena.edu', role: 'CREATOR', active: true },
+  STUDENT: { username: 'student', email: 'student@codearena.edu', role: 'STUDENT', active: true },
+  TEACHER: { username: 'teacher', email: 'teacher@codearena.edu', role: 'TEACHER', active: true },
   ADMIN: { username: 'admin', email: 'admin@codearena.edu', role: 'ADMIN', active: true }
 };
 
@@ -22,14 +22,14 @@ export class AuthService {
   readonly role = computed<Role | null>(() => this.currentUserSig()?.role ?? null);
 
   constructor(private http: HttpClient) {
-    const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'CANDIDATE';
-    this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.CANDIDATE);
+    const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'STUDENT';
+    this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.STUDENT);
   }
 
-  /**
-   * Probes Person A's GET /api/auth/me endpoint when available;
-   * falls back cleanly to B2 dev role switcher until A8 is merged.
-   */
+  initCsrf() {
+    this.http.get('/api/auth/csrf').pipe(catchError(() => of(null))).subscribe();
+  }
+
   refreshSession() {
     return this.http.get<UserSummary>('/api/auth/me').pipe(
       tap((user) => {
@@ -38,11 +38,29 @@ export class AuthService {
           this.currentUserSig.set(user);
         }
       }),
-      catchError(() => {
+      catchError((err) => {
+        if (err?.status === 401) {
+          this.usingDevStubSig.set(false);
+          this.currentUserSig.set(null);
+          return of(null);
+        }
         this.usingDevStubSig.set(true);
-        const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'CANDIDATE';
-        this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.CANDIDATE);
+        const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'STUDENT';
+        this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.STUDENT);
         return of(this.currentUserSig());
+      })
+    );
+  }
+
+  logout() {
+    return this.http.post('/api/auth/logout', {}).pipe(
+      tap(() => {
+        this.usingDevStubSig.set(false);
+        this.currentUserSig.set(null);
+      }),
+      catchError(() => {
+        this.currentUserSig.set(null);
+        return of(null);
       })
     );
   }
@@ -54,7 +72,7 @@ export class AuthService {
   }
 
   getDevRoleHeader(): Role | null {
-    return this.usingDevStubSig() ? (this.currentUserSig()?.role ?? 'CANDIDATE') : null;
+    return this.usingDevStubSig() ? (this.currentUserSig()?.role ?? 'STUDENT') : null;
   }
 
   hasAnyRole(roles: Role[]): boolean {
