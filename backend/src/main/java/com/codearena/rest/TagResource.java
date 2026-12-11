@@ -2,6 +2,7 @@ package com.codearena.rest;
 
 import com.codearena.dto.TagDto;
 import com.codearena.service.ProblemService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -14,6 +15,7 @@ import java.util.List;
 @Path("/tags")
 @Produces(MediaType.APPLICATION_JSON)
 @RequestScoped
+@RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})
 public class TagResource {
 
     @Inject

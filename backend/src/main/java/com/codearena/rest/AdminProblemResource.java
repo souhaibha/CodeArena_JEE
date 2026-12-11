@@ -6,6 +6,7 @@ import com.codearena.model.Role;
 import com.codearena.model.User;
 import com.codearena.service.CurrentUserService;
 import com.codearena.service.ProblemWorkflowService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,6 +27,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.WILDCARD)
 @RequestScoped
+@RolesAllowed("ADMIN")
 public class AdminProblemResource {
 
     @Inject

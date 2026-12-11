@@ -1,5 +1,6 @@
 package com.codearena.rest;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.ws.rs.GET;
@@ -10,6 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 import java.util.Map;
 
 @Path("/hello")
+@PermitAll
 public class HelloResource {
 
     @PersistenceContext(unitName = "codearenaPU")

@@ -11,6 +11,7 @@ import com.codearena.model.User;
 import com.codearena.service.CurrentUserService;
 import com.codearena.service.ProblemService;
 import com.codearena.service.SubmissionService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,6 +35,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @RequestScoped
+@RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})
 public class ProblemResource {
 
     @Inject
