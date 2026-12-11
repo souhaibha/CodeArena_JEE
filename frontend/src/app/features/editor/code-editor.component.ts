@@ -1,7 +1,26 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { basicSetup } from 'codemirror';
+import { EditorState, Compartment } from '@codemirror/state';
+import { EditorView, keymap } from '@codemirror/view';
+import { indentWithTab } from '@codemirror/commands';
+import { indentUnit } from '@codemirror/language';
+import { java } from '@codemirror/lang-java';
+import { python } from '@codemirror/lang-python';
 import { ApiService } from '../../core/api.service';
 import { LanguageDto, RunResultDto, SubmissionDetail } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
@@ -28,6 +47,47 @@ if __name__ == "__main__":
     solve()
 `
 };
+
+const ACADEMIC_LIGHT_THEME = EditorView.theme({
+  '&': {
+    backgroundColor: '#FFFFFF',
+    color: '#1A1D21',
+    fontFamily: '"JetBrains Mono", Consolas, monospace',
+    fontSize: '13px',
+    height: '100%'
+  },
+  '.cm-scroller': {
+    overflow: 'auto',
+    fontFamily: '"JetBrains Mono", Consolas, monospace',
+    lineHeight: '20px'
+  },
+  '.cm-content': {
+    padding: '16px 0',
+    caretColor: '#1F3A5F'
+  },
+  '.cm-line': {
+    padding: '0 16px'
+  },
+  '.cm-gutters': {
+    backgroundColor: '#F6F7F9',
+    color: '#5F6670',
+    borderRight: '1px solid #E3E6EA',
+    minWidth: '44px'
+  },
+  '.cm-activeLineGutter': {
+    backgroundColor: '#EBF1FF',
+    color: '#1F3A5F'
+  },
+  '.cm-activeLine': {
+    backgroundColor: '#F6F7F9'
+  },
+  '&.cm-focused': {
+    outline: 'none'
+  },
+  '.cm-selectionBackground, ::selection': {
+    backgroundColor: '#D6E4FF !important'
+  }
+});
 
 @Component({
   selector: 'app-code-editor',
@@ -66,24 +126,11 @@ if __name__ == "__main__":
         </button>
       </div>
 
-      <!-- Light-Theme Code Editor with Line Numbers -->
-      <div class="flex-1 flex bg-surface border-b border-outline overflow-auto min-h-[320px]">
-        <div
-          aria-hidden="true"
-          class="py-lg px-md bg-surface-subtle border-r border-outline text-right select-none font-code text-code-md text-on-surface-muted tabular-nums leading-[20px]"
-        >
-          @for (line of lineNumbers; track line) {
-            <div>{{ line }}</div>
-          }
-        </div>
-        <textarea
-          [(ngModel)]="sourceCode"
-          spellcheck="false"
-          aria-label="Source code editor"
-          placeholder="Write your solution here..."
-          class="code-font flex-1 p-lg font-code text-code-md text-on-surface bg-surface leading-[20px] resize-none focus:outline-none min-h-[320px]"
-        ></textarea>
-      </div>
+      <!-- CodeMirror 6 Editor -->
+      <div
+        #editorHost
+        class="flex-1 min-h-[360px] max-h-[62vh] overflow-hidden border-b border-outline bg-surface"
+      ></div>
 
       <!-- Bottom Console Panel -->
       @if (errorBanner || runResult || activeSubmission) {
@@ -179,7 +226,7 @@ if __name__ == "__main__":
 
       <!-- Bottom Action Bar -->
       <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
-        <span class="font-body text-body-sm text-on-surface-muted">Submit runs all tests, including hidden ones.</span>
+        <span class="font-body text-body-sm text-on-surface-muted">Tab inserts indentation · Submit runs all tests, including hidden ones.</span>
         <div class="flex items-center gap-md">
           <button
             type="button"
@@ -202,8 +249,10 @@ if __name__ == "__main__":
     </div>
   `
 })
-export class CodeEditorComponent implements OnChanges, OnDestroy {
+export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly api = inject(ApiService);
+
+  @ViewChild('editorHost') editorHost!: ElementRef<HTMLDivElement>;
 
   @Input({ required: true }) problemId!: number;
   @Input() languages: LanguageDto[] = [];
@@ -220,11 +269,8 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
   activeSubmission: SubmissionDetail | null = null;
 
   private pollSub?: Subscription;
-
-  get lineNumbers(): number[] {
-    const count = Math.max(12, this.sourceCode.split('\n').length);
-    return Array.from({ length: count }, (_, i) => i + 1);
-  }
+  private editorView?: EditorView;
+  private readonly languageCompartment = new Compartment();
 
   get availableLanguages(): LanguageDto[] {
     return this.languages.length > 0
@@ -239,6 +285,29 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
     return this.running || this.submitting;
   }
 
+  ngAfterViewInit() {
+    const startState = EditorState.create({
+      doc: this.sourceCode,
+      extensions: [
+        basicSetup,
+        ACADEMIC_LIGHT_THEME,
+        indentUnit.of('    '),
+        keymap.of([indentWithTab]),
+        this.languageCompartment.of(this.languageExtension(this.selectedLanguage)),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) {
+            this.sourceCode = update.state.doc.toString();
+          }
+        })
+      ]
+    });
+
+    this.editorView = new EditorView({
+      state: startState,
+      parent: this.editorHost.nativeElement
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['problemId'] && !changes['problemId'].firstChange) {
       this.stopPolling();
@@ -249,11 +318,26 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
   }
 
   onLanguageChange(code: string) {
-    this.sourceCode = STARTER_TEMPLATES[code] ?? '';
+    const template = STARTER_TEMPLATES[code] ?? '';
+    this.setEditorContent(template, code);
   }
 
   resetTemplate() {
-    this.sourceCode = STARTER_TEMPLATES[this.selectedLanguage] ?? '';
+    const template = STARTER_TEMPLATES[this.selectedLanguage] ?? '';
+    this.setEditorContent(template, this.selectedLanguage);
+  }
+
+  private setEditorContent(doc: string, languageCode: string) {
+    this.sourceCode = doc;
+    if (!this.editorView) return;
+    this.editorView.dispatch({
+      changes: { from: 0, to: this.editorView.state.doc.length, insert: doc },
+      effects: this.languageCompartment.reconfigure(this.languageExtension(languageCode))
+    });
+  }
+
+  private languageExtension(code: string) {
+    return code === 'python' ? python() : java();
   }
 
   runSamples() {
@@ -327,5 +411,6 @@ export class CodeEditorComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy() {
     this.stopPolling();
+    this.editorView?.destroy();
   }
 }
