@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -134,7 +134,7 @@ import { AuthService } from '../../core/auth.service';
     </div>
   `
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -148,6 +148,10 @@ export class RegisterComponent {
   submitting = false;
   usernameError = '';
   formError = '';
+
+  ngOnInit() {
+    this.auth.initCsrf();
+  }
 
   submit() {
     this.usernameError = '';

@@ -57,9 +57,11 @@ export class AuthService {
       tap(() => {
         this.usingDevStubSig.set(false);
         this.currentUserSig.set(null);
+        this.initCsrf();
       }),
       catchError(() => {
         this.currentUserSig.set(null);
+        this.initCsrf();
         return of(null);
       })
     );
