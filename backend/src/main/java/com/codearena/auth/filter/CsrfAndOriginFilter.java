@@ -92,7 +92,17 @@ public class CsrfAndOriginFilter implements ContainerRequestFilter {
 
         String hostHeader = requestContext.getHeaderString("Host");
         if (hostHeader != null && !hostHeader.isBlank()) {
-            return originHost.equalsIgnoreCase(hostHeader.trim());
+            String trimmedHost = hostHeader.trim();
+            if (originHost.equalsIgnoreCase(trimmedHost)) {
+                return true;
+            }
+            // GitHub Codespaces port-forwarding rewrites Host to localhost:<port> before nginx.
+            if ((trimmedHost.startsWith("localhost") || trimmedHost.startsWith("127.0.0.1"))
+                    && "https".equalsIgnoreCase(originUri.getScheme())
+                    && originHost.endsWith(".app.github.dev")) {
+                return true;
+            }
+            return false;
         }
 
         URI requestUri = requestContext.getUriInfo() != null ? requestContext.getUriInfo().getBaseUri() : null;
