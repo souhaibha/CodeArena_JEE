@@ -32,7 +32,7 @@ class BackendPersonBTest {
 
     @Test
     void problemDetailDtoStrictlyFiltersOutHiddenTestCases() {
-        User teacher = new User("teacher", "teacher@codearena.edu", "hash", Role.CREATOR);
+        User teacher = new User("teacher", "teacher@codearena.edu", "hash", Role.TEACHER);
         teacher.setId(2L);
 
         Problem problem = new Problem();
@@ -65,7 +65,7 @@ class BackendPersonBTest {
 
     @Test
     void submissionDetailDtoHidesInputExpectedAndActualForHiddenTests() {
-        User student = new User("student", "student@codearena.edu", "hash", Role.CANDIDATE);
+        User student = new User("student", "student@codearena.edu", "hash", Role.STUDENT);
         student.setId(3L);
 
         Problem problem = new Problem();

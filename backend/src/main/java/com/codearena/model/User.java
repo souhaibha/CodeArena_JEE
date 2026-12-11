@@ -32,7 +32,7 @@ public class User implements Serializable {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private Role role = Role.CANDIDATE;
+    private Role role = Role.STUDENT;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -63,7 +63,7 @@ public class User implements Serializable {
             this.createdAt = LocalDateTime.now();
         }
         if (this.role == null) {
-            this.role = Role.CANDIDATE;
+            this.role = Role.STUDENT;
         }
         if (this.level <= 0) {
             this.level = 1;

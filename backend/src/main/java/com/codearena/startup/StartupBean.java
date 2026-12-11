@@ -59,8 +59,8 @@ public class StartupBean {
 
     private void seedUsersAndLanguages() {
         ensureUser("admin", "admin@codearena.edu", "admin123", Role.ADMIN);
-        User teacher = ensureUser("teacher", "teacher@codearena.edu", "teacher123", Role.CREATOR);
-        ensureUser("student", "student@codearena.edu", "student123", Role.CANDIDATE);
+        User teacher = ensureUser("teacher", "teacher@codearena.edu", "teacher123", Role.TEACHER);
+        ensureUser("student", "student@codearena.edu", "student123", Role.STUDENT);
 
         ensureLanguage(
                 "java",

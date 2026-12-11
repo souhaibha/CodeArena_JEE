@@ -1,7 +1,7 @@
 package com.codearena.model;
 
 public enum Role {
-    CANDIDATE,
-    CREATOR,
+    STUDENT,
+    TEACHER,
     ADMIN
 }

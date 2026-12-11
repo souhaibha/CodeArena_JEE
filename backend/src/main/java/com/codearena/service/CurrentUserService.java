@@ -79,7 +79,7 @@ public class CurrentUserService {
 
         // 4. Default B2 stub fallback: seeded student account
         return repository.findUserByUsername("student")
-                .or(() -> repository.findFirstUserByRole(Role.CANDIDATE));
+                .or(() -> repository.findFirstUserByRole(Role.STUDENT));
     }
 
     public User requireUser(HttpServletRequest request) {
