@@ -46,7 +46,7 @@ public class CreatorProblemResource {
 
     @GET
     public List<ProblemSummaryDto> listMyProblems(@Context HttpServletRequest request) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return workflowService.listCreatorProblems(creator);
     }
 
@@ -56,7 +56,7 @@ public class CreatorProblemResource {
             @PathParam("id") Long id,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return workflowService.getCreatorProblem(id, creator);
     }
 
@@ -65,7 +65,7 @@ public class CreatorProblemResource {
             @Valid @NotNull ProblemUpsertRequest body,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         CreatorProblemDetailDto created = workflowService.createProblem(body, creator);
         return Response.status(Response.Status.CREATED).entity(created).build();
     }
@@ -77,7 +77,7 @@ public class CreatorProblemResource {
             @Valid @NotNull ProblemUpsertRequest body,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return workflowService.updateProblem(id, body, creator);
     }
 
@@ -87,7 +87,7 @@ public class CreatorProblemResource {
             @PathParam("id") Long id,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         workflowService.deleteDraftProblem(id, creator);
         return Response.noContent().build();
     }
@@ -99,7 +99,7 @@ public class CreatorProblemResource {
             @Valid @NotNull TestCaseUpsertRequest body,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         TestCaseDto created = testCaseService.addTestCase(problemId, body, creator);
         return Response.status(Response.Status.CREATED).entity(created).build();
     }
@@ -112,7 +112,7 @@ public class CreatorProblemResource {
             @Valid @NotNull TestCaseUpsertRequest body,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return testCaseService.updateTestCase(problemId, tcId, body, creator);
     }
 
@@ -123,7 +123,7 @@ public class CreatorProblemResource {
             @PathParam("tcId") Long tcId,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         testCaseService.deleteTestCase(problemId, tcId, creator);
         return Response.noContent().build();
     }
@@ -135,7 +135,7 @@ public class CreatorProblemResource {
             @PathParam("id") Long problemId,
             @Context HttpServletRequest request
     ) {
-        User creator = currentUserService.requireRole(request, Role.CREATOR, Role.ADMIN);
+        User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return workflowService.submitForValidation(problemId, creator);
     }
 }

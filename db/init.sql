@@ -3,8 +3,8 @@ CREATE TABLE users (
                        username      VARCHAR(50)  NOT NULL UNIQUE,
                        email         VARCHAR(120) NOT NULL UNIQUE,
                        password_hash VARCHAR(255) NOT NULL,
-                       role          VARCHAR(10)  NOT NULL DEFAULT 'CANDIDATE'
-                           CHECK (role IN ('CANDIDATE','CREATOR','ADMIN')),
+                       role          VARCHAR(10)  NOT NULL DEFAULT 'STUDENT'
+                           CHECK (role IN ('STUDENT','TEACHER','ADMIN')),
                        active        BOOLEAN      NOT NULL DEFAULT TRUE,
                        created_at    TIMESTAMP    NOT NULL DEFAULT now(),
                        total_xp      INTEGER      NOT NULL DEFAULT 0,
