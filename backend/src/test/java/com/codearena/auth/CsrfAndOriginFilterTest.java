@@ -74,11 +74,21 @@ class CsrfAndOriginFilterTest {
         UriInfo uriInfo = mock(UriInfo.class);
         when(uriInfo.getBaseUri()).thenReturn(URI.create("http://localhost:8080/api/"));
         when(badOriginCtx.getUriInfo()).thenReturn(uriInfo);
+        when(badOriginCtx.getHeaderString("Host")).thenReturn("localhost:8080");
         when(badOriginCtx.getHeaderString("Origin")).thenReturn("https://evil.example");
         when(badOriginCtx.getMethod()).thenReturn("POST");
         when(badOriginCtx.getHeaderString(CsrfTokenService.HEADER_NAME)).thenReturn(token);
         filter.filter(badOriginCtx);
         verify(badOriginCtx).abortWith(captor.capture());
         assertEquals(403, captor.getValue().getStatus());
+
+        // 6. Reverse-proxy same-origin (HTTPS tunnel -> HTTP backend with matching Host) -> allowed
+        ContainerRequestContext proxyCtx = mock(ContainerRequestContext.class);
+        when(proxyCtx.getHeaderString("Host")).thenReturn("effective-couscous-rw94qg7rvgghx6j6-8088.app.github.dev");
+        when(proxyCtx.getHeaderString("Origin")).thenReturn("https://effective-couscous-rw94qg7rvgghx6j6-8088.app.github.dev");
+        when(proxyCtx.getMethod()).thenReturn("POST");
+        when(proxyCtx.getHeaderString(CsrfTokenService.HEADER_NAME)).thenReturn(token);
+        filter.filter(proxyCtx);
+        verify(proxyCtx, never()).abortWith(any());
     }
 }
