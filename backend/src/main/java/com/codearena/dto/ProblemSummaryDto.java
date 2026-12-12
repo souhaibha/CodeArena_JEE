@@ -24,6 +24,7 @@ public record ProblemSummaryDto(
         Double acceptanceRate,
         String reviewComment,
         LocalDateTime reviewedAt,
+        LocalDateTime submittedAt,
         LocalDateTime createdAt,
         LocalDateTime publishedAt
 ) {
@@ -67,6 +68,7 @@ public record ProblemSummaryDto(
                         ? problem.getReviewComment()
                         : null,
                 problem.getReviewedAt(),
+                problem.getSubmittedAt(),
                 problem.getCreatedAt(),
                 problem.getPublishedAt()
         );

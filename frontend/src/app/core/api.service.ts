@@ -3,6 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   CreatorProblemDetail,
+  CreatorStats,
+  AdminStats,
   Difficulty,
   LanguageDto,
   PageResponse,
@@ -56,6 +58,14 @@ export class ApiService {
 
   getRanking(): Observable<RankingResponse> {
     return this.http.get<RankingResponse>('/api/ranking');
+  }
+
+  getCreatorStats(): Observable<CreatorStats> {
+    return this.http.get<CreatorStats>('/api/creator/stats');
+  }
+
+  getAdminStats(): Observable<AdminStats> {
+    return this.http.get<AdminStats>('/api/admin/stats');
   }
 
   getLanguages(): Observable<LanguageDto[]> {
@@ -143,8 +153,8 @@ export class ApiService {
     return this.http.post<CreatorProblemDetail>(`/api/admin/problems/${id}/publish`, {});
   }
 
-  rejectProblem(id: number): Observable<CreatorProblemDetail> {
-    return this.http.post<CreatorProblemDetail>(`/api/admin/problems/${id}/reject`, {});
+  rejectProblem(id: number, reason: string): Observable<CreatorProblemDetail> {
+    return this.http.post<CreatorProblemDetail>(`/api/admin/problems/${id}/reject`, { reason });
   }
 
   retireProblem(id: number): Observable<CreatorProblemDetail> {

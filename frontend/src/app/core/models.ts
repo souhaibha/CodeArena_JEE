@@ -1,6 +1,6 @@
 export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
-export type ProblemStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'RETIRED';
+export type ProblemStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'RETIRED' | 'CHANGES_REQUESTED';
 export type SubmissionStatus = 'PENDING' | 'RUNNING' | 'DONE';
 export type Verdict = 'AC' | 'WA' | 'TLE' | 'CE' | 'RE' | 'MLE' | 'IE';
 
@@ -26,6 +26,20 @@ export interface RankingResponse {
   totalUsers: number;
   myPoints: number;
   mySolvedCount: number;
+}
+
+export interface CreatorStats {
+  totalSubmissions: number;
+  averageAcceptance: number | null;
+  changesRequested: number;
+}
+
+export interface AdminStats {
+  pending: number;
+  users: number;
+  bannedUsers: number;
+  submissionsLast24h: number;
+  verdictCountsLast24h: Record<string, number>;
 }
 
 export interface TagDto {
@@ -62,6 +76,11 @@ export interface ProblemSummary {
   solved: boolean;
   createdAt: string;
   publishedAt?: string;
+  submissionCount?: number | null;
+  acceptanceRate?: number | null;
+  reviewComment?: string | null;
+  reviewedAt?: string | null;
+  submittedAt?: string | null;
 }
 
 export interface SampleTestCase {
@@ -116,6 +135,9 @@ export interface CreatorProblemDetail {
   hasSubmissions: boolean;
   createdAt: string;
   publishedAt?: string;
+  reviewComment?: string | null;
+  reviewedAt?: string | null;
+  submittedAt?: string | null;
 }
 
 export interface ProblemUpsertPayload {

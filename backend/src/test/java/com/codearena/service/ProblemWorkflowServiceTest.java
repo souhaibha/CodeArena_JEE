@@ -101,6 +101,7 @@ class ProblemWorkflowServiceTest {
 
         assertEquals(ProblemStatus.PENDING, problem.getStatus());
         assertEquals("Add a boundary test.", problem.getReviewComment());
+        assertNotNull(problem.getSubmittedAt());
     }
 
     @Test
@@ -121,6 +122,7 @@ class ProblemWorkflowServiceTest {
 
         assertNull(problem.getReviewComment());
         assertNotNull(problem.getReviewedAt());
+        assertNull(problem.getSubmittedAt());
     }
 
     @Test

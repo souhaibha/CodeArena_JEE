@@ -198,6 +198,7 @@ public class ProblemWorkflowService {
         }
         validateTestCasesBeforePublication(problem.getId());
         problem.setStatus(ProblemStatus.PENDING);
+        problem.setSubmittedAt(LocalDateTime.now());
         Problem saved = problemRepository.save(problem);
         return CreatorProblemDetailDto.from(saved, problemRepository.hasSubmissions(saved.getId()));
     }
@@ -230,6 +231,7 @@ public class ProblemWorkflowService {
         }
         problem.setReviewComment(null);
         problem.setReviewedAt(LocalDateTime.now());
+        problem.setSubmittedAt(null);
         Problem saved = problemRepository.save(problem);
         return CreatorProblemDetailDto.from(saved, problemRepository.hasSubmissions(saved.getId()));
     }
@@ -245,6 +247,7 @@ public class ProblemWorkflowService {
         problem.setStatus(ProblemStatus.CHANGES_REQUESTED);
         problem.setReviewComment(normalizedReason);
         problem.setReviewedAt(LocalDateTime.now());
+        problem.setSubmittedAt(null);
         Problem saved = problemRepository.save(problem);
         return CreatorProblemDetailDto.from(saved, problemRepository.hasSubmissions(saved.getId()));
     }

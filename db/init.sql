@@ -28,6 +28,7 @@ CREATE TABLE problems (
                           published_at          TIMESTAMP,
                           review_comment        VARCHAR(500),
                           reviewed_at           TIMESTAMP,
+                          submitted_at          TIMESTAMP,
                           base_xp               INTEGER,
                           optimal_runtime_ms    INTEGER,
                           acceptable_runtime_ms INTEGER,

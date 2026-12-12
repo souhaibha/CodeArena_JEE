@@ -287,7 +287,7 @@ import {
                 {{ saving ? 'Saving...' : 'Save draft' }}
               </button>
 
-              @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'RETIRED') {
+              @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'CHANGES_REQUESTED' || currentStatus === 'RETIRED') {
                 <button
                   type="button"
                   (click)="saveProblem(true)"
@@ -553,6 +553,7 @@ export class ProblemFormComponent implements OnInit {
   statusLabel(status: ProblemStatus): string {
     switch (status) {
       case 'DRAFT': return 'Draft';
+      case 'CHANGES_REQUESTED': return 'Changes requested';
       case 'PENDING': return 'Pending review';
       case 'PUBLISHED': return 'Published';
       case 'RETIRED': return 'Retired';
@@ -565,6 +566,8 @@ export class ProblemFormComponent implements OnInit {
         return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
       case 'PENDING':
         return 'border-verdict-tle bg-surface text-on-verdict-tle-bg';
+      case 'CHANGES_REQUESTED':
+        return 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg';
       case 'RETIRED':
         return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
       case 'DRAFT':

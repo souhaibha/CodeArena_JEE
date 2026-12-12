@@ -1,13 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
-import { CreatorProblemDetail, ProblemStatus, ProblemSummary } from '../../core/models';
+import { AdminStats, CreatorProblemDetail, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 
 @Component({
   selector: 'app-admin-problem-validation',
   standalone: true,
-  imports: [CommonModule, DifficultyBadgeComponent],
+  imports: [CommonModule, FormsModule, DifficultyBadgeComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Title -->
@@ -17,6 +18,38 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
           Problems are never deleted. Published problems can only be retired.
         </span>
       </div>
+
+      @if (statsLoading) {
+        <section aria-label="Platform overview" aria-busy="true" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+          @for (card of statCards; track card) {
+            <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-sm">
+              <span class="block h-4 w-32 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+              <span class="block h-8 w-20 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+            </div>
+          }
+          <span class="sr-only">Loading platform statistics</span>
+        </section>
+      } @else if (stats) {
+        <section aria-label="Platform overview" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+          <div class="min-h-24 rounded border border-verdict-tle bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-body text-body-sm text-on-surface-muted">Pending review</span>
+            <span class="font-code text-page-title text-on-verdict-tle-bg tabular-nums">{{ stats.pending }}</span>
+          </div>
+          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-body text-body-sm text-on-surface-muted">Users</span>
+            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.users }}</span>
+            <span class="font-body text-body-sm text-on-surface-muted">{{ stats.bannedUsers }} banned</span>
+          </div>
+          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-body text-body-sm text-on-surface-muted">Submissions, last 24 h</span>
+            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.submissionsLast24h }}</span>
+          </div>
+        </section>
+      } @else if (statsError) {
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+          {{ statsError }}
+        </div>
+      }
 
       <!-- Tabs: Pending review | Published | Retired -->
       <div role="tablist" aria-label="Review queue status" class="border-b border-outline flex items-center gap-xl">
@@ -47,7 +80,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
         <!-- Left List -->
-        <div class="lg:col-span-5 w-full overflow-x-auto rounded-md border border-outline bg-surface">
+        <div class="lg:col-span-6 w-full overflow-x-auto rounded-md border border-outline bg-surface">
           @if (loading) {
             <div aria-busy="true">
               <span class="sr-only">Loading review queue...</span>
@@ -56,6 +89,9 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                   <tr class="bg-surface-subtle border-b border-outline">
                     <th scope="col" class="px-lg py-md">Title</th>
                     <th scope="col" class="px-lg py-md">Author</th>
+                    @if (activeStatus === 'PENDING') {
+                      <th scope="col" class="px-lg py-md">Submitted</th>
+                    }
                     <th scope="col" class="px-lg py-md">Action</th>
                   </tr>
                 </thead>
@@ -63,9 +99,11 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                   @for (row of skeletonRows; track row) {
                     <tr class="h-16">
                       @for (cell of skeletonCells; track cell) {
+                        @if (cell !== 2 || activeStatus === 'PENDING') {
                         <td class="px-lg py-md">
                           <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-28]="cell === 0" [class.w-16]="cell !== 0"></span>
                         </td>
+                        }
                       }
                     </tr>
                   }
@@ -84,6 +122,9 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 <tr class="bg-surface-subtle border-b border-outline">
                   <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Title</th>
                   <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Author</th>
+                  @if (activeStatus === 'PENDING') {
+                    <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Submitted</th>
+                  }
                   <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Action</th>
                 </tr>
               </thead>
@@ -100,6 +141,22 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                       </div>
                     </td>
                     <td class="px-lg py-md font-code text-code-sm text-on-surface-muted">{{ p.authorUsername }}</td>
+                    @if (activeStatus === 'PENDING') {
+                      <td class="px-lg py-md font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+                        @if (p.submittedAt) {
+                          <div class="flex flex-col gap-xs">
+                            <span>{{ p.submittedAt | date:'dd MMM yyyy' }}</span>
+                            @if (waitingDays(p); as days) {
+                              <span class="inline-flex items-center self-start px-sm py-xs rounded-sm border border-verdict-tle bg-verdict-tle-bg font-label text-label-sm text-on-verdict-tle-bg">
+                                Waiting {{ days }} days
+                              </span>
+                            }
+                          </div>
+                        } @else {
+                          <span>—</span>
+                        }
+                      </td>
+                    }
                     <td class="px-lg py-md text-right">
                       <button
                         type="button"
@@ -117,7 +174,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
         </div>
 
         <!-- Right Inspection Panel -->
-        <div class="lg:col-span-7">
+        <div class="lg:col-span-6">
           @if (detailLoading) {
             <div aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
               Loading problem details...
@@ -148,7 +205,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                   @if (selectedProblem.status === 'PENDING') {
                     <button
                       type="button"
-                      (click)="reject(selectedProblem.id)"
+                      (click)="reject()"
                       [disabled]="acting"
                       class="inline-flex items-center justify-center px-lg py-sm rounded border border-verdict-wa bg-surface text-on-verdict-wa-bg hover:bg-verdict-wa-bg disabled:opacity-50 font-label text-label-md transition-colors"
                     >
@@ -174,6 +231,51 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                   }
                 </div>
               </div>
+
+              @if (selectedProblem.reviewComment) {
+                <div class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+                  <strong class="font-label">Previous review feedback:</strong>
+                  <p class="mt-xs whitespace-pre-line">{{ selectedProblem.reviewComment }}</p>
+                </div>
+              }
+
+              @if (rejecting) {
+                <form (ngSubmit)="confirmReject(selectedProblem.id)" class="rounded border border-outline bg-surface-subtle p-lg flex flex-col gap-md">
+                  <label for="review-reason" class="font-label text-label-md text-on-surface">Reason for requested changes</label>
+                  <textarea
+                    id="review-reason"
+                    name="reviewReason"
+                    [(ngModel)]="rejectReason"
+                    required
+                    maxlength="500"
+                    rows="3"
+                    aria-describedby="review-reason-count"
+                    class="w-full px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  ></textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-md">
+                    <span id="review-reason-count" class="font-body text-body-sm text-on-surface-muted tabular-nums">
+                      {{ rejectReason.length }}/500
+                    </span>
+                    <div class="flex items-center gap-sm">
+                      <button
+                        type="button"
+                        (click)="cancelReject()"
+                        [disabled]="acting"
+                        class="px-md py-xs rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-50 font-label text-label-sm"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        [disabled]="acting || !rejectReason.trim()"
+                        class="px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-sm"
+                      >
+                        Request changes
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              }
 
               <div class="font-body text-body-md text-on-surface whitespace-pre-line max-w-prose">
                 {{ selectedProblem.statement }}
@@ -216,6 +318,22 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
             </div>
           }
         </div>
+
+        @if (verdictEntries.length > 0) {
+          <aside class="lg:col-span-6 rounded-md border border-outline bg-surface overflow-hidden">
+            <div class="px-lg py-md bg-surface-subtle border-b border-outline">
+              <h2 class="font-title text-card-title text-on-surface">Verdicts, last 24 h</h2>
+            </div>
+            <ul class="divide-y divide-outline">
+              @for (entry of verdictEntries; track entry.verdict) {
+                <li class="px-lg py-sm flex items-center justify-between gap-sm">
+                  <span class="font-body text-body-sm text-on-surface">{{ entry.label }}</span>
+                  <span class="font-code text-code-sm text-on-surface tabular-nums">{{ entry.count }}</span>
+                </li>
+              }
+            </ul>
+          </aside>
+        }
       </div>
     </main>
   `
@@ -230,10 +348,16 @@ export class AdminProblemValidationComponent implements OnInit {
   ];
 
   activeStatus: ProblemStatus = 'PENDING';
+  stats: AdminStats | null = null;
+  statsLoading = true;
+  statsError = '';
+  readonly statCards = [0, 1, 2];
   problems: ProblemSummary[] = [];
   readonly skeletonRows = Array.from({ length: 5 }, (_, index) => index);
-  readonly skeletonCells = Array.from({ length: 3 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 4 }, (_, index) => index);
   selectedProblem: CreatorProblemDetail | null = null;
+  rejecting = false;
+  rejectReason = '';
 
   loading = true;
   detailLoading = false;
@@ -244,6 +368,50 @@ export class AdminProblemValidationComponent implements OnInit {
 
   ngOnInit() {
     this.loadList();
+    this.api.getAdminStats().subscribe({
+      next: (stats) => {
+        this.stats = stats;
+        this.statsLoading = false;
+      },
+      error: (err) => {
+        this.statsLoading = false;
+        this.statsError = err?.error?.message || 'Unable to load platform statistics.';
+      }
+    });
+  }
+
+  get verdictEntries(): { verdict: string; label: string; count: number }[] {
+    const counts = this.stats?.verdictCountsLast24h;
+    if (!counts) return [];
+    const order = ['AC', 'WA', 'TLE', 'RE', 'CE', 'MLE', 'IE'];
+    return order
+      .filter((verdict) => counts[verdict] != null)
+      .map((verdict) => ({
+        verdict,
+        label: this.verdictLabel(verdict),
+        count: counts[verdict]
+      }));
+  }
+
+  private verdictLabel(verdict: string): string {
+    switch (verdict) {
+      case 'AC': return 'Accepted';
+      case 'WA': return 'Wrong answer';
+      case 'TLE': return 'Time limit exceeded';
+      case 'RE': return 'Runtime error';
+      case 'CE': return 'Compilation error';
+      case 'MLE': return 'Memory limit exceeded';
+      case 'IE': return 'Judge unavailable';
+      default: return verdict;
+    }
+  }
+
+  waitingDays(problem: ProblemSummary): number | null {
+    if (problem.status !== 'PENDING' || !problem.submittedAt) return null;
+    const submittedAt = new Date(problem.submittedAt).getTime();
+    if (!Number.isFinite(submittedAt)) return null;
+    const days = Math.floor((Date.now() - submittedAt) / 86_400_000);
+    return days > 3 ? days : null;
   }
 
   selectTab(status: ProblemStatus) {
@@ -252,6 +420,8 @@ export class AdminProblemValidationComponent implements OnInit {
     this.detailLoading = false;
     this.feedbackMessage = '';
     this.errorMessage = '';
+    this.rejecting = false;
+    this.rejectReason = '';
     this.loadList();
   }
 
@@ -277,6 +447,8 @@ export class AdminProblemValidationComponent implements OnInit {
     this.selectedProblem = null;
     this.detailLoading = true;
     this.errorMessage = '';
+    this.rejecting = false;
+    this.rejectReason = '';
     this.api.getAdminProblemDetail(id).subscribe({
       next: (detail) => {
         this.selectedProblem = detail;
@@ -291,6 +463,8 @@ export class AdminProblemValidationComponent implements OnInit {
 
   publish(id: number) {
     this.acting = true;
+    this.rejecting = false;
+    this.rejectReason = '';
     this.feedbackMessage = '';
     this.errorMessage = '';
     this.api.publishProblem(id).subscribe({
@@ -307,15 +481,31 @@ export class AdminProblemValidationComponent implements OnInit {
     });
   }
 
-  reject(id: number) {
+  reject() {
+    this.rejecting = true;
+    this.rejectReason = '';
+    this.feedbackMessage = '';
+    this.errorMessage = '';
+  }
+
+  cancelReject() {
+    this.rejecting = false;
+    this.rejectReason = '';
+  }
+
+  confirmReject(id: number) {
+    const reason = this.rejectReason.trim();
+    if (!reason || reason.length > 500) return;
     this.acting = true;
     this.feedbackMessage = '';
     this.errorMessage = '';
-    this.api.rejectProblem(id).subscribe({
+    this.api.rejectProblem(id, reason).subscribe({
       next: (updated) => {
         this.acting = false;
+        this.rejecting = false;
+        this.rejectReason = '';
         this.selectedProblem = updated;
-        this.feedbackMessage = `Problem "${updated.title}" returned to draft.`;
+        this.feedbackMessage = `Problem "${updated.title}" returned with changes requested.`;
         this.loadList();
       },
       error: (err) => {
@@ -352,6 +542,7 @@ export class AdminProblemValidationComponent implements OnInit {
       case 'RETIRED':
         return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
       case 'DRAFT':
+      case 'CHANGES_REQUESTED':
       default:
         return 'border-outline-strong bg-surface text-on-surface-muted';
     }
@@ -363,6 +554,7 @@ export class AdminProblemValidationComponent implements OnInit {
       case 'PUBLISHED': return 'Published';
       case 'RETIRED': return 'Retired';
       case 'DRAFT': return 'Draft';
+      case 'CHANGES_REQUESTED': return 'Changes requested';
     }
   }
 }

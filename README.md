@@ -65,16 +65,17 @@ Then open **`http://localhost:8088`** in your browser.
 Before deploying this version to a database initialized before the changes-requested workflow, apply the migration once:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql -f db/migrations/002_submission_timestamp.sql
 ```
 
 For the local Compose database, run this from the repository root:
 
 ```bash
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/001_changes_requested.sql
+docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/002_submission_timestamp.sql
 ```
 
-The migration is safe to rerun.
+Both migrations are safe to rerun.
 
 ---
 
