@@ -48,6 +48,21 @@ public class SubmissionTxHelper {
     @Inject
     private RankingService rankingService;
 
+    public SubmissionTxHelper() {
+    }
+
+    public SubmissionTxHelper(
+            SubmissionRepository submissionRepository,
+            TestCaseRepository testCaseRepository,
+            TestResultRepository testResultRepository,
+            RankingService rankingService
+    ) {
+        this.submissionRepository = submissionRepository;
+        this.testCaseRepository = testCaseRepository;
+        this.testResultRepository = testResultRepository;
+        this.rankingService = rankingService;
+    }
+
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public Optional<SubmissionJobContext> markRunningAndLoad(Long submissionId) {
         Optional<Submission> opt = submissionRepository.findByIdWithDetails(submissionId);
