@@ -9,7 +9,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
   standalone: true,
   imports: [CommonModule, DifficultyBadgeComponent],
   template: `
-    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Title -->
       <div class="flex flex-wrap items-baseline justify-between gap-md">
         <h1 class="font-title text-page-title text-on-surface">Problems pending review</h1>
@@ -35,24 +35,48 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
       </div>
 
       @if (feedbackMessage) {
-        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
+        <div role="status" class="rounded-md border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
           {{ feedbackMessage }}
         </div>
       }
       @if (errorMessage) {
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       }
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
         <!-- Left List -->
-        <div class="lg:col-span-5 w-full overflow-x-auto rounded border border-outline bg-surface">
+        <div class="lg:col-span-5 w-full overflow-x-auto rounded-md border border-outline bg-surface">
           @if (loading) {
-            <p class="p-xl text-center font-body text-body-sm text-on-surface-muted">Loading...</p>
+            <div aria-busy="true">
+              <span class="sr-only">Loading review queue...</span>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-outline">
+                    <th scope="col" class="px-lg py-md">Title</th>
+                    <th scope="col" class="px-lg py-md">Author</th>
+                    <th scope="col" class="px-lg py-md">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  @for (row of skeletonRows; track row) {
+                    <tr class="h-16">
+                      @for (cell of skeletonCells; track cell) {
+                        <td class="px-lg py-md">
+                          <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-28]="cell === 0" [class.w-16]="cell !== 0"></span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else if (listErrorMessage) {
+            <p role="alert" class="min-h-40 p-xl flex items-center font-body text-body-sm text-on-verdict-wa-bg">{{ listErrorMessage }}</p>
           } @else if (problems.length === 0) {
             <p class="p-xl text-center font-body text-body-sm text-on-surface-muted">
-              No problems with status {{ activeStatus }}.
+              No {{ statusLabel(activeStatus).toLowerCase() }} problems.
             </p>
           } @else {
             <table class="w-full text-left border-collapse">
@@ -67,7 +91,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 @for (p of problems; track p.id) {
                   <tr
                     class="transition-colors duration-state-change"
-                    [ngClass]="selectedProblem?.id === p.id ? 'bg-primary-tint/40' : 'hover:bg-surface-subtle'"
+                    [ngClass]="selectedProblem?.id === p.id ? 'bg-primary-tint' : 'hover:bg-surface-subtle'"
                   >
                     <td class="px-lg py-md">
                       <div class="flex flex-col gap-xs">
@@ -94,25 +118,29 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
 
         <!-- Right Inspection Panel -->
         <div class="lg:col-span-7">
-          @if (!selectedProblem) {
-            <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+          @if (detailLoading) {
+            <div aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
+              Loading problem details...
+            </div>
+          } @else if (!selectedProblem) {
+            <div class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
               Select a problem on the left to inspect its statement and test cases.
             </div>
           } @else {
-            <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-lg">
+            <div class="rounded-md border border-outline bg-surface p-xl flex flex-col gap-lg">
               <div class="flex flex-wrap items-start justify-between gap-md pb-md border-b border-outline">
                 <div class="flex flex-col gap-xs">
                   <div class="flex flex-wrap items-center gap-sm">
                     <h2 class="font-title text-section-heading text-on-surface">{{ selectedProblem.title }}</h2>
                     <span class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm" [ngClass]="statusClass(selectedProblem.status)">
-                      {{ selectedProblem.status }}
+                      {{ statusLabel(selectedProblem.status) }}
                     </span>
                   </div>
                   <div class="flex flex-wrap items-center gap-sm font-body text-body-sm text-on-surface-muted">
-                    <app-difficulty-badge [difficulty]="selectedProblem.difficulty" [showPoints]="true" />
+                    <app-difficulty-badge [difficulty]="selectedProblem.difficulty" [showPoints]="true" [points]="selectedProblem.points" />
                     <span>Author: <code class="font-code text-code-sm text-on-surface">{{ selectedProblem.authorUsername }}</code></span>
-                    <span aria-hidden="true">·</span>
-                    <span class="font-code text-code-sm">{{ selectedProblem.timeLimitMs }} ms · {{ selectedProblem.memoryLimitMb }} MB</span>
+                    <span aria-hidden="true">|</span>
+                    <span class="font-code text-code-sm">{{ selectedProblem.timeLimitMs }} ms | {{ selectedProblem.memoryLimitMb }} MB</span>
                   </div>
                 </div>
 
@@ -156,7 +184,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 <h3 class="font-title text-card-title text-on-surface">
                   Test cases ({{ selectedProblem.testCases.length }})
                 </h3>
-                <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+                <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
                   <table class="w-full text-left border-collapse table-fixed">
                     <thead>
                       <tr class="bg-surface-subtle border-b border-outline">
@@ -203,12 +231,16 @@ export class AdminProblemValidationComponent implements OnInit {
 
   activeStatus: ProblemStatus = 'PENDING';
   problems: ProblemSummary[] = [];
+  readonly skeletonRows = Array.from({ length: 5 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 3 }, (_, index) => index);
   selectedProblem: CreatorProblemDetail | null = null;
 
   loading = true;
+  detailLoading = false;
   acting = false;
   feedbackMessage = '';
   errorMessage = '';
+  listErrorMessage = '';
 
   ngOnInit() {
     this.loadList();
@@ -217,6 +249,7 @@ export class AdminProblemValidationComponent implements OnInit {
   selectTab(status: ProblemStatus) {
     this.activeStatus = status;
     this.selectedProblem = null;
+    this.detailLoading = false;
     this.feedbackMessage = '';
     this.errorMessage = '';
     this.loadList();
@@ -224,6 +257,7 @@ export class AdminProblemValidationComponent implements OnInit {
 
   loadList() {
     this.loading = true;
+    this.listErrorMessage = '';
     this.api.getAdminProblems(this.activeStatus).subscribe({
       next: (list) => {
         this.problems = list;
@@ -234,15 +268,24 @@ export class AdminProblemValidationComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Unable to load problems.';
+        this.listErrorMessage = err?.error?.message || 'Unable to load problems.';
       }
     });
   }
 
   inspectProblem(id: number) {
+    this.selectedProblem = null;
+    this.detailLoading = true;
+    this.errorMessage = '';
     this.api.getAdminProblemDetail(id).subscribe({
-      next: (detail) => (this.selectedProblem = detail),
-      error: (err) => (this.errorMessage = err?.error?.message || 'Unable to load problem detail.')
+      next: (detail) => {
+        this.selectedProblem = detail;
+        this.detailLoading = false;
+      },
+      error: (err) => {
+        this.detailLoading = false;
+        this.errorMessage = err?.error?.message || 'Unable to load problem detail.';
+      }
     });
   }
 
@@ -311,6 +354,15 @@ export class AdminProblemValidationComponent implements OnInit {
       case 'DRAFT':
       default:
         return 'border-outline-strong bg-surface text-on-surface-muted';
+    }
+  }
+
+  statusLabel(status: ProblemStatus): string {
+    switch (status) {
+      case 'PENDING': return 'Pending review';
+      case 'PUBLISHED': return 'Published';
+      case 'RETIRED': return 'Retired';
+      case 'DRAFT': return 'Draft';
     }
   }
 }

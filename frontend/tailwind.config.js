@@ -16,6 +16,7 @@ module.exports = {
         'surface-subtle': 'var(--color-surface-subtle)',
         'on-surface-subtle': 'var(--color-on-surface-subtle)',
         'on-surface-muted': 'var(--color-on-surface-muted)',
+        'scrim': 'var(--color-scrim)',
         'outline': 'var(--color-outline)',
         'outline-strong': 'var(--color-outline-strong)',
         'verdict-accepted': 'var(--color-verdict-accepted)',

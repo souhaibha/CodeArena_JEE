@@ -12,8 +12,8 @@ import { Difficulty } from '../core/models';
       [ngClass]="badgeClass"
     >
       {{ label }}
-      @if (showPoints) {
-        <span class="opacity-75 font-code text-code-sm tabular-nums">· {{ points }}pt{{ points > 1 ? 's' : '' }}</span>
+      @if (showPoints && points != null) {
+        <span class="font-code text-code-sm tabular-nums">| {{ points }} point{{ points !== 1 ? 's' : '' }}</span>
       }
     </span>
   `
@@ -21,6 +21,7 @@ import { Difficulty } from '../core/models';
 export class DifficultyBadgeComponent {
   @Input({ required: true }) difficulty!: Difficulty;
   @Input() showPoints = false;
+  @Input() points: number | null = null;
 
   get label(): string {
     switch (this.difficulty) {
@@ -28,15 +29,6 @@ export class DifficultyBadgeComponent {
       case 'MEDIUM': return 'Medium';
       case 'HARD': return 'Hard';
       default: return this.difficulty;
-    }
-  }
-
-  get points(): number {
-    switch (this.difficulty) {
-      case 'EASY': return 1;
-      case 'MEDIUM': return 2;
-      case 'HARD': return 3;
-      default: return 1;
     }
   }
 

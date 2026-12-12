@@ -10,8 +10,8 @@ export interface AdminUserRow {
   email: string;
   role: Role;
   active: boolean;
-  submissionsCount?: number;
-  createdAt?: string;
+  submissionsCount: number;
+  createdAt: string | null;
 }
 
 @Component({
@@ -19,13 +19,18 @@ export interface AdminUserRow {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Title + Count -->
       <div class="flex items-baseline gap-md">
         <h1 class="font-title text-page-title text-on-surface">Users</h1>
-        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-          {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }}
-        </span>
+        @if (loading) {
+          <span class="inline-block h-4 w-20 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+          <span class="sr-only">Loading user count</span>
+        } @else {
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+            {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }}
+          </span>
+        }
       </div>
 
       <!-- Filter Bar -->
@@ -68,23 +73,56 @@ export interface AdminUserRow {
         </select>
       </div>
 
-      @if (unavailableMessage) {
-        <div class="rounded border border-outline bg-surface-subtle px-lg py-md font-body text-body-sm text-on-surface-muted">
-          {{ unavailableMessage }}
+      @if (actionSuccessMessage) {
+        <div role="status" class="rounded-md border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
+          {{ actionSuccessMessage }}
+        </div>
+      }
+      @if (actionErrorMessage && !userToBan) {
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+          {{ actionErrorMessage }}
         </div>
       }
 
       @if (loading) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading users...
+        <div aria-busy="true" class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+          <span class="sr-only">Loading users...</span>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md">Username</th>
+                <th scope="col" class="px-lg py-md">Email</th>
+                <th scope="col" class="px-lg py-md">Role</th>
+                <th scope="col" class="px-lg py-md">Status</th>
+                <th scope="col" class="px-lg py-md hidden sm:table-cell">Submissions</th>
+                <th scope="col" class="px-lg py-md hidden md:table-cell">Joined</th>
+                <th scope="col" class="px-lg py-md">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              @for (row of skeletonRows; track row) {
+                <tr class="h-12">
+                  @for (cell of skeletonCells; track cell) {
+                    <td [ngClass]="skeletonColumnClass(cell)" class="px-lg py-md">
+                      <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-24]="cell === 0" [class.w-16]="cell !== 0"></span>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (loadErrorMessage) {
+        <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
+          {{ loadErrorMessage }}
         </div>
       } @else if (filteredUsers.length === 0) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+        <div class="min-h-64 rounded-md border border-outline bg-surface py-section px-xl sm:px-2xl flex items-center justify-center text-center font-body text-body-sm text-on-surface-muted">
           No users match your filters.
         </div>
       } @else {
         <!-- Users Table -->
-        <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
@@ -111,8 +149,8 @@ export interface AdminUserRow {
                       [attr.aria-label]="'Role for ' + u.username"
                       class="px-sm py-xs rounded border border-outline bg-surface font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     >
-                      <option value="CANDIDATE">Student</option>
-                      <option value="CREATOR">Teacher</option>
+                      <option value="STUDENT">Student</option>
+                      <option value="TEACHER">Teacher</option>
                       <option value="ADMIN">Admin</option>
                     </select>
                   </td>
@@ -128,7 +166,7 @@ export interface AdminUserRow {
                     }
                   </td>
                   <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums hidden sm:table-cell">
-                    {{ u.submissionsCount ?? 0 }}
+                    {{ u.submissionsCount }}
                   </td>
                   <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden md:table-cell">
                     {{ u.createdAt ? (u.createdAt | date:'dd MMM yyyy') : '—' }}
@@ -161,21 +199,25 @@ export interface AdminUserRow {
 
       <!-- Confirmation Dialog Overlay (Ban User) -->
       @if (userToBan; as target) {
-        <div role="dialog" aria-modal="true" aria-labelledby="ban-dialog-title" class="fixed inset-0 z-30 bg-on-surface/35 flex items-center justify-center p-2xl">
-          <div class="w-full rounded border border-outline-strong bg-surface p-xl flex flex-col gap-lg" style="max-width: 420px;">
+        <div role="dialog" aria-modal="true" aria-labelledby="ban-dialog-title" aria-describedby="ban-dialog-copy" class="fixed inset-0 z-30 bg-scrim flex items-center justify-center p-lg sm:p-2xl">
+          <div class="w-full max-w-md rounded-md border border-outline-strong bg-surface p-xl flex flex-col gap-lg">
             <div class="flex flex-col gap-sm">
               <h2 id="ban-dialog-title" class="font-title text-section-heading text-on-surface">
                 Ban user {{ target.username }}?
               </h2>
-              <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+              <p id="ban-dialog-copy" class="font-body text-body-sm text-on-surface-muted text-pretty">
                 The account will be disabled. Submissions and history are kept.
               </p>
             </div>
+            @if (actionErrorMessage) {
+              <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ actionErrorMessage }}</p>
+            }
 
             <div class="flex items-center justify-end gap-md pt-sm border-t border-outline">
               <button
                 type="button"
                 (click)="userToBan = null"
+                [disabled]="banPending"
                 class="inline-flex items-center justify-center px-lg py-sm rounded bg-surface text-on-surface border border-outline hover:bg-surface-subtle hover:border-outline-strong font-label text-label-md transition-colors duration-state-change"
               >
                 Cancel
@@ -183,9 +225,10 @@ export interface AdminUserRow {
               <button
                 type="button"
                 (click)="confirmBan(target)"
+                [disabled]="banPending"
                 class="inline-flex items-center justify-center px-lg py-sm rounded bg-verdict-wa text-on-verdict-wa hover:opacity-90 font-label text-label-md transition-colors duration-state-change"
               >
-                Ban user
+                {{ banPending ? 'Banning...' : 'Ban user' }}
               </button>
             </div>
           </div>
@@ -198,8 +241,13 @@ export class AdminUsersComponent implements OnInit {
   private readonly http = inject(HttpClient);
 
   users: AdminUserRow[] = [];
+  readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
   loading = true;
-  unavailableMessage = '';
+  loadErrorMessage = '';
+  actionErrorMessage = '';
+  actionSuccessMessage = '';
+  banPending = false;
 
   searchQuery = '';
   roleFilter = '';
@@ -222,6 +270,12 @@ export class AdminUsersComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loadUsers();
+  }
+
+  loadUsers() {
+    this.loading = true;
+    this.loadErrorMessage = '';
     this.http.get<AdminUserRow[]>('/api/admin/users').subscribe({
       next: (list) => {
         this.users = list;
@@ -229,38 +283,60 @@ export class AdminUsersComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        if (err?.status === 404 || err?.status === 0) {
-          this.unavailableMessage = 'User management endpoint (/api/admin/users) is not yet available in this backend instance.';
-        } else {
-          this.unavailableMessage = err?.error?.message || 'Unable to load users.';
-        }
+        this.loadErrorMessage = err?.error?.message || 'Unable to load users.';
       }
     });
   }
 
+  skeletonColumnClass(column: number): string {
+    if (column === 4) return 'hidden sm:table-cell';
+    if (column === 5) return 'hidden md:table-cell';
+    return '';
+  }
+
   changeRole(u: AdminUserRow, newRole: Role) {
-    this.http.patch(`/api/admin/users/${u.id}/role`, { role: newRole }).subscribe({
-      next: () => (u.role = newRole),
-      error: () => {}
+    this.actionErrorMessage = '';
+    this.actionSuccessMessage = '';
+    this.http.patch<void>(`/api/admin/users/${u.id}/role`, { role: newRole }).subscribe({
+      next: () => {
+        u.role = newRole;
+        this.actionSuccessMessage = `Role updated for ${u.username}.`;
+      },
+      error: (err) => {
+        this.actionErrorMessage = err?.error?.message || 'Unable to update user role.';
+      }
     });
   }
 
   confirmBan(u: AdminUserRow) {
-    this.http.post(`/api/admin/users/${u.id}/ban`, {}).subscribe({
+    this.banPending = true;
+    this.actionErrorMessage = '';
+    this.actionSuccessMessage = '';
+    this.http.post<void>(`/api/admin/users/${u.id}/ban`, {}).subscribe({
       next: () => {
+        this.banPending = false;
         u.active = false;
         this.userToBan = null;
+        this.actionSuccessMessage = `${u.username} was banned.`;
       },
-      error: () => {
-        this.userToBan = null;
+      error: (err) => {
+        this.banPending = false;
+        this.actionErrorMessage = err?.error?.message || 'Unable to ban user.';
       }
     });
   }
 
   unbanUser(u: AdminUserRow) {
-    this.http.post(`/api/admin/users/${u.id}/unban`, {}).subscribe({
-      next: () => (u.active = true),
-      error: () => {}
+    this.actionErrorMessage = '';
+    this.actionSuccessMessage = '';
+    this.http.post<void>(`/api/admin/users/${u.id}/unban`, {}).subscribe({
+      next: () => {
+        u.active = true;
+        this.actionSuccessMessage = `${u.username} was unbanned.`;
+      },
+      error: (err) => {
+        this.actionErrorMessage = err?.error?.message || 'Unable to unban user.';
+      }
     });
   }
 }
