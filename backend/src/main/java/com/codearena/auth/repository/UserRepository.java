@@ -164,6 +164,14 @@ public class UserRepository {
         }
     }
 
+    public long countAllUsers() {
+        return countUsers("SELECT COUNT(*) FROM users");
+    }
+
+    public long countBannedUsers() {
+        return countUsers("SELECT COUNT(*) FROM users WHERE active = FALSE");
+    }
+
     public List<AdminUserDto> listAllUsers() {
         String sql = """
                 SELECT u.id, u.username, u.email, u.role, u.active, u.created_at,
@@ -229,5 +237,15 @@ public class UserRepository {
                 rs.getString("role"),
                 rs.getBoolean("active")
         );
+    }
+
+    private long countUsers(String sql) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getLong(1) : 0L;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while counting users");
+        }
     }
 }

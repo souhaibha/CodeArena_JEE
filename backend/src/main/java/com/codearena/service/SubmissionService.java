@@ -56,6 +56,13 @@ public class SubmissionService {
     @Resource
     private TransactionSynchronizationRegistry txSyncRegistry;
 
+    public SubmissionService() {
+    }
+
+    public SubmissionService(ProblemRepository problemRepository) {
+        this.problemRepository = problemRepository;
+    }
+
     /**
      * Run visible sample tests only; nothing stored in DB, uses same bounded pool (Section 3.2).
      */
@@ -138,6 +145,9 @@ public class SubmissionService {
     public SubmissionCreateResponseDto submit(Long problemId, CodeExecutionRequest req, User currentUser) {
         validateSourceCodeSize(req.getSourceCode());
         Problem problem = findAccessibleProblem(problemId, currentUser);
+        if (problem.getStatus() != ProblemStatus.PUBLISHED) {
+            throw ServiceException.notFound("Problem not found: " + problemId);
+        }
         Language language = findEnabledLanguage(req.getLanguageCode());
         List<TestCase> allTests = testCaseRepository.findByProblemId(problem.getId());
         if (allTests.isEmpty()) {

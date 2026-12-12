@@ -125,6 +125,36 @@ public class ProblemRepository {
         return problems;
     }
 
+    public List<Long> findPublishedProblemIdsByAuthor(Long authorId) {
+        return em.createQuery(
+                        "SELECT p.id FROM Problem p " +
+                        "WHERE p.author.id = :authorId AND p.status = :status",
+                        Long.class)
+                .setParameter("authorId", authorId)
+                .setParameter("status", ProblemStatus.PUBLISHED)
+                .getResultList();
+    }
+
+    public long countByAuthorAndStatus(Long authorId, ProblemStatus status) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(p) FROM Problem p " +
+                        "WHERE p.author.id = :authorId AND p.status = :status",
+                        Long.class)
+                .setParameter("authorId", authorId)
+                .setParameter("status", status)
+                .getSingleResult();
+        return count == null ? 0L : count;
+    }
+
+    public long countByStatus(ProblemStatus status) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(p) FROM Problem p WHERE p.status = :status",
+                        Long.class)
+                .setParameter("status", status)
+                .getSingleResult();
+        return count == null ? 0L : count;
+    }
+
     public List<Problem> findByStatus(ProblemStatus status) {
         String jpql = "SELECT DISTINCT p FROM Problem p " +
                       "LEFT JOIN FETCH p.author " +

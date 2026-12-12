@@ -10,8 +10,11 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -103,6 +106,57 @@ public class SubmissionRepository {
         return new HashSet<>(ids);
     }
 
+    public Map<Long, ProblemSubmissionStats> findProblemSubmissionStats(List<Long> problemIds) {
+        if (problemIds == null || problemIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Object[]> rows = em.createQuery(
+                        "SELECT s.problem.id, s.verdict, COUNT(s) FROM Submission s " +
+                        "WHERE s.problem.id IN :problemIds " +
+                        "GROUP BY s.problem.id, s.verdict",
+                        Object[].class)
+                .setParameter("problemIds", problemIds)
+                .getResultList();
+        Map<Long, long[]> totals = new HashMap<>();
+        for (Object[] row : rows) {
+            Long problemId = (Long) row[0];
+            long[] counts = totals.computeIfAbsent(problemId, ignored -> new long[2]);
+            long verdictCount = ((Number) row[2]).longValue();
+            counts[0] += verdictCount;
+            if (row[1] == Verdict.AC) {
+                counts[1] += verdictCount;
+            }
+        }
+        Map<Long, ProblemSubmissionStats> stats = new HashMap<>();
+        totals.forEach((problemId, counts) ->
+                stats.put(problemId, new ProblemSubmissionStats(counts[0], counts[1])));
+        return stats;
+    }
+
+    public long countCreatedSince(LocalDateTime since) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(s) FROM Submission s WHERE s.createdAt >= :since",
+                        Long.class)
+                .setParameter("since", since)
+                .getSingleResult();
+        return count == null ? 0L : count;
+    }
+
+    public Map<Verdict, Long> countVerdictsSince(LocalDateTime since) {
+        List<Object[]> rows = em.createQuery(
+                        "SELECT s.verdict, COUNT(s) FROM Submission s " +
+                        "WHERE s.createdAt >= :since AND s.verdict IS NOT NULL " +
+                        "GROUP BY s.verdict",
+                        Object[].class)
+                .setParameter("since", since)
+                .getResultList();
+        Map<Verdict, Long> counts = new HashMap<>();
+        for (Object[] row : rows) {
+            counts.put((Verdict) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
     public Submission save(Submission submission) {
         if (submission.getId() == null) {
             em.persist(submission);
@@ -168,5 +222,8 @@ public class SubmissionRepository {
             return user;
         }
         return em.merge(user);
+    }
+
+    public record ProblemSubmissionStats(long submissionCount, long acceptedCount) {
     }
 }

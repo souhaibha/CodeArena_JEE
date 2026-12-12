@@ -47,7 +47,7 @@ public class Problem implements Serializable {
     private Difficulty difficulty = Difficulty.EASY;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
+    @Column(nullable = false, length = 20)
     private ProblemStatus status = ProblemStatus.DRAFT;
 
     @Column(name = "time_limit_ms", nullable = false)
@@ -68,6 +68,12 @@ public class Problem implements Serializable {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Column(name = "review_comment", length = 500)
+    private String reviewComment;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
 
     @Column(name = "base_xp")
     private Integer baseXp;
@@ -217,6 +223,22 @@ public class Problem implements Serializable {
 
     public void setPublishedAt(LocalDateTime publishedAt) {
         this.publishedAt = publishedAt;
+    }
+
+    public String getReviewComment() {
+        return reviewComment;
+    }
+
+    public void setReviewComment(String reviewComment) {
+        this.reviewComment = reviewComment;
+    }
+
+    public LocalDateTime getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(LocalDateTime reviewedAt) {
+        this.reviewedAt = reviewedAt;
     }
 
     public Integer getBaseXp() {

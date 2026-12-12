@@ -11,6 +11,8 @@ import com.codearena.model.Tag;
 import com.codearena.model.TestCase;
 import com.codearena.model.User;
 import com.codearena.repository.ProblemRepository;
+import com.codearena.repository.SubmissionRepository;
+import com.codearena.repository.SubmissionRepository.ProblemSubmissionStats;
 import com.codearena.repository.TagRepository;
 import com.codearena.repository.TestCaseRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -22,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 @ApplicationScoped
@@ -36,13 +39,32 @@ public class ProblemWorkflowService {
     @Inject
     private TestCaseRepository testCaseRepository;
 
+    @Inject
+    private SubmissionRepository submissionRepository;
+
+    public ProblemWorkflowService() {
+    }
+
+    public ProblemWorkflowService(
+            ProblemRepository problemRepository,
+            TagRepository tagRepository,
+            TestCaseRepository testCaseRepository,
+            SubmissionRepository submissionRepository
+    ) {
+        this.problemRepository = problemRepository;
+        this.tagRepository = tagRepository;
+        this.testCaseRepository = testCaseRepository;
+        this.submissionRepository = submissionRepository;
+    }
+
     @Transactional
     public List<ProblemSummaryDto> listCreatorProblems(User creator) {
         List<Problem> problems = creator.getRole() == Role.ADMIN
                 ? problemRepository.findByStatus(null)
                 : problemRepository.findByAuthor(creator.getId());
+        Map<Long, ProblemSubmissionStats> stats = submissionStatsForPublished(problems);
         return problems.stream()
-                .map(p -> ProblemSummaryDto.from(p, false))
+                .map(p -> summaryWithStats(p, stats))
                 .toList();
     }
 
@@ -167,8 +189,12 @@ public class ProblemWorkflowService {
     @Transactional
     public CreatorProblemDetailDto submitForValidation(Long problemId, User actor) {
         Problem problem = requireOwnerOrAdmin(problemId, actor);
-        if (problem.getStatus() != ProblemStatus.DRAFT && problem.getStatus() != ProblemStatus.RETIRED) {
-            throw ServiceException.badRequest("Only DRAFT or RETIRED problems can be submitted for validation");
+        if (problem.getStatus() != ProblemStatus.DRAFT
+                && problem.getStatus() != ProblemStatus.CHANGES_REQUESTED
+                && problem.getStatus() != ProblemStatus.RETIRED) {
+            throw ServiceException.badRequest(
+                    "Only DRAFT, CHANGES_REQUESTED, or RETIRED problems can be submitted for validation"
+            );
         }
         validateTestCasesBeforePublication(problem.getId());
         problem.setStatus(ProblemStatus.PENDING);
@@ -186,8 +212,10 @@ public class ProblemWorkflowService {
                 throw ServiceException.badRequest("Invalid problem status: " + statusStr);
             }
         }
-        return problemRepository.findByStatus(status).stream()
-                .map(p -> ProblemSummaryDto.from(p, false))
+        List<Problem> problems = problemRepository.findByStatus(status);
+        Map<Long, ProblemSubmissionStats> stats = submissionStatsForPublished(problems);
+        return problems.stream()
+                .map(p -> summaryWithStats(p, stats))
                 .toList();
     }
 
@@ -200,20 +228,56 @@ public class ProblemWorkflowService {
         if (problem.getPublishedAt() == null) {
             problem.setPublishedAt(LocalDateTime.now());
         }
+        problem.setReviewComment(null);
+        problem.setReviewedAt(LocalDateTime.now());
         Problem saved = problemRepository.save(problem);
         return CreatorProblemDetailDto.from(saved, problemRepository.hasSubmissions(saved.getId()));
     }
 
     @Transactional
-    public CreatorProblemDetailDto rejectProblem(Long problemId) {
+    public CreatorProblemDetailDto rejectProblem(Long problemId, String reason) {
+        String normalizedReason = validateReviewReason(reason);
         Problem problem = problemRepository.findByIdWithDetails(problemId)
                 .orElseThrow(() -> ServiceException.notFound("Problem not found: " + problemId));
         if (problem.getStatus() != ProblemStatus.PENDING) {
-            throw ServiceException.badRequest("Only PENDING problems can be rejected back to DRAFT");
+            throw ServiceException.badRequest("Only PENDING problems can be rejected");
         }
-        problem.setStatus(ProblemStatus.DRAFT);
+        problem.setStatus(ProblemStatus.CHANGES_REQUESTED);
+        problem.setReviewComment(normalizedReason);
+        problem.setReviewedAt(LocalDateTime.now());
         Problem saved = problemRepository.save(problem);
         return CreatorProblemDetailDto.from(saved, problemRepository.hasSubmissions(saved.getId()));
+    }
+
+    private String validateReviewReason(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw ServiceException.badRequest("A review reason is required");
+        }
+        if (reason.length() > 500) {
+            throw ServiceException.badRequest("A review reason cannot exceed 500 characters");
+        }
+        return reason.strip();
+    }
+
+    private Map<Long, ProblemSubmissionStats> submissionStatsForPublished(List<Problem> problems) {
+        List<Long> publishedIds = problems.stream()
+                .filter(problem -> problem.getStatus() == ProblemStatus.PUBLISHED)
+                .map(Problem::getId)
+                .toList();
+        return submissionRepository.findProblemSubmissionStats(publishedIds);
+    }
+
+    private ProblemSummaryDto summaryWithStats(
+            Problem problem,
+            Map<Long, ProblemSubmissionStats> stats
+    ) {
+        if (problem.getStatus() != ProblemStatus.PUBLISHED) {
+            return ProblemSummaryDto.from(problem, false);
+        }
+        ProblemSubmissionStats problemStats = stats.get(problem.getId());
+        long submissions = problemStats != null ? problemStats.submissionCount() : 0L;
+        long accepted = problemStats != null ? problemStats.acceptedCount() : 0L;
+        return ProblemSummaryDto.from(problem, false, submissions, accepted);
     }
 
     @Transactional

@@ -60,6 +60,22 @@ docker compose --profile fullstack up --build -d
 Then open **`http://localhost:8088`** in your browser.
 *(Known limitation documented per Section 3.3: `app` mounts `/var/run/docker.sock` to spawn sibling runner containers. In a production multi-tenant deployment, isolate container spawning behind a dedicated runner daemon).*
 
+### Existing database migration
+
+Before deploying this version to a database initialized before the changes-requested workflow, apply the migration once:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql
+```
+
+For the local Compose database, run this from the repository root:
+
+```bash
+docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/001_changes_requested.sql
+```
+
+The migration is safe to rerun.
+
 ---
 
 ## 3. Seeded Accounts & Demo Walkthrough Script
