@@ -1,18 +1,30 @@
 package com.codearena.service;
 
+import com.codearena.dto.RankingEntryDto;
+import com.codearena.dto.RankingResponseDto;
 import com.codearena.model.Problem;
 import com.codearena.model.ProgressStatus;
+import com.codearena.model.Role;
 import com.codearena.model.User;
 import com.codearena.model.UserProblemProgress;
 import com.codearena.repository.UserProblemProgressRepository;
+import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
+import com.codearena.repository.UserProblemProgressRepository.SolvedProblemRow;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @ApplicationScoped
 public class RankingService {
+
+    private static final int TOP_LIMIT = 10;
 
     @Inject
     private UserProblemProgressRepository progressRepository;
@@ -41,5 +53,100 @@ public class RankingService {
         }
         UserProblemProgress progress = new UserProblemProgress(user, problem, ProgressStatus.SOLVED, effectiveSolvedAt);
         progressRepository.save(progress);
+    }
+
+    /**
+     * Computes the public top-10 leaderboard and the caller's private rank.
+     * Only active STUDENT accounts are ranked; emails are never exposed.
+     */
+    public RankingResponseDto getRanking(User currentUser) {
+        List<ActiveStudent> students = progressRepository.findActiveStudents();
+        List<SolvedProblemRow> solvedRows = progressRepository.findSolvedRowsForActiveStudents();
+
+        Map<Long, StudentAggregate> aggregates = new HashMap<>();
+        for (ActiveStudent student : students) {
+            aggregates.put(student.userId(), new StudentAggregate(student.userId(), student.username()));
+        }
+
+        for (SolvedProblemRow row : solvedRows) {
+            StudentAggregate agg = aggregates.get(row.userId());
+            if (agg != null) {
+                agg.addSolve(row.points(), row.solvedAt());
+            }
+        }
+
+        List<StudentAggregate> sorted = new ArrayList<>(aggregates.values());
+        sorted.sort(Comparator
+                .comparingInt(StudentAggregate::points).reversed()
+                .thenComparing(StudentAggregate::lastAcceptedAt, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(StudentAggregate::username, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingLong(StudentAggregate::userId));
+
+        List<RankingEntryDto> topEntries = new ArrayList<>();
+        Integer myRank = null;
+        int myPoints = 0;
+        int mySolvedCount = 0;
+
+        boolean callerIsRankedStudent = currentUser != null
+                && currentUser.isActive()
+                && currentUser.getRole() == Role.STUDENT;
+
+        for (int i = 0; i < sorted.size(); i++) {
+            int rank = i + 1;
+            StudentAggregate agg = sorted.get(i);
+            if (agg.solvedCount > 0 && topEntries.size() < TOP_LIMIT) {
+                topEntries.add(new RankingEntryDto(
+                        rank,
+                        agg.username,
+                        agg.points,
+                        agg.solvedCount,
+                        agg.lastAcceptedAt
+                ));
+            }
+            if (callerIsRankedStudent && agg.userId.equals(currentUser.getId())) {
+                myRank = rank;
+                myPoints = agg.points;
+                mySolvedCount = agg.solvedCount;
+            }
+        }
+
+        return new RankingResponseDto(topEntries, myRank, sorted.size(), myPoints, mySolvedCount);
+    }
+
+    private static final class StudentAggregate {
+        private final Long userId;
+        private final String username;
+        private int points;
+        private int solvedCount;
+        private LocalDateTime lastAcceptedAt;
+
+        private StudentAggregate(Long userId, String username) {
+            this.userId = userId;
+            this.username = username;
+        }
+
+        private void addSolve(int problemPoints, LocalDateTime solvedAt) {
+            this.points += Math.max(0, problemPoints);
+            this.solvedCount += 1;
+            if (solvedAt != null && (this.lastAcceptedAt == null || solvedAt.isAfter(this.lastAcceptedAt))) {
+                this.lastAcceptedAt = solvedAt;
+            }
+        }
+
+        private Long userId() {
+            return userId;
+        }
+
+        private String username() {
+            return username;
+        }
+
+        private int points() {
+            return points;
+        }
+
+        private LocalDateTime lastAcceptedAt() {
+            return lastAcceptedAt;
+        }
     }
 }
