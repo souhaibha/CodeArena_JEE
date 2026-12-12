@@ -1,29 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-
-export interface RankingEntry {
-  rank: number;
-  username: string;
-  points: number;
-  solvedCount: number;
-  lastAcceptedAt?: string | null;
-}
-
-export interface RankingResponse {
-  myRank?: number | null;
-  totalUsers?: number;
-  myPoints?: number;
-  mySolvedCount?: number;
-  entries: RankingEntry[];
-}
+import { ApiService } from '../../core/api.service';
+import { RankingResponse } from '../../core/models';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
   imports: [CommonModule],
   template: `
-    <main class="w-full max-w-5xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
       <!-- Page Title + Subtitle -->
       <div class="flex flex-col gap-xs">
         <h1 class="font-title text-page-title text-on-surface">Ranking</h1>
@@ -33,48 +18,77 @@ export interface RankingResponse {
       </div>
 
       @if (loading) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading ranking...
+        <div aria-busy="true" class="flex flex-col gap-xl">
+          <span class="sr-only">Loading ranking...</span>
+          <div class="h-24 rounded-md border border-outline bg-surface p-xl flex items-center justify-between gap-lg">
+            <span class="h-5 w-40 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+            <span class="h-5 w-48 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+          </div>
+          <section aria-label="Leaderboard loading" class="flex flex-col gap-md">
+            <h2 class="font-section text-section-heading text-on-surface">Leaderboard</h2>
+            <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-outline">
+                    <th scope="col" class="px-lg py-md">Rank</th>
+                    <th scope="col" class="px-lg py-md">Username</th>
+                    <th scope="col" class="px-lg py-md">Points</th>
+                    <th scope="col" class="px-lg py-md">Problems solved</th>
+                    <th scope="col" class="px-lg py-md hidden sm:table-cell">Last accepted</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  @for (row of skeletonRows; track row) {
+                    <tr class="h-12">
+                      @for (cell of skeletonCells; track cell) {
+                        <td [ngClass]="cell === 4 ? 'hidden sm:table-cell' : ''" class="px-lg py-md">
+                          <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-20]="cell === 1" [class.w-12]="cell !== 1"></span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
       } @else {
-        <!-- Top Card: Your rank (navy left border) -->
-        @if (myRank != null) {
-          <section aria-label="Your rank" class="rounded border border-outline border-l-4 border-l-primary bg-surface p-xl flex flex-wrap items-center justify-between gap-lg">
+        @if (errorMessage) {
+          <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
+            {{ errorMessage }}
+          </div>
+        } @else if (ranking) {
+          @let data = ranking;
+        @if (data.myRank !== null) {
+          <section aria-label="Your rank" class="rounded-md border border-outline border-l-4 border-l-primary bg-surface p-xl flex flex-wrap items-center justify-between gap-lg">
             <div class="flex flex-col gap-xs">
               <span class="font-label text-label-sm text-on-surface-muted">Your rank</span>
               <span class="font-title text-section-heading text-on-surface tabular-nums">
-                Rank {{ myRank }} of {{ totalUsers }}
+                Rank {{ data.myRank }} of {{ data.totalUsers }}
               </span>
             </div>
-            <div class="flex items-center gap-2xl">
+            <div class="flex flex-wrap items-center gap-xl">
               <div class="flex flex-col gap-xs">
                 <span class="font-label text-label-sm text-on-surface-muted">Points</span>
-                <span class="font-code text-card-title text-on-surface tabular-nums">{{ myPoints }} points</span>
+                <span class="font-code text-card-title text-on-surface tabular-nums">{{ data.myPoints }} points</span>
               </div>
               <div class="flex flex-col gap-xs">
                 <span class="font-label text-label-sm text-on-surface-muted">Solved</span>
-                <span class="font-code text-card-title text-on-surface tabular-nums">{{ mySolvedCount }} problems solved</span>
+                <span class="font-code text-card-title text-on-surface tabular-nums">{{ data.mySolvedCount }} problems solved</span>
               </div>
             </div>
           </section>
         }
 
-        @if (unavailableMessage) {
-          <div class="rounded border border-outline bg-surface-subtle px-lg py-md font-body text-body-sm text-on-surface-muted">
-            {{ unavailableMessage }}
-          </div>
-        }
+        <section aria-labelledby="leaderboard-heading" class="flex flex-col gap-md">
+          <h2 id="leaderboard-heading" class="font-section text-section-heading text-on-surface">Leaderboard</h2>
 
-        <!-- Main Table -->
-        <section aria-labelledby="top-10-heading" class="flex flex-col gap-md">
-          <h2 id="top-10-heading" class="font-section text-section-heading text-on-surface">Leaderboard</h2>
-
-          @if (entries.length === 0) {
-            <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+          @if (data.entries.length === 0) {
+            <div class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
               No ranked submissions yet.
             </div>
           } @else {
-            <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+            <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
@@ -86,7 +100,7 @@ export interface RankingResponse {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline">
-                  @for (row of entries; track row.username) {
+                  @for (row of data.entries; track row.username) {
                     <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
                       <td class="px-lg py-md font-code text-code-sm text-on-surface tabular-nums">{{ row.rank }}</td>
                       <td class="px-lg py-md font-code text-code-sm text-on-surface">{{ row.username }}</td>
@@ -102,42 +116,33 @@ export interface RankingResponse {
             </div>
           }
         </section>
+        } @else {
+          <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
+            Ranking data is unavailable.
+          </div>
+        }
       }
     </main>
   `
 })
 export class RankingComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiService);
 
   loading = true;
-  unavailableMessage = '';
-  myRank: number | null = null;
-  totalUsers = 0;
-  myPoints = 0;
-  mySolvedCount = 0;
-  entries: RankingEntry[] = [];
+  errorMessage = '';
+  ranking: RankingResponse | null = null;
+  readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 5 }, (_, index) => index);
 
   ngOnInit() {
-    this.http.get<RankingResponse | RankingEntry[]>('/api/ranking').subscribe({
+    this.api.getRanking().subscribe({
       next: (res) => {
         this.loading = false;
-        if (Array.isArray(res)) {
-          this.entries = res;
-        } else {
-          this.entries = res.entries ?? [];
-          this.myRank = res.myRank ?? null;
-          this.totalUsers = res.totalUsers ?? this.entries.length;
-          this.myPoints = res.myPoints ?? 0;
-          this.mySolvedCount = res.mySolvedCount ?? 0;
-        }
+        this.ranking = res;
       },
       error: (err) => {
         this.loading = false;
-        if (err?.status === 404 || err?.status === 0) {
-          this.unavailableMessage = 'Ranking endpoint (/api/ranking) is not yet available in this backend instance.';
-        } else {
-          this.unavailableMessage = err?.error?.message || 'Unable to load ranking.';
-        }
+        this.errorMessage = err?.error?.message || 'Unable to load ranking.';
       }
     });
   }

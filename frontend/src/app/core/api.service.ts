@@ -9,6 +9,7 @@ import {
   ProblemDetail,
   ProblemSummary,
   ProblemUpsertPayload,
+  RankingResponse,
   RunResultDto,
   SubmissionCreateResponse,
   SubmissionDetail,
@@ -51,6 +52,10 @@ export class ApiService {
 
   getTags(): Observable<TagDto[]> {
     return this.http.get<TagDto[]>('/api/tags');
+  }
+
+  getRanking(): Observable<RankingResponse> {
+    return this.http.get<RankingResponse>('/api/ranking');
   }
 
   getLanguages(): Observable<LanguageDto[]> {
