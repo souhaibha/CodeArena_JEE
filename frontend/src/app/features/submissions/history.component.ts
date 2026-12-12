@@ -12,14 +12,19 @@ import { PaginationComponent } from '../../shared/pagination.component';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent],
   template: `
-    <div class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Title -->
       <div class="flex flex-wrap items-baseline justify-between gap-md">
         <div class="flex items-baseline gap-md">
           <h1 class="font-title text-page-title text-on-surface">My submissions</h1>
-          <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-            {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }}
-          </span>
+          @if (loading) {
+            <span class="inline-block h-4 w-28 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+            <span class="sr-only">Loading submission count</span>
+          } @else {
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+              {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }}
+            </span>
+          }
         </div>
 
         @if (filterProblemId) {
@@ -57,11 +62,13 @@ import { PaginationComponent } from '../../shared/pagination.component';
           class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
         >
           <option value="">Verdict: All</option>
-          <option value="AC">AC</option>
-          <option value="WA">WA</option>
-          <option value="TLE">TLE</option>
-          <option value="CE">CE</option>
-          <option value="RE">RE</option>
+          <option value="AC">Accepted</option>
+          <option value="WA">Wrong answer</option>
+          <option value="TLE">Time limit exceeded</option>
+          <option value="CE">Compilation error</option>
+          <option value="RE">Runtime error</option>
+          <option value="MLE">Memory limit exceeded</option>
+          <option value="IE">Judge unavailable</option>
         </select>
 
         <select
@@ -76,22 +83,51 @@ import { PaginationComponent } from '../../shared/pagination.component';
         </select>
       </div>
 
-      @if (errorMessage) {
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
-          {{ errorMessage }}
-        </div>
-      }
-
       @if (loading) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading submissions...
+        <div aria-busy="true" aria-label="Loading submissions" class="w-full overflow-x-auto rounded border border-outline bg-surface">
+          <span class="sr-only">Loading submissions...</span>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md w-24">ID</th>
+                <th scope="col" class="px-lg py-md">Problem</th>
+                <th scope="col" class="px-lg py-md w-44">Verdict</th>
+                <th scope="col" class="px-lg py-md w-24 hidden sm:table-cell">Tests</th>
+                <th scope="col" class="px-lg py-md w-28 hidden md:table-cell">Runtime</th>
+                <th scope="col" class="px-lg py-md w-32">Language</th>
+                <th scope="col" class="px-lg py-md w-40 hidden lg:table-cell">Submitted</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              @for (row of skeletonRows; track row) {
+                <tr class="h-12">
+                  @for (cell of skeletonCells; track cell) {
+                    <td [ngClass]="skeletonColumnClass(cell)" class="px-lg py-md">
+                      <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-24]="cell === 1" [class.w-16]="cell !== 1"></span>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="min-h-10" aria-hidden="true"></div>
+      } @else if (errorMessage) {
+        <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
+          {{ errorMessage }}
         </div>
       } @else if (filteredItems.length === 0) {
         <!-- Empty State -->
-        <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
-          <h2 class="font-title text-section-heading text-on-surface">No submissions yet</h2>
+        <div class="min-h-64 rounded-md border border-outline bg-surface py-section px-xl sm:px-2xl flex flex-col items-center justify-center text-center gap-md">
+          <h2 class="font-title text-section-heading text-on-surface">
+            {{ hasLocalFilters ? 'No submissions match these filters' : filterProblemId ? 'No submissions for this problem yet' : 'No submissions yet' }}
+          </h2>
           <p class="font-body text-body-sm text-on-surface-muted max-w-md">
-            Your submitted solutions and their automatic verdicts will appear here.
+            @if (hasLocalFilters) {
+              Adjust the search or filters to see more results.
+            } @else {
+              Your submitted solutions and their verdicts will appear here.
+            }
           </p>
           <div class="pt-xs">
             <a
@@ -167,6 +203,8 @@ export class SubmissionHistoryComponent implements OnInit {
   private readonly router = inject(Router);
 
   items: SubmissionHistoryItem[] = [];
+  readonly skeletonRows = Array.from({ length: 15 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
   filterProblemId: number | null = null;
   searchQuery = '';
   selectedVerdict = '';
@@ -179,6 +217,19 @@ export class SubmissionHistoryComponent implements OnInit {
 
   loading = true;
   errorMessage = '';
+
+  get hasLocalFilters(): boolean {
+    return Boolean(this.searchQuery.trim() || this.selectedVerdict || this.selectedLanguage);
+  }
+
+  skeletonColumnClass(column: number): string {
+    switch (column) {
+      case 3: return 'hidden sm:table-cell';
+      case 4: return 'hidden md:table-cell';
+      case 6: return 'hidden lg:table-cell';
+      default: return '';
+    }
+  }
 
   get languageOptions(): string[] {
     return Array.from(new Set(this.items.map((i) => i.languageName).filter(Boolean)));
