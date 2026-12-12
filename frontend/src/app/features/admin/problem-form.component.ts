@@ -16,7 +16,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Breadcrumb + Status Badge -->
       <div class="flex flex-wrap items-center justify-between gap-md pb-lg border-b border-outline">
         <div class="flex items-center gap-md">
@@ -53,19 +53,24 @@ import {
         </div>
       }
       @if (errorMessage) {
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       }
 
       <!-- Two-Column Layout -->
+      @if (problemLoading) {
+        <div aria-busy="true" class="min-h-96 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
+          Loading problem draft...
+        </div>
+      } @else if (!problemLoadFailed) {
       <div class="flex flex-col lg:flex-row items-start gap-2xl">
         <!-- Left (Wide) Form Sections -->
         <div class="flex-1 min-w-0 w-full flex flex-col gap-2xl">
           <!-- 1 General -->
           <section aria-labelledby="section-general" class="flex flex-col gap-lg">
             <h2 id="section-general" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
-              1. General
+              General
             </h2>
 
             <label class="flex flex-col gap-xs">
@@ -149,10 +154,10 @@ import {
           <!-- 2 Statement -->
           <section aria-labelledby="section-statement" class="flex flex-col gap-lg">
             <h2 id="section-statement" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
-              2. Statement
+              Problem statement
             </h2>
 
-            <div class="rounded border border-outline bg-surface overflow-hidden">
+            <div class="rounded-md border border-outline bg-surface overflow-hidden">
               <div class="px-md py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
                 <div role="tablist" aria-label="Statement editor mode" class="inline-flex rounded border border-outline bg-surface p-xs gap-xs">
                   <button
@@ -194,7 +199,7 @@ import {
           <section aria-labelledby="section-tests" class="flex flex-col gap-lg">
             <div class="flex items-center justify-between pb-sm border-b border-outline">
               <h2 id="section-tests" class="font-title text-card-title text-on-surface">
-                3. Test cases ({{ testCases.length }})
+                Test cases ({{ testCases.length }})
               </h2>
               <button
                 type="button"
@@ -207,7 +212,7 @@ import {
 
             <div class="flex flex-col gap-md">
               @for (tc of testCases; track $index) {
-                <div class="rounded border border-outline bg-surface p-lg flex flex-col gap-md">
+                <div class="rounded-md border border-outline bg-surface p-lg flex flex-col gap-md">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-md">
                       <span class="font-code text-code-sm text-on-surface-muted tabular-nums">#{{ $index + 1 }}</span>
@@ -298,9 +303,18 @@ import {
 
         <!-- Right Sidebar: My Problems quick list -->
         <aside class="w-full lg:w-[280px] lg:shrink-0">
-          <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-md">
-            <h2 class="font-title text-card-title text-on-surface">My problems ({{ myProblems.length }})</h2>
-            @if (myProblems.length === 0) {
+          <div class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col gap-md">
+            <h2 class="font-title text-card-title text-on-surface">
+              My problems
+              @if (!myProblemsLoading && !myProblemsError) {
+                <span class="font-code text-code-sm text-on-surface-muted">({{ myProblems.length }})</span>
+              }
+            </h2>
+            @if (myProblemsLoading) {
+              <p aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Loading your problems...</p>
+            } @else if (myProblemsError) {
+              <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ myProblemsError }}</p>
+            } @else if (myProblems.length === 0) {
               <p class="font-body text-body-sm text-on-surface-muted">No problems created yet.</p>
             } @else {
               <div class="flex flex-col divide-y divide-outline max-h-[480px] overflow-y-auto">
@@ -311,7 +325,7 @@ import {
                     class="py-sm flex items-center justify-between gap-sm font-body text-body-sm transition-colors"
                   >
                     <span class="truncate">{{ p.title }}</span>
-                    <span class="font-code text-code-sm text-on-surface-muted shrink-0">{{ p.status }}</span>
+                    <span class="font-label text-label-sm text-on-surface-muted shrink-0">{{ statusLabel(p.status) }}</span>
                   </a>
                 }
               </div>
@@ -319,6 +333,7 @@ import {
           </div>
         </aside>
       </div>
+      }
     </main>
   `
 })
@@ -328,7 +343,11 @@ export class ProblemFormComponent implements OnInit {
   private readonly router = inject(Router);
 
   myProblems: ProblemSummary[] = [];
+  myProblemsLoading = true;
+  myProblemsError = '';
   editId: number | null = null;
+  problemLoading = false;
+  problemLoadFailed = false;
   currentStatus: ProblemStatus | null = null;
   hasSubmissions = false;
   statementMode: 'write' | 'preview' = 'write';
@@ -356,21 +375,36 @@ export class ProblemFormComponent implements OnInit {
       this.errorMessage = '';
       if (idParam && !Number.isNaN(Number(idParam))) {
         this.editId = Number(idParam);
+        this.currentStatus = null;
+        this.problemLoading = true;
+        this.problemLoadFailed = false;
         this.loadProblemForEdit(this.editId);
       } else {
+        this.problemLoading = false;
+        this.problemLoadFailed = false;
         this.resetForm();
       }
     });
   }
 
   loadMyProblems() {
+    this.myProblemsLoading = true;
+    this.myProblemsError = '';
     this.api.getCreatorProblems().subscribe({
-      next: (list) => (this.myProblems = list),
-      error: () => {}
+      next: (list) => {
+        this.myProblems = list;
+        this.myProblemsLoading = false;
+      },
+      error: (err) => {
+        this.myProblemsLoading = false;
+        this.myProblemsError = err?.error?.message || 'Unable to load your problems.';
+      }
     });
   }
 
   loadProblemForEdit(id: number) {
+    this.problemLoading = true;
+    this.problemLoadFailed = false;
     this.api.getCreatorProblem(id).subscribe({
       next: (detail: CreatorProblemDetail) => {
         this.title = detail.title;
@@ -388,8 +422,11 @@ export class ProblemFormComponent implements OnInit {
                 { input: '', expectedOutput: '', visible: true },
                 { input: '', expectedOutput: '', visible: false }
               ];
+        this.problemLoading = false;
       },
       error: (err) => {
+        this.problemLoading = false;
+        this.problemLoadFailed = true;
         this.errorMessage = err?.error?.message || 'Unable to load problem.';
       }
     });

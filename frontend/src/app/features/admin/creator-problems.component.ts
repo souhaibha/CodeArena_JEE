@@ -10,7 +10,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
   standalone: true,
   imports: [CommonModule, RouterLink, DifficultyBadgeComponent],
   template: `
-    <main class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Header -->
       <div class="flex flex-wrap items-center justify-between gap-lg">
         <h1 class="font-title text-page-title text-on-surface">My problems</h1>
@@ -34,29 +34,63 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
             class="pb-md border-b-2 font-label text-label-md transition-colors duration-state-change"
           >
             {{ tab.label }}
-            <span class="font-code text-code-sm text-on-surface-muted ml-xs tabular-nums">({{ countByStatus(tab.value) }})</span>
+            @if (loading) {
+              <span class="inline-block h-3 w-6 rounded-sm bg-surface-subtle ml-xs" aria-hidden="true"></span>
+            } @else {
+              <span class="font-code text-code-sm text-on-surface-muted ml-xs tabular-nums">({{ countByStatus(tab.value) }})</span>
+            }
           </button>
         }
       </div>
 
       @if (feedbackMessage) {
-        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
+        <div role="status" class="rounded-md border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
           {{ feedbackMessage }}
         </div>
       }
       @if (errorMessage) {
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       }
 
       @if (loading) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading problems...
+        <div aria-busy="true" class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+          <span class="sr-only">Loading problems...</span>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md">Title</th>
+                <th scope="col" class="px-lg py-md w-28">Difficulty</th>
+                <th scope="col" class="px-lg py-md w-36">Status</th>
+                <th scope="col" class="px-lg py-md w-40 hidden md:table-cell">Limits</th>
+                <th scope="col" class="px-lg py-md w-36 hidden sm:table-cell">Created</th>
+                <th scope="col" class="px-lg py-md w-48">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              @for (row of skeletonRows; track row) {
+                <tr class="h-12">
+                  @for (cell of skeletonCells; track cell) {
+                    <td [ngClass]="skeletonColumnClass(cell)" class="px-lg py-md">
+                      <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-24]="cell === 0" [class.w-16]="cell !== 0"></span>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (loadErrorMessage) {
+        <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
+          {{ loadErrorMessage }}
         </div>
       } @else if (filteredProblems.length === 0) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
-          <p class="font-body text-body-sm text-on-surface-muted">No problems found in this category.</p>
+        <div class="min-h-64 rounded-md border border-outline bg-surface py-section px-xl sm:px-2xl flex flex-col items-center justify-center text-center gap-md">
+          <h2 class="font-title text-section-heading text-on-surface">
+            {{ activeFilter === 'ALL' ? 'No problems yet' : 'No problems in this category' }}
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Create a problem draft to get started.</p>
           <a
             routerLink="/creator/problems/new"
             class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md"
@@ -66,7 +100,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
         </div>
       } @else {
         <!-- Problems Table -->
-        <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
@@ -98,7 +132,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                     </span>
                   </td>
                   <td class="px-lg py-md font-code text-code-sm text-on-surface-muted tabular-nums hidden md:table-cell">
-                    {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
+                    {{ p.timeLimitMs }} ms | {{ p.memoryLimitMb }} MB
                   </td>
                   <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
                     {{ p.createdAt | date:'dd MMM yyyy' }}
@@ -135,10 +169,13 @@ export class CreatorProblemsComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   problems: ProblemSummary[] = [];
+  readonly skeletonRows = Array.from({ length: 8 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 6 }, (_, index) => index);
   loading = true;
   activeFilter: 'ALL' | ProblemStatus = 'ALL';
   feedbackMessage = '';
   errorMessage = '';
+  loadErrorMessage = '';
 
   readonly tabs: { label: string; value: 'ALL' | ProblemStatus }[] = [
     { label: 'All', value: 'ALL' },
@@ -159,6 +196,8 @@ export class CreatorProblemsComponent implements OnInit {
 
   loadProblems() {
     this.loading = true;
+    this.errorMessage = '';
+    this.loadErrorMessage = '';
     this.api.getCreatorProblems().subscribe({
       next: (list) => {
         this.problems = list;
@@ -166,9 +205,15 @@ export class CreatorProblemsComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.message || 'Unable to load your problems.';
+        this.loadErrorMessage = err?.error?.message || 'Unable to load your problems.';
       }
     });
+  }
+
+  skeletonColumnClass(column: number): string {
+    if (column === 3) return 'hidden md:table-cell';
+    if (column === 4) return 'hidden sm:table-cell';
+    return '';
   }
 
   countByStatus(status: 'ALL' | ProblemStatus): number {
