@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { ProblemStatus, ProblemSummary } from '../../core/models';
+import { CreatorStats, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 
 @Component({
@@ -21,6 +21,42 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
           New problem
         </a>
       </div>
+
+      @if (statsLoading) {
+        <section aria-label="Problem statistics" aria-busy="true" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+          @for (card of statCards; track card) {
+            <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-sm">
+              <span class="block h-4 w-32 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+              <span class="block h-8 w-20 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+            </div>
+          }
+          <span class="sr-only">Loading problem statistics</span>
+        </section>
+      } @else if (stats) {
+        <section aria-label="Problem statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-body text-body-sm text-on-surface-muted">Total submissions</span>
+            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.totalSubmissions }}</span>
+          </div>
+          @if (stats.averageAcceptance != null) {
+            <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+              <span class="font-body text-body-sm text-on-surface-muted">Average acceptance</span>
+              <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.averageAcceptance | number:'1.0-1' }}%</span>
+            </div>
+          }
+          <div class="min-h-24 rounded border border-verdict-wa bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-body-sm text-on-surface-muted">Needs changes</span>
+              <button type="button" (click)="activeFilter = 'DRAFT'" class="font-label text-label-sm text-on-verdict-wa-bg hover:underline">View</button>
+            </div>
+            <span class="font-code text-page-title text-on-verdict-wa-bg tabular-nums">{{ stats.changesRequested }}</span>
+          </div>
+        </section>
+      } @else if (statsError) {
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+          {{ statsError }}
+        </div>
+      }
 
       <!-- Status Tabs with Counts -->
       <div role="tablist" aria-label="Problem status filter" class="border-b border-outline flex flex-wrap items-center gap-xl">
@@ -64,6 +100,8 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 <th scope="col" class="px-lg py-md w-28">Difficulty</th>
                 <th scope="col" class="px-lg py-md w-36">Status</th>
                 <th scope="col" class="px-lg py-md w-40 hidden md:table-cell">Limits</th>
+                <th scope="col" class="px-lg py-md w-32 text-right">Submissions</th>
+                <th scope="col" class="px-lg py-md w-32 text-right">Acceptance</th>
                 <th scope="col" class="px-lg py-md w-36 hidden sm:table-cell">Created</th>
                 <th scope="col" class="px-lg py-md w-48">Actions</th>
               </tr>
@@ -108,6 +146,8 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 <th scope="col" class="px-lg py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
                 <th scope="col" class="px-lg py-md w-36 font-label text-label-sm text-on-surface-muted">Status</th>
                 <th scope="col" class="px-lg py-md w-40 font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
+                <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Submissions</th>
+                <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Acceptance</th>
                 <th scope="col" class="px-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Created</th>
                 <th scope="col" class="px-lg py-md w-48 text-right font-label text-label-sm text-on-surface-muted">Actions</th>
               </tr>
@@ -119,20 +159,47 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                     <a [routerLink]="['/creator/problems', p.id, 'edit']" class="font-label text-label-md text-primary hover:underline">
                       {{ p.title }}
                     </a>
+                    @if (p.status === 'CHANGES_REQUESTED' && p.reviewComment) {
+                      <details class="mt-xs max-w-sm font-body text-body-sm text-on-surface-muted">
+                        <summary class="cursor-pointer font-label text-label-sm text-primary">Admin feedback</summary>
+                        <p class="mt-xs whitespace-pre-line">{{ p.reviewComment }}</p>
+                      </details>
+                    }
                   </td>
                   <td class="px-lg py-md">
                     <app-difficulty-badge [difficulty]="p.difficulty" />
                   </td>
                   <td class="px-lg py-md">
-                    <span
-                      class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
-                      [ngClass]="statusClass(p.status)"
-                    >
-                      {{ statusLabel(p.status) }}
-                    </span>
+                    <div class="flex flex-wrap items-center gap-xs">
+                      <span
+                        class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
+                        [ngClass]="statusClass(p.status)"
+                      >
+                        {{ statusLabel(p.status) }}
+                      </span>
+                      @if (p.status === 'CHANGES_REQUESTED') {
+                        <span class="inline-flex items-center px-sm py-xs rounded-sm border border-verdict-wa bg-verdict-wa-bg font-label text-label-sm text-on-verdict-wa-bg">
+                          Changes requested
+                        </span>
+                      }
+                    </div>
                   </td>
                   <td class="px-lg py-md font-code text-code-sm text-on-surface-muted tabular-nums hidden md:table-cell">
                     {{ p.timeLimitMs }} ms | {{ p.memoryLimitMb }} MB
+                  </td>
+                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
+                    @if (p.status === 'PUBLISHED' && p.submissionCount != null) {
+                      {{ p.submissionCount }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
+                    @if (p.status === 'PUBLISHED' && p.acceptanceRate != null) {
+                      {{ p.acceptanceRate | number:'1.0-1' }}%
+                    } @else {
+                      —
+                    }
                   </td>
                   <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
                     {{ p.createdAt | date:'dd MMM yyyy' }}
@@ -145,7 +212,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                       >
                         Edit
                       </a>
-                      @if (p.status === 'DRAFT' || p.status === 'RETIRED') {
+                      @if (p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED' || p.status === 'RETIRED') {
                         <button
                           type="button"
                           (click)="submitForReview(p)"
@@ -169,8 +236,12 @@ export class CreatorProblemsComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   problems: ProblemSummary[] = [];
+  stats: CreatorStats | null = null;
+  statsLoading = true;
+  statsError = '';
+  readonly statCards = [0, 1, 2];
   readonly skeletonRows = Array.from({ length: 8 }, (_, index) => index);
-  readonly skeletonCells = Array.from({ length: 6 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 8 }, (_, index) => index);
   loading = true;
   activeFilter: 'ALL' | ProblemStatus = 'ALL';
   feedbackMessage = '';
@@ -187,11 +258,24 @@ export class CreatorProblemsComponent implements OnInit {
 
   get filteredProblems(): ProblemSummary[] {
     if (this.activeFilter === 'ALL') return this.problems;
+    if (this.activeFilter === 'DRAFT') {
+      return this.problems.filter((p) => p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED');
+    }
     return this.problems.filter((p) => p.status === this.activeFilter);
   }
 
   ngOnInit() {
     this.loadProblems();
+    this.api.getCreatorStats().subscribe({
+      next: (stats) => {
+        this.stats = stats;
+        this.statsLoading = false;
+      },
+      error: (err) => {
+        this.statsLoading = false;
+        this.statsError = err?.error?.message || 'Unable to load problem statistics.';
+      }
+    });
   }
 
   loadProblems() {
@@ -212,12 +296,15 @@ export class CreatorProblemsComponent implements OnInit {
 
   skeletonColumnClass(column: number): string {
     if (column === 3) return 'hidden md:table-cell';
-    if (column === 4) return 'hidden sm:table-cell';
+    if (column === 6) return 'hidden sm:table-cell';
     return '';
   }
 
   countByStatus(status: 'ALL' | ProblemStatus): number {
     if (status === 'ALL') return this.problems.length;
+    if (status === 'DRAFT') {
+      return this.problems.filter((p) => p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED').length;
+    }
     return this.problems.filter((p) => p.status === status).length;
   }
 
@@ -238,6 +325,7 @@ export class CreatorProblemsComponent implements OnInit {
   statusLabel(status: ProblemStatus): string {
     switch (status) {
       case 'DRAFT': return 'Draft';
+      case 'CHANGES_REQUESTED': return 'Draft';
       case 'PENDING': return 'Pending review';
       case 'PUBLISHED': return 'Published';
       case 'RETIRED': return 'Retired';
@@ -253,6 +341,7 @@ export class CreatorProblemsComponent implements OnInit {
       case 'RETIRED':
         return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
       case 'DRAFT':
+      case 'CHANGES_REQUESTED':
       default:
         return 'border-outline-strong bg-surface text-on-surface-muted';
     }

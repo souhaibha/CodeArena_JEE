@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { Difficulty, ProblemSummary, TagDto } from '../../core/models';
+import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, TagDto, Verdict } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
@@ -113,14 +113,14 @@ import { forkJoin } from 'rxjs';
                     <th scope="col" class="px-md py-md">Tags</th>
                     <th scope="col" class="px-md py-md w-28">Difficulty</th>
                     <th scope="col" class="px-md py-md w-20 text-right">Points</th>
-                    <th scope="col" class="pl-md pr-lg py-md w-36 text-right hidden md:table-cell">Limits</th>
+                    <th scope="col" class="px-md py-md w-28 text-right">Acceptance</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline">
                   @for (row of skeletonRows; track row) {
                     <tr class="h-12">
                       @for (cell of skeletonCells; track cell) {
-                        <td [ngClass]="cell === 6 ? 'hidden md:table-cell' : ''" class="px-md py-md">
+                        <td class="px-md py-md">
                           <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-20]="cell === 2" [class.w-12]="cell !== 2"></span>
                         </td>
                       }
@@ -155,7 +155,7 @@ import { forkJoin } from 'rxjs';
                     <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Tags</th>
                     <th scope="col" class="px-md py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
                     <th scope="col" class="px-md py-md w-20 text-right font-label text-label-sm text-on-surface-muted">Points</th>
-                    <th scope="col" class="pl-md pr-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
+                    <th scope="col" class="px-md py-md w-28 text-right font-label text-label-sm text-on-surface-muted">Acceptance</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline">
@@ -203,8 +203,12 @@ import { forkJoin } from 'rxjs';
                       <td class="px-md py-md text-right">
                         <span class="font-code text-code-sm text-on-surface tabular-nums">{{ p.points }}</span>
                       </td>
-                      <td class="pl-md pr-lg py-md text-right hidden md:table-cell">
-                        <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ p.timeLimitMs }} ms</span>
+                      <td class="px-md py-md text-right">
+                        @if (p.acceptanceRate != null) {
+                          <span class="font-code text-code-sm text-on-surface tabular-nums">{{ p.acceptanceRate | number:'1.0-1' }}%</span>
+                        } @else {
+                          <span class="font-body text-body-sm text-on-surface-muted">—</span>
+                        }
                       </td>
                     </tr>
                   }
@@ -223,7 +227,7 @@ import { forkJoin } from 'rxjs';
 
         <!-- Narrow Right Sidebar (280px) -->
         @if (auth.role() === 'STUDENT') {
-          <aside class="w-full lg:w-[280px] lg:shrink-0">
+          <aside class="w-full lg:w-[280px] lg:shrink-0 flex flex-col gap-lg">
             <section aria-labelledby="progress-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
               <h2 id="progress-heading" class="font-title text-card-title text-on-surface">Your progress</h2>
               @if (progressLoading) {
@@ -249,6 +253,58 @@ import { forkJoin } from 'rxjs';
                 </p>
               }
             </section>
+
+            @if (rankingLoading) {
+              <section aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
+                <h2 class="font-title text-card-title text-on-surface">Your rank</h2>
+                <span class="block h-8 w-24 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+                <span class="sr-only">Loading ranking</span>
+              </section>
+            } @else if (ranking) {
+              <section aria-labelledby="rank-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
+                <h2 id="rank-heading" class="font-title text-card-title text-on-surface">Your rank</h2>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-code text-page-title text-on-surface tabular-nums">
+                    {{ ranking.myRank != null ? '#' + ranking.myRank : 'Unranked' }}
+                  </span>
+                  <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
+                    {{ ranking.totalUsers }} students, {{ ranking.myPoints }} points
+                  </p>
+                </div>
+                <a routerLink="/ranking" class="self-start font-label text-label-sm text-primary hover:underline">View ranking</a>
+              </section>
+            } @else if (rankingError) {
+              <p role="alert" class="min-h-10 font-body text-body-sm text-on-verdict-wa-bg">{{ rankingError }}</p>
+            }
+
+            @if (continueLoading) {
+              <section aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
+                <h2 class="font-title text-card-title text-on-surface">Continue</h2>
+                <span class="block h-4 w-32 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+                <span class="sr-only">Loading your latest submission</span>
+              </section>
+            } @else if (continueSubmission) {
+              <section aria-labelledby="continue-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
+                <h2 id="continue-heading" class="font-title text-card-title text-on-surface">Continue</h2>
+                <div class="flex flex-col items-start gap-sm">
+                  <a [routerLink]="['/problems', continueSubmission.problemId]" class="font-label text-label-md text-primary hover:underline">
+                    {{ continueSubmission.problemTitle }}
+                  </a>
+                  <span class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
+                    [ngClass]="continueVerdictClass(continueSubmission.verdict)">
+                    {{ continueSummary(continueSubmission) }}
+                  </span>
+                </div>
+                <a
+                  [routerLink]="['/problems', continueSubmission.problemId]"
+                  class="inline-flex items-center justify-center w-full px-lg py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
+                >
+                  Open problem
+                </a>
+              </section>
+            } @else if (continueError) {
+              <p role="alert" class="min-h-10 font-body text-body-sm text-on-verdict-wa-bg">{{ continueError }}</p>
+            }
           </aside>
         }
       </div>
@@ -279,6 +335,12 @@ export class ProblemListComponent implements OnInit {
   errorMessage = '';
   progressLoading = true;
   progressError = '';
+  ranking: RankingResponse | null = null;
+  rankingLoading = true;
+  rankingError = '';
+  continueSubmission: SubmissionHistoryItem | null = null;
+  continueLoading = true;
+  continueError = '';
   private progressRequestId = 0;
 
   get problemCount(): number {
@@ -328,6 +390,67 @@ export class ProblemListComponent implements OnInit {
       error: () => {}
     });
     this.loadProblems();
+    if (this.auth.role() === 'STUDENT') {
+      this.loadStudentRanking();
+      this.loadContinueSubmission();
+    }
+  }
+
+  private loadStudentRanking() {
+    this.api.getRanking().subscribe({
+      next: (ranking) => {
+        this.ranking = ranking;
+        this.rankingLoading = false;
+      },
+      error: (err) => {
+        this.rankingLoading = false;
+        this.rankingError = err?.error?.message || 'Unable to load your ranking.';
+      }
+    });
+  }
+
+  private loadContinueSubmission() {
+    this.api.getMySubmissions(null, 0, 1).subscribe({
+      next: (response) => {
+        this.continueSubmission = response.items[0] ?? null;
+        this.continueLoading = false;
+      },
+      error: (err) => {
+        this.continueLoading = false;
+        this.continueError = err?.error?.message || 'Unable to load your latest submission.';
+      }
+    });
+  }
+
+  continueSummary(submission: SubmissionHistoryItem): string {
+    const label = this.verdictLabel(submission.verdict, submission.status);
+    return submission.totalCount > 0
+      ? `${label}, ${submission.passedCount}/${submission.totalCount} tests passed`
+      : label;
+  }
+
+  continueVerdictClass(verdict: Verdict | null | undefined): string {
+    switch (verdict) {
+      case 'AC': return 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg';
+      case 'WA': return 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg';
+      case 'TLE': return 'border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg';
+      default: return 'border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg';
+    }
+  }
+
+  private verdictLabel(verdict: Verdict | null | undefined, status: SubmissionHistoryItem['status']): string {
+    if (verdict) {
+      switch (verdict) {
+        case 'AC': return 'Accepted';
+        case 'WA': return 'Wrong answer';
+        case 'TLE': return 'Time limit exceeded';
+        case 'CE': return 'Compilation error';
+        case 'RE': return 'Runtime error';
+        case 'MLE': return 'Memory limit exceeded';
+        case 'IE': return 'Judge unavailable';
+      }
+    }
+    return status === 'DONE' ? 'Verdict unavailable' : `Submission ${status.toLowerCase()}`;
   }
 
   loadProblems() {

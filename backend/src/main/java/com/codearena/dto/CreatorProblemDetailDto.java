@@ -28,7 +28,8 @@ public record CreatorProblemDetailDto(
         LocalDateTime createdAt,
         LocalDateTime publishedAt,
         String reviewComment,
-        LocalDateTime reviewedAt
+        LocalDateTime reviewedAt,
+        LocalDateTime submittedAt
 ) {
     public static CreatorProblemDetailDto from(Problem problem, boolean hasSubmissions) {
         List<String> tagNames = problem.getTags().stream()
@@ -57,7 +58,8 @@ public record CreatorProblemDetailDto(
                 problem.getCreatedAt(),
                 problem.getPublishedAt(),
                 problem.getReviewComment(),
-                problem.getReviewedAt()
+                problem.getReviewedAt(),
+                problem.getSubmittedAt()
         );
     }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE problems
+    ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMP;
