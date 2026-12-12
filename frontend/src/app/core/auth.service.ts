@@ -1,65 +1,66 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Role, UserSummary } from './models';
-import { catchError, of, tap } from 'rxjs';
-
-const DEV_ROLE_KEY = 'codearena_dev_role';
-
-const STUB_USERS: Record<Role, UserSummary> = {
-  STUDENT: { username: 'student', email: 'student@codearena.edu', role: 'STUDENT', active: true },
-  TEACHER: { username: 'teacher', email: 'teacher@codearena.edu', role: 'TEACHER', active: true },
-  ADMIN: { username: 'admin', email: 'admin@codearena.edu', role: 'ADMIN', active: true }
-};
+import { Observable, catchError, finalize, of, shareReplay, tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly currentUserSig = signal<UserSummary | null>(null);
-  private readonly usingDevStubSig = signal<boolean>(true);
+  private sessionLoaded = false;
+  private inFlightSession$: Observable<UserSummary | null> | null = null;
 
   readonly user = computed(() => this.currentUserSig());
-  readonly isUsingDevStub = computed(() => this.usingDevStubSig());
   readonly isLoggedIn = computed(() => this.currentUserSig() !== null);
   readonly role = computed<Role | null>(() => this.currentUserSig()?.role ?? null);
 
-  constructor(private http: HttpClient) {
-    const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'STUDENT';
-    this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.STUDENT);
-  }
+  constructor(private http: HttpClient) {}
 
   initCsrf() {
     this.http.get('/api/auth/csrf').pipe(catchError(() => of(null))).subscribe();
   }
 
-  refreshSession() {
-    return this.http.get<UserSummary>('/api/auth/me').pipe(
+  ensureSessionLoaded(): Observable<UserSummary | null> {
+    if (this.sessionLoaded) {
+      return of(this.currentUserSig());
+    }
+    return this.refreshSession();
+  }
+
+  refreshSession(): Observable<UserSummary | null> {
+    if (this.inFlightSession$) {
+      return this.inFlightSession$;
+    }
+    this.inFlightSession$ = this.http.get<UserSummary>('/api/auth/me').pipe(
       tap((user) => {
+        this.sessionLoaded = true;
         if (user && user.username) {
-          this.usingDevStubSig.set(false);
           this.currentUserSig.set(user);
+        } else {
+          this.currentUserSig.set(null);
         }
       }),
-      catchError((err) => {
-        if (err?.status === 401) {
-          this.usingDevStubSig.set(false);
-          this.currentUserSig.set(null);
-          return of(null);
-        }
-        this.usingDevStubSig.set(true);
-        const savedRole = (localStorage.getItem(DEV_ROLE_KEY) as Role) || 'STUDENT';
-        this.currentUserSig.set(STUB_USERS[savedRole] ?? STUB_USERS.STUDENT);
-        return of(this.currentUserSig());
-      })
+      catchError(() => {
+        this.sessionLoaded = true;
+        this.currentUserSig.set(null);
+        return of(null);
+      }),
+      finalize(() => {
+        this.inFlightSession$ = null;
+      }),
+      shareReplay(1)
     );
+    return this.inFlightSession$;
   }
 
   logout() {
     return this.http.post('/api/auth/logout', {}).pipe(
       tap(() => {
-        this.usingDevStubSig.set(false);
+        this.sessionLoaded = true;
         this.currentUserSig.set(null);
         this.initCsrf();
       }),
       catchError(() => {
+        this.sessionLoaded = true;
         this.currentUserSig.set(null);
         this.initCsrf();
         return of(null);
@@ -67,18 +68,21 @@ export class AuthService {
     );
   }
 
-  setDevRole(role: Role) {
-    localStorage.setItem(DEV_ROLE_KEY, role);
-    this.usingDevStubSig.set(true);
-    this.currentUserSig.set(STUB_USERS[role]);
-  }
-
-  getDevRoleHeader(): Role | null {
-    return this.usingDevStubSig() ? (this.currentUserSig()?.role ?? 'STUDENT') : null;
-  }
-
   hasAnyRole(roles: Role[]): boolean {
     const r = this.role();
     return r !== null && roles.includes(r);
+  }
+
+  landingPath(): string | null {
+    switch (this.role()) {
+      case 'STUDENT':
+        return '/problems';
+      case 'TEACHER':
+        return '/creator/problems';
+      case 'ADMIN':
+        return '/admin/problems';
+      default:
+        return null;
+    }
   }
 }

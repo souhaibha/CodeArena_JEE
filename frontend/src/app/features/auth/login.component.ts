@@ -10,12 +10,12 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-2xl">
-      <main class="w-full" style="max-width: 400px;">
-        <section aria-labelledby="login-title" class="w-full bg-surface border border-outline rounded p-2xl flex flex-col gap-xl">
+    <div class="min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
+      <main class="w-full max-w-md">
+        <section aria-labelledby="login-title" class="w-full bg-surface border border-outline rounded-md p-xl sm:p-2xl flex flex-col gap-xl">
           <!-- Wordmark + Title -->
           <div class="flex flex-col gap-lg">
-            <a routerLink="/" class="inline-flex items-center gap-sm text-on-surface w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+            <a routerLink="/" class="inline-flex items-center gap-sm text-on-surface w-fit rounded-sm">
               <span class="font-code text-code-md text-primary px-xs py-xs rounded-sm bg-surface-subtle border border-outline">{{ '{ }' }}</span>
               <span class="font-code text-card-title text-on-surface">CodeArena</span>
             </a>
@@ -122,18 +122,18 @@ export class LoginComponent implements OnInit {
       password: this.password
     }).subscribe({
       next: () => {
-        this.auth.refreshSession().subscribe(() => {
+        this.auth.refreshSession().subscribe((user) => {
           this.submitting = false;
-          this.router.navigate(['/problems']);
+          const destination = this.auth.landingPath();
+          if (!user || !destination) {
+            this.errorMsg = 'Your account could not be loaded. Please try again.';
+            return;
+          }
+          this.router.navigateByUrl(destination);
         });
       },
       error: (err) => {
         this.submitting = false;
-        if (err?.status === 404 || err?.status === 0) {
-          // Dev stub fallback when /api/auth/login is not yet wired
-          this.router.navigate(['/problems']);
-          return;
-        }
         this.errorMsg = err?.error?.error || err?.error?.message || 'Invalid username or password.';
       }
     });
