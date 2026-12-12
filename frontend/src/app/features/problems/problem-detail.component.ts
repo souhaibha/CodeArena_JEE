@@ -13,20 +13,20 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
   imports: [CommonModule, RouterLink, DifficultyBadgeComponent, VerdictBadgeComponent, CodeEditorComponent],
   template: `
     @if (loading) {
-      <div class="max-w-7xl mx-auto px-page-x py-section">
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+      <div class="max-w-[1360px] mx-auto px-page-x py-section min-h-[calc(100vh-7rem)]">
+        <div class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
           Loading problem...
         </div>
       </div>
     } @else if (errorMessage) {
-      <div class="max-w-7xl mx-auto px-page-x py-section">
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+      <div class="max-w-[1360px] mx-auto px-page-x py-section min-h-[calc(100vh-7rem)]">
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       </div>
     } @else {
       @if (problem; as p) {
-      <div class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-3.5rem)] border-b border-outline">
+      <div class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-7rem)] border-b border-outline">
         <!-- LEFT PANE (45%): Problem Statement & Submissions -->
         <section aria-label="Problem description" class="w-full lg:w-[45%] flex flex-col border-b lg:border-b-0 lg:border-r border-outline bg-surface">
           <!-- Problem Header -->
@@ -66,7 +66,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
             </div>
 
             <p class="font-code text-code-sm text-on-surface-muted tabular-nums">
-              Time limit {{ p.timeLimitMs }} ms · Memory {{ p.memoryLimitMb }} MB
+              Time limit {{ p.timeLimitMs }} ms | Memory {{ p.memoryLimitMb }} MB
             </p>
           </div>
 
@@ -151,6 +151,8 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
             <div class="p-xl flex flex-col gap-md">
               @if (loadingSubmissions) {
                 <p class="font-body text-body-sm text-on-surface-muted">Loading submissions...</p>
+              } @else if (submissionErrorMessage) {
+                <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ submissionErrorMessage }}</p>
               } @else if (problemSubmissions.length === 0) {
                 <p class="font-body text-body-sm text-on-surface-muted">No submissions for this problem yet.</p>
               } @else {
@@ -214,6 +216,7 @@ export class ProblemDetailComponent implements OnInit {
 
   activeTab: 'statement' | 'submissions' = 'statement';
   loadingSubmissions = false;
+  submissionErrorMessage = '';
   problemSubmissions: SubmissionHistoryItem[] = [];
 
   ngOnInit() {
@@ -252,13 +255,15 @@ export class ProblemDetailComponent implements OnInit {
     this.activeTab = 'submissions';
     if (!this.problem) return;
     this.loadingSubmissions = true;
+    this.submissionErrorMessage = '';
     this.api.getMySubmissions(this.problem.id, 0, 20).subscribe({
       next: (res) => {
         this.problemSubmissions = res.items;
         this.loadingSubmissions = false;
       },
-      error: () => {
+      error: (err) => {
         this.loadingSubmissions = false;
+        this.submissionErrorMessage = err?.error?.message || 'Unable to load submissions.';
       }
     });
   }

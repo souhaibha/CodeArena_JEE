@@ -60,12 +60,12 @@ export class VerdictBadgeComponent {
   get verdictShort(): string {
     switch (this.verdict) {
       case 'AC': return 'Accepted';
-      case 'WA': return 'Wrong Answer';
-      case 'TLE': return 'Time Limit Exceeded';
-      case 'CE': return 'Compilation Error';
-      case 'RE': return 'Runtime Error';
-      case 'MLE': return 'Memory Limit Exceeded';
-      case 'IE': return 'Judge Unavailable';
+      case 'WA': return 'Wrong answer';
+      case 'TLE': return 'Time limit exceeded';
+      case 'CE': return 'Compilation error';
+      case 'RE': return 'Runtime error';
+      case 'MLE': return 'Memory limit exceeded';
+      case 'IE': return 'Judge unavailable';
       default: return '';
     }
   }
