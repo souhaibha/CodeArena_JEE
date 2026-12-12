@@ -50,42 +50,42 @@ if __name__ == "__main__":
 
 const ACADEMIC_LIGHT_THEME = EditorView.theme({
   '&': {
-    backgroundColor: '#FFFFFF',
-    color: '#1A1D21',
-    fontFamily: '"JetBrains Mono", Consolas, monospace',
+    backgroundColor: 'var(--color-surface)',
+    color: 'var(--color-on-surface)',
+    fontFamily: 'var(--font-code)',
     fontSize: '13px',
     height: '100%'
   },
   '.cm-scroller': {
     overflow: 'auto',
-    fontFamily: '"JetBrains Mono", Consolas, monospace',
+    fontFamily: 'var(--font-code)',
     lineHeight: '20px'
   },
   '.cm-content': {
     padding: '16px 0',
-    caretColor: '#1F3A5F'
+    caretColor: 'var(--color-primary)'
   },
   '.cm-line': {
     padding: '0 16px'
   },
   '.cm-gutters': {
-    backgroundColor: '#F6F7F9',
-    color: '#5F6670',
-    borderRight: '1px solid #E3E6EA',
+    backgroundColor: 'var(--color-surface-subtle)',
+    color: 'var(--color-on-surface-muted)',
+    borderRight: '1px solid var(--color-outline)',
     minWidth: '44px'
   },
   '.cm-activeLineGutter': {
-    backgroundColor: '#EBF1FF',
-    color: '#1F3A5F'
+    backgroundColor: 'var(--color-primary-tint)',
+    color: 'var(--color-primary)'
   },
   '.cm-activeLine': {
-    backgroundColor: '#F6F7F9'
+    backgroundColor: 'var(--color-surface-subtle)'
   },
   '&.cm-focused': {
     outline: 'none'
   },
   '.cm-selectionBackground, ::selection': {
-    backgroundColor: '#D6E4FF !important'
+    backgroundColor: 'var(--color-primary-tint) !important'
   }
 });
 
@@ -142,7 +142,7 @@ const ACADEMIC_LIGHT_THEME = EditorView.theme({
                 [routerLink]="['/submissions', activeSubmission.id]"
                 class="font-label text-label-sm text-primary hover:underline"
               >
-                Submission #{{ activeSubmission.id }} →
+                Open submission #{{ activeSubmission.id }}
               </a>
             }
           </div>

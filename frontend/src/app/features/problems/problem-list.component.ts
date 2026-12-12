@@ -4,21 +4,28 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Difficulty, ProblemSummary, TagDto } from '../../core/models';
+import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-problem-list',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent],
   template: `
-    <div class="w-full max-w-7xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
       <!-- Page Title + Count -->
       <div class="flex items-baseline gap-md">
         <h1 class="font-title text-page-title text-on-surface">Problems</h1>
-        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-          {{ totalElements }} problem{{ totalElements !== 1 ? 's' : '' }}
-        </span>
+        @if (loading) {
+          <span class="inline-block h-4 w-24 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+          <span class="sr-only">Loading problem count</span>
+        } @else {
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
+            {{ problemCount }} problem{{ problemCount !== 1 ? 's' : '' }}
+          </span>
+        }
       </div>
 
       <!-- Content + 280px Right Sidebar -->
@@ -75,7 +82,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
             >
               <option value="all">Status: All</option>
               <option value="solved">Solved</option>
-              <option value="unsolved">Not attempted</option>
+              <option value="unsolved">Not solved</option>
             </select>
           </div>
 
@@ -95,9 +102,34 @@ import { PaginationComponent } from '../../shared/pagination.component';
           }
 
           @if (loading) {
-            <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
-              Loading problems...
+            <div aria-busy="true" aria-label="Loading problems" class="w-full overflow-x-auto rounded border border-outline bg-surface">
+              <span class="sr-only">Loading problems...</span>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-subtle border-b border-outline">
+                    <th scope="col" class="pl-lg pr-sm py-md w-10"><span class="sr-only">Status</span></th>
+                    <th scope="col" class="px-md py-md w-14">#</th>
+                    <th scope="col" class="px-md py-md">Title</th>
+                    <th scope="col" class="px-md py-md">Tags</th>
+                    <th scope="col" class="px-md py-md w-28">Difficulty</th>
+                    <th scope="col" class="px-md py-md w-20 text-right">Points</th>
+                    <th scope="col" class="pl-md pr-lg py-md w-36 text-right hidden md:table-cell">Limits</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  @for (row of skeletonRows; track row) {
+                    <tr class="h-12">
+                      @for (cell of skeletonCells; track cell) {
+                        <td [ngClass]="cell === 6 ? 'hidden md:table-cell' : ''" class="px-md py-md">
+                          <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-20]="cell === 2" [class.w-12]="cell !== 2"></span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </div>
+            <div class="min-h-10" aria-hidden="true"></div>
           } @else if (filteredProblems.length === 0) {
             <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
               <p class="font-body text-body-sm text-on-surface-muted">No published problems match your criteria.</p>
@@ -190,35 +222,47 @@ import { PaginationComponent } from '../../shared/pagination.component';
         </div>
 
         <!-- Narrow Right Sidebar (280px) -->
-        <aside class="w-full lg:w-[280px] lg:shrink-0">
-          <div class="rounded border border-outline bg-surface p-xl flex flex-col gap-md">
-            <h2 class="font-title text-card-title text-on-surface">Your progress</h2>
-            <p class="font-body text-body-sm text-on-surface tabular-nums">
-              {{ solvedCount }} solved out of {{ problems.length }}
-            </p>
-            <div
-              role="progressbar"
-              [attr.aria-valuenow]="solvedCount"
-              aria-valuemin="0"
-              [attr.aria-valuemax]="problems.length || 1"
-              aria-label="Solved problems progress"
-              class="w-full h-2 rounded-sm bg-surface-subtle border border-outline overflow-hidden"
-            >
-              <div class="h-full bg-primary transition-all duration-state-change" [style.width.%]="progressPercent"></div>
-            </div>
-            <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
-              Easy {{ solvedEasy }} · Medium {{ solvedMedium }} · Hard {{ solvedHard }}
-            </p>
-          </div>
-        </aside>
+        @if (auth.role() === 'STUDENT') {
+          <aside class="w-full lg:w-[280px] lg:shrink-0">
+            <section aria-labelledby="progress-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
+              <h2 id="progress-heading" class="font-title text-card-title text-on-surface">Your progress</h2>
+              @if (progressLoading) {
+                <p aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Loading progress...</p>
+              } @else if (progressError) {
+                <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ progressError }}</p>
+              } @else {
+                <p class="font-body text-body-sm text-on-surface tabular-nums">
+                  {{ solvedCount }} solved out of {{ progressTotal }}
+                </p>
+                <div
+                  role="progressbar"
+                  [attr.aria-valuenow]="solvedCount"
+                  aria-valuemin="0"
+                  [attr.aria-valuemax]="progressTotal || 1"
+                  aria-label="Solved problems progress"
+                  class="w-full h-2 rounded-sm bg-surface-subtle border border-outline overflow-hidden"
+                >
+                  <div class="h-full bg-primary" [style.width.%]="progressPercent"></div>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
+                  Easy {{ solvedEasy }} · Medium {{ solvedMedium }} · Hard {{ solvedHard }}
+                </p>
+              }
+            </section>
+          </aside>
+        }
       </div>
     </div>
   `
 })
 export class ProblemListComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly auth = inject(AuthService);
+  readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
+  readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
 
   problems: ProblemSummary[] = [];
+  progressProblems: ProblemSummary[] = [];
   tags: TagDto[] = [];
 
   selectedDifficulty: Difficulty | '' = '';
@@ -233,6 +277,19 @@ export class ProblemListComponent implements OnInit {
 
   loading = true;
   errorMessage = '';
+  progressLoading = true;
+  progressError = '';
+  private progressRequestId = 0;
+
+  get problemCount(): number {
+    return this.auth.role() === 'STUDENT' && !this.progressLoading && !this.progressError
+      ? this.progressProblems.length
+      : this.totalElements;
+  }
+
+  get progressTotal(): number {
+    return this.progressProblems.length;
+  }
 
   get filteredProblems(): ProblemSummary[] {
     if (this.selectedStatus === 'solved') {
@@ -245,24 +302,24 @@ export class ProblemListComponent implements OnInit {
   }
 
   get solvedCount(): number {
-    return this.problems.filter((p) => p.solved).length;
+    return this.progressProblems.filter((p) => p.solved).length;
   }
 
   get solvedEasy(): number {
-    return this.problems.filter((p) => p.solved && p.difficulty === 'EASY').length;
+    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'EASY').length;
   }
 
   get solvedMedium(): number {
-    return this.problems.filter((p) => p.solved && p.difficulty === 'MEDIUM').length;
+    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'MEDIUM').length;
   }
 
   get solvedHard(): number {
-    return this.problems.filter((p) => p.solved && p.difficulty === 'HARD').length;
+    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'HARD').length;
   }
 
   get progressPercent(): number {
-    if (!this.problems.length) return 0;
-    return Math.round((this.solvedCount / this.problems.length) * 100);
+    if (!this.progressTotal) return 0;
+    return Math.round((this.solvedCount / this.progressTotal) * 100);
   }
 
   ngOnInit() {
@@ -274,8 +331,12 @@ export class ProblemListComponent implements OnInit {
   }
 
   loadProblems() {
+    const requestId = ++this.progressRequestId;
     this.loading = true;
     this.errorMessage = '';
+    this.progressLoading = this.auth.role() === 'STUDENT';
+    this.progressError = '';
+    this.progressProblems = [];
     this.api
       .getProblems({
         difficulty: this.selectedDifficulty,
@@ -291,12 +352,65 @@ export class ProblemListComponent implements OnInit {
           this.totalElements = res.totalElements;
           this.totalPages = res.totalPages;
           this.loading = false;
+          if (this.auth.role() === 'STUDENT') {
+            this.loadProgressProblems(requestId);
+          } else {
+            this.progressLoading = false;
+          }
         },
         error: (err) => {
           this.loading = false;
           this.errorMessage = err?.error?.message || 'Unable to load problem catalog.';
+          this.progressLoading = false;
+          if (this.auth.role() === 'STUDENT') {
+            this.progressError = this.errorMessage;
+          }
         }
       });
+  }
+
+  private loadProgressProblems(requestId: number) {
+    this.progressLoading = true;
+    this.progressError = '';
+    const filters = {
+      difficulty: this.selectedDifficulty,
+      tag: this.selectedTag,
+      q: this.searchQuery,
+      size: 50
+    };
+
+    this.api.getProblems({ ...filters, page: 0 }).subscribe({
+      next: (firstPage) => {
+        const remainingPages = Array.from(
+          { length: Math.max(0, firstPage.totalPages - 1) },
+          (_, index) => this.api.getProblems({ ...filters, page: index + 1 })
+        );
+        if (!remainingPages.length) {
+          this.setProgressProblems(requestId, firstPage.items);
+          return;
+        }
+        forkJoin(remainingPages).subscribe({
+          next: (pages) => this.setProgressProblems(
+            requestId,
+            [...firstPage.items, ...pages.flatMap((page) => page.items)]
+          ),
+          error: (err) => this.setProgressError(requestId, err)
+        });
+      },
+      error: (err) => this.setProgressError(requestId, err)
+    });
+  }
+
+  private setProgressProblems(requestId: number, problems: ProblemSummary[]) {
+    if (requestId !== this.progressRequestId) return;
+    this.progressProblems = problems;
+    this.progressLoading = false;
+  }
+
+  private setProgressError(requestId: number, err: { error?: { message?: string } }) {
+    if (requestId !== this.progressRequestId) return;
+    this.progressLoading = false;
+    this.progressError = err?.error?.message || 'Unable to load your progress.';
   }
 
   applyFilters() {
