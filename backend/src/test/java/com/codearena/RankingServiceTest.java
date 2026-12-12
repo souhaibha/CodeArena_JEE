@@ -111,6 +111,24 @@ class RankingServiceTest {
     }
 
     @Test
+    void studentsWithEqualPointsAndLastSolveTimeShareCompetitionRank() {
+        InMemoryProgressRepository repo = new InMemoryProgressRepository();
+        LocalDateTime base = LocalDateTime.of(2026, 12, 12, 9, 0, 0);
+
+        addSolvedStudent(repo, 1L, "first", 5, base);
+        addSolvedStudent(repo, 2L, "second", 4, base.plusMinutes(1));
+        addSolvedStudent(repo, 3L, "third", 3, base.plusMinutes(2));
+        addSolvedStudent(repo, 4L, "tied", 3, base.plusMinutes(2));
+        addSolvedStudent(repo, 5L, "fifth", 2, base.plusMinutes(3));
+
+        RankingResponseDto response = new RankingService(repo).getRanking(student(4L, "tied"));
+
+        assertEquals(List.of(1, 2, 3, 3, 5),
+                response.entries().stream().map(RankingEntryDto::rank).toList());
+        assertEquals(3, response.myRank());
+    }
+
+    @Test
     void nonStudentCallerSeesLeaderboardWithoutPersonalRank() {
         InMemoryProgressRepository repo = new InMemoryProgressRepository();
         repo.activeStudents.add(new ActiveStudent(1L, "alice"));
@@ -189,6 +207,17 @@ class RankingServiceTest {
         p.setDifficulty(difficulty);
         p.setPoints(difficulty.getDefaultPoints());
         return p;
+    }
+
+    private static void addSolvedStudent(
+            InMemoryProgressRepository repo,
+            Long userId,
+            String username,
+            int points,
+            LocalDateTime solvedAt
+    ) {
+        repo.activeStudents.add(new ActiveStudent(userId, username));
+        repo.solvedRows.add(new SolvedProblemRow(userId, points, solvedAt));
     }
 
     private static final class InMemoryProgressRepository extends UserProblemProgressRepository {

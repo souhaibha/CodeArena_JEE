@@ -19,6 +19,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -98,9 +99,15 @@ public class RankingService {
                 && currentUser.isActive()
                 && currentUser.getRole() == Role.STUDENT;
 
+        int rank = 0;
+        StudentAggregate previous = null;
         for (int i = 0; i < sorted.size(); i++) {
-            int rank = i + 1;
             StudentAggregate agg = sorted.get(i);
+            if (previous == null
+                    || agg.points != previous.points
+                    || !Objects.equals(agg.lastAcceptedAt, previous.lastAcceptedAt)) {
+                rank = i + 1;
+            }
             if (agg.solvedCount > 0 && topEntries.size() < TOP_LIMIT) {
                 topEntries.add(new RankingEntryDto(
                         rank,
@@ -115,6 +122,7 @@ public class RankingService {
                 myPoints = agg.points;
                 mySolvedCount = agg.solvedCount;
             }
+            previous = agg;
         }
 
         return new RankingResponseDto(topEntries, myRank, sorted.size(), myPoints, mySolvedCount);

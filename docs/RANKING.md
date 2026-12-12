@@ -11,10 +11,9 @@
 
 ## Leaderboard & Tie-Breaking
 - **Eligible accounts**: only active `STUDENT` accounts (`role = 'STUDENT' AND active = true`). `TEACHER`, `ADMIN`, and deactivated users are excluded from ranking.
-- **Ordering**:
-  1. `points` descending
-  2. `lastAcceptedAt` (`MAX(solved_at)`) ascending — earliest time of last solve wins ties
-  3. `username` ascending (case-insensitive) as a deterministic fallback
+- **Ordering and rank**:
+  - Entries are ordered by `points` descending, then `lastAcceptedAt` (`MAX(solved_at)`) ascending; username (case-insensitive) orders students deterministically within a tie.
+  - Students with equal points and equal `lastAcceptedAt` share a competition rank. The next rank skips their tied positions (for example: `1, 2, 3, 3, 5`).
 - **Endpoint**: `GET /api/ranking` (`@RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})`) returns:
   - `entries`: top 10 students with at least 1 solved problem (`rank`, `username`, `points`, `solvedCount`, `lastAcceptedAt`; emails are never exposed)
   - `myRank`: caller's rank among active students (`null` for `TEACHER` / `ADMIN`)
