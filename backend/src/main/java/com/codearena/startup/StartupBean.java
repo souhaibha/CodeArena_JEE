@@ -1,5 +1,6 @@
 package com.codearena.startup;
 
+import com.codearena.auth.security.PasswordHasher;
 import com.codearena.model.Language;
 import com.codearena.model.Role;
 import com.codearena.model.User;
@@ -9,7 +10,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
 import jakarta.inject.Inject;
-import jakarta.security.enterprise.identitystore.Pbkdf2PasswordHash;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -22,9 +22,9 @@ import java.util.logging.Logger;
 
 /**
  * Startup initializer (Sections 3.1, 6.4, B5 & B10):
- * 1. Seeds admin, teacher, and student accounts.
+ * 1. Optionally seeds admin, teacher, and student demo accounts.
  * 2. Seeds Java and Python runner languages.
- * 3. Seeds the initial 12 course-aligned problems.
+ * 3. Optionally seeds the initial 12 course-aligned problems.
  * 4. Removes leftover judge containers (codearena-judge-* / sub-*).
  * 5. Resumes any unfinished (PENDING / RUNNING) submissions.
  */
@@ -44,24 +44,39 @@ public class StartupBean {
     private SubmissionWorker submissionWorker;
 
     @Inject
-    private Pbkdf2PasswordHash passwordHasher;
+    private PasswordHasher passwordHasher;
 
     @PostConstruct
     public void onStartup() {
         try {
-            seedUsersAndLanguages();
+            seedLanguages();
+            if (isDemoSeedingEnabled(System.getenv("CODEARENA_SEED_DEMO"))) {
+                seedDemoUsersAndProblems();
+            }
             removeLeftoverJudgeContainers();
             resumeUnfinishedSubmissions();
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "CodeArena StartupBean encountered an error during initialization", e);
+            throw new IllegalStateException("CodeArena startup initialization failed", e);
         }
     }
 
-    private void seedUsersAndLanguages() {
+    static boolean isDemoSeedingEnabled(String configuredValue) {
+        return Boolean.parseBoolean(configuredValue);
+    }
+
+    private void seedDemoUsersAndProblems() {
         ensureUser("admin", "admin@codearena.edu", "admin123", Role.ADMIN);
         User teacher = ensureUser("teacher", "teacher@codearena.edu", "teacher123", Role.TEACHER);
         ensureUser("student", "student@codearena.edu", "student123", Role.STUDENT);
 
+        int seeded = seedProblems.seedIfEmpty(teacher);
+        if (seeded > 0) {
+            LOG.info("CodeArena seeded " + seeded + " initial problems");
+        }
+    }
+
+    private void seedLanguages() {
         ensureLanguage(
                 "java",
                 "Java 21",
@@ -80,11 +95,6 @@ public class StartupBean {
                 "python3 solution.py",
                 true
         );
-
-        int seeded = seedProblems.seedIfEmpty(teacher);
-        if (seeded > 0) {
-            LOG.info("CodeArena seeded " + seeded + " initial problems");
-        }
     }
 
     private User ensureUser(String username, String email, String rawPassword, Role role) {
@@ -96,11 +106,7 @@ public class StartupBean {
     }
 
     private String hashPassword(String rawPassword) {
-        try {
-            return passwordHasher.generate(rawPassword.toCharArray());
-        } catch (Exception e) {
-            return "{noop}" + rawPassword;
-        }
+        return passwordHasher.hash(rawPassword.toCharArray());
     }
 
     private void ensureLanguage(

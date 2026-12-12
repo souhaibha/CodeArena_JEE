@@ -1,7 +1,6 @@
 package com.codearena.repository;
 
 import com.codearena.model.Language;
-import com.codearena.model.Role;
 import com.codearena.model.Submission;
 import com.codearena.model.SubmissionStatus;
 import com.codearena.model.User;
@@ -157,15 +156,6 @@ public class SubmissionRepository {
         List<User> list = em.createQuery(
                         "SELECT u FROM User u WHERE LOWER(u.username) = LOWER(:username)", User.class)
                 .setParameter("username", username.trim())
-                .setMaxResults(1)
-                .getResultList();
-        return list.stream().findFirst();
-    }
-
-    public Optional<User> findFirstUserByRole(Role role) {
-        List<User> list = em.createQuery(
-                        "SELECT u FROM User u WHERE u.role = :role AND u.active = true ORDER BY u.id ASC", User.class)
-                .setParameter("role", role)
                 .setMaxResults(1)
                 .getResultList();
         return list.stream().findFirst();
