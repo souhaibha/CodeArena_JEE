@@ -10,7 +10,7 @@ CodeArena is a teacher-curated academic online programming judge built with **Ja
 - **`backend/`** *(Person B + Person A)* — Jakarta EE 10 WAR on WildFly:
   - `model/` & `repository/`: 9-table PostgreSQL schema (`db/init.sql`), JPA/Hibernate entities, and `@Stateless` repositories.
   - `service/` & `rest/`: Problem catalog (filters, search, pagination, strict DTO-layer hidden test filtering), async bounded `SubmissionWorker` (`ManagedExecutorService`), sample `Run` endpoint, submission history, teacher problem workflow (`DRAFT -> PENDING -> PUBLISHED -> RETIRED`), and admin validation gate.
-  - `startup/`: `StartupBean` & `SeedProblems` (seeds `admin`, `teacher`, `student`, Java & Python runner languages, 12 course-aligned problems across chapters, cleans up orphan judge containers, and resumes unfinished `PENDING`/`RUNNING` submissions).
+  - `startup/`: `StartupBean` & `SeedProblems` (seeds Java & Python runner languages; seeds demo accounts and 12 course-aligned problems only when `CODEARENA_SEED_DEMO=true`, cleans up orphan judge containers, and resumes unfinished `PENDING`/`RUNNING` submissions).
 - **`frontend/`** *(Person B + Person A)* — Angular 19 standalone SPA with Tailwind CSS dark minimal theme, `proxy.conf.json` for zero-CORS development, role guards, problem catalog, split-pane problem detail + `<app-code-editor>`, submission history, teacher problem creator, and admin validation studio.
 
 ---
@@ -64,12 +64,12 @@ Then open **`http://localhost:8088`** in your browser.
 
 ## 3. Seeded Accounts & Demo Walkthrough Script
 
-At startup, `StartupBean` automatically seeds 3 accounts and **12 course-aligned problems** (5 Easy, 5 Medium, 2 Hard):
+`StartupBean` seeds the 3 demo accounts and **12 course-aligned problems** (5 Easy, 5 Medium, 2 Hard) only when `CODEARENA_SEED_DEMO=true`. The fullstack Compose profile enables this flag; it defaults to `false` in other environments.
 
 | Role | Username | Email | Default Password |
 |------|----------|-------|------------------|
-| Student (`CANDIDATE`) | `student` | `student@codearena.edu` | `student123` |
-| Teacher (`CREATOR`) | `teacher` | `teacher@codearena.edu` | `teacher123` |
+| Student (`STUDENT`) | `student` | `student@codearena.edu` | `student123` |
+| Teacher (`TEACHER`) | `teacher` | `teacher@codearena.edu` | `teacher123` |
 | Admin (`ADMIN`) | `admin` | `admin@codearena.edu` | `admin123` |
 
 ### 5-Minute Defense Demo Script

@@ -19,6 +19,7 @@
   - Otherwise, `context.notifyContainerAboutLogin(CallerPrincipal, Set.of(role))` binds the fresh DB role (`STUDENT`, `TEACHER`, or `ADMIN`) to the container `SecurityContext`.
 - Endpoints declare `@PermitAll` or `@RolesAllowed(...)`. `DenyByDefaultFeature` (`DynamicFeature`) rejects (`403`) any resource method missing a security annotation.
 - `AdminBootstrap` (`@Singleton @Startup`) creates one `ADMIN` at startup only if no admin exists and `CODEARENA_ADMIN_USERNAME`, `CODEARENA_ADMIN_EMAIL`, and `CODEARENA_ADMIN_PASSWORD` are all set.
+- `StartupBean` always ensures the Java and Python runner language records exist. It seeds the demo `admin`, `teacher`, and `student` accounts and initial problems only when `CODEARENA_SEED_DEMO=true`; the default is `false`. The fullstack development Compose profile sets this flag to `true`. Seed account passwords use `PasswordHasher`, and a hashing failure aborts startup rather than storing a plaintext fallback.
 
 ## 4. Password Hash Parameters & Why
 - `PasswordHasher` uses Jakarta Security's `Pbkdf2PasswordHash` configured with:
