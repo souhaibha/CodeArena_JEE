@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <div class="w-full max-w-7xl mx-auto px-page-x py-section flex flex-col gap-section">
+    <div class="w-full max-w-[1360px] mx-auto px-page-x py-section flex flex-col gap-section">
       <!-- Hero Section (Left-aligned copy + Right static Java code panel) -->
       <section aria-labelledby="hero-title" class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start pt-md pb-lg border-b border-outline">
         <div class="lg:col-span-6 flex flex-col gap-lg pt-sm">
@@ -21,7 +21,7 @@ import { AuthService } from '../../core/auth.service';
           <div class="flex flex-wrap items-center gap-md pt-xs">
             @if (auth.isLoggedIn()) {
               <a
-                routerLink="/problems"
+                [routerLink]="auth.landingPath() ?? '/login'"
                 class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
               >
                 Browse problems
@@ -56,18 +56,6 @@ import { AuthService } from '../../core/auth.service';
               <span class="font-code text-code-sm text-on-surface-muted">Java 17</span>
             </div>
             <pre class="p-lg font-code text-code-md text-on-surface overflow-x-auto"><code>{{ sampleCode }}</code></pre>
-            <div class="px-lg py-md border-t border-outline bg-surface flex flex-wrap items-center justify-between gap-md">
-              <div class="flex items-center gap-md">
-                <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-label-sm">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                  Accepted
-                </span>
-                <span class="font-code text-code-sm text-on-surface tabular-nums">12/12 tests passed</span>
-              </div>
-              <span class="font-code text-code-sm text-on-surface-muted tabular-nums">84 ms</span>
-            </div>
           </div>
         </div>
       </section>
@@ -141,7 +129,7 @@ import { AuthService } from '../../core/auth.service';
                 <td class="px-lg py-md">
                   <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-label text-label-sm">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    Wrong Answer
+                    Wrong answer
                   </span>
                 </td>
                 <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Program output did not match the expected output on one or more test cases.</td>
@@ -151,7 +139,7 @@ import { AuthService } from '../../core/auth.service';
                 <td class="px-lg py-md">
                   <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-label text-label-sm">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    Time Limit Exceeded
+                    Time limit exceeded
                   </span>
                 </td>
                 <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Execution exceeded the CPU time limit configured for the exercise.</td>
@@ -161,7 +149,7 @@ import { AuthService } from '../../core/auth.service';
                 <td class="px-lg py-md">
                   <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg font-label text-label-sm">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Compilation Error
+                    Compilation error
                   </span>
                 </td>
                 <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Source code failed to compile; compiler diagnostics are shown in the submission log.</td>
@@ -171,7 +159,7 @@ import { AuthService } from '../../core/auth.service';
                 <td class="px-lg py-md">
                   <span role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg font-label text-label-sm">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                    Runtime Error
+                    Runtime error
                   </span>
                 </td>
                 <td class="px-lg py-md font-body text-body-sm text-on-surface-muted">Program terminated abnormally during execution (uncaught exception or non-zero exit code).</td>
@@ -183,8 +171,18 @@ import { AuthService } from '../../core/auth.service';
     </div>
   `
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  ngOnInit() {
+    this.auth.ensureSessionLoaded().subscribe((user) => {
+      const destination = user ? this.auth.landingPath() : null;
+      if (destination) {
+        this.router.navigateByUrl(destination);
+      }
+    });
+  }
 
   readonly sampleCode = `public class BinarySearch {
     public static int search(int[] nums, int target) {

@@ -1,27 +1,28 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 import { Role } from './models';
 
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.isLoggedIn()) {
-    return true;
-  }
-  return router.createUrlTree(['/login']);
+  return auth.ensureSessionLoaded().pipe(
+    map((user) => (user ? true : router.createUrlTree(['/login'])))
+  );
 };
 
 export function roleGuard(allowedRoles: Role[]): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
     const router = inject(Router);
-    if (!auth.isLoggedIn()) {
-      return router.createUrlTree(['/login']);
-    }
-    if (auth.hasAnyRole(allowedRoles)) {
-      return true;
-    }
-    return router.createUrlTree(['/forbidden']);
+    return auth.ensureSessionLoaded().pipe(
+      map((user) => {
+        if (!user) {
+          return router.createUrlTree(['/login']);
+        }
+        return auth.hasAnyRole(allowedRoles) ? true : router.createUrlTree(['/forbidden']);
+      })
+    );
   };
 }
