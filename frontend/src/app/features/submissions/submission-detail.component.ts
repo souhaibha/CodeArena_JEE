@@ -11,13 +11,13 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
   standalone: true,
   imports: [CommonModule, RouterLink, VerdictBadgeComponent],
   template: `
-    <main class="w-full max-w-5xl mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
       @if (loading) {
-        <div class="rounded border border-outline bg-surface py-section px-2xl text-center font-body text-body-sm text-on-surface-muted">
+        <div aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
           Loading submission...
         </div>
       } @else if (errorMessage) {
-        <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
+        <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
           {{ errorMessage }}
         </div>
       } @else {
@@ -30,9 +30,9 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
               <a [routerLink]="['/problems', sub.problemId]" class="font-label text-label-md text-primary hover:underline">
                 {{ sub.problemId }}. {{ sub.problemTitle }}
               </a>
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true">|</span>
               <span class="font-code text-code-sm text-on-surface">{{ sub.languageName }}</span>
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true">|</span>
               <span>{{ sub.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
             </div>
           </div>
@@ -48,7 +48,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
               [routerLink]="['/problems', sub.problemId]"
               class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-md"
             >
-              Edit and resubmit
+              Try another solution
             </a>
           </div>
         </div>
@@ -70,7 +70,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
             </div>
             @if (sub.runtimeMs != null) {
               <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
-                Max runtime {{ sub.runtimeMs }} ms
+                Runtime {{ sub.runtimeMs }} ms
               </span>
             }
           </div>
@@ -202,6 +202,8 @@ export class SubmissionDetailComponent implements OnInit, OnDestroy {
 
   private startPolling(id: number) {
     this.pollSub?.unsubscribe();
+    this.submission = null;
+    this.expandedTests = new Set([1]);
     this.loading = true;
     this.errorMessage = '';
 
