@@ -13,6 +13,7 @@
   --color-surface-subtle: #F6F7F9;
   --color-on-surface-subtle: #1A1D21;
   --color-on-surface-muted: #5F6670;
+  --color-scrim: color-mix(in srgb, var(--color-on-surface) 35%, transparent);
   --color-outline: #E3E6EA;
   --color-outline-strong: #C0C7D2;
   --color-verdict-accepted: #1E7B4F;
