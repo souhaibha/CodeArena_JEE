@@ -1,6 +1,7 @@
 package com.codearena.rest;
 
 import com.codearena.dto.CreatorProblemDetailDto;
+import com.codearena.dto.ProblemReviewRequest;
 import com.codearena.dto.ProblemSummaryDto;
 import com.codearena.model.Role;
 import com.codearena.model.User;
@@ -10,6 +11,8 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -69,10 +72,11 @@ public class AdminProblemResource {
     @Path("/{id: \\d+}/reject")
     public CreatorProblemDetailDto reject(
             @PathParam("id") Long id,
+            @Valid @NotNull ProblemReviewRequest body,
             @Context HttpServletRequest request
     ) {
         currentUserService.requireRole(request, Role.ADMIN);
-        return workflowService.rejectProblem(id);
+        return workflowService.rejectProblem(id, body.reason());
     }
 
     @POST

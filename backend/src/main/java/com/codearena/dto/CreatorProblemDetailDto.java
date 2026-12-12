@@ -26,7 +26,9 @@ public record CreatorProblemDetailDto(
         List<TestCaseDto> testCases,
         boolean hasSubmissions,
         LocalDateTime createdAt,
-        LocalDateTime publishedAt
+        LocalDateTime publishedAt,
+        String reviewComment,
+        LocalDateTime reviewedAt
 ) {
     public static CreatorProblemDetailDto from(Problem problem, boolean hasSubmissions) {
         List<String> tagNames = problem.getTags().stream()
@@ -53,7 +55,9 @@ public record CreatorProblemDetailDto(
                 allTests,
                 hasSubmissions,
                 problem.getCreatedAt(),
-                problem.getPublishedAt()
+                problem.getPublishedAt(),
+                problem.getReviewComment(),
+                problem.getReviewedAt()
         );
     }
 }

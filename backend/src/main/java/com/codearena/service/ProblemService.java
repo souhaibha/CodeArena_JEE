@@ -12,12 +12,14 @@ import com.codearena.model.Role;
 import com.codearena.model.User;
 import com.codearena.repository.ProblemRepository;
 import com.codearena.repository.SubmissionRepository;
+import com.codearena.repository.SubmissionRepository.ProblemSubmissionStats;
 import com.codearena.repository.TagRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @ApplicationScoped
@@ -32,6 +34,19 @@ public class ProblemService {
     @Inject
     private SubmissionRepository submissionRepository;
 
+    public ProblemService() {
+    }
+
+    public ProblemService(
+            ProblemRepository problemRepository,
+            TagRepository tagRepository,
+            SubmissionRepository submissionRepository
+    ) {
+        this.problemRepository = problemRepository;
+        this.tagRepository = tagRepository;
+        this.submissionRepository = submissionRepository;
+    }
+
     @Transactional
     public PageResponseDto<ProblemSummaryDto> listPublishedProblems(
             String difficultyStr,
@@ -45,14 +60,24 @@ public class ProblemService {
         int safePage = Math.max(0, page);
         int safeSize = size <= 0 ? 10 : Math.min(size, 50);
 
-        List<Problem> problems = problemRepository.searchPublished(difficulty, tag, query, safePage, safeSize);
+        List<Problem> problems = problemRepository.searchPublished(difficulty, tag, query, safePage, safeSize)
+                .stream()
+                .filter(problem -> problem.getStatus() == ProblemStatus.PUBLISHED)
+                .toList();
         long total = problemRepository.countPublished(difficulty, tag, query);
         Set<Long> solvedIds = currentUser != null
                 ? submissionRepository.findSolvedProblemIdsByUser(currentUser.getId())
                 : Set.of();
+        List<Long> problemIds = problems.stream().map(Problem::getId).toList();
+        Map<Long, ProblemSubmissionStats> stats = submissionRepository.findProblemSubmissionStats(problemIds);
 
         List<ProblemSummaryDto> items = problems.stream()
-                .map(p -> ProblemSummaryDto.from(p, solvedIds.contains(p.getId())))
+                .map(p -> {
+                    ProblemSubmissionStats problemStats = stats.get(p.getId());
+                    long submissions = problemStats != null ? problemStats.submissionCount() : 0L;
+                    long accepted = problemStats != null ? problemStats.acceptedCount() : 0L;
+                    return ProblemSummaryDto.from(p, solvedIds.contains(p.getId()), submissions, accepted);
+                })
                 .toList();
 
         return PageResponseDto.of(items, safePage, safeSize, total);

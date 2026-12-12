@@ -20,14 +20,35 @@ public record ProblemSummaryDto(
         int timeLimitMs,
         int memoryLimitMb,
         boolean solved,
+        Long submissionCount,
+        Double acceptanceRate,
+        String reviewComment,
+        LocalDateTime reviewedAt,
         LocalDateTime createdAt,
         LocalDateTime publishedAt
 ) {
     public static ProblemSummaryDto from(Problem problem, boolean solved) {
+        return from(problem, solved, null, null);
+    }
+
+    public static ProblemSummaryDto from(
+            Problem problem,
+            boolean solved,
+            Long submissionCount,
+            Long acceptedCount
+    ) {
         List<String> tagNames = problem.getTags().stream()
                 .map(Tag::getName)
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
+        boolean published = problem.getStatus() == ProblemStatus.PUBLISHED;
+        Long publishedSubmissionCount = published ? submissionCount : null;
+        Double acceptanceRate = published
+                && submissionCount != null
+                && submissionCount > 0
+                && acceptedCount != null
+                ? acceptedCount * 100.0 / submissionCount
+                : null;
         return new ProblemSummaryDto(
                 problem.getId(),
                 problem.getTitle(),
@@ -40,6 +61,12 @@ public record ProblemSummaryDto(
                 problem.getTimeLimitMs(),
                 problem.getMemoryLimitMb(),
                 solved,
+                publishedSubmissionCount,
+                acceptanceRate,
+                problem.getStatus() == ProblemStatus.CHANGES_REQUESTED
+                        ? problem.getReviewComment()
+                        : null,
+                problem.getReviewedAt(),
                 problem.getCreatedAt(),
                 problem.getPublishedAt()
         );
