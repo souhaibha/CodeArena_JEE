@@ -12,6 +12,22 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
+export interface RankingEntry {
+  rank: number;
+  username: string;
+  points: number;
+  solvedCount: number;
+  lastAcceptedAt: string | null;
+}
+
+export interface RankingResponse {
+  entries: RankingEntry[];
+  myRank: number | null;
+  totalUsers: number;
+  myPoints: number;
+  mySolvedCount: number;
+}
+
 export interface TagDto {
   id: number;
   name: string;
