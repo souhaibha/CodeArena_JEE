@@ -2,14 +2,91 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #1F3A5F;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #143155;
+  --color-primary-tint: #EBF1FF;
+  --color-on-primary-tint: #1F3A5F;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #1A1D21;
+  --color-surface-subtle: #F6F7F9;
+  --color-on-surface-subtle: #1A1D21;
+  --color-on-surface-muted: #5F6670;
+  --color-outline: #E3E6EA;
+  --color-outline-strong: #C0C7D2;
+  --color-verdict-accepted: #1E7B4F;
+  --color-on-verdict-accepted: #FFFFFF;
+  --color-verdict-accepted-bg: #E9FFED;
+  --color-on-verdict-accepted-bg: #005231;
+  --color-verdict-tle: #B26A00;
+  --color-on-verdict-tle: #0F0F0F;
+  --color-verdict-tle-bg: #FFF8F4;
+  --color-on-verdict-tle-bg: #8A5100;
+  --color-verdict-wa: #B3261E;
+  --color-on-verdict-wa: #FFFFFF;
+  --color-verdict-wa-bg: #FFF8F7;
+  --color-on-verdict-wa-bg: #910809;
+  --color-verdict-neutral: #5F6670;
+  --color-on-verdict-neutral: #FFFFFF;
+  --color-verdict-neutral-bg: #F6F7F9;
+  --color-on-verdict-neutral-bg: #404751;
+
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-default: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-section: 40px;
+  --space-page-x: clamp(24px, 2.7778vw, 40px);
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-code: 'JetBrains Mono', Fira Code, Consolas, monospace;
+
+  --duration-state-change: 100ms;
+  --duration-panel-toggle: 150ms;
+  --ease-state-change: ease-out;
+  --ease-panel-toggle: ease-out;
+}
+
 @layer base {
+  html,
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #FFFFFF;
-    color: #1A1D21;
+    overflow-x: clip;
   }
 
-  code, pre, textarea.code-font {
-    font-family: 'JetBrains Mono', Consolas, monospace;
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  code,
+  pre,
+  textarea.code-font {
+    font-family: var(--font-code);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 }

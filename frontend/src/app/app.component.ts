@@ -15,11 +15,11 @@ import { AuthService } from './core/auth.service';
     } @else {
       <div class="min-h-screen flex flex-col bg-surface text-on-surface font-body">
         <app-navbar />
-        <main class="flex-1">
+        <div class="flex-1 min-h-0">
           <router-outlet />
-        </main>
+        </div>
         <footer class="w-full border-t border-outline bg-surface">
-          <div class="max-w-7xl mx-auto px-page-x py-lg">
+          <div class="max-w-[1360px] mx-auto px-page-x py-lg">
             <p class="font-body text-body-sm text-on-surface-muted">
               CodeArena, Jakarta EE mini-project, ENSIASD Taroudant
             </p>

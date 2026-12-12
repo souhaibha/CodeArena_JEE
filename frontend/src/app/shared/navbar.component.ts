@@ -4,106 +4,44 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Role } from '../core/models';
 
+interface NavigationItem {
+  label: string;
+  path: string;
+}
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
     <header class="w-full bg-surface border-b border-outline">
-      <nav aria-label="Primary navigation" class="max-w-7xl mx-auto px-page-x h-14 flex items-center justify-between">
-        <div class="flex items-center gap-2xl h-full">
-          <a routerLink="/" class="flex items-center gap-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+      <nav aria-label="Primary navigation" class="max-w-[1360px] mx-auto px-page-x min-h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-xl h-14 min-w-0">
+          <a routerLink="/" class="flex shrink-0 items-center gap-sm text-on-surface rounded-sm">
             <span class="font-code text-code-md text-primary px-xs py-xs rounded-sm bg-surface-subtle border border-outline">{{ '{ }' }}</span>
             <span class="font-code text-card-title text-on-surface">CodeArena</span>
           </a>
 
           @if (auth.isLoggedIn()) {
-            <div class="hidden md:flex items-center gap-xl h-full">
-              <a
-                routerLink="/problems"
-                routerLinkActive="border-primary text-primary"
-                [routerLinkActiveOptions]="{ exact: false }"
-                class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
-              >
-                Problems
-              </a>
-              <a
-                routerLink="/submissions"
-                routerLinkActive="border-primary text-primary"
-                class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
-              >
-                Submissions
-              </a>
-              <a
-                routerLink="/ranking"
-                routerLinkActive="border-primary text-primary"
-                class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
-              >
-                Ranking
-              </a>
-
-              @if (auth.role() === 'TEACHER' || auth.role() === 'ADMIN') {
+            <div class="hidden lg:flex items-center gap-lg h-full">
+              @for (item of navigationItems(); track item.path) {
                 <a
-                  routerLink="/creator/problems"
+                  [routerLink]="item.path"
                   routerLinkActive="border-primary text-primary"
-                  class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
+                  [routerLinkActiveOptions]="{ exact: false }"
+                  ariaCurrentWhenActive="page"
+                  class="inline-flex items-center h-full whitespace-nowrap border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
                 >
-                  My Problems
-                </a>
-              }
-
-              @if (auth.role() === 'ADMIN') {
-                <a
-                  routerLink="/admin/problems"
-                  routerLinkActive="border-primary text-primary"
-                  class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
-                >
-                  Review Queue
-                </a>
-                <a
-                  routerLink="/admin/users"
-                  routerLinkActive="border-primary text-primary"
-                  class="inline-flex items-center h-full border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change"
-                >
-                  Users
+                  {{ item.label }}
                 </a>
               }
             </div>
           }
         </div>
 
-        <div class="flex items-center gap-md">
-          @if (auth.isUsingDevStub()) {
-            <div class="hidden sm:flex items-center gap-xs rounded border border-outline bg-surface-subtle p-xs">
-              <button
-                type="button"
-                (click)="switchRole('STUDENT')"
-                [ngClass]="auth.role() === 'STUDENT' ? 'bg-surface text-primary border-outline' : 'text-on-surface-muted border-transparent hover:text-on-surface'"
-                class="rounded-sm px-sm py-xs border font-label text-label-sm transition-colors duration-state-change"
-              >
-                Student
-              </button>
-              <button
-                type="button"
-                (click)="switchRole('TEACHER')"
-                [ngClass]="auth.role() === 'TEACHER' ? 'bg-surface text-primary border-outline' : 'text-on-surface-muted border-transparent hover:text-on-surface'"
-                class="rounded-sm px-sm py-xs border font-label text-label-sm transition-colors duration-state-change"
-              >
-                Teacher
-              </button>
-              <button
-                type="button"
-                (click)="switchRole('ADMIN')"
-                [ngClass]="auth.role() === 'ADMIN' ? 'bg-surface text-primary border-outline' : 'text-on-surface-muted border-transparent hover:text-on-surface'"
-                class="rounded-sm px-sm py-xs border font-label text-label-sm transition-colors duration-state-change"
-              >
-                Admin
-              </button>
-            </div>
-          }
-
+        <div class="flex shrink-0 items-center gap-md">
           @if (auth.user(); as u) {
-            <span class="font-code text-code-sm text-on-surface hidden sm:inline">{{ u.username }}</span>
+            <span class="font-code text-code-sm text-on-surface hidden xl:inline">{{ u.username }}</span>
             <span
               role="status"
               class="inline-flex items-center px-sm py-xs rounded-sm border border-outline bg-surface-subtle font-label text-label-sm text-on-surface-muted"
@@ -141,10 +79,31 @@ export class NavbarComponent {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  switchRole(role: Role) {
-    this.auth.setDevRole(role);
-    if (role === 'STUDENT' && (this.router.url.startsWith('/admin') || this.router.url.startsWith('/creator'))) {
-      this.router.navigate(['/problems']);
+  navigationItems(): NavigationItem[] {
+    switch (this.auth.role()) {
+      case 'STUDENT':
+        return [
+          { label: 'Problems', path: '/problems' },
+          { label: 'Submissions', path: '/submissions' },
+          { label: 'Ranking', path: '/ranking' }
+        ];
+      case 'TEACHER':
+        return [
+          { label: 'Problems', path: '/problems' },
+          { label: 'Submissions', path: '/submissions' },
+          { label: 'Ranking', path: '/ranking' },
+          { label: 'My problems', path: '/creator/problems' }
+        ];
+      case 'ADMIN':
+        return [
+          { label: 'Problems', path: '/problems' },
+          { label: 'Review queue', path: '/admin/problems' },
+          { label: 'Users', path: '/admin/users' },
+          { label: 'Ranking', path: '/ranking' },
+          { label: 'Submissions', path: '/submissions' }
+        ];
+      default:
+        return [];
     }
   }
 
