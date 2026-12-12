@@ -45,6 +45,9 @@ public class SubmissionTxHelper {
     @Inject
     private TestResultRepository testResultRepository;
 
+    @Inject
+    private RankingService rankingService;
+
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public Optional<SubmissionJobContext> markRunningAndLoad(Long submissionId) {
         Optional<Submission> opt = submissionRepository.findByIdWithDetails(submissionId);
@@ -100,7 +103,9 @@ public class SubmissionTxHelper {
             }
         }
 
-        submission.setVerdict(Verdict.valueOf(result.verdict().name()));
+        Verdict finalVerdict = Verdict.valueOf(result.verdict().name());
+        LocalDateTime finishedAt = LocalDateTime.now();
+        submission.setVerdict(finalVerdict);
         submission.setPassedCount(result.passed());
         submission.setTotalCount(result.total());
         submission.setRuntimeMs(result.maxRuntimeMs());
@@ -109,9 +114,13 @@ public class SubmissionTxHelper {
             compileOut = compileOut.substring(0, 4000);
         }
         submission.setCompileOutput(compileOut);
-        submission.setFinishedAt(LocalDateTime.now());
+        submission.setFinishedAt(finishedAt);
         submission.setStatus(SubmissionStatus.DONE);
         submissionRepository.save(submission);
+
+        if (finalVerdict == Verdict.AC) {
+            rankingService.recordFirstSolve(submission.getUser(), submission.getProblem(), finishedAt);
+        }
     }
 
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
