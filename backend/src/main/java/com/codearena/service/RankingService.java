@@ -29,6 +29,13 @@ public class RankingService {
     @Inject
     private UserProblemProgressRepository progressRepository;
 
+    public RankingService() {
+    }
+
+    public RankingService(UserProblemProgressRepository progressRepository) {
+        this.progressRepository = progressRepository;
+    }
+
     /**
      * Records a user's first accepted (AC) submission for a problem.
      * Idempotent: subsequent AC or non-AC submissions never overwrite solved_at or status.
