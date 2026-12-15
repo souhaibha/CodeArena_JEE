@@ -1,0 +1,200 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
+
+@Component({
+  selector: 'app-teacher-classes',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  template: `
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
+      <header class="flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-title text-page-title text-on-surface">My classes</h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Manage your classes and student access.</p>
+        </div>
+        <button type="button" (click)="openCreate()"
+          class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-label text-label-md">
+          New class
+        </button>
+      </header>
+
+      @if (loading()) {
+        <section aria-busy="true" aria-label="Loading classes" class="rounded-md border border-outline bg-surface p-xl min-h-56">
+          <span class="sr-only">Loading classes…</span>
+          <div class="h-5 w-48 bg-surface-subtle rounded-sm"></div>
+          <div class="mt-lg h-12 bg-surface-subtle rounded-sm"></div>
+          <div class="mt-sm h-12 bg-surface-subtle rounded-sm"></div>
+          <div class="mt-sm h-12 bg-surface-subtle rounded-sm"></div>
+        </section>
+      } @else if (error()) {
+        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg p-lg text-on-verdict-wa-bg">{{ error() }}</div>
+      } @else if (classes().length === 0) {
+        <section class="min-h-56 rounded-md border border-outline bg-surface flex flex-col items-center justify-center gap-md px-xl text-center">
+          <h2 class="font-section text-section-heading text-on-surface">You have no classes yet</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Create a class to get a join code for your students.</p>
+          <button type="button" (click)="openCreate()" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md hover:bg-primary-hover">New class</button>
+        </section>
+      } @else {
+        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Class name</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Subject</th>
+                <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Students</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Join code</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Created</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              @for (item of sortedClasses(); track item.id) {
+                <tr [class.bg-surface-subtle]="item.archived" [class.text-on-surface-muted]="item.archived">
+                  <td class="px-lg py-md font-label text-label-md">
+                    <span>{{ item.name }}</span>
+                    @if (item.archived) {
+                      <span class="ml-sm inline-flex rounded-sm border border-outline-strong px-sm py-xs text-label-sm">Archived</span>
+                    }
+                  </td>
+                  <td class="px-lg py-md font-body text-body-sm">{{ item.subjectName }}</td>
+                  <td class="px-lg py-md text-right font-code text-code-sm tabular-nums">{{ item.studentCount }}</td>
+                  <td class="px-lg py-md">
+                    <div class="flex items-center gap-sm">
+                      <span class="font-code text-code-sm tabular-nums">{{ item.joinCode || '—' }}</span>
+                      <button type="button" [disabled]="!item.joinCode" (click)="copyCode(item.joinCode)"
+                        [attr.aria-label]="'Copy join code for ' + item.name"
+                        class="rounded border border-outline px-sm py-xs font-label text-label-sm hover:bg-surface-subtle disabled:opacity-50">Copy</button>
+                    </div>
+                  </td>
+                  <td class="px-lg py-md font-body text-body-sm">{{ item.createdAt | date:'mediumDate' }}</td>
+                  <td class="px-lg py-md">
+                    <div class="flex items-center gap-md whitespace-nowrap">
+                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'ranking' }" class="text-primary underline underline-offset-2 font-label text-label-sm">Ranking</a>
+                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'students' }" class="text-primary underline underline-offset-2 font-label text-label-sm">Manage</a>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <p class="sr-only" aria-live="polite">{{ copyAnnouncement() }}</p>
+
+      @if (createOpen()) {
+        <div class="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-lg" (click)="closeCreate()">
+          <section role="dialog" aria-modal="true" aria-labelledby="new-class-title" (click)="$event.stopPropagation()"
+            class="w-full max-w-lg rounded-md border border-outline bg-surface p-xl flex flex-col gap-lg shadow-lg">
+            <h2 id="new-class-title" class="font-section text-section-heading text-on-surface">New class</h2>
+            @if (!createdClass()) {
+              <form (ngSubmit)="createClass()" class="flex flex-col gap-lg">
+                <div class="flex flex-col gap-xs">
+                  <label for="new-class-name" class="font-label text-label-sm text-on-surface">Class name</label>
+                  <input id="new-class-name" name="className" [(ngModel)]="newClassName" required maxlength="100"
+                    class="min-h-10 rounded border border-outline-strong px-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <label for="new-class-subject" class="font-label text-label-sm text-on-surface">Subject</label>
+                  <select id="new-class-subject" name="subject" [(ngModel)]="selectedSubjectId" required
+                    class="min-h-10 rounded border border-outline-strong bg-surface px-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    <option [ngValue]="null" disabled>Select a subject</option>
+                    @for (subject of subjects(); track subject.id) { <option [ngValue]="subject.id">{{ subject.name }}</option> }
+                  </select>
+                </div>
+                @if (dialogError()) { <p role="alert" class="text-body-sm text-on-verdict-wa-bg">{{ dialogError() }}</p> }
+                <div class="flex justify-end gap-sm">
+                  <button type="button" (click)="closeCreate()" class="rounded border border-outline px-lg py-sm font-label text-label-md">Cancel</button>
+                  <button type="submit" [disabled]="saving() || !selectedSubjectId" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md disabled:opacity-50">{{ saving() ? 'Creating…' : 'Create class' }}</button>
+                </div>
+              </form>
+            } @else {
+              <p class="font-body text-body-sm text-on-surface-muted">Share this code with your students.</p>
+              <div class="flex items-center justify-between gap-md rounded border border-outline bg-surface-subtle px-lg py-md">
+                <code class="font-code text-card-title text-on-surface">{{ createdClass()?.joinCode }}</code>
+                <button type="button" (click)="copyCode(createdClass()?.joinCode || null)" class="rounded border border-outline px-md py-sm font-label text-label-sm">Copy</button>
+              </div>
+              <div class="flex justify-end"><button type="button" (click)="finishCreate()" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md">Done</button></div>
+            }
+          </section>
+        </div>
+      }
+    </main>
+  `
+})
+export class TeacherClassesComponent {
+  private readonly api = inject(ApiService);
+  readonly classes = signal<ClassDto[]>([]);
+  readonly subjects = signal<SubjectDto[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal('');
+  readonly createOpen = signal(false);
+  readonly saving = signal(false);
+  readonly dialogError = signal('');
+  readonly createdClass = signal<ClassDto | null>(null);
+  readonly copyAnnouncement = signal('');
+  readonly sortedClasses = computed(() => [...this.classes()].sort((a, b) => Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name)));
+  newClassName = '';
+  selectedSubjectId: number | null = null;
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getClasses().subscribe({
+      next: (classes) => { this.classes.set(classes); this.loading.set(false); },
+      error: () => { this.error.set('Unable to load classes. Try again.'); this.loading.set(false); }
+    });
+    this.api.getSubjects().subscribe({
+      next: (subjects) => this.subjects.set(subjects),
+      error: () => this.error.set('Unable to load subjects. Try again.')
+    });
+  }
+
+  openCreate(): void {
+    this.newClassName = '';
+    this.selectedSubjectId = null;
+    this.dialogError.set('');
+    this.createdClass.set(null);
+    this.createOpen.set(true);
+    this.api.getSubjects().subscribe({ next: (subjects) => this.subjects.set(subjects) });
+  }
+
+  closeCreate(): void {
+    if (!this.saving()) this.createOpen.set(false);
+  }
+
+  createClass(): void {
+    if (!this.newClassName.trim() || !this.selectedSubjectId) return;
+    const payload: ClassCreatePayload = { name: this.newClassName.trim(), subjectId: this.selectedSubjectId };
+    this.saving.set(true);
+    this.dialogError.set('');
+    this.api.createClass(payload).subscribe({
+      next: (created) => { this.createdClass.set(created); this.saving.set(false); this.load(); },
+      error: () => { this.dialogError.set('Unable to create this class. Check the details and try again.'); this.saving.set(false); }
+    });
+  }
+
+  finishCreate(): void {
+    this.createOpen.set(false);
+    this.createdClass.set(null);
+  }
+
+  async copyCode(code: string | null): Promise<void> {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      this.copyAnnouncement.set('Copied');
+      window.setTimeout(() => this.copyAnnouncement.set(''), 2000);
+    } catch {
+      this.copyAnnouncement.set('Copy failed. Select the code and copy it manually.');
+    }
+  }
+}
