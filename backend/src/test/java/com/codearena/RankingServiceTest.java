@@ -18,10 +18,13 @@ import com.codearena.repository.SubmissionRepository;
 import com.codearena.repository.TestCaseRepository;
 import com.codearena.repository.TestResultRepository;
 import com.codearena.repository.UserProblemProgressRepository;
+import com.codearena.repository.ClassMemberRepository;
 import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
 import com.codearena.repository.UserProblemProgressRepository.SolvedProblemRow;
 import com.codearena.rest.RankingResource;
 import com.codearena.service.RankingService;
+import com.codearena.service.ClassService;
+import com.codearena.service.ServiceException;
 import com.codearena.service.SubmissionTxHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
@@ -35,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class RankingServiceTest {
 
@@ -190,8 +194,27 @@ class RankingServiceTest {
 
     @Test
     void rankingResourceHasSecurityAnnotation() throws NoSuchMethodException {
-        Method m = RankingResource.class.getDeclaredMethod("getRanking", Long.class, HttpServletRequest.class);
+        Method m = RankingResource.class.getDeclaredMethod("getRanking", Long.class, Integer.class, String.class, HttpServletRequest.class);
         assertTrue(DenyByDefaultFeature.hasSecurityAnnotation(RankingResource.class, m));
+    }
+
+    @Test
+    void teacherMustProvideClassIdForRanking() {
+        User teacher = new User("prof", "prof@example.test", "hash", Role.TEACHER);
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> new RankingService(new InMemoryProgressRepository()).getRanking(teacher, null));
+        assertEquals(400, ex.getStatus().getStatusCode());
+    }
+
+    @Test
+    void rankingRejectsTeacherWhoDoesNotOwnClass() {
+        ClassService access = mock(ClassService.class);
+        doThrow(ServiceException.forbidden("forbidden")).when(access).requireClassAccess(any(User.class), eq(42L));
+        RankingService service = new RankingService(new InMemoryProgressRepository(), access,
+                mock(ClassMemberRepository.class));
+        User teacher = new User("prof", "prof@example.test", "hash", Role.TEACHER);
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.getRanking(teacher, 42L));
+        assertEquals(403, ex.getStatus().getStatusCode());
     }
 
     private static User student(Long id, String username) {
