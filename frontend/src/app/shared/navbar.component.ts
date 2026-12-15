@@ -85,14 +85,16 @@ export class NavbarComponent {
         return [
           { label: 'Problems', path: '/problems' },
           { label: 'Submissions', path: '/submissions' },
-          { label: 'Ranking', path: '/ranking' }
+          { label: 'Ranking', path: '/ranking' },
+          { label: 'Join a class', path: '/join' }
         ];
       case 'TEACHER':
         return [
           { label: 'Problems', path: '/problems' },
           { label: 'Submissions', path: '/submissions' },
           { label: 'Ranking', path: '/ranking' },
-          { label: 'My problems', path: '/creator/problems' }
+          { label: 'My problems', path: '/creator/problems' },
+          { label: 'My classes', path: '/classes' }
         ];
       case 'ADMIN':
         return [
@@ -100,7 +102,8 @@ export class NavbarComponent {
           { label: 'Review queue', path: '/admin/problems' },
           { label: 'Users', path: '/admin/users' },
           { label: 'Ranking', path: '/ranking' },
-          { label: 'Submissions', path: '/submissions' }
+          { label: 'Submissions', path: '/submissions' },
+          { label: 'Classes', path: '/admin/classes' }
         ];
       default:
         return [];
