@@ -9,7 +9,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Stateless
@@ -62,5 +64,24 @@ public class UserProblemProgressRepository {
                 .setParameter("solved", ProgressStatus.SOLVED)
                 .setParameter("role", Role.STUDENT)
                 .getResultList();
+    }
+
+    public Map<Long, Integer> countSolvedByUserIds(List<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Object[]> rows = em.createQuery(
+                        "SELECT upp.user.id, COUNT(upp) FROM UserProblemProgress upp " +
+                        "WHERE upp.status = :solved AND upp.user.id IN :userIds " +
+                        "GROUP BY upp.user.id",
+                        Object[].class)
+                .setParameter("solved", ProgressStatus.SOLVED)
+                .setParameter("userIds", userIds)
+                .getResultList();
+        Map<Long, Integer> counts = new HashMap<>();
+        for (Object[] row : rows) {
+            counts.put((Long) row[0], ((Long) row[1]).intValue());
+        }
+        return counts;
     }
 }
