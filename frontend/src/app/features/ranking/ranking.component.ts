@@ -1,12 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { RankingResponse } from '../../core/models';
+import { RankingResponse, ClassDto } from '../../core/models';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
       <!-- Page Title + Subtitle -->
@@ -16,6 +19,17 @@ import { RankingResponse } from '../../core/models';
           Points: Easy 1, Medium 2, Hard 3, counted once per problem at the first accepted submission.
         </p>
       </div>
+
+      @if (student && classes.length > 0) {
+        <label for="ranking-class" class="flex flex-col gap-xs max-w-md">Class
+          <select id="ranking-class" [(ngModel)]="selectedClassId" (ngModelChange)="selectClass($event)" class="min-h-10 rounded border border-outline-strong bg-surface px-md">
+            @for (item of classes; track item.id) { <option [ngValue]="item.id">{{item.name}} · {{item.subjectName}}</option> }
+          </select>
+        </label>
+      }
+      @if (student && !classLoading && classes.length===0) {
+        <section class="rounded-md border border-outline bg-surface p-xl"><p>Join a class to see a ranking</p><a routerLink="/join" class="text-primary underline">Join a class</a></section>
+      }
 
       @if (loading) {
         <div aria-busy="true" class="flex flex-col gap-xl">
@@ -116,7 +130,7 @@ import { RankingResponse } from '../../core/models';
             </div>
           }
         </section>
-        } @else {
+        } @else if (!student || classes.length > 0) {
           <div role="alert" class="min-h-40 rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md flex items-center font-body text-body-sm text-on-verdict-wa-bg">
             Ranking data is unavailable.
           </div>
@@ -127,15 +141,42 @@ import { RankingResponse } from '../../core/models';
 })
 export class RankingComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   loading = true;
   errorMessage = '';
   ranking: RankingResponse | null = null;
   readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 5 }, (_, index) => index);
+  student = this.auth.role() === 'STUDENT';
+  classes: ClassDto[] = [];
+  selectedClassId: number | null = null;
+  classLoading = false;
 
   ngOnInit() {
-    this.api.getRanking().subscribe({
+    if (this.auth.role() === 'TEACHER') { void this.router.navigate(['/classes']); return; }
+    if (this.student) {
+      this.classLoading = true;
+      this.api.getMyClasses().subscribe({next: classes => {
+        this.classes = classes; this.classLoading = false;
+        if (!classes.length) { this.loading = false; return; }
+        const requested = Number(this.route.snapshot.queryParamMap.get('classId'));
+        this.selectedClassId = classes.some(c => c.id === requested) ? requested : classes[0].id;
+        void this.router.navigate([], {relativeTo:this.route, queryParams:{classId:this.selectedClassId}, queryParamsHandling:'merge',replaceUrl:true});
+        this.loadRanking(this.selectedClassId);
+      }, error:()=>{this.classLoading=false;this.loading=false;this.errorMessage='Unable to load your classes.';}});
+      return;
+    }
+    this.loadRanking();
+  }
+
+  selectClass(id:number) { this.selectedClassId=id; void this.router.navigate([], {relativeTo:this.route, queryParams:{classId:id}, queryParamsHandling:'merge',replaceUrl:true}); this.loadRanking(id); }
+
+  private loadRanking(classId?:number) {
+    this.loading = true;
+    this.api.getRanking(classId).subscribe({
       next: (res) => {
         this.loading = false;
         this.ranking = res;
