@@ -97,7 +97,9 @@ All migrations are safe to rerun.
    - Enter a Java solution reading two `long` integers (`System.out.println(sc.nextLong() + sc.nextLong());`) and click **▶ Run (Exemples)** (executes visible tests only, nothing stored).
    - Click **Soumettre**: observe immediate `PENDING` → `RUNNING` → `DONE` (`AC · Accepted`, `4/4` tests passed) via 1s polling, then check `/submissions` history.
 2. **Teacher Workflow (`Teacher`)**:
-   - Switch to `Teacher` and open **Espace Enseignant** (`/creator/problems/new`).
+   - Switch to `Teacher`, open **My classes** (`/classes`), and open one of the seeded classes' rankings.
+   - Change the class id in the URL to a class owned by the other teacher; the page should show **403 Forbidden**.
+   - Open **Espace Enseignant** (`/creator/problems/new`).
    - Create a problem with 1 visible sample test and 1 hidden edge-case test, then click **Enregistrer & Envoyer en validation** (`DRAFT` → `PENDING`).
 3. **Admin Quality Gate (`Admin`)**:
    - Switch to `Admin` and open **Validation Admin** (`/admin/problems`).
