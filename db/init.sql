@@ -118,3 +118,29 @@ CREATE INDEX idx_submissions_user    ON submissions (user_id, created_at DESC);
 CREATE INDEX idx_submissions_problem ON submissions (problem_id);
 CREATE INDEX idx_submissions_open    ON submissions (status) WHERE status <> 'DONE';
 CREATE INDEX idx_problems_catalog    ON problems (status, difficulty);
+
+CREATE TABLE subjects (
+                          id   BIGSERIAL PRIMARY KEY,
+                          name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE classes (
+                         id         BIGSERIAL PRIMARY KEY,
+                         name       VARCHAR(100) NOT NULL,
+                         subject_id BIGINT NOT NULL REFERENCES subjects(id),
+                         teacher_id BIGINT NOT NULL REFERENCES users(id),
+                         join_code  VARCHAR(12) NOT NULL UNIQUE,
+                         archived   BOOLEAN NOT NULL DEFAULT FALSE,
+                         created_at TIMESTAMP NOT NULL DEFAULT now(),
+                         UNIQUE (teacher_id, name)
+);
+
+CREATE TABLE class_members (
+                               class_id   BIGINT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+                               student_id BIGINT NOT NULL REFERENCES users(id),
+                               joined_at  TIMESTAMP NOT NULL DEFAULT now(),
+                               PRIMARY KEY (class_id, student_id)
+);
+
+CREATE INDEX idx_classes_teacher       ON classes (teacher_id);
+CREATE INDEX idx_class_members_student ON class_members (student_id);
