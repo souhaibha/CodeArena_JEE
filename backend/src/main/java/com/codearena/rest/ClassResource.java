@@ -126,7 +126,7 @@ public class ClassResource {
         String clientIp = extractClientIp(request);
         if (joinRateLimiter.isBlocked(currentUser.getUsername(), clientIp)) {
             return Response.status(429)
-                    .entity(new ApiErrorDto("TOO_MANY_REQUESTS", "Too many join attempts. Please try again later."))
+                    .entity(ApiErrorDto.of(429, "TOO_MANY_REQUESTS", "Too many join attempts. Please try again later."))
                     .build();
         }
         try {
