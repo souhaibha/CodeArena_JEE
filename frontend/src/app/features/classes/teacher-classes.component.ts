@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -16,7 +16,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
           <h1 class="font-title text-page-title text-on-surface">My classes</h1>
           <p class="font-body text-body-sm text-on-surface-muted">Manage your classes and student access.</p>
         </div>
-        <button type="button" (click)="openCreate()"
+        <button #newClassTrigger type="button" (click)="openCreate()"
           class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-label text-label-md">
           New class
         </button>
@@ -87,7 +87,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
       <p class="sr-only" aria-live="polite">{{ copyAnnouncement() }}</p>
 
       @if (createOpen()) {
-        <div class="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-lg" (click)="closeCreate()">
+        <div class="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-lg" (click)="closeCreate()" (keydown)="trapDialogFocus($event)">
           <section role="dialog" aria-modal="true" aria-labelledby="new-class-title" (click)="$event.stopPropagation()"
             class="w-full max-w-lg rounded-md border border-outline bg-surface p-xl flex flex-col gap-lg shadow-lg">
             <h2 id="new-class-title" class="font-section text-section-heading text-on-surface">New class</h2>
@@ -95,8 +95,9 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
               <form (ngSubmit)="createClass()" class="flex flex-col gap-lg">
                 <div class="flex flex-col gap-xs">
                   <label for="new-class-name" class="font-label text-label-sm text-on-surface">Class name</label>
-                  <input id="new-class-name" name="className" [(ngModel)]="newClassName" required maxlength="100"
+                  <input #dialogFirst id="new-class-name" name="className" [(ngModel)]="newClassName" required maxlength="100"
                     class="min-h-10 rounded border border-outline-strong px-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
+                  @if (fieldErrors().name) { <p id="class-name-error" class="text-body-sm text-on-verdict-wa-bg">{{ fieldErrors().name }}</p> }
                 </div>
                 <div class="flex flex-col gap-xs">
                   <label for="new-class-subject" class="font-label text-label-sm text-on-surface">Subject</label>
@@ -105,6 +106,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
                     <option [ngValue]="null" disabled>Select a subject</option>
                     @for (subject of subjects(); track subject.id) { <option [ngValue]="subject.id">{{ subject.name }}</option> }
                   </select>
+                  @if (fieldErrors().subjectId) { <p id="class-subject-error" class="text-body-sm text-on-verdict-wa-bg">{{ fieldErrors().subjectId }}</p> }
                 </div>
                 @if (dialogError()) { <p role="alert" class="text-body-sm text-on-verdict-wa-bg">{{ dialogError() }}</p> }
                 <div class="flex justify-end gap-sm">
@@ -137,6 +139,9 @@ export class TeacherClassesComponent {
   readonly dialogError = signal('');
   readonly createdClass = signal<ClassDto | null>(null);
   readonly copyAnnouncement = signal('');
+  readonly fieldErrors = signal<{ name?: string; subjectId?: string }>({});
+  @ViewChild('newClassTrigger') private trigger?: ElementRef<HTMLButtonElement>;
+  @ViewChild('dialogFirst') private dialogFirst?: ElementRef<HTMLInputElement>;
   readonly sortedClasses = computed(() => [...this.classes()].sort((a, b) => Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name)));
   newClassName = '';
   selectedSubjectId: number | null = null;
@@ -164,11 +169,26 @@ export class TeacherClassesComponent {
     this.dialogError.set('');
     this.createdClass.set(null);
     this.createOpen.set(true);
+    queueMicrotask(() => this.dialogFirst?.nativeElement.focus());
     this.api.getSubjects().subscribe({ next: (subjects) => this.subjects.set(subjects) });
   }
 
   closeCreate(): void {
-    if (!this.saving()) this.createOpen.set(false);
+    if (!this.saving()) {
+      this.createOpen.set(false);
+      queueMicrotask(() => this.trigger?.nativeElement.focus());
+    }
+  }
+
+  trapDialogFocus(event: KeyboardEvent): void {
+    if (event.key === 'Escape') { event.preventDefault(); this.closeCreate(); return; }
+    if (event.key !== 'Tab') return;
+    const dialog = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[role="dialog"]');
+    const focusable = dialog ? [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]')] : [];
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 
   createClass(): void {
@@ -176,14 +196,23 @@ export class TeacherClassesComponent {
     const payload: ClassCreatePayload = { name: this.newClassName.trim(), subjectId: this.selectedSubjectId };
     this.saving.set(true);
     this.dialogError.set('');
+    this.fieldErrors.set({});
     this.api.createClass(payload).subscribe({
       next: (created) => { this.createdClass.set(created); this.saving.set(false); this.load(); },
-      error: () => { this.dialogError.set('Unable to create this class. Check the details and try again.'); this.saving.set(false); }
+      error: (error) => {
+        const body = error?.error;
+        const errors: { name?: string; subjectId?: string } = {};
+        if (body?.fieldErrors?.name || body?.errors?.name) errors.name = body.fieldErrors?.name || body.errors.name;
+        if (body?.fieldErrors?.subjectId || body?.errors?.subjectId) errors.subjectId = body.fieldErrors?.subjectId || body.errors.subjectId;
+        this.fieldErrors.set(errors);
+        this.dialogError.set(Object.keys(errors).length ? '' : 'Unable to create this class. Check the details and try again.');
+        this.saving.set(false);
+      }
     });
   }
 
   finishCreate(): void {
-    this.createOpen.set(false);
+    this.closeCreate();
     this.createdClass.set(null);
   }
 
