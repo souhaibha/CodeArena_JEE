@@ -201,9 +201,12 @@ export class TeacherClassesComponent {
       next: (created) => { this.createdClass.set(created); this.saving.set(false); this.load(); },
       error: (error) => {
         const body = error?.error;
+        const serverMessage = String(body?.message || body?.detail || '');
         const errors: { name?: string; subjectId?: string } = {};
         if (body?.fieldErrors?.name || body?.errors?.name) errors.name = body.fieldErrors?.name || body.errors.name;
         if (body?.fieldErrors?.subjectId || body?.errors?.subjectId) errors.subjectId = body.fieldErrors?.subjectId || body.errors.subjectId;
+        if (!Object.keys(errors).length && /class name|already have a class/i.test(serverMessage)) errors.name = serverMessage;
+        if (!Object.keys(errors).length && /subject/i.test(serverMessage)) errors.subjectId = serverMessage;
         this.fieldErrors.set(errors);
         this.dialogError.set(Object.keys(errors).length ? '' : 'Unable to create this class. Check the details and try again.');
         this.saving.set(false);
