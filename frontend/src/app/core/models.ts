@@ -26,6 +26,65 @@ export interface RankingResponse {
   totalUsers: number;
   myPoints: number;
   mySolvedCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface SubjectDto {
+  id: number;
+  name: string;
+}
+
+export interface ClassDto {
+  id: number;
+  name: string;
+  subjectId: number;
+  subjectName: string;
+  teacherId: number;
+  teacherUsername: string;
+  joinCode: string | null;
+  archived: boolean;
+  studentCount: number;
+  createdAt: string;
+}
+
+export interface ClassMemberDto {
+  studentId: number;
+  username: string;
+  email: string;
+  solvedCount: number;
+  joinedAt: string;
+}
+
+export interface ClassCreatePayload {
+  name: string;
+  subjectId: number;
+  teacherId?: number | null;
+}
+
+export interface ClassUpdatePayload {
+  name?: string | null;
+  archived?: boolean | null;
+  regenerateCode?: boolean | null;
+}
+
+export interface JoinClassPayload {
+  code: string;
+}
+
+export interface ReassignTeacherPayload {
+  teacherId: number;
+}
+
+export interface AdminUserDto {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+  active: boolean;
+  submissionsCount: number;
+  createdAt: string;
 }
 
 export interface CreatorStats {
