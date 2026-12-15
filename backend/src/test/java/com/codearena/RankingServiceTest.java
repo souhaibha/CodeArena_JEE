@@ -190,7 +190,7 @@ class RankingServiceTest {
 
     @Test
     void rankingResourceHasSecurityAnnotation() throws NoSuchMethodException {
-        Method m = RankingResource.class.getDeclaredMethod("getRanking", HttpServletRequest.class);
+        Method m = RankingResource.class.getDeclaredMethod("getRanking", Long.class, HttpServletRequest.class);
         assertTrue(DenyByDefaultFeature.hasSecurityAnnotation(RankingResource.class, m));
     }
 

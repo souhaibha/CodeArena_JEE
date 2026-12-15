@@ -8,6 +8,7 @@ import com.codearena.model.Role;
 import com.codearena.model.User;
 import com.codearena.model.UserProblemProgress;
 import com.codearena.repository.UserProblemProgressRepository;
+import com.codearena.repository.ClassMemberRepository;
 import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
 import com.codearena.repository.UserProblemProgressRepository.SolvedProblemRow;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -30,11 +31,24 @@ public class RankingService {
     @Inject
     private UserProblemProgressRepository progressRepository;
 
+    @Inject
+    private ClassService classService;
+
+    @Inject
+    private ClassMemberRepository memberRepository;
+
     public RankingService() {
     }
 
     public RankingService(UserProblemProgressRepository progressRepository) {
         this.progressRepository = progressRepository;
+    }
+
+    public RankingService(UserProblemProgressRepository progressRepository, ClassService classService,
+                          ClassMemberRepository memberRepository) {
+        this.progressRepository = progressRepository;
+        this.classService = classService;
+        this.memberRepository = memberRepository;
     }
 
     /**
@@ -68,8 +82,43 @@ public class RankingService {
      * Only active STUDENT accounts are ranked; emails are never exposed.
      */
     public RankingResponseDto getRanking(User currentUser) {
-        List<ActiveStudent> students = progressRepository.findActiveStudents();
-        List<SolvedProblemRow> solvedRows = progressRepository.findSolvedRowsForActiveStudents();
+        return buildRanking(currentUser, progressRepository.findActiveStudents(),
+                progressRepository.findSolvedRowsForActiveStudents(), false, 0, null);
+    }
+
+    /** Class scoped ranking; ownership and membership are checked before loading ranking data. */
+    public RankingResponseDto getRanking(User currentUser, Long classId) {
+        return getRanking(currentUser, classId, 0, null);
+    }
+
+    public RankingResponseDto getRanking(User currentUser, Long classId, int page, String query) {
+        if (currentUser == null) throw ServiceException.unauthorized("Authentication required");
+        if (currentUser.getRole() == Role.ADMIN && classId == null) {
+            return buildRanking(currentUser, progressRepository.findActiveStudents(),
+                    progressRepository.findSolvedRowsForActiveStudents(), true, page, query);
+        }
+        if (classId == null) throw ServiceException.badRequest("classId is required");
+        if (classService == null || memberRepository == null) {
+            throw new IllegalStateException("Class ranking authorization is not configured");
+        }
+        classService.requireClassAccess(currentUser, classId);
+        if (currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.TEACHER
+                && currentUser.getRole() != Role.STUDENT) {
+            throw ServiceException.forbidden("Access denied");
+        }
+        List<Long> memberIds = memberRepository.findByClassIdWithStudent(classId).stream()
+                .map(m -> m.getStudent().getId()).toList();
+        java.util.Set<Long> allowed = java.util.Set.copyOf(memberIds);
+        List<ActiveStudent> students = progressRepository.findActiveStudents().stream()
+                .filter(s -> allowed.contains(s.userId())).toList();
+        List<SolvedProblemRow> solvedRows = progressRepository.findSolvedRowsForActiveStudents().stream()
+                .filter(s -> allowed.contains(s.userId())).toList();
+        return buildRanking(currentUser, students, solvedRows, currentUser.getRole() != Role.STUDENT, page, query);
+    }
+
+    private RankingResponseDto buildRanking(User currentUser, List<ActiveStudent> students,
+                                             List<SolvedProblemRow> solvedRows, boolean fullList,
+                                             int requestedPage, String query) {
 
         Map<Long, StudentAggregate> aggregates = new HashMap<>();
         for (ActiveStudent student : students) {
@@ -90,7 +139,7 @@ public class RankingService {
                 .thenComparing(StudentAggregate::username, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingLong(StudentAggregate::userId));
 
-        List<RankingEntryDto> topEntries = new ArrayList<>();
+        List<RankingEntryDto> rankedEntries = new ArrayList<>();
         Integer myRank = null;
         int myPoints = 0;
         int mySolvedCount = 0;
@@ -108,14 +157,9 @@ public class RankingService {
                     || !Objects.equals(agg.lastAcceptedAt, previous.lastAcceptedAt)) {
                 rank = i + 1;
             }
-            if (agg.solvedCount > 0 && topEntries.size() < TOP_LIMIT) {
-                topEntries.add(new RankingEntryDto(
-                        rank,
-                        agg.username,
-                        agg.points,
-                        agg.solvedCount,
-                        agg.lastAcceptedAt
-                ));
+            if (agg.solvedCount > 0 || fullList) {
+                rankedEntries.add(new RankingEntryDto(rank, agg.username, agg.points,
+                        agg.solvedCount, agg.lastAcceptedAt));
             }
             if (callerIsRankedStudent && agg.userId.equals(currentUser.getId())) {
                 myRank = rank;
@@ -125,7 +169,19 @@ public class RankingService {
             previous = agg;
         }
 
-        return new RankingResponseDto(topEntries, myRank, sorted.size(), myPoints, mySolvedCount);
+        String normalizedQuery = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        List<RankingEntryDto> visible = rankedEntries.stream()
+                .filter(e -> normalizedQuery.isEmpty() || e.username().toLowerCase(java.util.Locale.ROOT).contains(normalizedQuery))
+                .toList();
+        int pageSize = fullList ? 50 : TOP_LIMIT;
+        int page = fullList ? Math.max(0, requestedPage) : 0;
+        int from = (int) Math.min(visible.size(), (long) page * pageSize);
+        List<RankingEntryDto> entries = fullList
+                ? visible.subList(from, Math.min(visible.size(), from + pageSize))
+                : visible.subList(0, Math.min(TOP_LIMIT, visible.size()));
+        int totalPages = fullList ? (int) Math.ceil(visible.size() / 50.0) : 1;
+        return new RankingResponseDto(entries, myRank, sorted.size(), myPoints, mySolvedCount,
+                page, pageSize, totalPages);
     }
 
     private static final class StudentAggregate {

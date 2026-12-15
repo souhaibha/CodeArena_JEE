@@ -10,6 +10,7 @@ import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -27,8 +28,11 @@ public class RankingResource {
     private CurrentUserService currentUserService;
 
     @GET
-    public RankingResponseDto getRanking(@Context HttpServletRequest request) {
+    public RankingResponseDto getRanking(@QueryParam("classId") Long classId,
+                                         @QueryParam("page") Integer page,
+                                         @QueryParam("query") String query,
+                                         @Context HttpServletRequest request) {
         User currentUser = currentUserService.requireUser(request);
-        return rankingService.getRanking(currentUser);
+        return rankingService.getRanking(currentUser, classId, page == null ? 0 : page, query);
     }
 }

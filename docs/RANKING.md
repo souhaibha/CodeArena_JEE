@@ -14,8 +14,14 @@
 - **Ordering and rank**:
   - Entries are ordered by `points` descending, then `lastAcceptedAt` (`MAX(solved_at)`) ascending; username (case-insensitive) orders students deterministically within a tie.
   - Students with equal points and equal `lastAcceptedAt` share a competition rank. The next rank skips their tied positions (for example: `1, 2, 3, 3, 5`).
-- **Endpoint**: `GET /api/ranking` (`@RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})`) returns:
+- **Endpoint**: `GET /api/ranking?classId=...` (`@RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})`) returns:
   - `entries`: top 10 students with at least 1 solved problem (`rank`, `username`, `points`, `solvedCount`, `lastAcceptedAt`; emails are never exposed)
   - `myRank`: caller's rank among active students (`null` for `TEACHER` / `ADMIN`)
   - `totalUsers`: total number of active `STUDENT` accounts
   - `myPoints`, `mySolvedCount`: caller's totals (`0` for non-students)
+- Student and teacher requests require `classId`. Students must be members of that class;
+  teachers must own it. An admin may pass `classId` to view a class ranking or omit it to
+  view the all-students ranking. Class membership and ownership are checked in the service
+  before ranking results are assembled. Only active students who belong to the class are included.
+- Teacher and admin full rankings accept `page` (zero-based) and `query` (username substring),
+  with 50 entries per page. Student responses remain limited to the top 10 plus their private rank.
