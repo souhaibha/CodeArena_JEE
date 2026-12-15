@@ -2,9 +2,21 @@ package com.codearena.startup;
 
 import com.codearena.auth.security.PasswordHasher;
 import com.codearena.model.Language;
+import com.codearena.model.ClassMember;
+import com.codearena.model.Problem;
 import com.codearena.model.Role;
+import com.codearena.model.SchoolClass;
+import com.codearena.model.Subject;
 import com.codearena.model.User;
+import com.codearena.model.ProgressStatus;
+import com.codearena.model.UserProblemProgress;
+import com.codearena.repository.ClassMemberRepository;
+import com.codearena.repository.ClassRepository;
+import com.codearena.repository.ProblemRepository;
+import com.codearena.repository.SubjectRepository;
 import com.codearena.repository.SubmissionRepository;
+import com.codearena.repository.UserProblemProgressRepository;
+import com.codearena.service.JoinCodeGenerator;
 import com.codearena.service.SubmissionWorker;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Singleton;
@@ -46,12 +58,31 @@ public class StartupBean {
     @Inject
     private PasswordHasher passwordHasher;
 
+    @Inject
+    private SubjectRepository subjectRepository;
+
+    @Inject
+    private ClassRepository classRepository;
+
+    @Inject
+    private ClassMemberRepository classMemberRepository;
+
+    @Inject
+    private ProblemRepository problemRepository;
+
+    @Inject
+    private UserProblemProgressRepository progressRepository;
+
+    @Inject
+    private JoinCodeGenerator joinCodeGenerator;
+
     @PostConstruct
     public void onStartup() {
         try {
             seedLanguages();
             if (isDemoSeedingEnabled(System.getenv("CODEARENA_SEED_DEMO"))) {
                 seedDemoUsersAndProblems();
+                seedDemoClasses();
             }
             removeLeftoverJudgeContainers();
             resumeUnfinishedSubmissions();
@@ -73,6 +104,55 @@ public class StartupBean {
         int seeded = seedProblems.seedIfEmpty(teacher);
         if (seeded > 0) {
             LOG.info("CodeArena seeded " + seeded + " initial problems");
+        }
+    }
+
+    private void seedDemoClasses() {
+        User teacherA = submissionRepository.findUserByUsername("teacher").orElseThrow();
+        User teacherB = ensureUser("teacher2", "teacher2@codearena.edu", "teacher123", Role.TEACHER);
+        List<User> students = new ArrayList<>();
+        students.add(submissionRepository.findUserByUsername("student").orElseThrow());
+        for (int i = 2; i <= 12; i++) {
+            students.add(ensureUser("student" + i, "student" + i + "@codearena.edu", "student123", Role.STUDENT));
+        }
+
+        Subject math = ensureSubject("Mathematics");
+        Subject algorithms = ensureSubject("Algorithms");
+        Subject programming = ensureSubject("Programming");
+        SchoolClass classA = ensureClass("Algorithms A", algorithms, teacherA);
+        SchoolClass classB = ensureClass("Programming A", programming, teacherB);
+        SchoolClass classC = ensureClass("Mathematics A", math, teacherA);
+
+        for (int i = 0; i < 4; i++) addDemoMember(classA, students.get(i));
+        for (int i = 4; i < 8; i++) addDemoMember(classB, students.get(i));
+        addDemoMember(classB, students.get(0));
+        for (int i = 8; i < 12; i++) addDemoMember(classC, students.get(i));
+
+        List<Problem> problems = problemRepository.findByStatus(com.codearena.model.ProblemStatus.PUBLISHED);
+        for (int i = 0; i < students.size() && !problems.isEmpty(); i++) {
+            Problem problem = problems.get(i % problems.size());
+            User student = students.get(i);
+            if (progressRepository.findByUserIdAndProblemId(student.getId(), problem.getId()).isEmpty()) {
+                progressRepository.save(new UserProblemProgress(student, problem, ProgressStatus.SOLVED,
+                        java.time.LocalDateTime.now().minusMinutes(i + 1L)));
+            }
+        }
+    }
+
+    private Subject ensureSubject(String name) {
+        return subjectRepository.findByNameIgnoreCase(name).orElseGet(() -> subjectRepository.save(new Subject(name)));
+    }
+
+    private SchoolClass ensureClass(String name, Subject subject, User teacher) {
+        return classRepository.findByTeacherId(teacher.getId()).stream()
+                .filter(c -> c.getName().equalsIgnoreCase(name)).findFirst()
+                .orElseGet(() -> classRepository.save(new SchoolClass(name, subject, teacher,
+                        joinCodeGenerator.generateUnique(classRepository::existsByJoinCode))));
+    }
+
+    private void addDemoMember(SchoolClass schoolClass, User student) {
+        if (!classMemberRepository.existsByClassIdAndStudentId(schoolClass.getId(), student.getId())) {
+            classMemberRepository.save(new ClassMember(schoolClass, student));
         }
     }
 

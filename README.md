@@ -82,7 +82,7 @@ All migrations are safe to rerun.
 
 ## 3. Seeded Accounts & Demo Walkthrough Script
 
-`StartupBean` seeds the 3 demo accounts and **12 course-aligned problems** (5 Easy, 5 Medium, 2 Hard) only when `CODEARENA_SEED_DEMO=true`. The fullstack Compose profile enables this flag; it defaults to `false` in other environments.
+`StartupBean` seeds the demo accounts and **12 course-aligned problems** (5 Easy, 5 Medium, 2 Hard), plus 3 subjects, 2 teachers, 3 classes, and 12 students (with one student enrolled in two classes), only when `CODEARENA_SEED_DEMO=true`. It adds a few first-solve progress rows so the class rankings have entries. The fullstack Compose profile enables this flag; it defaults to `false` in other environments.
 
 | Role | Username | Email | Default Password |
 |------|----------|-------|------------------|

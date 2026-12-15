@@ -28,3 +28,23 @@
   - Salt size: `32` bytes
   - Derived key size: `64` bytes
 - **Why**: These match the OWASP Password Storage Cheat Sheet recommendation for PBKDF2-HMAC-SHA512, making offline brute-force attacks expensive while keeping login verification fast on a standard JVM.
+
+## 5. Class and subject permissions
+
+| Endpoint | STUDENT | TEACHER | ADMIN |
+|---|---|---|---|
+| `GET /api/subjects` | Any authenticated user | Any authenticated user | Any authenticated user |
+| `POST /api/subjects`, `PATCH /api/subjects/{id}` | — | — | Create or rename |
+| `GET /api/classes` | — | Own classes only | All classes |
+| `POST /api/classes` | — | Create for self | Create (optionally assign a teacher) |
+| `GET /api/classes/{id}` | Member only | Owner only | Any class |
+| `PATCH /api/classes/{id}`, `GET /api/classes/{id}/members`, member removal | — | Own class only | Any class |
+| `POST /api/classes/{id}/members` | — | — | Add a student |
+| `POST /api/classes/join`, `GET /api/me/classes` | Join by code / list own classes | — | — |
+| `PATCH /api/admin/classes/{id}/teacher` | — | — | Reassign teacher |
+| `GET /api/ranking?classId=...` | Required; member classes only | Required; owned classes only | Optional; any class |
+| `GET /api/ranking` | — | — | All students |
+
+Class ownership and membership checks run in the service layer as well as endpoint role checks.
+Join codes return the same 404 for unknown and archived codes. Student class responses omit email;
+teacher member lists include username, email, and solved count.
