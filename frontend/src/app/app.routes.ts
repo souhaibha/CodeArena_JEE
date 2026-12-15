@@ -16,6 +16,7 @@ import { NotFoundComponent } from './features/errors/not-found.component';
 import { TeacherClassesComponent } from './features/classes/teacher-classes.component';
 import { ClassDetailComponent } from './features/classes/class-detail.component';
 import { ClassPagePlaceholderComponent } from './features/classes/class-page-placeholder.component';
+import { StudentJoinComponent } from './features/classes/student-join.component';
 import { authGuard, roleGuard } from './core/guards';
 
 export const routes: Routes = [
@@ -29,7 +30,7 @@ export const routes: Routes = [
   { path: 'ranking', component: RankingComponent, canActivate: [authGuard] },
   { path: 'classes', component: TeacherClassesComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   { path: 'classes/:id', component: ClassDetailComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
-  { path: 'join', component: ClassPagePlaceholderComponent, data: { title: 'Join a class' }, canActivate: [roleGuard(['STUDENT'])] },
+  { path: 'join', component: StudentJoinComponent, canActivate: [roleGuard(['STUDENT'])] },
   { path: 'admin/classes', component: ClassPagePlaceholderComponent, data: { title: 'Classes' }, canActivate: [roleGuard(['ADMIN'])] },
   {
     path: 'creator/problems',
