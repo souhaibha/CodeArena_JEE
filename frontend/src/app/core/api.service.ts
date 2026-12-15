@@ -5,17 +5,25 @@ import {
   CreatorProblemDetail,
   CreatorStats,
   AdminStats,
+  AdminUserDto,
+  ClassCreatePayload,
+  ClassDto,
+  ClassMemberDto,
+  ClassUpdatePayload,
   Difficulty,
   LanguageDto,
+  JoinClassPayload,
   PageResponse,
   ProblemDetail,
   ProblemSummary,
   ProblemUpsertPayload,
+  ReassignTeacherPayload,
   RankingResponse,
   RunResultDto,
   SubmissionCreateResponse,
   SubmissionDetail,
   SubmissionHistoryItem,
+  SubjectDto,
   TagDto,
   TestCaseDto
 } from './models';
@@ -56,8 +64,61 @@ export class ApiService {
     return this.http.get<TagDto[]>('/api/tags');
   }
 
-  getRanking(): Observable<RankingResponse> {
-    return this.http.get<RankingResponse>('/api/ranking');
+  getRanking(classId?: number, page?: number, query?: string): Observable<RankingResponse> {
+    let params = new HttpParams();
+    if (classId !== undefined) params = params.set('classId', String(classId));
+    if (page !== undefined) params = params.set('page', String(page));
+    if (query !== undefined && query.trim()) params = params.set('query', query.trim());
+    return this.http.get<RankingResponse>('/api/ranking', { params });
+  }
+
+  getSubjects(): Observable<SubjectDto[]> {
+    return this.http.get<SubjectDto[]>('/api/subjects');
+  }
+
+  createSubject(name: string): Observable<SubjectDto> {
+    return this.http.post<SubjectDto>('/api/subjects', { name });
+  }
+
+  getMyClasses(): Observable<ClassDto[]> {
+    return this.http.get<ClassDto[]>('/api/me/classes');
+  }
+
+  getClasses(): Observable<ClassDto[]> {
+    return this.http.get<ClassDto[]>('/api/classes');
+  }
+
+  createClass(payload: ClassCreatePayload): Observable<ClassDto> {
+    return this.http.post<ClassDto>('/api/classes', payload);
+  }
+
+  getClass(id: number): Observable<ClassDto> {
+    return this.http.get<ClassDto>(`/api/classes/${id}`);
+  }
+
+  updateClass(id: number, payload: ClassUpdatePayload): Observable<ClassDto> {
+    return this.http.patch<ClassDto>(`/api/classes/${id}`, payload);
+  }
+
+  getMembers(id: number): Observable<ClassMemberDto[]> {
+    return this.http.get<ClassMemberDto[]>(`/api/classes/${id}/members`);
+  }
+
+  removeMember(classId: number, studentId: number): Observable<void> {
+    return this.http.delete<void>(`/api/classes/${classId}/members/${studentId}`);
+  }
+
+  joinClass(code: string): Observable<ClassDto> {
+    const payload: JoinClassPayload = { code };
+    return this.http.post<ClassDto>('/api/classes/join', payload);
+  }
+
+  adminReassignTeacher(classId: number, payload: ReassignTeacherPayload): Observable<ClassDto> {
+    return this.http.patch<ClassDto>(`/api/admin/classes/${classId}/teacher`, payload);
+  }
+
+  getAdminUsers(): Observable<AdminUserDto[]> {
+    return this.http.get<AdminUserDto[]>('/api/admin/users');
   }
 
   getCreatorStats(): Observable<CreatorStats> {
