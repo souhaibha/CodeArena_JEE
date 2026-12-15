@@ -1,8 +1,20 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
   const cloned = req.clone({
     withCredentials: true
   });
-  return next(cloned);
+  return next(cloned).pipe(catchError((error) => {
+    const authEntry = /\/api\/auth\/(?:login|register|csrf)$/.test(req.url);
+    if (error.status === 401 && !authEntry) {
+      void router.navigate(['/login']);
+    } else if (error.status === 403) {
+      void router.navigate(['/forbidden']);
+    }
+    return throwError(() => error);
+  }));
 };

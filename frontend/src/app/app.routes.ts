@@ -13,6 +13,7 @@ import { AdminProblemValidationComponent } from './features/admin/validation.com
 import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { ForbiddenComponent } from './features/errors/forbidden.component';
 import { NotFoundComponent } from './features/errors/not-found.component';
+import { ClassPagePlaceholderComponent } from './features/classes/class-page-placeholder.component';
 import { authGuard, roleGuard } from './core/guards';
 
 export const routes: Routes = [
@@ -24,6 +25,10 @@ export const routes: Routes = [
   { path: 'submissions', component: SubmissionHistoryComponent, canActivate: [authGuard] },
   { path: 'submissions/:id', component: SubmissionDetailComponent, canActivate: [authGuard] },
   { path: 'ranking', component: RankingComponent, canActivate: [authGuard] },
+  { path: 'classes', component: ClassPagePlaceholderComponent, data: { title: 'My classes' }, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  { path: 'classes/:id', component: ClassPagePlaceholderComponent, data: { title: 'Class details' }, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  { path: 'join', component: ClassPagePlaceholderComponent, data: { title: 'Join a class' }, canActivate: [roleGuard(['STUDENT'])] },
+  { path: 'admin/classes', component: ClassPagePlaceholderComponent, data: { title: 'Classes' }, canActivate: [roleGuard(['ADMIN'])] },
   {
     path: 'creator/problems',
     component: CreatorProblemsComponent,
