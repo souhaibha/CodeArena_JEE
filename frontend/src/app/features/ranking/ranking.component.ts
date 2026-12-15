@@ -115,7 +115,7 @@ import { AuthService } from '../../core/auth.service';
                 </thead>
                 <tbody class="divide-y divide-outline">
                   @for (row of data.entries; track row.username) {
-                    <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
+                    <tr [class.bg-primary-subtle]="student && row.username === username" class="hover:bg-surface-subtle transition-colors duration-state-change">
                       <td class="px-lg py-md font-code text-code-sm text-on-surface tabular-nums">{{ row.rank }}</td>
                       <td class="px-lg py-md font-code text-code-sm text-on-surface">{{ row.username }}</td>
                       <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums">{{ row.points }}</td>
@@ -151,6 +151,7 @@ export class RankingComponent implements OnInit {
   readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 5 }, (_, index) => index);
   student = this.auth.role() === 'STUDENT';
+  username = this.auth.user()?.username ?? '';
   classes: ClassDto[] = [];
   selectedClassId: number | null = null;
   classLoading = false;
