@@ -28,6 +28,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -98,7 +99,7 @@ public class StartupBean {
 
     private void seedDemoUsersAndProblems() {
         ensureUser("admin", "admin@codearena.edu", "admin123", Role.ADMIN);
-        User teacher = ensureUser("teacher", "teacher@codearena.edu", "teacher123", Role.TEACHER);
+        User teacher = ensureDemoTeacher("teacher", "teacher@codearena.edu", "teacher123");
         ensureUser("student", "student@codearena.edu", "student123", Role.STUDENT);
 
         int seeded = seedProblems.seedIfEmpty(teacher);
@@ -108,8 +109,8 @@ public class StartupBean {
     }
 
     private void seedDemoClasses() {
-        User teacherA = submissionRepository.findUserByUsername("teacher").orElseThrow();
-        User teacherB = ensureUser("teacher2", "teacher2@codearena.edu", "teacher123", Role.TEACHER);
+        User teacherA = ensureDemoTeacher("teacher", "teacher@codearena.edu", "teacher123");
+        User teacherB = ensureDemoTeacher("teacher2", "teacher2@codearena.edu", "teacher123");
         List<User> students = new ArrayList<>();
         students.add(submissionRepository.findUserByUsername("student").orElseThrow());
         for (int i = 2; i <= 12; i++) {
@@ -183,6 +184,22 @@ public class StartupBean {
             User user = new User(username, email, hashed, role);
             return submissionRepository.saveUser(user);
         });
+    }
+
+    User ensureDemoTeacher(String username, String email, String rawPassword) {
+        Optional<User> existing = submissionRepository.findUserByUsername(username);
+        if (existing.isEmpty()) {
+            return ensureUser(username, email, rawPassword, Role.TEACHER);
+        }
+        User user = existing.get();
+        if (user.getRole() != Role.TEACHER) {
+            if (!email.equalsIgnoreCase(user.getEmail())) {
+                throw new IllegalStateException("Reserved demo teacher username has a different email: " + username);
+            }
+            user.setRole(Role.TEACHER);
+            return submissionRepository.saveUser(user);
+        }
+        return user;
     }
 
     private String hashPassword(String rawPassword) {
