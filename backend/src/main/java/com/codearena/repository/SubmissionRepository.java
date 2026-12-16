@@ -5,6 +5,7 @@ import com.codearena.model.Submission;
 import com.codearena.model.SubmissionStatus;
 import com.codearena.model.User;
 import com.codearena.model.Verdict;
+import com.codearena.model.Role;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -217,6 +218,26 @@ public class SubmissionRepository {
                 .setMaxResults(1)
                 .getResultList();
         return list.stream().findFirst();
+    }
+
+    public List<User> searchStudents(String query, Long classId, int page, int size) {
+        String normalized = query == null || query.isBlank() ? null : "%" + query.trim().toLowerCase(java.util.Locale.ROOT) + "%";
+        String jpql = "SELECT u FROM User u WHERE u.role = :role " +
+                "AND (:query IS NULL OR LOWER(u.username) LIKE :query OR LOWER(u.email) LIKE :query) " +
+                "AND (:classId IS NULL OR EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.studentId = u.id AND cm.id.classId = :classId)) " +
+                "ORDER BY LOWER(u.username), u.id";
+        return em.createQuery(jpql, User.class).setParameter("role", Role.STUDENT).setParameter("query", normalized)
+                .setParameter("classId", classId).setFirstResult(Math.max(0, page) * size).setMaxResults(size).getResultList();
+    }
+
+    public long countStudents(String query, Long classId) {
+        String normalized = query == null || query.isBlank() ? null : "%" + query.trim().toLowerCase(java.util.Locale.ROOT) + "%";
+        String jpql = "SELECT COUNT(u) FROM User u WHERE u.role = :role " +
+                "AND (:query IS NULL OR LOWER(u.username) LIKE :query OR LOWER(u.email) LIKE :query) " +
+                "AND (:classId IS NULL OR EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.studentId = u.id AND cm.id.classId = :classId))";
+        Long count = em.createQuery(jpql, Long.class).setParameter("role", Role.STUDENT).setParameter("query", normalized)
+                .setParameter("classId", classId).getSingleResult();
+        return count == null ? 0 : count;
     }
 
     public User saveUser(User user) {
