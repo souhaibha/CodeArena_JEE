@@ -199,6 +199,7 @@ public class ClassService {
         List<ClassMember> members = memberRepository.findByClassIdWithStudent(classId);
         List<Long> studentIds = members.stream().map(m -> m.getStudent().getId()).toList();
         Map<Long, Integer> solvedCounts = progressRepository.countSolvedByUserIds(studentIds);
+        Map<Long, java.time.LocalDateTime> latestSubmissions = submissionRepository.findLatestClassSubmissionAt(classId);
 
         return members.stream()
                 .map(m -> new ClassMemberDto(
@@ -206,7 +207,8 @@ public class ClassService {
                         m.getStudent().getUsername(),
                         m.getStudent().getEmail(),
                         solvedCounts.getOrDefault(m.getStudent().getId(), 0),
-                        m.getJoinedAt()
+                        m.getJoinedAt(),
+                        latestSubmissions.get(m.getStudent().getId())
                 ))
                 .toList();
     }

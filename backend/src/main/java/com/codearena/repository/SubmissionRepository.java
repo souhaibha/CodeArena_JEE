@@ -255,6 +255,16 @@ public class SubmissionRepository {
         return query.setFirstResult(Math.max(0, page) * size).setMaxResults(size).getResultList();
     }
 
+    public Map<Long, LocalDateTime> findLatestClassSubmissionAt(Long classId) {
+        List<Object[]> rows = em.createQuery("SELECT s.user.id, MAX(s.createdAt) FROM Submission s " +
+                "WHERE EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.classId=:classId AND cp.id.problemId=s.problem.id) " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId=:classId AND cm.id.studentId=s.user.id) " +
+                "GROUP BY s.user.id", Object[].class).setParameter("classId", classId).getResultList();
+        Map<Long, LocalDateTime> latest = new java.util.HashMap<>();
+        for (Object[] row : rows) latest.put((Long) row[0], (LocalDateTime) row[1]);
+        return latest;
+    }
+
     public long countClassActivity(Long classId, Long problemId, Long studentId, Verdict verdict) {
         StringBuilder jpql = new StringBuilder("SELECT COUNT(s) FROM Submission s WHERE EXISTS " +
                 "(SELECT cp FROM ClassProblem cp WHERE cp.id.classId = :classId AND cp.id.problemId = s.problem.id) " +

@@ -7,6 +7,7 @@ public record ClassMemberDto(
         String username,
         String email,
         int solvedCount,
-        LocalDateTime joinedAt
+        LocalDateTime joinedAt,
+        LocalDateTime lastSubmissionAt
 ) {
 }
