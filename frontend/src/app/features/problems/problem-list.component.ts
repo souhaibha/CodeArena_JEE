@@ -354,6 +354,12 @@ export class ProblemListComponent implements OnInit {
   private syncQuery(){void this.router.navigate([], {relativeTo:this.route,queryParams:{classId:this.selectedClassId,difficulty:this.selectedDifficulty||null,tag:this.selectedTag||null,q:this.searchQuery||null,status:this.selectedStatus==='all'?null:this.selectedStatus,page:this.page||null},queryParamsHandling:'merge',replaceUrl:true});}
 
   private loadStudentRanking() {
+    if (this.selectedClassId === null) {
+      this.ranking = null;
+      this.rankingLoading = false;
+      this.rankingError = '';
+      return;
+    }
     this.api.getRanking(this.selectedClassId??undefined).subscribe({
       next: (ranking) => {
         this.ranking = ranking;

@@ -23,7 +23,7 @@ public class ClassProblemRepository {
     }
 
     public List<ClassProblem> findByClassId(Long classId) {
-        return em.createQuery("SELECT cp FROM ClassProblem cp JOIN FETCH cp.problem p JOIN FETCH cp.assignedBy WHERE cp.id.classId = :classId ORDER BY p.title, p.id", ClassProblem.class)
+        return em.createQuery("SELECT cp FROM ClassProblem cp JOIN FETCH cp.problem JOIN FETCH cp.assignedBy WHERE cp.id.classId = :classId ORDER BY cp.problem.title, cp.id.problemId", ClassProblem.class)
                 .setParameter("classId", classId).getResultList();
     }
 
