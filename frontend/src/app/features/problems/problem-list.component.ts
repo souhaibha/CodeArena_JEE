@@ -1,9 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, TagDto, Verdict } from '../../core/models';
+import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, StudentDashboard, ClassDto, TagDto, Verdict } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
@@ -62,6 +62,8 @@ import { forkJoin } from 'rxjs';
               <option value="MEDIUM">Medium</option>
               <option value="HARD">Hard</option>
             </select>
+
+            @if(auth.role()==='STUDENT'){<label for="problem-class-filter" class="sr-only">Class</label><select id="problem-class-filter" [(ngModel)]="selectedClassId" (ngModelChange)="classChanged($event)" aria-label="Filter by class" class="px-md py-sm rounded border border-outline bg-surface"><option [ngValue]="null">All my classes</option>@for(c of classes;track c.id){<option [ngValue]="c.id">{{c.name}} · {{c.subjectName}}</option>}</select>}
 
             <select
               [(ngModel)]="selectedTag"
@@ -132,7 +134,8 @@ import { forkJoin } from 'rxjs';
             <div class="min-h-10" aria-hidden="true"></div>
           } @else if (filteredProblems.length === 0) {
             <div class="rounded border border-outline bg-surface py-section px-2xl flex flex-col items-center text-center gap-md">
-              <p class="font-body text-body-sm text-on-surface-muted">No published problems match your criteria.</p>
+              <p class="font-body text-body-sm text-on-surface-muted">{{auth.role()==='STUDENT' && !totalElements ? 'No problems yet. Join a class or ask your teacher to assign problems.' : 'No published problems match your criteria.'}}</p>
+              @if(auth.role()==='STUDENT' && !totalElements){<a routerLink="/classes" class="text-primary underline">My classes</a>}
               <button
                 type="button"
                 (click)="resetFilters()"
@@ -152,6 +155,7 @@ import { forkJoin } from 'rxjs';
                     </th>
                     <th scope="col" class="px-md py-md w-14 font-label text-label-sm text-on-surface-muted">#</th>
                     <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Title</th>
+                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Class</th>
                     <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted">Tags</th>
                     <th scope="col" class="px-md py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
                     <th scope="col" class="px-md py-md w-20 text-right font-label text-label-sm text-on-surface-muted">Points</th>
@@ -184,6 +188,7 @@ import { forkJoin } from 'rxjs';
                           {{ p.title }}
                         </a>
                       </td>
+                      <td class="px-md py-md"><div class="flex flex-wrap gap-xs">@for(c of p.classes??[];track c.classId){<span class="rounded-sm border border-outline px-sm py-xs text-label-sm">{{c.className}}</span>}</div></td>
                       <td class="px-md py-md">
                         <div class="flex flex-wrap items-center gap-xs">
                           @for (tag of p.tags; track tag) {
@@ -228,31 +233,7 @@ import { forkJoin } from 'rxjs';
         <!-- Narrow Right Sidebar (280px) -->
         @if (auth.role() === 'STUDENT') {
           <aside class="w-full lg:w-[280px] lg:shrink-0 flex flex-col gap-lg">
-            <section aria-labelledby="progress-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
-              <h2 id="progress-heading" class="font-title text-card-title text-on-surface">Your progress</h2>
-              @if (progressLoading) {
-                <p aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Loading progress...</p>
-              } @else if (progressError) {
-                <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ progressError }}</p>
-              } @else {
-                <p class="font-body text-body-sm text-on-surface tabular-nums">
-                  {{ solvedCount }} solved out of {{ progressTotal }}
-                </p>
-                <div
-                  role="progressbar"
-                  [attr.aria-valuenow]="solvedCount"
-                  aria-valuemin="0"
-                  [attr.aria-valuemax]="progressTotal || 1"
-                  aria-label="Solved problems progress"
-                  class="w-full h-2 rounded-sm bg-surface-subtle border border-outline overflow-hidden"
-                >
-                  <div class="h-full bg-primary" [style.width.%]="progressPercent"></div>
-                </div>
-                <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
-                  Easy {{ solvedEasy }} · Medium {{ solvedMedium }} · Hard {{ solvedHard }}
-                </p>
-              }
-            </section>
+            <section aria-labelledby="classes-progress-heading" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col gap-md"><h2 id="classes-progress-heading" class="font-title text-card-title text-on-surface">Your classes</h2>@if(studentDashboardLoading){<p aria-busy="true">Loading your classes…</p>}@else if(studentDashboardError){<p role="alert">{{studentDashboardError}}</p>}@else if(studentDashboard?.classes?.length){@for(c of studentDashboard!.classes;track c.classId){<article class="border-t border-outline pt-sm"><a [routerLink]="['/problems']" [queryParams]="{classId:c.classId}" class="font-label text-label-md text-primary underline">{{c.className}}</a><p class="text-body-sm">{{c.myPoints}} points · Rank {{c.myRank??'—'}} · {{c.solvedCount}}/{{c.assignedCount}} solved</p></article>}}@else{<p class="text-on-surface-muted">No classes joined yet.</p><a routerLink="/classes" class="text-primary underline">Join a class</a>}</section>
 
             @if (rankingLoading) {
               <section aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col justify-center gap-md">
@@ -313,6 +294,7 @@ import { forkJoin } from 'rxjs';
 })
 export class ProblemListComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly route=inject(ActivatedRoute); private readonly router=inject(Router);
   readonly auth = inject(AuthService);
   readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
@@ -320,6 +302,7 @@ export class ProblemListComponent implements OnInit {
   problems: ProblemSummary[] = [];
   progressProblems: ProblemSummary[] = [];
   tags: TagDto[] = [];
+  classes: ClassDto[] = []; selectedClassId:number|null=null; studentDashboard:StudentDashboard|null=null; studentDashboardLoading=true; studentDashboardError='';
 
   selectedDifficulty: Difficulty | '' = '';
   selectedTag = '';
@@ -385,19 +368,24 @@ export class ProblemListComponent implements OnInit {
   }
 
   ngOnInit() {
+    const q=this.route.snapshot.queryParamMap;
+    this.selectedDifficulty=(q.get('difficulty') as Difficulty)||'';this.selectedTag=q.get('tag')||'';this.searchQuery=q.get('q')||'';this.selectedStatus=(q.get('status') as 'all'|'solved'|'unsolved')||'all';this.page=Number(q.get('page')||0);
     this.api.getTags().subscribe({
       next: (tags) => (this.tags = tags),
       error: () => {}
     });
-    this.loadProblems();
     if (this.auth.role() === 'STUDENT') {
-      this.loadStudentRanking();
-      this.loadContinueSubmission();
-    }
+      const requested=Number(q.get('classId'));
+      this.api.getMyClasses().subscribe({next:cs=>{this.classes=cs;this.selectedClassId=cs.some(c=>c.id===requested)?requested:null;this.loadStudentDashboard();this.loadProblems();this.loadStudentRanking();this.loadContinueSubmission();},error:()=>{this.classes=[];this.studentDashboardLoading=false;this.studentDashboardError='Unable to load your classes.';this.loadProblems();}});
+    } else this.loadProblems();
   }
 
+  private loadStudentDashboard(){this.studentDashboardLoading=true;this.api.getStudentDashboard().subscribe({next:d=>{this.studentDashboard=d;this.studentDashboardLoading=false;},error:()=>{this.studentDashboardError='Unable to load class progress.';this.studentDashboardLoading=false;}});}
+  classChanged(id:number|null){this.selectedClassId=id;this.page=0;this.syncQuery();this.loadProblems();this.loadStudentRanking();}
+  private syncQuery(){void this.router.navigate([], {relativeTo:this.route,queryParams:{classId:this.selectedClassId,difficulty:this.selectedDifficulty||null,tag:this.selectedTag||null,q:this.searchQuery||null,status:this.selectedStatus==='all'?null:this.selectedStatus,page:this.page||null},queryParamsHandling:'merge',replaceUrl:true});}
+
   private loadStudentRanking() {
-    this.api.getRanking().subscribe({
+    this.api.getRanking(this.selectedClassId??undefined).subscribe({
       next: (ranking) => {
         this.ranking = ranking;
         this.rankingLoading = false;
@@ -465,6 +453,7 @@ export class ProblemListComponent implements OnInit {
         difficulty: this.selectedDifficulty,
         tag: this.selectedTag,
         q: this.searchQuery,
+        classId:this.selectedClassId??undefined,
         page: this.page,
         size: this.size
       })
@@ -475,11 +464,7 @@ export class ProblemListComponent implements OnInit {
           this.totalElements = res.totalElements;
           this.totalPages = res.totalPages;
           this.loading = false;
-          if (this.auth.role() === 'STUDENT') {
-            this.loadProgressProblems(requestId);
-          } else {
-            this.progressLoading = false;
-          }
+          this.progressLoading = false;
         },
         error: (err) => {
           this.loading = false;
@@ -538,6 +523,7 @@ export class ProblemListComponent implements OnInit {
 
   applyFilters() {
     this.page = 0;
+    this.syncQuery();
     this.loadProblems();
   }
 
@@ -551,12 +537,15 @@ export class ProblemListComponent implements OnInit {
     this.selectedTag = '';
     this.selectedStatus = 'all';
     this.searchQuery = '';
+    this.selectedClassId=null;
     this.page = 0;
+    this.syncQuery();
     this.loadProblems();
   }
 
   onPageChange(nextPage: number) {
     this.page = nextPage;
+    this.syncQuery();
     this.loadProblems();
   }
 }

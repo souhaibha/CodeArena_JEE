@@ -19,6 +19,7 @@ import { ClassPagePlaceholderComponent } from './features/classes/class-page-pla
 import { StudentJoinComponent } from './features/classes/student-join.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { AdminClassesComponent } from './features/classes/admin-classes.component';
+import { RoleClassListComponent } from './features/classes/role-class-list.component';
 import { authGuard, roleGuard, studentPageGuard } from './core/guards';
 
 export const routes: Routes = [
@@ -31,7 +32,7 @@ export const routes: Routes = [
   { path: 'submissions/:id', component: SubmissionDetailComponent, canActivate: [studentPageGuard] },
   { path: 'ranking', component: RankingComponent, canActivate: [studentPageGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
-  { path: 'classes', component: TeacherClassesComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  { path: 'classes', component: RoleClassListComponent, canActivate: [roleGuard(['TEACHER', 'STUDENT'])] },
   { path: 'classes/:id', component: ClassDetailComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   { path: 'join', component: StudentJoinComponent, canActivate: [roleGuard(['STUDENT'])] },
   { path: 'admin/classes', component: AdminClassesComponent, canActivate: [roleGuard(['ADMIN'])] },

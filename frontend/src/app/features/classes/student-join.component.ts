@@ -15,13 +15,13 @@ import { ClassDto } from '../../core/models';
  <section class="flex flex-col gap-md"><h2 class="font-section text-section-heading">My classes</h2>
   @if(loading()) {<div aria-busy="true" class="min-h-32 rounded border border-outline bg-surface p-lg"><span class="sr-only">Loading your classes…</span></div>}
   @else if(classes().length===0) {<p class="rounded border border-outline bg-surface p-xl">You have not joined any classes yet.</p>}
-  @else {<div class="rounded border border-outline bg-surface divide-y divide-outline">@for(c of classes();track c.id){<article class="p-lg flex flex-wrap items-center justify-between gap-md"><div><h3 class="font-label text-label-md">{{c.name}}</h3><p class="text-body-sm text-on-surface-muted">{{c.subjectName}} · {{c.teacherUsername}} · My rank: {{ranks()[c.id] ?? '—'}}</p></div><a [routerLink]="['/ranking']" [queryParams]="{classId:c.id}" class="text-primary underline">View ranking</a></article>}</div>}
+  @else {<div class="rounded border border-outline bg-surface divide-y divide-outline">@for(c of classes();track c.id){<article class="p-lg flex flex-wrap items-center justify-between gap-md"><div><h3 class="font-label text-label-md">{{c.name}}</h3><p class="text-body-sm text-on-surface-muted">{{c.subjectName}} · {{c.teacherUsername}} · My rank: {{ranks()[c.id] ?? '—'}}</p></div><div class="flex gap-md"><a [routerLink]="['/problems']" [queryParams]="{classId:c.id}" class="text-primary underline">View problems</a><a [routerLink]="['/ranking']" [queryParams]="{classId:c.id}" class="text-primary underline">View ranking</a></div></article>}</div>}
  </section>
 </main>`})
 export class StudentJoinComponent implements OnInit {
  private api=inject(ApiService); code=''; loading=signal(true); joining=signal(false); error=signal(''); classes=signal<ClassDto[]>([]); ranks=signal<Record<number,number|null>>({});
  ngOnInit(){this.load();}
  uppercase(){this.code=this.code.toUpperCase();}
- load(){this.loading.set(true);this.api.getMyClasses().subscribe({next:list=>{this.classes.set(list);this.loading.set(false);for(const c of list)this.api.getRanking(c.id).subscribe({next:r=>this.ranks.update(x=>({...x,[c.id]:r.myRank})),error:()=>{}});},error:()=>this.loading.set(false)});}
+ load(){this.loading.set(true);this.api.getMyClasses().subscribe({next:list=>{this.classes.set(list);this.loading.set(false);this.api.getStudentDashboard().subscribe({next:d=>this.ranks.set(Object.fromEntries(d.classes.map(c=>[c.classId,c.myRank]))),error:()=>this.ranks.set({})});},error:()=>this.loading.set(false)});}
  join(){this.error.set('');this.joining.set(true);this.api.joinClass(this.code.trim()).subscribe({next:()=>{this.joining.set(false);this.code='';this.load();},error:e=>{this.joining.set(false);this.error.set(e.status===429?'Too many attempts. Try again in a few minutes.':'Invalid or unavailable code');}});}
 }

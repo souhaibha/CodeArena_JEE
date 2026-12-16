@@ -44,6 +44,7 @@ export class ApiService {
     q?: string;
     page?: number;
     size?: number;
+    classId?: number;
   }): Observable<PageResponse<ProblemSummary>> {
     let params = new HttpParams()
       .set('page', String(filters.page ?? 0))
@@ -58,6 +59,7 @@ export class ApiService {
     if (filters.q && filters.q.trim()) {
       params = params.set('q', filters.q.trim());
     }
+    if (filters.classId !== undefined) params = params.set('classId', String(filters.classId));
     return this.http.get<PageResponse<ProblemSummary>>('/api/problems', { params });
   }
 
