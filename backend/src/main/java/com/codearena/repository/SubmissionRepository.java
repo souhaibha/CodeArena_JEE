@@ -6,6 +6,7 @@ import com.codearena.model.SubmissionStatus;
 import com.codearena.model.User;
 import com.codearena.model.Verdict;
 import com.codearena.model.Role;
+import com.codearena.dto.ClassSubmissionActivityDto;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -238,6 +239,44 @@ public class SubmissionRepository {
         Long count = em.createQuery(jpql, Long.class).setParameter("role", Role.STUDENT).setParameter("query", normalized)
                 .setParameter("classId", classId).getSingleResult();
         return count == null ? 0 : count;
+    }
+
+    public List<ClassSubmissionActivityDto> findClassActivity(Long classId, Long problemId, Long studentId,
+                                                               Verdict verdict, int page, int size) {
+        StringBuilder jpql = new StringBuilder("SELECT new com.codearena.dto.ClassSubmissionActivityDto(" +
+                "s.user.username, s.problem.title, s.language.code, s.verdict, s.passedCount, s.totalCount, s.createdAt) " +
+                "FROM Submission s WHERE EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.classId = :classId " +
+                "AND cp.id.problemId = s.problem.id) AND EXISTS (SELECT cm FROM ClassMember cm " +
+                "WHERE cm.id.classId = :classId AND cm.id.studentId = s.user.id)");
+        appendClassActivityFilters(jpql, problemId, studentId, verdict);
+        jpql.append(" ORDER BY s.createdAt DESC, s.id DESC");
+        var query = em.createQuery(jpql.toString(), ClassSubmissionActivityDto.class).setParameter("classId", classId);
+        bindClassActivityFilters(query, problemId, studentId, verdict);
+        return query.setFirstResult(Math.max(0, page) * size).setMaxResults(size).getResultList();
+    }
+
+    public long countClassActivity(Long classId, Long problemId, Long studentId, Verdict verdict) {
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(s) FROM Submission s WHERE EXISTS " +
+                "(SELECT cp FROM ClassProblem cp WHERE cp.id.classId = :classId AND cp.id.problemId = s.problem.id) " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = :classId AND cm.id.studentId = s.user.id)");
+        appendClassActivityFilters(jpql, problemId, studentId, verdict);
+        var query = em.createQuery(jpql.toString(), Long.class).setParameter("classId", classId);
+        bindClassActivityFilters(query, problemId, studentId, verdict);
+        Long count = query.getSingleResult();
+        return count == null ? 0 : count;
+    }
+
+    private static void appendClassActivityFilters(StringBuilder jpql, Long problemId, Long studentId, Verdict verdict) {
+        if (problemId != null) jpql.append(" AND s.problem.id = :problemId");
+        if (studentId != null) jpql.append(" AND s.user.id = :studentId");
+        if (verdict != null) jpql.append(" AND s.verdict = :verdict");
+    }
+
+    private static void bindClassActivityFilters(jakarta.persistence.TypedQuery<?> query, Long problemId,
+                                                 Long studentId, Verdict verdict) {
+        if (problemId != null) query.setParameter("problemId", problemId);
+        if (studentId != null) query.setParameter("studentId", studentId);
+        if (verdict != null) query.setParameter("verdict", verdict);
     }
 
     public User saveUser(User user) {
