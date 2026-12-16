@@ -2,6 +2,8 @@ package com.codearena.repository;
 
 import com.codearena.model.ClassMember;
 import com.codearena.model.ClassMemberId;
+import com.codearena.model.SchoolClass;
+import com.codearena.model.User;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -80,6 +82,10 @@ public class ClassMemberRepository {
             member.setId(new ClassMemberId(member.getSchoolClass().getId(), member.getStudent().getId()));
         }
         if (em.find(ClassMember.class, member.getId()) == null) {
+            // The caller and class may have been loaded in a different persistence context.
+            // Reattach them as managed references before persisting the membership row.
+            member.setSchoolClass(em.getReference(SchoolClass.class, member.getId().getClassId()));
+            member.setStudent(em.getReference(User.class, member.getId().getStudentId()));
             em.persist(member);
             return member;
         }
