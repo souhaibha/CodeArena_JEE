@@ -7,6 +7,7 @@ import com.codearena.model.SchoolClass;
 import com.codearena.model.Subject;
 import com.codearena.model.User;
 import com.codearena.repository.ClassMemberRepository;
+import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.ClassRepository;
 import com.codearena.repository.UserProblemProgressRepository;
 import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
@@ -33,9 +34,10 @@ class ClassRankingScopeTest {
         User deactivated = user(3, "inactive", false);
         f.addToClass(101L, activeA, activeB, deactivated);
         f.progress.active(activeA, activeB);
-        f.progress.solved(1L, 3, at(10));
-        f.progress.solved(2L, 2, at(20));
-        f.progress.solved(3L, 5, at(5));
+        f.assign(101L, 1L);
+        f.progress.solved(1L, 1L, 3, at(10));
+        f.progress.solved(2L, 1L, 2, at(20));
+        f.progress.solved(3L, 1L, 5, at(5));
 
         f.classesService.removeMember(f.teacher, 101L, 2L);
         RankingResponseDto result = f.ranking.getRanking(f.teacher, 101L);
@@ -53,15 +55,18 @@ class ClassRankingScopeTest {
         f.addToClass(101L, shared, onlyA);
         f.addToClass(102L, shared, onlyB);
         f.progress.active(shared, onlyA, onlyB);
-        f.progress.solved(1L, 2, at(1));
-        f.progress.solved(2L, 1, at(2));
-        f.progress.solved(3L, 3, at(3));
+        f.assign(101L, 1L);
+        f.assign(102L, 2L);
+        f.progress.solved(1L, 1L, 2, at(1));
+        f.progress.solved(1L, 2L, 3, at(2));
+        f.progress.solved(2L, 1L, 1, at(3));
+        f.progress.solved(3L, 2L, 1, at(4));
 
         RankingResponseDto rankA = f.ranking.getRanking(f.teacher, 101L);
         RankingResponseDto rankB = f.ranking.getRanking(f.teacher, 102L);
 
         assertEquals(List.of("shared", "only-a"), rankA.entries().stream().map(e -> e.username()).toList());
-        assertEquals(List.of("only-b", "shared"), rankB.entries().stream().map(e -> e.username()).toList());
+        assertEquals(List.of("shared", "only-b"), rankB.entries().stream().map(e -> e.username()).toList());
         assertEquals(2, rankA.totalUsers());
         assertEquals(2, rankB.totalUsers());
     }
@@ -73,6 +78,7 @@ class ClassRankingScopeTest {
         for (int i = 0; i < 60; i++) users.add(user(1000 + i, "user%03d".formatted(i), true));
         f.addToClass(101L, users.toArray(User[]::new));
         f.progress.active(users.toArray(User[]::new));
+        f.assign(101L, 1L);
 
         RankingResponseDto secondPage = f.ranking.getRanking(f.teacher, 101L, 1, null);
         RankingResponseDto matching = f.ranking.getRanking(f.teacher, 101L, 0, "USER05");
@@ -96,10 +102,11 @@ class ClassRankingScopeTest {
         User fourth = user(4, "fourth", true);
         f.addToClass(101L, first, second, tied, fourth);
         f.progress.active(first, second, tied, fourth);
-        f.progress.solved(1L, 3, at(5));
-        f.progress.solved(2L, 2, at(10));
-        f.progress.solved(3L, 2, at(10));
-        f.progress.solved(4L, 1, at(15));
+        f.assign(101L, 1L);
+        f.progress.solved(1L, 1L, 3, at(5));
+        f.progress.solved(2L, 1L, 2, at(10));
+        f.progress.solved(3L, 1L, 2, at(10));
+        f.progress.solved(4L, 1L, 1, at(15));
 
         RankingResponseDto result = f.ranking.getRanking(f.teacher, 101L);
 
@@ -123,6 +130,7 @@ class ClassRankingScopeTest {
         final User teacher = new User("owner", "owner@example.test", "hash", Role.TEACHER);
         final InMemoryClasses classes = new InMemoryClasses();
         final InMemoryMembers members = new InMemoryMembers();
+        final InMemoryAssignments assignments = new InMemoryAssignments();
         final InMemoryProgress progress = new InMemoryProgress();
         final ClassService classesService;
         final RankingService ranking;
@@ -132,12 +140,21 @@ class ClassRankingScopeTest {
             classes.add(101L, teacher);
             classes.add(102L, teacher);
             classesService = new ClassService(classes, members, null, null, null, new JoinCodeGenerator());
-            ranking = new RankingService(progress, classesService, members);
+            ranking = new RankingService(progress, classesService, members, assignments);
         }
 
         void addToClass(Long classId, User... students) {
             for (User student : students) members.add(classes.values.get(classId), student);
         }
+
+        void assign(Long classId, Long... problemIds) {
+            assignments.values.put(classId, List.of(problemIds));
+        }
+    }
+
+    private static final class InMemoryAssignments extends ClassProblemRepository {
+        private final Map<Long, List<Long>> values = new HashMap<>();
+        @Override public List<Long> findProblemIdsByClassId(Long classId) { return values.getOrDefault(classId, List.of()); }
     }
 
     private static final class InMemoryClasses extends ClassRepository {
@@ -195,8 +212,8 @@ class ClassRankingScopeTest {
             for (User student : students) if (student.isActive()) active.add(new ActiveStudent(student.getId(), student.getUsername()));
         }
 
-        void solved(Long userId, int points, LocalDateTime time) {
-            solved.add(new SolvedProblemRow(userId, points, time));
+        void solved(Long userId, Long problemId, int points, LocalDateTime time) {
+            solved.add(new SolvedProblemRow(userId, problemId, points, time));
         }
 
         @Override

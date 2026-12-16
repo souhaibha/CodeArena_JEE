@@ -23,5 +23,9 @@
   teachers must own it. An admin may pass `classId` to view a class ranking or omit it to
   view the all-students ranking. Class membership and ownership are checked in the service
   before ranking results are assembled. Only active students who belong to the class are included.
+- A class ranking counts a student's first-AC progress only for problems currently assigned to
+  that class. Assigning a problem does not duplicate progress; the same solve can count in each
+  class where that problem is assigned. Removing the assignment removes that problem's points and
+  solved count from the class ranking while preserving the student's underlying progress.
 - Teacher and admin full rankings accept `page` (zero-based) and `query` (username substring),
   with 50 entries per page. Student responses remain limited to the top 10 plus their private rank.

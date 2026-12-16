@@ -9,6 +9,7 @@ import com.codearena.model.User;
 import com.codearena.model.UserProblemProgress;
 import com.codearena.repository.UserProblemProgressRepository;
 import com.codearena.repository.ClassMemberRepository;
+import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
 import com.codearena.repository.UserProblemProgressRepository.SolvedProblemRow;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -37,6 +38,8 @@ public class RankingService {
     @Inject
     private ClassMemberRepository memberRepository;
 
+    @Inject private ClassProblemRepository classProblemRepository;
+
     public RankingService() {
     }
 
@@ -49,6 +52,12 @@ public class RankingService {
         this.progressRepository = progressRepository;
         this.classService = classService;
         this.memberRepository = memberRepository;
+    }
+
+    public RankingService(UserProblemProgressRepository progressRepository, ClassService classService,
+                          ClassMemberRepository memberRepository, ClassProblemRepository classProblemRepository) {
+        this(progressRepository, classService, memberRepository);
+        this.classProblemRepository = classProblemRepository;
     }
 
     /**
@@ -108,11 +117,13 @@ public class RankingService {
         }
         List<Long> memberIds = memberRepository.findByClassIdWithStudent(classId).stream()
                 .map(m -> m.getStudent().getId()).toList();
+        if (classProblemRepository == null) throw new IllegalStateException("Class problem assignments are not configured");
+        java.util.Set<Long> assignedProblemIds = java.util.Set.copyOf(classProblemRepository.findProblemIdsByClassId(classId));
         java.util.Set<Long> allowed = java.util.Set.copyOf(memberIds);
         List<ActiveStudent> students = progressRepository.findActiveStudents().stream()
                 .filter(s -> allowed.contains(s.userId())).toList();
         List<SolvedProblemRow> solvedRows = progressRepository.findSolvedRowsForActiveStudents().stream()
-                .filter(s -> allowed.contains(s.userId())).toList();
+                .filter(s -> allowed.contains(s.userId()) && assignedProblemIds.contains(s.problemId())).toList();
         return buildRanking(currentUser, students, solvedRows, currentUser.getRole() != Role.STUDENT, page, query);
     }
 
