@@ -88,6 +88,38 @@ public class ProblemRepository {
         return count == null ? 0L : count;
     }
 
+    public List<Problem> searchAssignedToStudent(Long studentId, Long classId, Difficulty difficulty,
+                                                  String tagName, String query, int page, int size) {
+        StringBuilder jpql = new StringBuilder("SELECT DISTINCT p FROM Problem p LEFT JOIN FETCH p.author LEFT JOIN FETCH p.tags " +
+                "WHERE p.status = :status AND EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.problemId = p.id " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :studentId)");
+        if (classId != null) jpql.append(" AND cp.id.classId = :classId");
+        jpql.append(")");
+        appendFilters(jpql, difficulty, tagName, query);
+        jpql.append(" ORDER BY p.points ASC, p.id ASC");
+        TypedQuery<Problem> typed = em.createQuery(jpql.toString(), Problem.class)
+                .setParameter("status", ProblemStatus.PUBLISHED).setParameter("studentId", studentId);
+        if (classId != null) typed.setParameter("classId", classId);
+        bindFilterParameters(typed, difficulty, tagName, query);
+        return typed.setFirstResult(Math.max(0, page) * Math.max(1, Math.min(size, 50)))
+                .setMaxResults(Math.max(1, Math.min(size, 50))).getResultList();
+    }
+
+    public long countAssignedToStudent(Long studentId, Long classId, Difficulty difficulty, String tagName, String query) {
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(DISTINCT p.id) FROM Problem p WHERE p.status = :status " +
+                "AND EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.problemId = p.id " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :studentId)");
+        if (classId != null) jpql.append(" AND cp.id.classId = :classId");
+        jpql.append(")");
+        appendFilters(jpql, difficulty, tagName, query);
+        TypedQuery<Long> typed = em.createQuery(jpql.toString(), Long.class)
+                .setParameter("status", ProblemStatus.PUBLISHED).setParameter("studentId", studentId);
+        if (classId != null) typed.setParameter("classId", classId);
+        bindFilterParameters(typed, difficulty, tagName, query);
+        Long count = typed.getSingleResult();
+        return count == null ? 0 : count;
+    }
+
     private void appendFilters(StringBuilder jpql, Difficulty difficulty, String tagName, String query) {
         if (difficulty != null) {
             jpql.append(" AND p.difficulty = :difficulty");

@@ -19,6 +19,7 @@ import com.codearena.model.TestCase;
 import com.codearena.model.User;
 import com.codearena.model.Verdict;
 import com.codearena.repository.ProblemRepository;
+import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.SubmissionRepository;
 import com.codearena.repository.TestCaseRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -44,6 +45,8 @@ public class SubmissionService {
     @Inject
     private ProblemRepository problemRepository;
 
+    @Inject private ClassProblemRepository classProblemRepository;
+
     @Inject
     private TestCaseRepository testCaseRepository;
 
@@ -61,6 +64,17 @@ public class SubmissionService {
 
     public SubmissionService(ProblemRepository problemRepository) {
         this.problemRepository = problemRepository;
+    }
+
+    public SubmissionService(ProblemRepository problemRepository, ClassProblemRepository classProblemRepository) {
+        this.problemRepository = problemRepository;
+        this.classProblemRepository = classProblemRepository;
+    }
+
+    public SubmissionService(ProblemRepository problemRepository, ClassProblemRepository classProblemRepository,
+                            SubmissionRepository submissionRepository) {
+        this(problemRepository, classProblemRepository);
+        this.submissionRepository = submissionRepository;
     }
 
     /**
@@ -143,6 +157,9 @@ public class SubmissionService {
      */
     @Transactional
     public SubmissionCreateResponseDto submit(Long problemId, CodeExecutionRequest req, User currentUser) {
+        if (currentUser == null || currentUser.getRole() != Role.STUDENT) {
+            throw ServiceException.forbidden("Only students can submit solutions");
+        }
         validateSourceCodeSize(req.getSourceCode());
         Problem problem = findAccessibleProblem(problemId, currentUser);
         if (problem.getStatus() != ProblemStatus.PUBLISHED) {
@@ -185,29 +202,33 @@ public class SubmissionService {
 
     @Transactional
     public SubmissionDetailDto getSubmission(Long submissionId, User currentUser) {
+        if (currentUser == null || currentUser.getRole() != Role.STUDENT) {
+            throw ServiceException.notFound("Submission not found: " + submissionId);
+        }
         Submission submission = submissionRepository.findByIdWithDetails(submissionId)
                 .orElseThrow(() -> ServiceException.notFound("Submission not found: " + submissionId));
 
         boolean isOwner = submission.getUser().getId().equals(currentUser.getId());
-        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
-        if (!isOwner && !isAdmin) {
-            throw ServiceException.forbidden("You are not allowed to view this submission");
+        if (!isOwner || !classProblemRepository.isProblemVisibleToStudent(currentUser.getId(), submission.getProblem().getId())) {
+            throw ServiceException.notFound("Submission not found: " + submissionId);
         }
 
         return SubmissionDetailDto.from(submission);
     }
 
     private Problem findAccessibleProblem(Long problemId, User currentUser) {
+        if (currentUser == null) throw ServiceException.unauthorized("Authentication required");
         Problem problem = problemRepository.findById(problemId)
                 .orElseThrow(() -> ServiceException.notFound("Problem not found: " + problemId));
-        if (problem.getStatus() != ProblemStatus.PUBLISHED) {
-            boolean isAdmin = currentUser.getRole() == Role.ADMIN;
-            boolean isAuthor = problem.getAuthor() != null
-                    && problem.getAuthor().getId().equals(currentUser.getId());
-            if (!isAdmin && !isAuthor) {
-                throw ServiceException.notFound("Problem not found: " + problemId);
-            }
+        boolean author = problem.getAuthor() != null && problem.getAuthor().getId().equals(currentUser.getId());
+        if (currentUser.getRole() == Role.ADMIN) return problem;
+        if (currentUser.getRole() == Role.TEACHER) {
+            if (author) return problem;
+            throw ServiceException.notFound("Problem not found: " + problemId);
         }
+        if (problem.getStatus() != ProblemStatus.PUBLISHED
+                || !classProblemRepository.isProblemVisibleToStudent(currentUser.getId(), problemId))
+            throw ServiceException.notFound("Problem not found: " + problemId);
         return problem;
     }
 
