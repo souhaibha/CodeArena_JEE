@@ -60,6 +60,13 @@ public class ClassMemberRepository {
         return count == null ? 0L : count;
     }
 
+    public List<Object[]> findClassLabelsForStudents(List<Long> studentIds) {
+        if (studentIds == null || studentIds.isEmpty()) return List.of();
+        return em.createQuery("SELECT cm.id.studentId, c.id, c.name FROM ClassMember cm JOIN cm.schoolClass c " +
+                        "WHERE cm.id.studentId IN :studentIds ORDER BY LOWER(c.name), c.id", Object[].class)
+                .setParameter("studentIds", studentIds).getResultList();
+    }
+
     public Map<Long, Long> countByClassIds(List<Long> classIds) {
         if (classIds == null || classIds.isEmpty()) {
             return Map.of();

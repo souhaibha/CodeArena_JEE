@@ -1,11 +1,12 @@
 package com.codearena.rest;
 
-import com.codearena.dto.AddMemberRequest;
+import com.codearena.dto.AddMembersRequest;
 import com.codearena.dto.ApiErrorDto;
 import com.codearena.dto.ClassCreateRequest;
 import com.codearena.dto.ClassDto;
 import com.codearena.dto.ClassMemberDto;
 import com.codearena.dto.ClassProblemDto;
+import com.codearena.dto.MemberAddResultDto;
 import com.codearena.dto.ClassUpdateRequest;
 import com.codearena.dto.JoinClassRequest;
 import com.codearena.model.User;
@@ -123,15 +124,14 @@ public class ClassResource {
     @POST
     @Path("/{id}/members")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed("ADMIN")
-    public Response addMember(
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public List<MemberAddResultDto> addMembers(
             @PathParam("id") Long id,
-            AddMemberRequest body,
+            AddMembersRequest body,
             @Context HttpServletRequest request
     ) {
         User currentUser = currentUserService.requireUser(request);
-        classService.addMember(currentUser, id, body != null ? body.studentId() : null);
-        return Response.noContent().build();
+        return classService.addMembers(currentUser, id, body != null ? body.usernames() : null);
     }
 
     @DELETE

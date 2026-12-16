@@ -3,6 +3,7 @@ package com.codearena.service;
 import com.codearena.dto.ClassCreateRequest;
 import com.codearena.dto.ClassDto;
 import com.codearena.dto.ClassMemberDto;
+import com.codearena.dto.MemberAddResultDto;
 import com.codearena.dto.ClassUpdateRequest;
 import com.codearena.model.ClassMember;
 import com.codearena.model.Role;
@@ -243,6 +244,35 @@ public class ClassService {
         if (!memberRepository.existsByClassIdAndStudentId(classId, studentId)) {
             memberRepository.save(new ClassMember(schoolClass, student));
         }
+    }
+
+    @Transactional
+    public List<MemberAddResultDto> addMembers(User caller, Long classId, List<String> usernames) {
+        if (caller == null) throw ServiceException.unauthorized("Authentication required");
+        if (caller.getRole() != Role.TEACHER && caller.getRole() != Role.ADMIN)
+            throw ServiceException.forbidden("Teacher or admin access required");
+        if (usernames == null) throw ServiceException.badRequest("Usernames are required");
+        if (usernames.size() > 100) throw ServiceException.badRequest("At most 100 usernames may be added per request");
+        SchoolClass schoolClass = requireManageAccess(caller, classId);
+        if (schoolClass.isArchived()) throw ServiceException.conflict("Archived class is read-only");
+
+        List<MemberAddResultDto> results = new java.util.ArrayList<>(usernames.size());
+        for (String rawUsername : usernames) {
+            String username = rawUsername == null ? "" : rawUsername.trim();
+            if (username.isEmpty()) { results.add(new MemberAddResultDto(rawUsername, "not_found")); continue; }
+            var user = submissionRepository.findUserByUsername(username);
+            if (user.isEmpty()) { results.add(new MemberAddResultDto(username, "not_found")); continue; }
+            User student = user.get();
+            if (student.getRole() != Role.STUDENT) { results.add(new MemberAddResultDto(username, "not_a_student")); continue; }
+            if (!student.isActive()) { results.add(new MemberAddResultDto(username, "inactive")); continue; }
+            if (memberRepository.existsByClassIdAndStudentId(classId, student.getId())) {
+                results.add(new MemberAddResultDto(username, "already_member"));
+                continue;
+            }
+            memberRepository.save(new ClassMember(schoolClass, student));
+            results.add(new MemberAddResultDto(username, "added"));
+        }
+        return List.copyOf(results);
     }
 
     @Transactional
