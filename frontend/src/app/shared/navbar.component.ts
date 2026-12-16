@@ -9,6 +9,21 @@ interface NavigationItem {
   path: string;
 }
 
+const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationItem[]> = {
+  STUDENT: [
+    { label: 'Problems', path: '/problems' }, { label: 'Submissions', path: '/submissions' },
+    { label: 'Ranking', path: '/ranking' }, { label: 'My classes', path: '/join' }
+  ],
+  TEACHER: [
+    { label: 'Dashboard', path: '/dashboard' }, { label: 'My classes', path: '/classes' },
+    { label: 'My problems', path: '/creator/problems' }
+  ],
+  ADMIN: [
+    { label: 'Dashboard', path: '/dashboard' }, { label: 'Review queue', path: '/admin/problems' },
+    { label: 'Classes', path: '/admin/classes' }, { label: 'Users', path: '/admin/users' }
+  ]
+};
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -80,34 +95,8 @@ export class NavbarComponent {
   private readonly router = inject(Router);
 
   navigationItems(): NavigationItem[] {
-    switch (this.auth.role()) {
-      case 'STUDENT':
-        return [
-          { label: 'Problems', path: '/problems' },
-          { label: 'Submissions', path: '/submissions' },
-          { label: 'Ranking', path: '/ranking' },
-          { label: 'Join a class', path: '/join' }
-        ];
-      case 'TEACHER':
-        return [
-          { label: 'Problems', path: '/problems' },
-          { label: 'Submissions', path: '/submissions' },
-          { label: 'Ranking', path: '/ranking' },
-          { label: 'My problems', path: '/creator/problems' },
-          { label: 'My classes', path: '/classes' }
-        ];
-      case 'ADMIN':
-        return [
-          { label: 'Problems', path: '/problems' },
-          { label: 'Review queue', path: '/admin/problems' },
-          { label: 'Users', path: '/admin/users' },
-          { label: 'Ranking', path: '/ranking' },
-          { label: 'Submissions', path: '/submissions' },
-          { label: 'Classes', path: '/admin/classes' }
-        ];
-      default:
-        return [];
-    }
+    const role = this.auth.role();
+    return role ? [...NAVIGATION[role]] : [];
   }
 
   logout() {

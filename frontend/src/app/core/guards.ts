@@ -26,3 +26,12 @@ export function roleGuard(allowedRoles: Role[]): CanActivateFn {
     );
   };
 }
+
+export const studentPageGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.ensureSessionLoaded().pipe(map(user => {
+    if (!user) return router.createUrlTree(['/login']);
+    return user.role === 'STUDENT' ? true : router.createUrlTree([auth.landingPath() ?? '/']);
+  }));
+};

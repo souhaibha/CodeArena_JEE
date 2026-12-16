@@ -18,17 +18,18 @@ import { ClassDetailComponent } from './features/classes/class-detail.component'
 import { ClassPagePlaceholderComponent } from './features/classes/class-page-placeholder.component';
 import { StudentJoinComponent } from './features/classes/student-join.component';
 import { AdminClassesComponent } from './features/classes/admin-classes.component';
-import { authGuard, roleGuard } from './core/guards';
+import { authGuard, roleGuard, studentPageGuard } from './core/guards';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'problems', component: ProblemListComponent, canActivate: [authGuard] },
-  { path: 'problems/:id', component: ProblemDetailComponent, canActivate: [authGuard] },
-  { path: 'submissions', component: SubmissionHistoryComponent, canActivate: [authGuard] },
-  { path: 'submissions/:id', component: SubmissionDetailComponent, canActivate: [authGuard] },
-  { path: 'ranking', component: RankingComponent, canActivate: [authGuard] },
+  { path: 'problems', component: ProblemListComponent, canActivate: [studentPageGuard] },
+  { path: 'problems/:id', component: ProblemDetailComponent, canActivate: [studentPageGuard] },
+  { path: 'submissions', component: SubmissionHistoryComponent, canActivate: [studentPageGuard] },
+  { path: 'submissions/:id', component: SubmissionDetailComponent, canActivate: [studentPageGuard] },
+  { path: 'ranking', component: RankingComponent, canActivate: [studentPageGuard] },
+  { path: 'dashboard', component: ClassPagePlaceholderComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   { path: 'classes', component: TeacherClassesComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   { path: 'classes/:id', component: ClassDetailComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   { path: 'join', component: StudentJoinComponent, canActivate: [roleGuard(['STUDENT'])] },
