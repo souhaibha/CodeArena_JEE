@@ -2,7 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Role } from '../../core/models';
+import { AdminStudentSearchResult, ClassDto, ClassMemberDto, Role } from '../../core/models';
+import { ApiService } from '../../core/api.service';
+import { forkJoin, Observable } from 'rxjs';
 
 export interface AdminUserRow {
   id: number;
@@ -12,6 +14,7 @@ export interface AdminUserRow {
   active: boolean;
   submissionsCount: number;
   createdAt: string | null;
+  classes?: {classId:number;className:string}[];
 }
 
 @Component({
@@ -128,6 +131,7 @@ export interface AdminUserRow {
               <tr class="bg-surface-subtle border-b border-outline">
                 <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Username</th>
                 <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Email</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Classes</th>
                 <th scope="col" class="px-lg py-md w-36 font-label text-label-sm text-on-surface-muted">Role</th>
                 <th scope="col" class="px-lg py-md w-28 font-label text-label-sm text-on-surface-muted">Status</th>
                 <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Submissions</th>
@@ -142,6 +146,7 @@ export interface AdminUserRow {
                     {{ u.username }}
                   </td>
                   <td class="px-lg py-md font-code text-code-sm text-on-surface-muted">{{ u.email }}</td>
+                  <td class="px-lg py-md">{{classNames(u)}}</td>
                   <td class="px-lg py-md">
                     <select
                       [ngModel]="u.role"
@@ -172,6 +177,7 @@ export interface AdminUserRow {
                     {{ u.createdAt ? (u.createdAt | date:'dd MMM yyyy') : '—' }}
                   </td>
                   <td class="px-lg py-md text-right">
+                    @if(u.role==='STUDENT'){<button type="button" (click)="openManageClasses(u)" class="mr-sm text-primary underline">Manage classes</button>}
                     @if (u.active) {
                       <button
                         type="button"
@@ -234,11 +240,13 @@ export interface AdminUserRow {
           </div>
         </div>
       }
+      @if(userToManage){<div class="fixed inset-0 z-40 flex items-center justify-center bg-scrim p-lg"><section role="dialog" aria-modal="true" aria-labelledby="manage-classes-title" class="flex w-full max-w-lg flex-col gap-lg rounded-md border border-outline bg-surface p-xl"><h2 id="manage-classes-title">Manage classes for {{userToManage.username}}</h2>@if(manageLoading){<p aria-busy="true">Loading classes…</p>}@else if(manageError){<p role="alert">{{manageError}}</p>}@else{<fieldset class="flex max-h-80 flex-col gap-sm overflow-auto"><legend class="sr-only">Class membership</legend>@for(c of allClasses;track c.id){<label class="flex items-center gap-sm"><input type="checkbox" [checked]="selectedClassIds.has(c.id)" [disabled]="c.archived" (change)="toggleClass(c.id,$any($event.target).checked)" />{{c.name}} · {{c.subjectName}}@if(c.archived){ (Archived)}</label>}</fieldset>}<div class="flex justify-end gap-sm"><button (click)="userToManage=null" class="rounded border border-outline px-md py-sm">Cancel</button><button (click)="saveClassMembership()" [disabled]="manageLoading" class="rounded bg-primary px-md py-sm text-on-primary">Save classes</button></div></section></div>}
     </main>
   `
 })
 export class AdminUsersComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly api=inject(ApiService);
 
   users: AdminUserRow[] = [];
   readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
@@ -253,6 +261,7 @@ export class AdminUsersComponent implements OnInit {
   roleFilter = '';
   statusFilter = '';
   userToBan: AdminUserRow | null = null;
+  allClasses:ClassDto[]=[];userToManage:AdminUserRow|null=null;selectedClassIds=new Set<number>();originalClassIds=new Set<number>();manageLoading=false;manageError='';
 
   get filteredUsers(): AdminUserRow[] {
     return this.users.filter((u) => {
@@ -277,16 +286,26 @@ export class AdminUsersComponent implements OnInit {
     this.loading = true;
     this.loadErrorMessage = '';
     this.http.get<AdminUserRow[]>('/api/admin/users').subscribe({
-      next: (list) => {
-        this.users = list;
-        this.loading = false;
-      },
+      next: (list) => this.loadStudentClassLabels(list),
       error: (err) => {
         this.loading = false;
         this.loadErrorMessage = err?.error?.message || 'Unable to load users.';
       }
     });
   }
+
+  private loadStudentClassLabels(list:AdminUserRow[]){
+    const students=list.filter(u=>u.role==='STUDENT');
+    this.api.searchAdminStudents('',undefined,0).subscribe({next:first=>{
+      const pages=Array.from({length:Math.max(0,first.totalPages-1)},(_,i)=>this.api.searchAdminStudents('',undefined,i+1));
+      const apply=(results:AdminStudentSearchResult[])=>{const all=results.flatMap(r=>r.items);const map=new Map(all.map(s=>[s.studentId,s.classes]));this.users=list.map(u=>({...u,classes:map.get(u.id)??[]}));this.loading=false;};
+      pages.length?forkJoin(pages).subscribe({next:rest=>apply([first,...rest]),error:()=>apply([first])}):apply([first]);
+    },error:()=>{this.users=list;this.loading=false;}});
+  }
+  classNames(user:AdminUserRow){return user.role==='STUDENT'?(user.classes??[]).map(c=>c.className).join(', ')||'—':'—';}
+  openManageClasses(user:AdminUserRow){this.userToManage=user;this.manageLoading=true;this.manageError='';this.api.getClasses().subscribe({next:classes=>{this.allClasses=classes;const ids: number[]=[];const requests:Observable<ClassMemberDto[]>[]=classes.map(c=>this.api.getMembers(c.id));forkJoin(requests).subscribe({next:members=>{members.forEach((rows,i)=>{if(rows.some(m=>m.studentId===user.id))ids.push(classes[i].id);});this.originalClassIds=new Set(ids);this.selectedClassIds=new Set(ids);this.manageLoading=false;},error:()=>{this.manageLoading=false;this.manageError='Unable to load class memberships.';}});},error:()=>{this.manageLoading=false;this.manageError='Unable to load classes.';}});}
+  toggleClass(id:number,checked:boolean){const next=new Set(this.selectedClassIds);checked?next.add(id):next.delete(id);this.selectedClassIds=next;}
+  saveClassMembership(){const user=this.userToManage;if(!user)return;const add=[...this.selectedClassIds].filter(id=>!this.originalClassIds.has(id));const remove=[...this.originalClassIds].filter(id=>!this.selectedClassIds.has(id));const requests:Observable<unknown>[]=[...add.map(id=>this.api.addClassMembers(id,[user.username])),...remove.map(id=>this.api.removeMember(id,user.id))];if(!requests.length){this.userToManage=null;return;}forkJoin(requests).subscribe({next:()=>{this.userToManage=null;this.loadUsers();},error:()=>this.manageError='Unable to update class memberships.'});}
 
   skeletonColumnClass(column: number): string {
     if (column === 4) return 'hidden sm:table-cell';
