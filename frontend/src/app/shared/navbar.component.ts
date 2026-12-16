@@ -12,7 +12,7 @@ interface NavigationItem {
 const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationItem[]> = {
   STUDENT: [
     { label: 'Problems', path: '/problems' }, { label: 'Submissions', path: '/submissions' },
-    { label: 'Ranking', path: '/ranking' }, { label: 'My classes', path: '/join' }
+    { label: 'Ranking', path: '/ranking' }, { label: 'My classes', path: '/classes' }
   ],
   TEACHER: [
     { label: 'Dashboard', path: '/dashboard' }, { label: 'My classes', path: '/classes' },
