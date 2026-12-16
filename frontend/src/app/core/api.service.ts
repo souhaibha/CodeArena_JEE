@@ -26,7 +26,7 @@ import {
   SubjectDto,
   TagDto,
   TestCaseDto
-  ,TeacherDashboard, AdminDashboard, StudentDashboard
+  ,TeacherDashboard, AdminDashboard, StudentDashboard, ClassProblem, ClassActivity, MemberAddResult, AdminStudentSearchResult
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -107,6 +107,24 @@ export class ApiService {
 
   getMembers(id: number): Observable<ClassMemberDto[]> {
     return this.http.get<ClassMemberDto[]>(`/api/classes/${id}/members`);
+  }
+
+  getClassProblems(id: number): Observable<ClassProblem[]> { return this.http.get<ClassProblem[]>(`/api/classes/${id}/problems`); }
+  assignClassProblem(classId: number, problemId: number): Observable<ClassProblem> { return this.http.put<ClassProblem>(`/api/classes/${classId}/problems/${problemId}`, {}); }
+  unassignClassProblem(classId: number, problemId: number): Observable<void> { return this.http.delete<void>(`/api/classes/${classId}/problems/${problemId}`); }
+  addClassMembers(classId: number, usernames: string[]): Observable<MemberAddResult[]> { return this.http.post<MemberAddResult[]>(`/api/classes/${classId}/members`, { usernames }); }
+  getClassActivity(classId: number, page = 0, filters: {problemId?: number; studentId?: number; verdict?: string} = {}): Observable<PageResponse<ClassActivity>> {
+    let params = new HttpParams().set('page', String(page));
+    if (filters.problemId) params = params.set('problemId', String(filters.problemId));
+    if (filters.studentId) params = params.set('studentId', String(filters.studentId));
+    if (filters.verdict) params = params.set('verdict', filters.verdict);
+    return this.http.get<PageResponse<ClassActivity>>(`/api/classes/${classId}/submissions`, {params});
+  }
+  searchAdminStudents(query = '', classId?: number, page = 0): Observable<AdminStudentSearchResult> {
+    let params = new HttpParams().set('page', String(page));
+    if (query.trim()) params = params.set('query', query.trim());
+    if (classId !== undefined) params = params.set('classId', String(classId));
+    return this.http.get<AdminStudentSearchResult>('/api/admin/students', {params});
   }
 
   removeMember(classId: number, studentId: number): Observable<void> {

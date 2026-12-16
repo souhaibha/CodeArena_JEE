@@ -291,3 +291,8 @@ export interface StudentDashboard {
   classes: { classId: number; className: string; subjectName: string; myRank: number | null; myPoints: number; solvedCount: number; assignedCount: number; nextProblemId: number | null; nextProblemTitle: string | null; nextProblemSlug: string | null }[];
   recentSubmissions: { submissionId: number; problemId: number; problemTitle: string; language: string; verdict: Verdict | null; passedCount: number; totalCount: number; submittedAt: string }[];
 }
+
+export interface ClassProblem { problemId: number; title: string; slug: string; difficulty: Difficulty; points: number; assignedAt: string; assignedByUsername: string; submissionCount: number; acceptanceRate: number | null }
+export interface ClassActivity { studentUsername: string; problemTitle: string; language: string; verdict: Verdict | null; passedCount: number; totalCount: number; submittedAt: string }
+export interface MemberAddResult { username: string; status: 'added' | 'already_member' | 'not_found' | 'not_a_student' | 'inactive' }
+export interface AdminStudentSearchResult { items: { studentId: number; username: string; email: string; classes: { classId: number; className: string }[] }[]; page: number; size: number; totalElements: number; totalPages: number }
