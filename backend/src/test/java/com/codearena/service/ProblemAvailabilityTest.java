@@ -10,6 +10,8 @@ import com.codearena.model.User;
 import com.codearena.repository.ProblemRepository;
 import com.codearena.repository.SubmissionRepository;
 import com.codearena.repository.TagRepository;
+import com.codearena.repository.ClassProblemRepository;
+import com.codearena.repository.ClassMemberRepository;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 
@@ -28,23 +30,30 @@ class ProblemAvailabilityTest {
     void changesRequestedProblemDoesNotAppearInCatalog() {
         ProblemRepository problems = mock(ProblemRepository.class);
         SubmissionRepository submissions = mock(SubmissionRepository.class);
+        ClassProblemRepository classProblems = mock(ClassProblemRepository.class);
+        ClassMemberRepository members = mock(ClassMemberRepository.class);
         Problem problem = problem(ProblemStatus.CHANGES_REQUESTED, 7L);
-        when(problems.searchPublished(null, null, null, 0, 10)).thenReturn(List.of(problem));
+        when(problems.searchAssignedToStudent(8L, null, null, null, null, 0, 10)).thenReturn(List.of(problem));
+        when(problems.countAssignedToStudent(8L, null, null, null, null)).thenReturn(1L);
+        when(classProblems.findStudentClassLabels(8L, List.of(1L))).thenReturn(List.of());
+        User student = new User("student", "student@codearena.edu", "hash", Role.STUDENT);
+        student.setId(8L);
 
         PageResponseDto<ProblemSummaryDto> page = new ProblemService(
                 problems,
                 mock(TagRepository.class),
-                submissions
-        ).listPublishedProblems(null, null, null, 0, 10, null);
+                submissions,
+                classProblems,
+                members
+        ).listPublishedProblems(null, null, null, 0, 10, student);
 
         assertEquals(List.of(), page.items());
     }
 
     @Test
-    void changesRequestedProblemCannotBeSubmittedByItsAuthor() {
+    void teacherCannotCreatePersistedSubmissions() {
         ProblemRepository problems = mock(ProblemRepository.class);
         Problem problem = problem(ProblemStatus.CHANGES_REQUESTED, 7L);
-        when(problems.findById(1L)).thenReturn(Optional.of(problem));
 
         CodeExecutionRequest request = new CodeExecutionRequest();
         request.setLanguageCode("java");
@@ -57,8 +66,8 @@ class ProblemAvailabilityTest {
                 () -> new SubmissionService(problems).submit(1L, request, author)
         );
 
-        assertEquals(Response.Status.NOT_FOUND, error.getStatus());
-        verify(problems).findById(1L);
+        assertEquals(Response.Status.FORBIDDEN, error.getStatus());
+        verify(problems, org.mockito.Mockito.never()).findById(1L);
     }
 
     private static Problem problem(ProblemStatus status, Long authorId) {

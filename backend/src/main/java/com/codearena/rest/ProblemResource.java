@@ -48,16 +48,18 @@ public class ProblemResource {
     private CurrentUserService currentUserService;
 
     @GET
+    @RolesAllowed("STUDENT")
     public PageResponseDto<ProblemSummaryDto> listProblems(
             @QueryParam("difficulty") String difficulty,
             @QueryParam("tag") String tag,
             @QueryParam("q") String q,
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("size") @DefaultValue("10") int size,
+            @QueryParam("classId") Long classId,
             @Context HttpServletRequest request
     ) {
-        User user = currentUserService.findOptionalUser(request).orElse(null);
-        return problemService.listPublishedProblems(difficulty, tag, q, page, size, user);
+        User user = currentUserService.requireUser(request);
+        return problemService.listPublishedProblems(difficulty, tag, q, page, size, classId, user);
     }
 
     @GET
@@ -72,7 +74,7 @@ public class ProblemResource {
             @PathParam("id") Long id,
             @Context HttpServletRequest request
     ) {
-        User user = currentUserService.findOptionalUser(request).orElse(null);
+        User user = currentUserService.requireUser(request);
         return problemService.getProblemDetail(id, user);
     }
 
@@ -89,6 +91,7 @@ public class ProblemResource {
 
     @POST
     @Path("/{id: \\d+}/submissions")
+    @RolesAllowed("STUDENT")
     public Response createSubmission(
             @PathParam("id") Long problemId,
             @Valid @NotNull CodeExecutionRequest body,

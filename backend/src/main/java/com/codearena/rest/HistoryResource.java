@@ -30,6 +30,7 @@ public class HistoryResource {
     private CurrentUserService currentUserService;
 
     @GET
+    @RolesAllowed("STUDENT")
     public PageResponseDto<SubmissionHistoryItemDto> listMySubmissions(
             @QueryParam("problemId") Long problemId,
             @QueryParam("page") @DefaultValue("0") int page,

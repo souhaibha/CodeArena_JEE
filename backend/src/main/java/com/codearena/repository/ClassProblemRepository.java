@@ -38,6 +38,21 @@ public class ClassProblemRepository {
         return count == null ? 0 : count;
     }
 
+    public boolean isProblemVisibleToStudent(Long studentId, Long problemId) {
+        Long count = em.createQuery("SELECT COUNT(cp) FROM ClassProblem cp WHERE cp.id.problemId = :problemId " +
+                        "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :studentId)", Long.class)
+                .setParameter("problemId", problemId).setParameter("studentId", studentId).getSingleResult();
+        return count != null && count > 0;
+    }
+
+    public List<Object[]> findStudentClassLabels(Long studentId, List<Long> problemIds) {
+        if (problemIds == null || problemIds.isEmpty()) return List.of();
+        return em.createQuery("SELECT cp.id.problemId, cp.schoolClass.id, cp.schoolClass.name FROM ClassProblem cp " +
+                        "WHERE cp.id.problemId IN :problemIds AND EXISTS (SELECT cm FROM ClassMember cm " +
+                        "WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :studentId)", Object[].class)
+                .setParameter("problemIds", problemIds).setParameter("studentId", studentId).getResultList();
+    }
+
     public ClassProblem save(ClassProblem assignment) {
         if (assignment.getId() == null) assignment.setId(new ClassProblemId(
                 assignment.getSchoolClass().getId(), assignment.getProblem().getId()));

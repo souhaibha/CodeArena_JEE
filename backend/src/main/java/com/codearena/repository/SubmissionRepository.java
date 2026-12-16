@@ -50,7 +50,9 @@ public class SubmissionRepository {
                 "SELECT s FROM Submission s " +
                 "JOIN FETCH s.problem " +
                 "JOIN FETCH s.language " +
-                "WHERE s.user.id = :userId ");
+                "WHERE s.user.id = :userId " +
+                "AND EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.problemId = s.problem.id " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :userId)) ");
         if (problemId != null) {
             jpql.append("AND s.problem.id = :problemId ");
         }
@@ -72,7 +74,9 @@ public class SubmissionRepository {
 
     public long countByUser(Long userId, Long problemId) {
         StringBuilder jpql = new StringBuilder(
-                "SELECT COUNT(s) FROM Submission s WHERE s.user.id = :userId ");
+                "SELECT COUNT(s) FROM Submission s WHERE s.user.id = :userId " +
+                "AND EXISTS (SELECT cp FROM ClassProblem cp WHERE cp.id.problemId = s.problem.id " +
+                "AND EXISTS (SELECT cm FROM ClassMember cm WHERE cm.id.classId = cp.id.classId AND cm.id.studentId = :userId)) ");
         if (problemId != null) {
             jpql.append("AND s.problem.id = :problemId");
         }

@@ -26,8 +26,18 @@ public record ProblemSummaryDto(
         LocalDateTime reviewedAt,
         LocalDateTime submittedAt,
         LocalDateTime createdAt,
-        LocalDateTime publishedAt
+        LocalDateTime publishedAt,
+        List<ProblemClassDto> classes
 ) {
+    public ProblemSummaryDto(Long id, String title, String slug, Difficulty difficulty, short points,
+                             ProblemStatus status, String authorUsername, List<String> tags, int timeLimitMs,
+                             int memoryLimitMb, boolean solved, Long submissionCount, Double acceptanceRate,
+                             String reviewComment, LocalDateTime reviewedAt, LocalDateTime submittedAt,
+                             LocalDateTime createdAt, LocalDateTime publishedAt) {
+        this(id, title, slug, difficulty, points, status, authorUsername, tags, timeLimitMs, memoryLimitMb,
+                solved, submissionCount, acceptanceRate, reviewComment, reviewedAt, submittedAt, createdAt,
+                publishedAt, List.of());
+    }
     public static ProblemSummaryDto from(Problem problem, boolean solved) {
         return from(problem, solved, null, null);
     }
@@ -37,6 +47,16 @@ public record ProblemSummaryDto(
             boolean solved,
             Long submissionCount,
             Long acceptedCount
+    ) {
+        return from(problem, solved, submissionCount, acceptedCount, List.of());
+    }
+
+    public static ProblemSummaryDto from(
+            Problem problem,
+            boolean solved,
+            Long submissionCount,
+            Long acceptedCount,
+            List<ProblemClassDto> classes
     ) {
         List<String> tagNames = problem.getTags().stream()
                 .map(Tag::getName)
@@ -70,7 +90,8 @@ public record ProblemSummaryDto(
                 problem.getReviewedAt(),
                 problem.getSubmittedAt(),
                 problem.getCreatedAt(),
-                problem.getPublishedAt()
+                problem.getPublishedAt(),
+                classes
         );
     }
 }
