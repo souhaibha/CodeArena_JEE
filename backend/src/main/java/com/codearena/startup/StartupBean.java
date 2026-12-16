@@ -3,6 +3,7 @@ package com.codearena.startup;
 import com.codearena.auth.security.PasswordHasher;
 import com.codearena.model.Language;
 import com.codearena.model.ClassMember;
+import com.codearena.model.ClassProblem;
 import com.codearena.model.Problem;
 import com.codearena.model.Role;
 import com.codearena.model.SchoolClass;
@@ -11,6 +12,7 @@ import com.codearena.model.User;
 import com.codearena.model.ProgressStatus;
 import com.codearena.model.UserProblemProgress;
 import com.codearena.repository.ClassMemberRepository;
+import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.ClassRepository;
 import com.codearena.repository.ProblemRepository;
 import com.codearena.repository.SubjectRepository;
@@ -69,6 +71,9 @@ public class StartupBean {
     private ClassMemberRepository classMemberRepository;
 
     @Inject
+    private ClassProblemRepository classProblemRepository;
+
+    @Inject
     private ProblemRepository problemRepository;
 
     @Inject
@@ -124,6 +129,9 @@ public class StartupBean {
         SchoolClass classB = ensureClass("Programming A", programming, teacherB);
         SchoolClass classC = ensureClass("Mathematics A", math, teacherA);
 
+        seedClassProblems(classA, classB, classC, teacherA, teacherB,
+                problemRepository.findByStatus(com.codearena.model.ProblemStatus.PUBLISHED));
+
         for (int i = 0; i < 4; i++) addDemoMember(classA, students.get(i));
         for (int i = 4; i < 8; i++) addDemoMember(classB, students.get(i));
         addDemoMember(classB, students.get(0));
@@ -137,6 +145,23 @@ public class StartupBean {
                 progressRepository.save(new UserProblemProgress(student, problem, ProgressStatus.SOLVED,
                         java.time.LocalDateTime.now().minusMinutes(i + 1L)));
             }
+        }
+    }
+
+    private void seedClassProblems(SchoolClass classA, SchoolClass classB, SchoolClass classC,
+                                   User teacherA, User teacherB, List<Problem> problems) {
+        for (int i = 0; i < problems.size(); i++) {
+            Problem problem = problems.get(i);
+            // Deliberately overlap most seed problems while keeping the first one class-specific.
+            if (i < 6 || i >= 9) ensureClassProblem(classA, problem, teacherA);
+            if (i >= 1 && i < 9) ensureClassProblem(classB, problem, teacherB);
+            if (i >= 4 && i < 10) ensureClassProblem(classC, problem, teacherA);
+        }
+    }
+
+    private void ensureClassProblem(SchoolClass schoolClass, Problem problem, User assignedBy) {
+        if (!classProblemRepository.existsByClassIdAndProblemId(schoolClass.getId(), problem.getId())) {
+            classProblemRepository.save(new ClassProblem(schoolClass, problem, assignedBy));
         }
     }
 
