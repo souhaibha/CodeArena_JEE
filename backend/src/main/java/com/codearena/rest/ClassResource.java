@@ -5,10 +5,12 @@ import com.codearena.dto.ApiErrorDto;
 import com.codearena.dto.ClassCreateRequest;
 import com.codearena.dto.ClassDto;
 import com.codearena.dto.ClassMemberDto;
+import com.codearena.dto.ClassProblemDto;
 import com.codearena.dto.ClassUpdateRequest;
 import com.codearena.dto.JoinClassRequest;
 import com.codearena.model.User;
 import com.codearena.service.ClassService;
+import com.codearena.service.ClassProblemService;
 import com.codearena.service.CurrentUserService;
 import com.codearena.service.JoinRateLimiter;
 import com.codearena.service.ServiceException;
@@ -21,6 +23,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -38,6 +41,9 @@ public class ClassResource {
 
     @Inject
     private ClassService classService;
+
+    @Inject
+    private ClassProblemService classProblemService;
 
     @Inject
     private CurrentUserService currentUserService;
@@ -67,6 +73,30 @@ public class ClassResource {
     public ClassDto getClass(@PathParam("id") Long id, @Context HttpServletRequest request) {
         User currentUser = currentUserService.requireUser(request);
         return classService.getClass(currentUser, id);
+    }
+
+    @GET
+    @Path("/{id}/problems")
+    @RolesAllowed({"STUDENT", "TEACHER", "ADMIN"})
+    public List<ClassProblemDto> listProblems(@PathParam("id") Long id, @Context HttpServletRequest request) {
+        return classProblemService.list(currentUserService.requireUser(request), id);
+    }
+
+    @PUT
+    @Path("/{id}/problems/{problemId}")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public ClassProblemDto assignProblem(@PathParam("id") Long id, @PathParam("problemId") Long problemId,
+                                         @Context HttpServletRequest request) {
+        return classProblemService.assign(currentUserService.requireUser(request), id, problemId);
+    }
+
+    @DELETE
+    @Path("/{id}/problems/{problemId}")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public Response unassignProblem(@PathParam("id") Long id, @PathParam("problemId") Long problemId,
+                                    @Context HttpServletRequest request) {
+        classProblemService.unassign(currentUserService.requireUser(request), id, problemId);
+        return Response.noContent().build();
     }
 
     @PATCH
