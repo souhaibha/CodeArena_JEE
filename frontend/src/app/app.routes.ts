@@ -50,6 +50,7 @@ export const routes: Routes = [
     component: ProblemFormComponent,
     canActivate: [roleGuard(['TEACHER', 'ADMIN'])]
   },
+  { path: 'creator/problems/:id/preview', component: ProblemDetailComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   {
     path: 'admin/problems',
     component: AdminProblemValidationComponent,

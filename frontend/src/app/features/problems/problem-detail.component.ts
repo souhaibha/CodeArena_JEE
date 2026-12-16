@@ -31,8 +31,9 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
         <section aria-label="Problem description" class="w-full lg:w-[45%] flex flex-col border-b lg:border-b-0 lg:border-r border-outline bg-surface">
           <!-- Problem Header -->
           <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
+            @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">Preview, submissions are disabled</p>}
             <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-sm text-on-surface-muted">
-              <a routerLink="/problems" class="text-primary hover:underline">Problems</a>
+              <a [routerLink]="previewMode ? '/creator/problems' : '/problems'" class="text-primary hover:underline">{{previewMode ? 'My problems' : 'Problems'}}</a>
               <span aria-hidden="true">/</span>
               <span class="text-on-surface">{{ p.id }}. {{ p.title }}</span>
             </nav>
@@ -82,7 +83,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
             >
               Statement
             </button>
-            <button
+            @if(!previewMode){<button
               type="button"
               role="tab"
               (click)="openSubmissionsTab()"
@@ -91,7 +92,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               class="py-md border-b-2 font-label text-label-md transition-colors duration-state-change"
             >
               Submissions
-            </button>
+            </button>}
           </div>
 
           @if (activeTab === 'statement') {
@@ -196,6 +197,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
           <app-code-editor
             class="flex-1 flex flex-col"
             [problemId]="p.id"
+            [previewMode]="previewMode"
             [languages]="languages"
             (solvedChange)="reloadProblem()"
           />
@@ -210,6 +212,7 @@ export class ProblemDetailComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   problem: ProblemDetail | null = null;
+  previewMode = this.route.snapshot.url.some(segment => segment.path === 'preview');
   languages: LanguageDto[] = [];
   loading = true;
   errorMessage = '';
@@ -252,6 +255,7 @@ export class ProblemDetailComponent implements OnInit {
   }
 
   openSubmissionsTab() {
+    if (this.previewMode) return;
     this.activeTab = 'submissions';
     if (!this.problem) return;
     this.loadingSubmissions = true;

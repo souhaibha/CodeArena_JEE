@@ -140,6 +140,7 @@ export interface ProblemSummary {
   reviewComment?: string | null;
   reviewedAt?: string | null;
   submittedAt?: string | null;
+  classes?: { classId: number; className: string }[];
 }
 
 export interface SampleTestCase {
