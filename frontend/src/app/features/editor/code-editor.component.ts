@@ -226,7 +226,7 @@ const ACADEMIC_LIGHT_THEME = EditorView.theme({
 
       <!-- Bottom Action Bar -->
       <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
-        <span class="font-body text-body-sm text-on-surface-muted">Tab inserts indentation · Submit runs all tests, including hidden ones.</span>
+        <span class="font-body text-body-sm text-on-surface-muted">{{previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab inserts indentation · Submit runs all tests, including hidden ones.'}}</span>
         <div class="flex items-center gap-md">
           <button
             type="button"
@@ -236,14 +236,14 @@ const ACADEMIC_LIGHT_THEME = EditorView.theme({
           >
             {{ running ? 'Running...' : 'Run (sample tests)' }}
           </button>
-          <button
+          @if(!previewMode){<button
             type="button"
             (click)="submitCode()"
             [disabled]="busy"
             class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
           >
             {{ submitting ? 'Submitting...' : 'Submit' }}
-          </button>
+          </button>}
         </div>
       </div>
     </div>
@@ -255,6 +255,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   @ViewChild('editorHost') editorHost!: ElementRef<HTMLDivElement>;
 
   @Input({ required: true }) problemId!: number;
+  @Input() previewMode = false;
   @Input() languages: LanguageDto[] = [];
   @Output() solvedChange = new EventEmitter<void>();
 

@@ -2,8 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { CreatorStats, ProblemStatus, ProblemSummary } from '../../core/models';
+import { ClassDto, CreatorStats, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
+import { forkJoin, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-creator-problems',
@@ -148,6 +149,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 <th scope="col" class="px-lg py-md w-40 font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
                 <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Submissions</th>
                 <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Acceptance</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Assigned to</th>
                 <th scope="col" class="px-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Created</th>
                 <th scope="col" class="px-lg py-md w-48 text-right font-label text-label-sm text-on-surface-muted">Actions</th>
               </tr>
@@ -194,6 +196,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                       —
                     }
                   </td>
+                  <td class="px-lg py-md">@if(p.classes?.length){ {{ assignedNames(p) }} }@else if(p.status==='PUBLISHED'){<span class="text-amber-700">Not assigned</span>}@else{—}</td>
                   <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
                     @if (p.status === 'PUBLISHED' && p.acceptanceRate != null) {
                       {{ p.acceptanceRate | number:'1.0-1' }}%
@@ -212,6 +215,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                       >
                         Edit
                       </a>
+                      @if(p.status==='PUBLISHED'){<a [routerLink]="['/creator/problems',p.id,'preview']" class="text-primary underline">Preview</a><button type="button" (click)="openAssignment(p)" class="rounded border border-outline px-md py-xs">Assign to classes</button>}
                       @if (p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED' || p.status === 'RETIRED') {
                         <button
                           type="button"
@@ -229,6 +233,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
           </table>
         </div>
       }
+      @if(assignmentProblem){<div class="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-lg"><section role="dialog" aria-modal="true" aria-labelledby="assign-problem-title" class="flex w-full max-w-lg flex-col gap-lg rounded border border-outline bg-surface p-xl"><h2 id="assign-problem-title">Assign {{assignmentProblem.title}} to classes</h2>@if(classesLoading){<p aria-busy="true">Loading classes…</p>}@else if(teacherClasses.length===0){<p>You have no classes to assign this problem to.</p>}@else{<fieldset class="flex flex-col gap-sm"><legend class="sr-only">Choose classes</legend>@for(c of teacherClasses;track c.id){<label class="flex items-center gap-sm"><input type="checkbox" [checked]="selectedClassIds.has(c.id)" (change)="toggleClass(c.id,$any($event.target).checked)" />{{c.name}}</label>}</fieldset>}@if(assignmentError){<p role="alert">{{assignmentError}}</p>}<div class="flex justify-end gap-sm"><button type="button" (click)="assignmentProblem=null" class="rounded border border-outline px-md py-sm">Cancel</button><button type="button" (click)="saveAssignments()" [disabled]="classesLoading" class="rounded bg-primary px-md py-sm text-on-primary">Save assignments</button></div></section></div>}
     </main>
   `
 })
@@ -247,6 +252,11 @@ export class CreatorProblemsComponent implements OnInit {
   feedbackMessage = '';
   errorMessage = '';
   loadErrorMessage = '';
+  teacherClasses: ClassDto[] = [];
+  classesLoading = false;
+  assignmentProblem: ProblemSummary | null = null;
+  selectedClassIds = new Set<number>();
+  assignmentError = '';
 
   readonly tabs: { label: string; value: 'ALL' | ProblemStatus }[] = [
     { label: 'All', value: 'ALL' },
@@ -278,15 +288,42 @@ export class CreatorProblemsComponent implements OnInit {
     });
   }
 
+  assignedNames(problem: ProblemSummary): string { return (problem.classes ?? []).map(c => c.className).join(', '); }
+
+  openAssignment(problem: ProblemSummary) {
+    this.assignmentProblem = problem;
+    this.selectedClassIds = new Set((problem.classes ?? []).map(c => c.classId));
+    this.assignmentError = '';
+    this.classesLoading = true;
+    this.api.getClasses().subscribe({next: classes => { this.teacherClasses=classes.filter(c=>!c.archived); this.classesLoading=false; },error:()=>{this.classesLoading=false;this.assignmentError='Unable to load your classes.';}});
+  }
+
+  toggleClass(classId:number,checked:boolean){const ids=new Set(this.selectedClassIds);checked?ids.add(classId):ids.delete(classId);this.selectedClassIds=ids;}
+
+  saveAssignments(){
+    const problem=this.assignmentProblem;if(!problem)return;
+    const oldIds=new Set((problem.classes??[]).map(c=>c.classId));
+    const calls: Observable<unknown>[]=[...this.selectedClassIds].filter(id=>!oldIds.has(id)).map(id=>this.api.assignClassProblem(id,problem.id));
+    calls.push(...[...oldIds].filter(id=>!this.selectedClassIds.has(id)).map(id=>this.api.unassignClassProblem(id,problem.id)));
+    if(!calls.length){this.assignmentProblem=null;return;}
+    forkJoin(calls).subscribe({next:()=>{this.assignmentProblem=null;this.loadProblems();},error:()=>this.assignmentError='Some class assignments could not be saved.'});
+  }
+
   loadProblems() {
     this.loading = true;
     this.errorMessage = '';
     this.loadErrorMessage = '';
     this.api.getCreatorProblems().subscribe({
-      next: (list) => {
-        this.problems = list;
-        this.loading = false;
-      },
+      next: (list) => this.api.getClasses().subscribe({
+        next: classes => forkJoin(classes.map(c => this.api.getClassProblems(c.id))).subscribe({
+          next: assigned => {
+            const byProblem = new Map<number, {classId:number;className:string}[]>();
+            assigned.forEach((rows,index)=>rows.forEach(row=>byProblem.set(row.problemId,[...(byProblem.get(row.problemId)??[]),{classId:classes[index].id,className:classes[index].name}])));
+            this.problems = list.map(problem=>({...problem,classes:byProblem.get(problem.id)??[]}));
+            this.loading = false;
+          }, error: () => { this.problems=list; this.loading=false; }
+        }), error: () => { this.problems=list; this.loading=false; }
+      }),
       error: (err) => {
         this.loading = false;
         this.loadErrorMessage = err?.error?.message || 'Unable to load your problems.';
