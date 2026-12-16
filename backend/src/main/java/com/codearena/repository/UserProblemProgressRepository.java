@@ -20,7 +20,10 @@ public class UserProblemProgressRepository {
     public record ActiveStudent(Long userId, String username) {
     }
 
-    public record SolvedProblemRow(Long userId, int points, LocalDateTime solvedAt) {
+    public record SolvedProblemRow(Long userId, Long problemId, int points, LocalDateTime solvedAt) {
+        public SolvedProblemRow(Long userId, int points, LocalDateTime solvedAt) {
+            this(userId, null, points, solvedAt);
+        }
     }
 
     @PersistenceContext(unitName = "codearenaPU")
@@ -57,7 +60,7 @@ public class UserProblemProgressRepository {
     public List<SolvedProblemRow> findSolvedRowsForActiveStudents() {
         return em.createQuery(
                         "SELECT new com.codearena.repository.UserProblemProgressRepository$SolvedProblemRow(" +
-                        "upp.user.id, CAST(upp.problem.points AS int), upp.solvedAt) " +
+                        "upp.user.id, upp.problem.id, CAST(upp.problem.points AS int), upp.solvedAt) " +
                         "FROM UserProblemProgress upp " +
                         "WHERE upp.status = :solved AND upp.user.role = :role AND upp.user.active = true",
                         SolvedProblemRow.class)

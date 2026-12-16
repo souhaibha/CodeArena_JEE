@@ -8,6 +8,7 @@ import com.codearena.model.SchoolClass;
 import com.codearena.model.Subject;
 import com.codearena.model.User;
 import com.codearena.repository.ClassMemberRepository;
+import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.ClassRepository;
 import com.codearena.repository.UserProblemProgressRepository;
 import com.codearena.repository.UserProblemProgressRepository.ActiveStudent;
@@ -131,7 +132,7 @@ class ClassResourceAuthorizationTest {
                 students.add(student);
                 members.add(schoolClass, student);
                 progress.active.add(new ActiveStudent(student.getId(), student.getUsername()));
-                progress.solved.add(new SolvedProblemRow(student.getId(), 12 - i,
+                progress.solved.add(new SolvedProblemRow(student.getId(), 1L, 12 - i,
                         LocalDateTime.of(2026, 12, 15, 10, i)));
             }
 
@@ -142,7 +143,7 @@ class ClassResourceAuthorizationTest {
                 }
             };
             classService = new ClassService(classes, members, null, null, null, new JoinCodeGenerator());
-            RankingService rankingService = new RankingService(progress, classService, members);
+            RankingService rankingService = new RankingService(progress, classService, members, new TestAssignments());
             inject(classResource, "classService", classService);
             inject(classResource, "currentUserService", currentUser);
             inject(rankingResource, "rankingService", rankingService);
@@ -154,6 +155,10 @@ class ClassResourceAuthorizationTest {
             field.setAccessible(true);
             field.set(target, value);
         }
+    }
+
+    private static final class TestAssignments extends ClassProblemRepository {
+        @Override public List<Long> findProblemIdsByClassId(Long classId) { return List.of(1L); }
     }
 
     private static final class TestClasses extends ClassRepository {
