@@ -26,11 +26,16 @@ import {
   SubjectDto,
   TagDto,
   TestCaseDto
+  ,TeacherDashboard, AdminDashboard, StudentDashboard
 } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   constructor(private http: HttpClient) {}
+
+  getTeacherDashboard(): Observable<TeacherDashboard> { return this.http.get<TeacherDashboard>('/api/dashboard/teacher'); }
+  getAdminDashboard(): Observable<AdminDashboard> { return this.http.get<AdminDashboard>('/api/dashboard/admin'); }
+  getStudentDashboard(): Observable<StudentDashboard> { return this.http.get<StudentDashboard>('/api/dashboard/student'); }
 
   // Problems & Tags (B4)
   getProblems(filters: {

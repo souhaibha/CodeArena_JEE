@@ -270,3 +270,24 @@ export interface SubmissionHistoryItem {
   runtimeMs?: number | null;
   createdAt: string;
 }
+
+export interface TeacherDashboard {
+  stats: { classes: number; students: number; draftProblems: number; pendingProblems: number; publishedProblems: number; changesRequestedProblems: number; submissions7d: number; acceptanceRate7d: number | null };
+  classes: { classId: number; name: string; subject: string; students: number; problemsAssigned: number; submissions7d: number; acceptanceRate: number | null; topStudent: string | null }[];
+  needsAttention: { changesRequested: { problemId: number; title: string; reviewComment: string | null }[]; unassignedPublished: { problemId: number; title: string; reviewComment: string | null }[]; emptyClasses: { classId: number; name: string }[] };
+  lowestAcceptanceProblems: { problemId: number; title: string; submissions: number; acceptanceRate: number | null }[];
+  recentSubmissions: { studentUsername: string; problemTitle: string; language: string; verdict: Verdict | null; passedCount: number; totalCount: number; submittedAt: string }[];
+}
+
+export interface AdminDashboard {
+  stats: { pendingReviews: number; oldestPendingCreatedAt: string | null; oldestWaitingMinutes: number; users: number; bannedUsers: number; activeClasses: number; archivedClasses: number; submissions24h: number };
+  usersByRole: { role: string; count: number; banned: number }[];
+  verdictCounts24h: { verdict: string; count: number }[];
+  classesNeedingAttention: { classId: number; name: string; teacherUsername: string; noStudents: boolean; noProblems: boolean; inactiveTeacher: boolean }[];
+  newestRegistrations: { userId: number; username: string; email: string; role: string; active: boolean; createdAt: string }[];
+}
+
+export interface StudentDashboard {
+  classes: { classId: number; className: string; subjectName: string; myRank: number | null; myPoints: number; solvedCount: number; assignedCount: number; nextProblemId: number | null; nextProblemTitle: string | null; nextProblemSlug: string | null }[];
+  recentSubmissions: { submissionId: number; problemId: number; problemTitle: string; language: string; verdict: Verdict | null; passedCount: number; totalCount: number; submittedAt: string }[];
+}
