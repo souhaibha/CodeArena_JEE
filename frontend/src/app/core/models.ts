@@ -55,6 +55,7 @@ export interface ClassMemberDto {
   email: string;
   solvedCount: number;
   joinedAt: string;
+  lastSubmissionAt: string | null;
 }
 
 export interface ClassCreatePayload {
