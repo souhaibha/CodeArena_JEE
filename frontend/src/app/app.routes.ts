@@ -13,14 +13,12 @@ import { AdminProblemValidationComponent } from './features/admin/validation.com
 import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { ForbiddenComponent } from './features/errors/forbidden.component';
 import { NotFoundComponent } from './features/errors/not-found.component';
-import { TeacherClassesComponent } from './features/classes/teacher-classes.component';
 import { ClassDetailComponent } from './features/classes/class-detail.component';
-import { ClassPagePlaceholderComponent } from './features/classes/class-page-placeholder.component';
 import { StudentJoinComponent } from './features/classes/student-join.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { AdminClassesComponent } from './features/classes/admin-classes.component';
 import { RoleClassListComponent } from './features/classes/role-class-list.component';
-import { authGuard, roleGuard, studentPageGuard } from './core/guards';
+import { roleGuard, studentPageGuard } from './core/guards';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
