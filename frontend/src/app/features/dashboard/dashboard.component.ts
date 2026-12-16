@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { TeacherDashboard } from '../../core/models';
+import { AdminDashboard, TeacherDashboard } from '../../core/models';
 
 @Component({
   selector: 'app-dashboard', standalone: true,
@@ -40,11 +40,28 @@ import { TeacherDashboard } from '../../core/models';
         @if(d.recentSubmissions.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Recent submissions</h2><ul class="mt-md divide-y divide-outline">@for(s of d.recentSubmissions;track s.submittedAt+s.studentUsername){<li class="py-sm">{{s.studentUsername}} · {{s.problemTitle}} · {{s.language}} · {{s.verdict||'Pending'}} · {{s.passedCount}}/{{s.totalCount}} · {{s.submittedAt|date:'medium'}}</li>}</ul></section>}
       }
     }
+    @if(adminData(); as a){
+      <section aria-label="Administration statistics" class="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded border border-outline bg-surface p-lg"><h2>Pending review</h2><p class="font-code text-page-title">{{a.stats.pendingReviews}}</p><p class="text-on-surface-muted">Oldest waiting: {{a.stats.oldestWaitingMinutes}} minutes</p></article>
+        <article class="rounded border border-outline bg-surface p-lg"><h2>Users</h2><p class="font-code text-page-title">{{a.stats.users}}</p><p class="text-on-surface-muted">{{a.stats.bannedUsers}} banned</p></article>
+        <article class="rounded border border-outline bg-surface p-lg"><h2>Active classes</h2><p class="font-code text-page-title">{{a.stats.activeClasses}}</p><p class="text-on-surface-muted">{{a.stats.archivedClasses}} archived</p></article>
+        <article class="rounded border border-outline bg-surface p-lg"><h2>Submissions, 24 hours</h2><p class="font-code text-page-title">{{a.stats.submissions24h}}</p></article>
+      </section>
+      @if(a.verdictCounts24h.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Verdicts, last 24 hours</h2><ul class="mt-md flex flex-wrap gap-lg">@for(v of a.verdictCounts24h;track v.verdict){<li>{{v.verdict}}: {{v.count}}</li>}</ul></section>}
+      @if(a.classesNeedingAttention.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Classes needing attention</h2><ul class="mt-md divide-y divide-outline">@for(c of a.classesNeedingAttention;track c.classId){<li class="py-sm"><a [routerLink]="['/classes',c.classId]" class="text-primary underline">{{c.name}}</a> · {{c.teacherUsername}}@if(c.noStudents){ · no students}@if(c.noProblems){ · no problems}@if(c.inactiveTeacher){ · inactive teacher}</li>}</ul></section>}
+      @if(a.newestRegistrations.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Newest registrations</h2><ul class="mt-md divide-y divide-outline">@for(u of a.newestRegistrations;track u.userId){<li class="py-sm">{{u.username}} · {{u.role}} · {{u.createdAt|date:'mediumDate'}} · {{u.active?'Active':'Banned'}}</li>}</ul></section>}
+    }
     }
   </main>`
 })
 export class DashboardComponent implements OnInit {
   readonly auth=inject(AuthService); private readonly api=inject(ApiService);
-  data=signal<TeacherDashboard|null>(null); loading=signal(true); error=signal('');
-  ngOnInit(){this.api.getTeacherDashboard().subscribe({next:d=>{this.data.set(d);this.loading.set(false);},error:()=>{this.error.set('Unable to load dashboard data.');this.loading.set(false);}});}
+  data=signal<TeacherDashboard|null>(null); adminData=signal<AdminDashboard|null>(null); loading=signal(true); error=signal('');
+  ngOnInit(){
+    if(this.auth.role()==='ADMIN'){
+      this.api.getAdminDashboard().subscribe({next:d=>{this.adminData.set(d);this.loading.set(false);},error:()=>{this.error.set('Unable to load dashboard data.');this.loading.set(false);}});
+    } else {
+      this.api.getTeacherDashboard().subscribe({next:d=>{this.data.set(d);this.loading.set(false);},error:()=>{this.error.set('Unable to load dashboard data.');this.loading.set(false);}});
+    }
+  }
 }
