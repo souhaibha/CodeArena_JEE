@@ -78,9 +78,9 @@ export class AuthService {
       case 'STUDENT':
         return '/problems';
       case 'TEACHER':
-        return '/creator/problems';
+        return '/dashboard';
       case 'ADMIN':
-        return '/admin/problems';
+        return '/dashboard';
       default:
         return null;
     }
