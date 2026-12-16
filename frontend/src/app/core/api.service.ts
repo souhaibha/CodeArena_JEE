@@ -25,8 +25,14 @@ import {
   SubmissionHistoryItem,
   SubjectDto,
   TagDto,
-  TestCaseDto
-  ,TeacherDashboard, AdminDashboard, StudentDashboard, ClassProblem, ClassActivity, MemberAddResult, AdminStudentSearchResult
+  TestCaseDto,
+  TeacherDashboard,
+  AdminDashboard,
+  StudentDashboard,
+  ClassProblem,
+  ClassActivity,
+  MemberAddResult,
+  AdminStudentSearchResult
 } from './models';
 
 @Injectable({ providedIn: 'root' })

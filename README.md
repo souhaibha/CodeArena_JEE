@@ -65,7 +65,7 @@ Then open **`http://localhost:8088`** in your browser.
 Before deploying this version to a database initialized before the changes-requested workflow, apply the migration once:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql -f db/migrations/002_submission_timestamp.sql -f db/migrations/003_classes_and_subjects.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql -f db/migrations/002_submission_timestamp.sql -f db/migrations/003_classes_and_subjects.sql -f db/migrations/004_class_problems.sql
 ```
 
 For the local Compose database, run this from the repository root:
@@ -74,6 +74,7 @@ For the local Compose database, run this from the repository root:
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/001_changes_requested.sql
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/002_submission_timestamp.sql
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/003_classes_and_subjects.sql
+docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/004_class_problems.sql
 ```
 
 All migrations are safe to rerun.
@@ -97,12 +98,12 @@ All migrations are safe to rerun.
    - Enter a Java solution reading two `long` integers (`System.out.println(sc.nextLong() + sc.nextLong());`) and click **▶ Run (Exemples)** (executes visible tests only, nothing stored).
    - Click **Soumettre**: observe immediate `PENDING` → `RUNNING` → `DONE` (`AC · Accepted`, `4/4` tests passed) via 1s polling, then check `/submissions` history.
 2. **Teacher Workflow (`Teacher`)**:
-   - Switch to `Teacher`, open **My classes** (`/classes`), and open one of the seeded classes' rankings.
+   - Switch to `Teacher`, open the **Dashboard** (`/dashboard`), open one of your classes, and review its Overview, Students, Problems, Ranking, and Activity tabs.
    - Change the class id in the URL to a class owned by the other teacher; the page should show **403 Forbidden**.
-   - Open **Espace Enseignant** (`/creator/problems/new`).
-   - Create a problem with 1 visible sample test and 1 hidden edge-case test, then click **Enregistrer & Envoyer en validation** (`DRAFT` → `PENDING`).
+   - Open **My problems** (`/creator/problems`), assign a published problem to a class, or create one at `/creator/problems/new` and submit it for review.
+   - Use **Preview** on a published problem to run sample tests; persisted submissions are disabled in preview mode.
 3. **Admin Quality Gate (`Admin`)**:
-   - Switch to `Admin` and open **Validation Admin** (`/admin/problems`).
+   - Switch to `Admin` and open the **Dashboard** (`/dashboard`), then use its review queue link.
    - Inspect the `PENDING` problem (including its hidden test cases) and click **✓ Publier** (`PENDING` → `PUBLISHED`).
    - Return to `/problems` as `Student` to see the newly published problem live in the catalog.
 

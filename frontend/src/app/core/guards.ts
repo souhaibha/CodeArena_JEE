@@ -4,14 +4,6 @@ import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 import { Role } from './models';
 
-export const authGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-  return auth.ensureSessionLoaded().pipe(
-    map((user) => (user ? true : router.createUrlTree(['/login'])))
-  );
-};
-
 export function roleGuard(allowedRoles: Role[]): CanActivateFn {
   return () => {
     const auth = inject(AuthService);

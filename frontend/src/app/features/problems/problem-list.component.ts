@@ -7,7 +7,6 @@ import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, Stu
 import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-problem-list',
@@ -79,6 +78,7 @@ import { forkJoin } from 'rxjs';
 
             <select
               [(ngModel)]="selectedStatus"
+              (change)="applyFilters()"
               aria-label="Status"
               class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
             >
@@ -300,7 +300,6 @@ export class ProblemListComponent implements OnInit {
   readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
 
   problems: ProblemSummary[] = [];
-  progressProblems: ProblemSummary[] = [];
   tags: TagDto[] = [];
   classes: ClassDto[] = []; selectedClassId:number|null=null; studentDashboard:StudentDashboard|null=null; studentDashboardLoading=true; studentDashboardError='';
 
@@ -316,24 +315,15 @@ export class ProblemListComponent implements OnInit {
 
   loading = true;
   errorMessage = '';
-  progressLoading = true;
-  progressError = '';
   ranking: RankingResponse | null = null;
   rankingLoading = true;
   rankingError = '';
   continueSubmission: SubmissionHistoryItem | null = null;
   continueLoading = true;
   continueError = '';
-  private progressRequestId = 0;
 
   get problemCount(): number {
-    return this.auth.role() === 'STUDENT' && !this.progressLoading && !this.progressError
-      ? this.progressProblems.length
-      : this.totalElements;
-  }
-
-  get progressTotal(): number {
-    return this.progressProblems.length;
+    return this.totalElements;
   }
 
   get filteredProblems(): ProblemSummary[] {
@@ -344,27 +334,6 @@ export class ProblemListComponent implements OnInit {
       return this.problems.filter((p) => !p.solved);
     }
     return this.problems;
-  }
-
-  get solvedCount(): number {
-    return this.progressProblems.filter((p) => p.solved).length;
-  }
-
-  get solvedEasy(): number {
-    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'EASY').length;
-  }
-
-  get solvedMedium(): number {
-    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'MEDIUM').length;
-  }
-
-  get solvedHard(): number {
-    return this.progressProblems.filter((p) => p.solved && p.difficulty === 'HARD').length;
-  }
-
-  get progressPercent(): number {
-    if (!this.progressTotal) return 0;
-    return Math.round((this.solvedCount / this.progressTotal) * 100);
   }
 
   ngOnInit() {
@@ -442,12 +411,8 @@ export class ProblemListComponent implements OnInit {
   }
 
   loadProblems() {
-    const requestId = ++this.progressRequestId;
     this.loading = true;
     this.errorMessage = '';
-    this.progressLoading = this.auth.role() === 'STUDENT';
-    this.progressError = '';
-    this.progressProblems = [];
     this.api
       .getProblems({
         difficulty: this.selectedDifficulty,
@@ -464,61 +429,12 @@ export class ProblemListComponent implements OnInit {
           this.totalElements = res.totalElements;
           this.totalPages = res.totalPages;
           this.loading = false;
-          this.progressLoading = false;
         },
         error: (err) => {
           this.loading = false;
           this.errorMessage = err?.error?.message || 'Unable to load problem catalog.';
-          this.progressLoading = false;
-          if (this.auth.role() === 'STUDENT') {
-            this.progressError = this.errorMessage;
-          }
         }
       });
-  }
-
-  private loadProgressProblems(requestId: number) {
-    this.progressLoading = true;
-    this.progressError = '';
-    const filters = {
-      difficulty: this.selectedDifficulty,
-      tag: this.selectedTag,
-      q: this.searchQuery,
-      size: 50
-    };
-
-    this.api.getProblems({ ...filters, page: 0 }).subscribe({
-      next: (firstPage) => {
-        const remainingPages = Array.from(
-          { length: Math.max(0, firstPage.totalPages - 1) },
-          (_, index) => this.api.getProblems({ ...filters, page: index + 1 })
-        );
-        if (!remainingPages.length) {
-          this.setProgressProblems(requestId, firstPage.items);
-          return;
-        }
-        forkJoin(remainingPages).subscribe({
-          next: (pages) => this.setProgressProblems(
-            requestId,
-            [...firstPage.items, ...pages.flatMap((page) => page.items)]
-          ),
-          error: (err) => this.setProgressError(requestId, err)
-        });
-      },
-      error: (err) => this.setProgressError(requestId, err)
-    });
-  }
-
-  private setProgressProblems(requestId: number, problems: ProblemSummary[]) {
-    if (requestId !== this.progressRequestId) return;
-    this.progressProblems = problems;
-    this.progressLoading = false;
-  }
-
-  private setProgressError(requestId: number, err: { error?: { message?: string } }) {
-    if (requestId !== this.progressRequestId) return;
-    this.progressLoading = false;
-    this.progressError = err?.error?.message || 'Unable to load your progress.';
   }
 
   applyFilters() {

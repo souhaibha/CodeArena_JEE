@@ -39,11 +39,24 @@
 | `POST /api/classes` | — | Create for self | Create (optionally assign a teacher) |
 | `GET /api/classes/{id}` | Member only | Owner only | Any class |
 | `PATCH /api/classes/{id}`, `GET /api/classes/{id}/members`, member removal | — | Own class only | Any class |
-| `POST /api/classes/{id}/members` | — | — | Add a student |
+| `POST /api/classes/{id}/members` | — | Own class only | Add students (up to 100) |
+| `GET /api/classes/{id}/problems` | Member only | Owner only | Any class |
+| `PUT/DELETE /api/classes/{id}/problems/{problemId}` | — | Own published problem to own class | Any published problem to any class |
+| `GET /api/classes/{id}/submissions` | — | Own class only | Any class |
 | `POST /api/classes/join`, `GET /api/me/classes` | Join by code / list own classes | — | — |
+| `GET /api/admin/students` | — | — | Search students and their classes |
 | `PATCH /api/admin/classes/{id}/teacher` | — | — | Reassign teacher |
+| `GET /api/dashboard/teacher` | — | Own dashboard | — |
+| `GET /api/dashboard/admin` | — | — | Global dashboard |
+| `GET /api/dashboard/student` | Own class dashboard | — | — |
 | `GET /api/ranking?classId=...` | Required; member classes only | Required; owned classes only | Optional; any class |
 | `GET /api/ranking` | — | — | All students |
+
+Student problem catalog, details, sample runs, submissions, and submission details are restricted
+to published problems assigned to one of the student's classes. Unassigned or out-of-class
+problems return 404. Only students may create persisted submissions; teachers and admins may
+use sample Run to preview problems they authored (admins may preview any problem). Teachers
+and admins access rankings only from a class detail page and only within their class scope.
 
 Class ownership and membership checks run in the service layer as well as endpoint role checks.
 Join codes return the same 404 for unknown and archived codes. Student class responses omit email;
