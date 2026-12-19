@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  effect,
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -23,6 +24,7 @@ import { tags as t } from '@lezer/highlight';
 import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
 import { ApiService } from '../../core/api.service';
+import { ThemeService } from '../../core/theme.service';
 import { LanguageDto, RunResultDto, SubmissionDetail } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { Subscription, timer, switchMap, takeWhile } from 'rxjs';
@@ -49,84 +51,73 @@ if __name__ == "__main__":
 `
 };
 
-const ACADEMIC_LIGHT_THEME = EditorView.theme({
-  '&': {
-    backgroundColor: '#0B1120',
-    color: '#E2E8F0',
-    fontFamily: 'var(--font-code)',
-    fontSize: '13.5px',
-    height: '100%'
-  },
-  '.cm-scroller': {
-    overflow: 'auto',
-    fontFamily: 'var(--font-code)',
-    lineHeight: '22px'
-  },
-  '.cm-content': {
-    padding: '18px 0',
-    caretColor: '#60A5FA'
-  },
-  '.cm-line': {
-    padding: '0 20px'
-  },
-  '.cm-gutters': {
-    backgroundColor: '#0F172A',
-    color: '#64748B',
-    borderRight: '1px solid #1E293B',
-    minWidth: '48px'
-  },
-  '.cm-activeLineGutter': {
-    backgroundColor: '#1E293B',
-    color: '#93C5FD'
-  },
-  '.cm-activeLine': {
-    backgroundColor: 'rgba(30, 41, 59, 0.45)'
-  },
-  '&.cm-focused': {
-    outline: 'none'
-  },
-  '.cm-cursor, .cm-dropCursor': {
-    borderLeftColor: '#60A5FA'
-  },
-  '.cm-selectionBackground, ::selection': {
-    backgroundColor: 'rgba(37, 99, 235, 0.35) !important'
-  }
-}, { dark: true });
+const EDITOR_LIGHT_THEME = [
+  EditorView.theme({
+    '&': { backgroundColor: '#FFFFFF', color: '#0A0A0A', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
+    '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-code)', lineHeight: '22px' },
+    '.cm-content': { padding: '18px 0', caretColor: '#0A0A0A' },
+    '.cm-line': { padding: '0 20px' },
+    '.cm-gutters': { backgroundColor: '#F7F7F5', color: '#8E8E93', borderRight: '1px solid #E5E5E3', minWidth: '48px' },
+    '.cm-activeLineGutter': { backgroundColor: '#EFEFED', color: '#0A0A0A' },
+    '.cm-activeLine': { backgroundColor: 'rgba(10, 10, 10, 0.03)' },
+    '&.cm-focused': { outline: 'none' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(10, 10, 10, 0.12) !important' }
+  }),
+  syntaxHighlighting(HighlightStyle.define([
+    { tag: [t.keyword, t.modifier, t.controlKeyword], color: '#0A0A0A', fontWeight: '600' },
+    { tag: [t.typeName, t.className, t.namespace], color: '#27272A', fontWeight: '600' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#18181B' },
+    { tag: [t.string, t.special(t.string)], color: '#166534' },
+    { tag: [t.number, t.bool, t.null], color: '#854D0E' },
+    { tag: [t.comment, t.lineComment, t.blockComment], color: '#8E8E93', fontStyle: 'italic' },
+    { tag: [t.operator, t.punctuation], color: '#52525B' },
+    { tag: [t.variableName, t.propertyName], color: '#18181B' }
+  ]))
+];
 
-const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
-  { tag: [t.keyword, t.modifier, t.controlKeyword], color: '#C4B5FD' },
-  { tag: [t.typeName, t.className, t.namespace], color: '#93C5FD' },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#60A5FA' },
-  { tag: [t.string, t.special(t.string)], color: '#6EE7B7' },
-  { tag: [t.number, t.bool, t.null], color: '#FCD34D' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: '#64748B', fontStyle: 'italic' },
-  { tag: [t.operator, t.punctuation], color: '#94A3B8' },
-  { tag: [t.variableName, t.propertyName], color: '#E2E8F0' }
-]);
+const EDITOR_DARK_THEME = [
+  EditorView.theme({
+    '&': { backgroundColor: '#0E0E0F', color: '#F4F4F5', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
+    '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-code)', lineHeight: '22px' },
+    '.cm-content': { padding: '18px 0', caretColor: '#FAFAFA' },
+    '.cm-line': { padding: '0 20px' },
+    '.cm-gutters': { backgroundColor: '#0A0A0A', color: '#52525B', borderRight: '1px solid #242426', minWidth: '48px' },
+    '.cm-activeLineGutter': { backgroundColor: '#18181B', color: '#FAFAFA' },
+    '.cm-activeLine': { backgroundColor: 'rgba(255, 255, 255, 0.035)' },
+    '&.cm-focused': { outline: 'none' },
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#FAFAFA' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(255, 255, 255, 0.16) !important' }
+  }, { dark: true }),
+  syntaxHighlighting(HighlightStyle.define([
+    { tag: [t.keyword, t.modifier, t.controlKeyword], color: '#FAFAFA', fontWeight: '600' },
+    { tag: [t.typeName, t.className, t.namespace], color: '#E4E4E7', fontWeight: '600' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#D4D4D8' },
+    { tag: [t.string, t.special(t.string)], color: '#86EFAC' },
+    { tag: [t.number, t.bool, t.null], color: '#FCD34D' },
+    { tag: [t.comment, t.lineComment, t.blockComment], color: '#71717A', fontStyle: 'italic' },
+    { tag: [t.operator, t.punctuation], color: '#A1A1AA' },
+    { tag: [t.variableName, t.propertyName], color: '#E4E4E7' }
+  ]))
+];
 
 @Component({
   selector: 'app-code-editor',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent],
   template: `
-    <div class="flex flex-col flex-1 h-full bg-[#0B1120] text-slate-200">
-      <!-- Dark IDE Toolbar (Synced with Figma Screen 03) -->
-      <div class="px-lg py-sm border-b border-[#1E293B] bg-[#111827] flex items-center justify-between gap-md">
+    <div class="flex flex-col flex-1 h-full bg-surface text-on-surface">
+      <!-- Monochrome Editor Toolbar (adapts cleanly to Light & Dark mode) -->
+      <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between gap-md">
         <div class="flex items-center gap-md">
-          <div class="hidden sm:flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-          </div>
           <label for="language-select" class="sr-only">Language</label>
           <select
             id="language-select"
             [(ngModel)]="selectedLanguage"
             (ngModelChange)="onLanguageChange($event)"
-            class="px-md py-1.5 rounded border border-[#334155] bg-[#1E293B] font-code text-code-sm text-slate-100 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30 focus:outline-none"
+            class="px-md py-1.5 rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-on-surface focus:outline-none"
           >
             @for (lang of availableLanguages; track lang.code) {
-              <option [value]="lang.code" class="bg-[#0F172A] text-slate-100">{{ lang.name }} ({{ lang.fileName }})</option>
+              <option [value]="lang.code">{{ lang.name }} ({{ lang.fileName }})</option>
             }
           </select>
         </div>
@@ -136,40 +127,40 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
           (click)="resetTemplate()"
           aria-label="Reset code to template"
           title="Reset code"
-          class="inline-flex items-center gap-xs px-md py-1.5 rounded text-slate-400 hover:bg-[#1E293B] hover:text-slate-100 border border-transparent hover:border-[#334155] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 transition-colors duration-state-change ease-state-change"
+          class="inline-flex items-center gap-xs px-md py-1.5 rounded text-on-surface-muted hover:bg-surface hover:text-on-surface border border-transparent hover:border-outline transition-colors font-label text-label-sm"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
           </svg>
-          <span class="font-label text-label-sm">Reset template</span>
+          <span>Reset template</span>
         </button>
       </div>
 
-      <!-- CodeMirror 6 Dark Editor -->
+      <!-- CodeMirror 6 Dynamic Light/Dark Editor -->
       <div
         #editorHost
-        class="flex-1 min-h-[380px] max-h-[62vh] overflow-hidden border-b border-[#1E293B] bg-[#0B1120]"
+        class="flex-1 min-h-[380px] max-h-[62vh] overflow-hidden border-b border-outline bg-surface"
       ></div>
 
-      <!-- Bottom Dark Console Drawer -->
+      <!-- Bottom Console Drawer -->
       @if (errorBanner || runResult || activeSubmission) {
-        <div class="flex flex-col border-b border-[#1E293B] bg-[#111827] max-h-80 overflow-y-auto">
-          <div class="px-lg py-sm border-b border-[#1E293B] bg-[#0F172A] flex items-center justify-between">
-            <span class="font-code text-code-sm font-semibold text-blue-300 uppercase tracking-wider">Test Results</span>
+        <div class="flex flex-col border-b border-outline bg-surface max-h-80 overflow-y-auto">
+          <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
+            <span class="font-code text-[11px] font-semibold text-on-surface-muted uppercase tracking-wider">Test Results</span>
             @if (activeSubmission) {
               <a
                 [routerLink]="['/submissions', activeSubmission.id]"
-                class="font-label text-label-sm text-blue-300 hover:text-blue-200 hover:underline"
+                class="font-label text-label-sm text-on-surface underline underline-offset-4"
               >
-                Open submission #{{ activeSubmission.id }} →
+                Submission #{{ activeSubmission.id }} ↗
               </a>
             }
           </div>
 
           <div class="p-lg flex flex-col gap-md">
             @if (errorBanner) {
-              <div role="alert" class="rounded border border-rose-500/40 bg-rose-950/60 px-md py-sm font-body text-body-sm text-rose-200">
+              <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-md py-sm font-body text-body-sm text-on-verdict-wa-bg">
                 {{ errorBanner }}
               </div>
             }
@@ -178,25 +169,25 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-md">
                   <app-verdict-badge [verdict]="rr.verdict" />
-                  <span class="font-code text-code-sm text-slate-200 tabular-nums">
+                  <span class="font-code text-code-sm text-on-surface tabular-nums">
                     {{ rr.passedCount }}/{{ rr.totalCount }} sample tests passed
                   </span>
                 </div>
-                <span class="font-code text-code-sm text-slate-400 tabular-nums">{{ rr.runtimeMs }} ms</span>
+                <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ rr.runtimeMs }} ms</span>
               </div>
 
               @if (rr.compileOutput) {
-                <pre class="p-md rounded border border-[#1E293B] bg-[#0B1120] font-code text-code-sm text-rose-200 overflow-x-auto">{{ rr.compileOutput }}</pre>
+                <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ rr.compileOutput }}</pre>
               }
 
               @for (t of rr.tests; track t.testNumber) {
-                <div class="p-md rounded border border-[#1E293B] bg-[#0B1120] flex flex-col gap-sm">
+                <div class="p-md rounded border border-outline bg-surface-subtle flex flex-col gap-sm">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-md">
-                      <span class="font-label text-label-md text-slate-100">Sample {{ t.testNumber }}</span>
+                      <span class="font-label text-label-md text-on-surface">Sample {{ t.testNumber }}</span>
                       <app-verdict-badge [verdict]="t.verdict" />
                     </div>
-                    <span class="font-code text-code-sm text-slate-400 tabular-nums">
+                    <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
                       {{ t.runtimeMs != null ? t.runtimeMs + ' ms' : '' }}
                     </span>
                   </div>
@@ -204,12 +195,12 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
                   @if (t.verdict !== 'AC' && (t.expectedOutput || t.actualOutput)) {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
                       <div class="flex flex-col gap-xs">
-                        <span class="font-label text-label-sm text-slate-400">Expected</span>
-                        <pre class="px-md py-sm rounded border border-[#1E293B] bg-[#111827] font-code text-code-sm text-slate-200 overflow-x-auto">{{ t.expectedOutput }}</pre>
+                        <span class="font-label text-label-sm text-on-surface-muted">Expected</span>
+                        <pre class="px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto">{{ t.expectedOutput }}</pre>
                       </div>
                       <div class="flex flex-col gap-xs">
-                        <span class="font-label text-label-sm text-slate-400">Your output</span>
-                        <pre class="px-md py-sm rounded border border-rose-500/40 bg-rose-950/50 font-code text-code-sm text-rose-200 overflow-x-auto">{{ t.actualOutput }}</pre>
+                        <span class="font-label text-label-sm text-on-surface-muted">Your output</span>
+                        <pre class="px-md py-sm rounded border border-verdict-wa bg-verdict-wa-bg font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ t.actualOutput }}</pre>
                       </div>
                     </div>
                   }
@@ -222,37 +213,37 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
                 <div class="flex items-center gap-md">
                   <app-verdict-badge [verdict]="sub.verdict" [status]="sub.status" />
                   @if (sub.status === 'DONE') {
-                    <span class="font-code text-code-sm text-slate-200 tabular-nums">
+                    <span class="font-code text-code-sm text-on-surface tabular-nums">
                       {{ sub.passedCount }}/{{ sub.totalCount }} tests passed
                     </span>
                   } @else {
-                    <span class="font-body text-body-sm text-slate-400">
+                    <span class="font-body text-body-sm text-on-surface-muted">
                       Running in isolated Docker sandbox...
                     </span>
                   }
                 </div>
                 @if (sub.runtimeMs != null) {
-                  <span class="font-code text-code-sm text-slate-400 tabular-nums">{{ sub.runtimeMs }} ms</span>
+                  <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ sub.runtimeMs }} ms</span>
                 }
               </div>
 
               @if (sub.compileOutput) {
-                <pre class="p-md rounded border border-[#1E293B] bg-[#0B1120] font-code text-code-sm text-rose-200 overflow-x-auto">{{ sub.compileOutput }}</pre>
+                <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ sub.compileOutput }}</pre>
               }
             }
           </div>
         </div>
       }
 
-      <!-- Bottom Dark Action Bar -->
-      <div class="px-lg py-md bg-[#111827] flex flex-wrap items-center justify-between gap-md shrink-0">
-        <span class="font-body text-label-sm text-slate-400">{{previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab inserts indentation · Submit runs all visible + hidden tests.'}}</span>
+      <!-- Bottom Action Bar -->
+      <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+        <span class="font-body text-label-sm text-on-surface-muted">{{previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab indents · Submit evaluates all visible & hidden tests.'}}</span>
         <div class="flex items-center gap-md">
           <button
             type="button"
             (click)="runSamples()"
             [disabled]="busy"
-            class="inline-flex items-center justify-center px-lg py-sm rounded bg-[#1E293B] text-slate-100 border border-[#334155] hover:bg-[#334155] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 transition-colors duration-state-change ease-state-change font-label text-label-md"
+            class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary disabled:opacity-50 font-label text-label-md"
           >
             {{ running ? 'Running...' : 'Run Samples' }}
           </button>
@@ -262,7 +253,7 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
             [disabled]="busy"
             class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
           >
-            {{ submitting ? 'Submitting...' : 'Submit Solution' }}
+            {{ submitting ? 'Submitting...' : 'Submit Solution ↗' }}
           </button>}
         </div>
       </div>
@@ -271,6 +262,7 @@ const DARK_SYNTAX_HIGHLIGHT = HighlightStyle.define([
 })
 export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly api = inject(ApiService);
+  private readonly themeService = inject(ThemeService);
 
   @ViewChild('editorHost') editorHost!: ElementRef<HTMLDivElement>;
 
@@ -292,6 +284,18 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   private pollSub?: Subscription;
   private editorView?: EditorView;
   private readonly languageCompartment = new Compartment();
+  private readonly themeCompartment = new Compartment();
+
+  constructor() {
+    effect(() => {
+      const dark = this.themeService.theme() === 'dark';
+      if (this.editorView) {
+        this.editorView.dispatch({
+          effects: this.themeCompartment.reconfigure(dark ? EDITOR_DARK_THEME : EDITOR_LIGHT_THEME)
+        });
+      }
+    });
+  }
 
   get availableLanguages(): LanguageDto[] {
     return this.languages.length > 0
@@ -311,8 +315,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
       doc: this.sourceCode,
       extensions: [
         basicSetup,
-        ACADEMIC_LIGHT_THEME,
-        syntaxHighlighting(DARK_SYNTAX_HIGHLIGHT),
+        this.themeCompartment.of(this.themeService.isDark() ? EDITOR_DARK_THEME : EDITOR_LIGHT_THEME),
         indentUnit.of('    '),
         keymap.of([indentWithTab]),
         this.languageCompartment.of(this.languageExtension(this.selectedLanguage)),

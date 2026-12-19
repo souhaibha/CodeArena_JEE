@@ -94,7 +94,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
         @if (sub.compileOutput) {
           <section aria-labelledby="compiler-heading" class="flex flex-col gap-md">
             <h2 id="compiler-heading" class="font-section text-section-heading text-on-surface">Compiler output</h2>
-            <pre class="p-lg rounded-lg border border-[#1E293B] bg-[#0B1120] font-code text-code-sm text-rose-200 overflow-x-auto shadow-card">{{ sub.compileOutput }}</pre>
+            <pre class="p-lg rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ sub.compileOutput }}</pre>
           </section>
         }
 
@@ -168,19 +168,15 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
           </section>
         }
 
-        <!-- Source Code (Dark IDE Viewer) -->
+        <!-- Source Code -->
         <section aria-labelledby="source-heading" class="flex flex-col gap-md">
           <h2 id="source-heading" class="font-section text-section-heading text-on-surface">Submitted source code</h2>
-          <div class="rounded-lg overflow-hidden border border-[#1E293B] bg-[#0B1120] shadow-card">
-            <div class="px-lg py-sm bg-[#111827] border-b border-[#1E293B] flex items-center justify-between">
-              <div class="flex items-center gap-1.5" aria-hidden="true">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-              </div>
-              <span class="font-code text-code-sm text-slate-400">{{ sub.languageName }}</span>
+          <div class="ca-card overflow-hidden">
+            <div class="px-lg py-sm bg-surface-subtle border-b border-outline flex items-center justify-between">
+              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Source</span>
+              <span class="font-code text-code-sm text-on-surface-muted">{{ sub.languageName }}</span>
             </div>
-            <pre class="p-xl font-code text-code-md leading-[22px] text-slate-200 overflow-x-auto"><code>{{ sub.sourceCode }}</code></pre>
+            <pre class="p-xl bg-surface font-code text-code-md leading-[22px] text-on-surface overflow-x-auto"><code>{{ sub.sourceCode }}</code></pre>
           </div>
         </section>
         }

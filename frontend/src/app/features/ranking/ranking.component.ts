@@ -83,19 +83,19 @@ import { AuthService } from '../../core/auth.service';
         @if (data.myRank !== null) {
           <section aria-label="Your rank" class="ca-rank-card p-xl sm:p-2xl flex flex-wrap items-center justify-between gap-xl ca-animate-scale">
             <div class="flex flex-col gap-xs">
-              <span class="font-code text-[11px] font-bold uppercase tracking-wider text-blue-200">Your Standing</span>
-              <span class="font-title font-extrabold text-[30px] leading-[36px] text-white tabular-nums">
-                Rank #{{ data.myRank }} <span class="text-[18px] font-medium text-blue-200">of {{ data.totalUsers }}</span>
+              <span class="font-code text-[11px] font-semibold uppercase tracking-wider opacity-70">Your Standing</span>
+              <span class="font-title font-semibold text-[30px] leading-[36px] tabular-nums">
+                Rank #{{ data.myRank }} <span class="text-[18px] font-normal opacity-70">of {{ data.totalUsers }}</span>
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2xl">
               <div class="flex flex-col gap-0.5">
-                <span class="font-label text-label-sm text-blue-200">Total Points</span>
-                <span class="font-code font-bold text-[22px] text-white tabular-nums">{{ data.myPoints }} pts</span>
+                <span class="font-label text-label-sm opacity-70">Total Points</span>
+                <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.myPoints }} pts</span>
               </div>
               <div class="flex flex-col gap-0.5">
-                <span class="font-label text-label-sm text-blue-200">Problems Solved</span>
-                <span class="font-code font-bold text-[22px] text-white tabular-nums">{{ data.mySolvedCount }}</span>
+                <span class="font-label text-label-sm opacity-70">Problems Solved</span>
+                <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.mySolvedCount }}</span>
               </div>
             </div>
           </section>
@@ -138,7 +138,7 @@ import { AuthService } from '../../core/auth.service';
                         <div class="flex items-center gap-sm">
                           <span class="font-code text-code-md text-on-surface">{{ row.username }}</span>
                           @if (student && row.username === username) {
-                            <span class="px-2 py-0.5 rounded-full bg-primary text-white font-label text-[10px] uppercase tracking-wide">You</span>
+                            <span class="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-code text-[10px] uppercase tracking-wider">You</span>
                           }
                         </div>
                       </td>

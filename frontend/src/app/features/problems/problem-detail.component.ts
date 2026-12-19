@@ -100,7 +100,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               @if (p.sampleTests.length > 0) {
                 <div class="flex flex-col gap-md pt-sm border-t border-outline">
                   <h3 class="font-title font-bold text-[15px] text-on-surface flex items-center gap-2">
-                    <span class="w-1 h-4 rounded-full bg-indigo-500" aria-hidden="true"></span>
+                    <span class="w-1 h-4 rounded-full bg-on-surface" aria-hidden="true"></span>
                     Examples
                   </h3>
                   @for (sample of p.sampleTests; track sample.id) {
@@ -160,7 +160,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
                 </div>
               }
 
-              <div class="flex items-center gap-sm px-md py-sm rounded-lg border border-blue-200 bg-primary-tint/70 text-on-primary-tint font-body text-body-sm">
+              <div class="flex items-center gap-sm px-md py-sm rounded border border-outline bg-surface-subtle text-on-surface-muted font-body text-body-sm">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>

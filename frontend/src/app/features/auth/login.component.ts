@@ -4,45 +4,56 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="relative min-h-screen ca-obsidian ca-grid-bg font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
-      <div class="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full ca-aurora-emerald blur-3xl" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full ca-aurora-amber blur-3xl" aria-hidden="true"></div>
-      <main class="relative z-10 w-full max-w-md ca-animate-scale">
-        <section aria-labelledby="login-title" class="w-full ca-bento-dark p-xl sm:p-2xl flex flex-col gap-xl">
+    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
+      <!-- Top-right Light/Dark switch -->
+      <button
+        type="button"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        class="fixed top-5 right-5 inline-flex items-center gap-2 h-9 px-3 rounded border border-outline bg-surface text-on-surface hover:border-on-surface transition-colors font-code text-[11px] uppercase tracking-wider"
+      >
+        {{ theme.isDark() ? 'Light' : 'Dark' }}
+      </button>
+
+      <main class="w-full max-w-md ca-animate-scale">
+        <section aria-labelledby="login-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl">
           <!-- Wordmark + Title -->
           <div class="flex flex-col gap-md">
-            <a routerLink="/" class="inline-flex items-center gap-2.5 text-white w-fit rounded-sm group">
-              <span class="inline-flex items-center justify-center px-2 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 font-code text-code-sm font-bold">{{ '{ }' }}</span>
-              <span class="font-title font-bold text-[19px] tracking-[-0.03em] text-white">CodeArena</span>
+            <a routerLink="/" class="inline-flex items-center gap-2.5 text-on-surface w-fit">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm ca-brand-icon font-code text-[12px] font-semibold">{{ '{}' }}</span>
+              <span class="font-title font-semibold text-[17px] tracking-[-0.03em] text-on-surface">CodeArena</span>
             </a>
             <div class="flex flex-col gap-xs pt-xs">
-              <h1 id="login-title" class="font-title text-[26px] leading-[32px] font-bold tracking-[-0.03em] text-white">Welcome back</h1>
-              <p class="font-body text-body-sm text-slate-400">Sign in to access your course exercises and Docker sandbox.</p>
+              <h1 id="login-title" class="font-title text-[28px] leading-[34px] font-semibold tracking-[-0.03em] text-on-surface">
+                Welcome <span class="font-editorial font-normal text-[34px]">back.</span>
+              </h1>
+              <p class="font-body text-body-sm text-on-surface-muted">Sign in to access your course exercises and submissions.</p>
             </div>
           </div>
 
           <!-- Form -->
           <form (ngSubmit)="submit()" class="flex flex-col gap-lg" novalidate>
             <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-slate-200">Username or email</span>
+              <span class="font-label text-label-md text-on-surface">Username or email</span>
               <input
                 type="text"
                 name="identifier"
                 [(ngModel)]="identifier"
                 autocomplete="username"
                 placeholder="student"
-                class="w-full px-md py-2.5 rounded-lg border border-white/15 bg-black/40 text-body-md text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 focus:outline-none transition-all duration-state-change"
+                class="w-full px-md py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors"
               />
             </label>
 
             <div class="flex flex-col gap-xs">
-              <label for="login-password" class="font-label text-label-md text-slate-200">Password</label>
+              <label for="login-password" class="font-label text-label-md text-on-surface">Password</label>
               <div class="relative flex items-center">
                 <input
                   id="login-password"
@@ -51,14 +62,14 @@ import { AuthService } from '../../core/auth.service';
                   [(ngModel)]="password"
                   autocomplete="current-password"
                   [attr.aria-invalid]="errorMsg ? 'true' : null"
-                  [ngClass]="errorMsg ? 'border-rose-500/60 bg-rose-950/30 focus:border-rose-400 focus:ring-rose-500/25' : 'border-white/15 bg-black/40 focus:border-emerald-400 focus:ring-emerald-500/25'"
-                  class="w-full pl-md pr-2xl py-2.5 rounded-lg border text-body-md text-white placeholder:text-slate-500 focus:ring-2 focus:outline-none transition-all duration-state-change"
+                  [ngClass]="errorMsg ? 'border-verdict-wa bg-verdict-wa-bg' : 'border-outline bg-surface focus:border-on-surface'"
+                  class="w-full pl-md pr-2xl py-2.5 rounded border text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
                   (click)="showPassword = !showPassword"
                   [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-                  class="absolute right-sm inline-flex items-center justify-center w-7 h-7 rounded-sm text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  class="absolute right-sm inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-muted hover:text-on-surface"
                 >
                   @if (showPassword) {
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -74,24 +85,24 @@ import { AuthService } from '../../core/auth.service';
                 </button>
               </div>
               @if (errorMsg) {
-                <span role="alert" class="font-body text-body-sm text-rose-400">{{ errorMsg }}</span>
+                <span role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ errorMsg }}</span>
               }
             </div>
 
             <button
               type="submit"
               [disabled]="submitting"
-              class="w-full inline-flex items-center justify-center px-lg py-3 rounded-xl ca-btn-emerald disabled:opacity-50 font-title text-[14.5px]"
+              class="w-full inline-flex items-center justify-center px-lg py-2.5 rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
             >
-              {{ submitting ? 'Signing in...' : 'Sign in →' }}
+              {{ submitting ? 'Signing in...' : 'Sign in ↗' }}
             </button>
           </form>
 
           <!-- Footer link -->
-          <div class="pt-md border-t border-white/10 text-center">
-            <p class="font-body text-body-sm text-slate-400">
+          <div class="pt-md border-t border-outline text-center">
+            <p class="font-body text-body-sm text-on-surface-muted">
               No account yet?
-              <a routerLink="/register" class="font-label text-label-md text-emerald-400 hover:underline ml-xs">Create one</a>
+              <a routerLink="/register" class="font-label text-label-md text-on-surface underline underline-offset-4 ml-xs">Create one</a>
             </p>
           </div>
         </section>
@@ -103,6 +114,7 @@ export class LoginComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly theme = inject(ThemeService);
 
   identifier = '';
   password = '';

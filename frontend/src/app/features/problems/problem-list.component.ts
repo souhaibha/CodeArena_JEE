@@ -249,14 +249,14 @@ import { PaginationComponent } from '../../shared/pagination.component';
               </section>
             } @else if (ranking) {
               <section aria-labelledby="rank-heading" class="ca-rank-card p-xl flex flex-col gap-sm">
-                <h2 id="rank-heading" class="font-code text-[11px] font-bold tracking-wider uppercase text-blue-200">Class Ranking</h2>
-                <span class="font-title font-extrabold text-[36px] leading-[42px] text-white tabular-nums">
+                <h2 id="rank-heading" class="font-code text-[11px] font-semibold tracking-wider uppercase opacity-70">Class Ranking</h2>
+                <span class="font-title font-semibold text-[36px] leading-[42px] tabular-nums">
                   {{ ranking.myRank != null ? '#' + ranking.myRank : 'Unranked' }}
                 </span>
-                <p class="font-body text-body-sm text-blue-100 tabular-nums">
+                <p class="font-body text-body-sm opacity-75 tabular-nums">
                   {{ ranking.totalUsers }} students · {{ ranking.myPoints }} points earned
                 </p>
-                <a routerLink="/ranking" class="self-start pt-xs font-label text-label-md text-white hover:underline">View leaderboard →</a>
+                <a routerLink="/ranking" class="self-start pt-xs font-label text-label-md underline underline-offset-4">View leaderboard ↗</a>
               </section>
             } @else if (rankingError) {
               <p role="alert" class="min-h-10 font-body text-body-sm text-on-verdict-wa-bg">{{ rankingError }}</p>

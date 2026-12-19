@@ -32,33 +32,33 @@ interface MarkdownBlock {
             </h4>
           }
           @case ('p') {
-            <p class="font-body text-[14.5px] leading-[24px] text-slate-700" [innerHTML]="block.text"></p>
+            <p class="font-body text-[14.5px] leading-[24px] text-on-surface-muted" [innerHTML]="block.text"></p>
           }
           @case ('ul') {
             <ul class="flex flex-col gap-1.5 pl-1">
               @for (item of block.items; track $index) {
-                <li class="flex items-start gap-2.5 font-body text-[14.5px] leading-[23px] text-slate-700">
-                  <span class="mt-2 w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0" aria-hidden="true"></span>
+                <li class="flex items-start gap-2.5 font-body text-[14.5px] leading-[23px] text-on-surface-muted">
+                  <span class="mt-2 w-1.5 h-1.5 rounded-full bg-on-surface shrink-0" aria-hidden="true"></span>
                   <span [innerHTML]="item"></span>
                 </li>
               }
             </ul>
           }
           @case ('ol') {
-            <ol class="flex flex-col gap-1.5 pl-5 list-decimal marker:font-code marker:text-primary marker:font-semibold">
+            <ol class="flex flex-col gap-1.5 pl-5 list-decimal marker:font-code marker:text-on-surface marker:font-semibold">
               @for (item of block.items; track $index) {
-                <li class="font-body text-[14.5px] leading-[23px] text-slate-700 pl-1" [innerHTML]="item"></li>
+                <li class="font-body text-[14.5px] leading-[23px] text-on-surface-muted pl-1" [innerHTML]="item"></li>
               }
             </ol>
           }
           @case ('code') {
-            <div class="rounded-lg overflow-hidden border border-[#1E293B] bg-[#0B1120] my-1 shadow-sm">
+            <div class="rounded overflow-hidden border border-outline bg-surface-subtle my-1">
               @if (block.lang) {
-                <div class="px-3.5 py-1.5 bg-[#111827] border-b border-[#1E293B] font-code text-[11px] uppercase tracking-wider text-slate-400">
+                <div class="px-3.5 py-1.5 bg-surface border-b border-outline font-code text-[11px] uppercase tracking-wider text-on-surface-muted">
                   {{ block.lang }}
                 </div>
               }
-              <pre class="p-4 font-code text-[13px] leading-[20px] text-slate-200 overflow-x-auto"><code>{{ block.text }}</code></pre>
+              <pre class="p-4 font-code text-[13px] leading-[20px] text-on-surface overflow-x-auto"><code>{{ block.text }}</code></pre>
             </div>
           }
         }
