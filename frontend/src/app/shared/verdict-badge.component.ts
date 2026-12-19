@@ -10,37 +10,34 @@ import { SubmissionStatus, Verdict } from '../core/models';
     @if (status && status !== 'DONE') {
       <span
         role="status"
-        class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-outline-strong bg-verdict-neutral-bg text-on-verdict-neutral-bg font-label text-label-sm"
+        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-primary-tint text-on-primary-tint font-label text-label-sm"
       >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
         {{ status === 'PENDING' ? 'Pending' : 'Running' }}
       </span>
     } @else if (verdict) {
       <span
         role="status"
-        class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border font-label text-label-sm"
+        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-label text-label-sm"
         [ngClass]="verdictClass"
         [title]="verdictDescription"
       >
         @if (verdict === 'AC') {
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
         } @else if (verdict === 'WA') {
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"/>
             <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         } @else if (verdict === 'TLE' || verdict === 'MLE') {
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12 6 12 12 16 14"/>
           </svg>
         } @else {
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -60,12 +57,12 @@ export class VerdictBadgeComponent {
   get verdictShort(): string {
     switch (this.verdict) {
       case 'AC': return 'Accepted';
-      case 'WA': return 'Wrong answer';
-      case 'TLE': return 'Time limit exceeded';
-      case 'CE': return 'Compilation error';
-      case 'RE': return 'Runtime error';
-      case 'MLE': return 'Memory limit exceeded';
-      case 'IE': return 'Judge unavailable';
+      case 'WA': return 'Wrong Answer';
+      case 'TLE': return 'Time Limit';
+      case 'CE': return 'Compile Error';
+      case 'RE': return 'Runtime Error';
+      case 'MLE': return 'Memory Limit';
+      case 'IE': return 'Judge Unavailable';
       default: return '';
     }
   }

@@ -8,12 +8,13 @@ import { Difficulty } from '../core/models';
   imports: [CommonModule],
   template: `
     <span
-      class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border font-label text-label-sm"
+      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-label text-label-sm"
       [ngClass]="badgeClass"
     >
+      <span class="w-1.5 h-1.5 rounded-full shrink-0" [ngClass]="dotClass" aria-hidden="true"></span>
       {{ label }}
       @if (showPoints && points != null) {
-        <span class="font-code text-code-sm tabular-nums">| {{ points }} point{{ points !== 1 ? 's' : '' }}</span>
+        <span class="font-code text-code-sm tabular-nums opacity-80">· {{ points }} pt{{ points !== 1 ? 's' : '' }}</span>
       }
     </span>
   `
@@ -29,6 +30,15 @@ export class DifficultyBadgeComponent {
       case 'MEDIUM': return 'Medium';
       case 'HARD': return 'Hard';
       default: return this.difficulty;
+    }
+  }
+
+  get dotClass(): string {
+    switch (this.difficulty) {
+      case 'EASY': return 'bg-emerald-500';
+      case 'MEDIUM': return 'bg-amber-500';
+      case 'HARD': return 'bg-rose-500';
+      default: return 'bg-slate-400';
     }
   }
 
