@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,24 +14,43 @@ import { PaginationComponent } from '../../shared/pagination.component';
   imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent],
   template: `
     <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
-      <!-- Page Title + Count -->
-      <div class="flex flex-wrap items-center justify-between gap-md">
+      <!-- Editorial Page Header + Live Page Progress -->
+      <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <h1 class="font-title text-page-title text-on-surface">Problem Catalog</h1>
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>Exercise Workspace</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            Problem <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Catalog.</span>
+          </h1>
           @if (loading) {
-            <span class="inline-block h-4 w-36 rounded-sm bg-surface animate-pulse" aria-hidden="true"></span>
+            <span class="inline-block h-4 w-40 rounded-sm ca-skeleton mt-1" aria-hidden="true"></span>
             <span class="sr-only">Loading problem count</span>
           } @else {
-            <p class="font-body text-body-md text-on-surface-muted tabular-nums">
+            <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
               {{ problemCount }} published exercise{{ problemCount !== 1 ? 's' : '' }} ready to solve
             </p>
           }
         </div>
+
         @if (!loading && problems.length > 0 && auth.role() === 'STUDENT') {
-          <span class="inline-flex items-center gap-sm px-md py-sm rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-code-sm font-bold tabular-nums">
-            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            {{ solvedOnPageCount }} / {{ problems.length }} solved on page
-          </span>
+          <div class="flex items-center gap-md px-md py-sm rounded-md border border-outline bg-surface">
+            <div class="flex flex-col gap-1 min-w-[140px]">
+              <div class="flex items-center justify-between gap-md font-code text-[11px]">
+                <span class="text-on-surface-muted uppercase tracking-wider">Page progress</span>
+                <span class="font-semibold text-on-surface tabular-nums">{{ solvedOnPageCount }}/{{ problems.length }}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-on-surface transition-all duration-500 ease-out"
+                  [style.width.%]="problems.length > 0 ? (solvedOnPageCount * 100 / problems.length) : 0"
+                ></div>
+              </div>
+            </div>
+          </div>
         }
       </div>
 
@@ -39,71 +58,121 @@ import { PaginationComponent } from '../../shared/pagination.component';
       <div class="flex flex-col lg:flex-row items-start gap-2xl">
         <!-- Left Main Column -->
         <div class="flex-1 min-w-0 w-full flex flex-col gap-lg">
-          <!-- Elevated Filter Bar Card -->
-          <div class="ca-card p-md flex flex-wrap lg:flex-nowrap items-center gap-sm">
-            <div class="relative flex-1 min-w-[200px] flex items-center">
-              <span class="absolute left-md text-on-surface-muted pointer-events-none" aria-hidden="true">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-              </span>
-              <input
-                type="search"
-                [(ngModel)]="searchQuery"
-                (keyup.enter)="applyFilters()"
-                aria-label="Search by title"
-                placeholder="Search problems by title..."
-                class="w-full pl-2xl pr-md py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
-              />
+          <!-- Two-Tier Overflow-Safe Filter Bar -->
+          <div class="ca-card p-md flex flex-col gap-md">
+            <!-- Row 1: Live Search + Segmented Difficulty Pills -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm">
+              <div class="relative flex-1 min-w-0 flex items-center">
+                <span class="absolute left-3 text-on-surface-muted pointer-events-none" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </span>
+                <input
+                  type="search"
+                  [ngModel]="searchQuery"
+                  (ngModelChange)="onSearchInput($event)"
+                  (keyup.enter)="applyFilters()"
+                  aria-label="Search by title"
+                  placeholder="Search exercises by title..."
+                  class="w-full pl-9 pr-8 py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                />
+                @if (searchQuery) {
+                  <button
+                    type="button"
+                    (click)="clearSearch()"
+                    aria-label="Clear search"
+                    class="absolute right-2 inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                }
+              </div>
+
+              <!-- Difficulty Segmented Control -->
+              <div role="group" aria-label="Filter by difficulty" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle shrink-0 overflow-x-auto">
+                @for (opt of difficultyOptions; track opt.value) {
+                  <button
+                    type="button"
+                    (click)="setDifficulty(opt.value)"
+                    [attr.aria-pressed]="selectedDifficulty === opt.value"
+                    class="px-3 py-1.5 rounded-sm font-label text-[12px] whitespace-nowrap transition-all duration-150"
+                    [ngClass]="selectedDifficulty === opt.value
+                      ? 'bg-primary text-on-primary shadow-sm'
+                      : 'text-on-surface-muted hover:text-on-surface'"
+                  >
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
             </div>
 
-            <select
-              [(ngModel)]="selectedDifficulty"
-              (change)="applyFilters()"
-              aria-label="Difficulty"
-              class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
-            >
-              <option value="">Difficulty: All</option>
-              <option value="EASY">Easy</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="HARD">Hard</option>
-            </select>
+            <!-- Row 2: Status Segmented Control + Compact Class & Tag Selects -->
+            <div class="flex flex-wrap items-center justify-between gap-sm pt-sm border-t border-outline/70">
+              <div class="flex flex-wrap items-center gap-sm">
+                <!-- Status Segmented Control -->
+                <div role="group" aria-label="Filter by completion status" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle">
+                  @for (st of statusOptions; track st.value) {
+                    <button
+                      type="button"
+                      (click)="setStatus(st.value)"
+                      [attr.aria-pressed]="selectedStatus === st.value"
+                      class="px-2.5 py-1 rounded-sm font-label text-[11.5px] whitespace-nowrap transition-all duration-150"
+                      [ngClass]="selectedStatus === st.value
+                        ? 'bg-surface text-on-surface shadow-sm font-semibold border border-outline'
+                        : 'text-on-surface-muted hover:text-on-surface border border-transparent'"
+                    >
+                      {{ st.label }}
+                    </button>
+                  }
+                </div>
 
-            @if(auth.role()==='STUDENT'){<label for="problem-class-filter" class="sr-only">Class</label><select id="problem-class-filter" [(ngModel)]="selectedClassId" (ngModelChange)="classChanged($event)" aria-label="Filter by class" class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"><option [ngValue]="null">All my classes</option>@for(c of classes;track c.id){<option [ngValue]="c.id">{{c.name}} · {{c.subjectName}}</option>}</select>}
+                @if (auth.role() === 'STUDENT') {
+                  <label for="problem-class-filter" class="sr-only">Class</label>
+                  <select
+                    id="problem-class-filter"
+                    [(ngModel)]="selectedClassId"
+                    (ngModelChange)="classChanged($event)"
+                    aria-label="Filter by class"
+                    class="max-w-[210px] px-2.5 py-1.5 rounded border border-outline bg-surface text-[12.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
+                  >
+                    <option [ngValue]="null">All my classes</option>
+                    @for (c of classes; track c.id) {
+                      <option [ngValue]="c.id">{{ c.name }} · {{ c.subjectName }}</option>
+                    }
+                  </select>
+                }
 
-            <select
-              [(ngModel)]="selectedTag"
-              (change)="applyFilters()"
-              aria-label="Tags"
-              class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
-            >
-              <option value="">Tags: All</option>
-              @for (t of tags; track t.id) {
-                <option [value]="t.name">{{ t.name }}</option>
+                <select
+                  [(ngModel)]="selectedTag"
+                  (change)="applyFilters()"
+                  aria-label="Filter by tag"
+                  class="max-w-[190px] px-2.5 py-1.5 rounded border border-outline bg-surface text-[12.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
+                >
+                  <option value="">All topics</option>
+                  @for (t of tags; track t.id) {
+                    <option [value]="t.name">{{ t.name }}</option>
+                  }
+                </select>
+              </div>
+
+              @if (hasActiveFilters) {
+                <button
+                  type="button"
+                  (click)="resetFilters()"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] uppercase tracking-wider transition-colors"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                  </svg>
+                  Reset
+                </button>
               }
-            </select>
-
-            <select
-              [(ngModel)]="selectedStatus"
-              (change)="applyFilters()"
-              aria-label="Status"
-              class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
-            >
-              <option value="all">Status: All</option>
-              <option value="solved">Solved</option>
-              <option value="unsolved">Not solved</option>
-            </select>
-          </div>
-
-          @if (selectedDifficulty || selectedTag || searchQuery || selectedStatus !== 'all') {
-            <div class="flex items-center justify-between text-body-sm text-on-surface-muted px-xs">
-              <span>Filters applied</span>
-              <button type="button" (click)="resetFilters()" class="font-label text-label-md text-primary hover:underline">
-                Reset filters
-              </button>
             </div>
-          }
+          </div>
 
           @if (errorMessage) {
             <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
@@ -118,20 +187,20 @@ import { PaginationComponent } from '../../shared/pagination.component';
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
                     <th scope="col" class="pl-lg pr-sm py-md w-10"><span class="sr-only">Status</span></th>
-                    <th scope="col" class="px-md py-md w-14">#</th>
-                    <th scope="col" class="px-md py-md">Title</th>
-                    <th scope="col" class="px-md py-md">Tags</th>
+                    <th scope="col" class="px-md py-md w-12">#</th>
+                    <th scope="col" class="px-md py-md">Exercise</th>
+                    <th scope="col" class="px-md py-md hidden md:table-cell">Topics</th>
                     <th scope="col" class="px-md py-md w-28">Difficulty</th>
-                    <th scope="col" class="px-md py-md w-20 text-right">Points</th>
-                    <th scope="col" class="px-md py-md w-28 text-right">Acceptance</th>
+                    <th scope="col" class="px-md py-md w-16 text-right">Pts</th>
+                    <th scope="col" class="px-md py-md w-24 text-right">Accept</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline">
                   @for (row of skeletonRows; track row) {
-                    <tr class="h-12">
+                    <tr class="h-14">
                       @for (cell of skeletonCells; track cell) {
-                        <td class="px-md py-md">
-                          <span class="block h-4 rounded-sm bg-surface-subtle animate-pulse" [class.w-20]="cell === 2" [class.w-12]="cell !== 2"></span>
+                        <td class="px-md py-md" [class.hidden]="cell === 3" [class.md:table-cell]="cell === 3">
+                          <span class="block h-4 rounded-sm ca-skeleton" [class.w-36]="cell === 2" [class.w-12]="cell !== 2"></span>
                         </td>
                       }
                     </tr>
@@ -142,85 +211,122 @@ import { PaginationComponent } from '../../shared/pagination.component';
             <div class="min-h-10" aria-hidden="true"></div>
           } @else if (filteredProblems.length === 0) {
             <div class="ca-card py-section px-2xl flex flex-col items-center text-center gap-md">
-              <p class="font-body text-body-md text-on-surface-muted">{{auth.role()==='STUDENT' && !totalElements ? 'No problems yet. Join a class or ask your teacher to assign problems.' : 'No published problems match your criteria.'}}</p>
-              @if(auth.role()==='STUDENT' && !totalElements){<a routerLink="/classes" class="font-label text-primary hover:underline">My classes →</a>}
-              <button
-                type="button"
-                (click)="resetFilters()"
-                class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
-              >
-                Show all problems
-              </button>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline bg-surface-subtle text-on-surface-muted" aria-hidden="true">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <p class="font-body text-body-md text-on-surface-muted max-w-md">
+                {{ auth.role() === 'STUDENT' && !totalElements ? 'No problems yet. Join a class or ask your teacher to assign exercises.' : 'No published exercises match your active filters.' }}
+              </p>
+              <div class="flex items-center gap-sm">
+                @if (auth.role() === 'STUDENT' && !totalElements) {
+                  <a routerLink="/classes" class="inline-flex items-center gap-1.5 px-lg py-sm rounded ca-btn-primary font-label text-label-md">
+                    My classes ↗
+                  </a>
+                }
+                @if (hasActiveFilters) {
+                  <button
+                    type="button"
+                    (click)="resetFilters()"
+                    class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
+                  >
+                    Show all exercises
+                  </button>
+                }
+              </div>
             </div>
           } @else {
-            <!-- Main Table Card -->
+            <!-- Main Scannable Problem Table -->
             <div class="w-full overflow-x-auto ca-card overflow-hidden">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
-                    <th scope="col" class="pl-lg pr-sm py-md w-10 text-on-surface-muted">
+                    <th scope="col" class="pl-lg pr-sm py-3 w-11 text-on-surface-muted">
                       <span class="sr-only">Status</span>
                     </th>
-                    <th scope="col" class="px-md py-md w-14 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">#</th>
-                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Title</th>
-                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Class</th>
-                    <th scope="col" class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Tags</th>
-                    <th scope="col" class="px-md py-md w-28 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Difficulty</th>
-                    <th scope="col" class="px-md py-md w-20 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Pts</th>
-                    <th scope="col" class="px-md py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Acceptance</th>
+                    <th scope="col" class="px-sm py-3 w-12 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">#</th>
+                    <th scope="col" class="px-md py-3 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Exercise</th>
+                    <th scope="col" class="px-md py-3 hidden md:table-cell font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Topics</th>
+                    <th scope="col" class="px-md py-3 w-28 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Difficulty</th>
+                    <th scope="col" class="px-md py-3 w-16 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Pts</th>
+                    <th scope="col" class="pl-sm pr-lg py-3 w-24 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Accept</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-outline/70">
+                <tbody class="divide-y divide-outline/70 ca-stagger">
                   @for (p of filteredProblems; track p.id) {
-                    <tr class="hover:bg-primary-tint/35 transition-colors duration-state-change ease-state-change">
-                      <td class="pl-lg pr-sm py-md">
+                    <tr class="group ca-row-hover transition-colors">
+                      <td class="pl-lg pr-sm py-3.5 align-middle">
                         @if (p.solved) {
-                          <span title="Solved" aria-label="Solved" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-verdict-accepted-bg text-emerald-600">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <span title="Solved" aria-label="Solved" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <polyline points="20 6 9 17 4 12"/>
                             </svg>
                           </span>
                         } @else {
-                          <span title="Not attempted" aria-label="Not attempted" class="inline-flex items-center justify-center text-outline-strong">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <circle cx="12" cy="12" r="9"/>
-                            </svg>
+                          <span title="Not solved yet" aria-label="Not solved" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-outline-strong/70 text-transparent group-hover:border-on-surface transition-colors">
+                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                           </span>
                         }
                       </td>
-                      <td class="px-md py-md">
-                        <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ p.id | number:'2.0-0' }}</span>
+                      <td class="px-sm py-3.5 align-middle">
+                        <span class="font-code text-[12px] text-on-surface-muted tabular-nums">{{ p.id | number:'2.0-0' }}</span>
                       </td>
-                      <td class="px-md py-md">
-                        <a [routerLink]="['/problems', p.id]" class="font-label text-body-md text-primary hover:underline">
-                          {{ p.title }}
-                        </a>
+                      <td class="px-md py-3.5 align-middle">
+                        <div class="flex flex-col gap-1">
+                          <a
+                            [routerLink]="['/problems', p.id]"
+                            class="inline-flex items-center gap-1.5 font-title font-medium text-[15px] text-on-surface group-hover:underline underline-offset-4"
+                          >
+                            <span>{{ p.title }}</span>
+                            <span class="font-code text-[11px] text-on-surface-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">↗</span>
+                          </a>
+                          @if ((p.classes?.length ?? 0) > 0) {
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              @for (c of p.classes ?? []; track c.classId) {
+                                <button
+                                  type="button"
+                                  (click)="classChanged(c.classId)"
+                                  class="inline-flex items-center gap-1 font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-colors"
+                                >
+                                  <span class="w-1 h-1 rounded-full bg-outline-strong" aria-hidden="true"></span>
+                                  {{ c.className }}
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
                       </td>
-                      <td class="px-md py-md"><div class="flex flex-wrap gap-xs">@for(c of p.classes??[];track c.classId){<span class="rounded-full bg-primary-tint text-on-primary-tint px-sm py-0.5 font-label text-[11px]">{{c.className}}</span>}</div></td>
-                      <td class="px-md py-md">
-                        <div class="flex flex-wrap items-center gap-xs">
-                          @for (tag of p.tags; track tag) {
+                      <td class="px-md py-3.5 align-middle hidden md:table-cell">
+                        <div class="flex flex-wrap items-center gap-1">
+                          @for (tag of p.tags.slice(0, 2); track tag) {
                             <button
                               type="button"
                               (click)="filterByTag(tag)"
-                              class="inline-flex items-center px-sm py-0.5 rounded bg-surface-subtle border border-outline font-label text-[11px] text-on-surface-muted hover:text-on-surface hover:border-outline-strong transition-colors"
+                              class="inline-flex items-center max-w-[160px] truncate px-2 py-0.5 rounded border border-outline bg-surface-subtle font-code text-[10.5px] text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+                              [title]="tag"
                             >
                               {{ tag }}
                             </button>
                           }
+                          @if (p.tags.length > 2) {
+                            <span class="px-1.5 py-0.5 rounded bg-surface-subtle font-code text-[10px] text-on-surface-muted">
+                              +{{ p.tags.length - 2 }}
+                            </span>
+                          }
                         </div>
                       </td>
-                      <td class="px-md py-md">
+                      <td class="px-md py-3.5 align-middle">
                         <app-difficulty-badge [difficulty]="p.difficulty" />
                       </td>
-                      <td class="px-md py-md text-right">
-                        <span class="font-code font-bold text-code-sm text-on-surface tabular-nums">{{ p.points }}</span>
+                      <td class="px-md py-3.5 align-middle text-right">
+                        <span class="font-code font-semibold text-code-sm text-on-surface tabular-nums">{{ p.points }}</span>
                       </td>
-                      <td class="px-md py-md text-right">
+                      <td class="pl-sm pr-lg py-3.5 align-middle text-right">
                         @if (p.acceptanceRate != null) {
                           <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ p.acceptanceRate | number:'1.0-1' }}%</span>
                         } @else {
-                          <span class="font-body text-body-sm text-on-surface-muted">—</span>
+                          <span class="font-code text-code-sm text-on-surface-muted">—</span>
                         }
                       </td>
                     </tr>
@@ -238,77 +344,133 @@ import { PaginationComponent } from '../../shared/pagination.component';
           }
         </div>
 
-        <!-- Right Sidebar (300px — Synced with Figma Screen 02) -->
+        <!-- Right Sidebar (300px) -->
         @if (auth.role() === 'STUDENT') {
           <aside class="w-full lg:w-[300px] lg:shrink-0 flex flex-col gap-lg ca-stagger">
             @if (rankingLoading) {
-              <section aria-busy="true" class="min-h-40 ca-card p-xl flex flex-col justify-center gap-md">
+              <section aria-busy="true" class="min-h-36 ca-card p-xl flex flex-col justify-center gap-md">
                 <h2 class="font-title text-card-title text-on-surface">Class Ranking</h2>
-                <span class="block h-8 w-24 rounded-sm bg-surface-subtle animate-pulse" aria-hidden="true"></span>
+                <span class="block h-8 w-24 rounded-sm ca-skeleton" aria-hidden="true"></span>
                 <span class="sr-only">Loading ranking</span>
               </section>
             } @else if (ranking) {
               <section aria-labelledby="rank-heading" class="ca-rank-card p-xl flex flex-col gap-sm">
-                <h2 id="rank-heading" class="font-code text-[11px] font-semibold tracking-wider uppercase opacity-70">Class Ranking</h2>
+                <div class="flex items-center justify-between">
+                  <h2 id="rank-heading" class="font-code text-[11px] font-semibold tracking-wider uppercase opacity-75">Class Ranking</h2>
+                  <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                    <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                  </svg>
+                </div>
                 <span class="font-title font-semibold text-[36px] leading-[42px] tabular-nums">
                   {{ ranking.myRank != null ? '#' + ranking.myRank : 'Unranked' }}
                 </span>
                 <p class="font-body text-body-sm opacity-75 tabular-nums">
                   {{ ranking.totalUsers }} students · {{ ranking.myPoints }} points earned
                 </p>
-                <a routerLink="/ranking" class="self-start pt-xs font-label text-label-md underline underline-offset-4">View leaderboard ↗</a>
+                <a routerLink="/ranking" class="group self-start pt-xs inline-flex items-center gap-1 font-label text-label-md underline underline-offset-4">
+                  <span>View leaderboard</span>
+                  <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
+                </a>
               </section>
             } @else if (rankingError) {
               <p role="alert" class="min-h-10 font-body text-body-sm text-on-verdict-wa-bg">{{ rankingError }}</p>
             }
 
-            <section aria-labelledby="classes-progress-heading" class="ca-card p-xl flex flex-col gap-md">
-              <h2 id="classes-progress-heading" class="font-title text-card-title text-on-surface">Your classes</h2>
-              @if(studentDashboardLoading){
-                <p aria-busy="true" class="text-body-sm text-on-surface-muted">Loading your classes…</p>
-              } @else if(studentDashboardError){
-                <p role="alert" class="text-body-sm text-on-verdict-wa-bg">{{studentDashboardError}}</p>
-              } @else if(studentDashboard?.classes?.length){
-                <div class="flex flex-col gap-md">
-                  @for(c of studentDashboard!.classes; track c.classId){
-                    <article class="flex flex-col gap-1.5 pt-sm border-t border-outline first:border-t-0 first:pt-0">
-                      <a [routerLink]="['/problems']" [queryParams]="{classId:c.classId}" class="font-label text-label-md text-primary hover:underline">{{c.className}}</a>
-                      <p class="font-body text-[12px] text-on-surface-muted tabular-nums">{{c.myPoints}} pts · Rank {{c.myRank ?? '—'}} · {{c.solvedCount}}/{{c.assignedCount}} solved</p>
-                      <div class="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
-                        <div class="h-full rounded-full bg-primary transition-all" [style.width.%]="c.assignedCount > 0 ? (c.solvedCount * 100 / c.assignedCount) : 0"></div>
+            <!-- Your Classes Card -->
+            <section aria-labelledby="classes-progress-heading" class="ca-card ca-card-interactive p-xl flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  </svg>
+                  <h2 id="classes-progress-heading" class="font-title text-card-title text-on-surface">Your classes</h2>
+                </div>
+                @if (selectedClassId !== null) {
+                  <button
+                    type="button"
+                    (click)="classChanged(null)"
+                    class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted hover:text-on-surface transition-colors"
+                  >
+                    All
+                  </button>
+                }
+              </div>
+
+              @if (studentDashboardLoading) {
+                <div aria-busy="true" class="flex flex-col gap-sm">
+                  <span class="block h-12 w-full rounded ca-skeleton"></span>
+                  <span class="block h-12 w-full rounded ca-skeleton"></span>
+                </div>
+              } @else if (studentDashboardError) {
+                <p role="alert" class="text-body-sm text-on-verdict-wa-bg">{{ studentDashboardError }}</p>
+              } @else if (studentDashboard?.classes?.length) {
+                <div class="flex flex-col gap-sm">
+                  @for (c of studentDashboard!.classes; track c.classId) {
+                    <button
+                      type="button"
+                      (click)="classChanged(selectedClassId === c.classId ? null : c.classId)"
+                      class="w-full text-left p-md rounded border transition-all duration-200 flex flex-col gap-1.5"
+                      [ngClass]="selectedClassId === c.classId
+                        ? 'border-on-surface bg-surface-subtle'
+                        : 'border-outline bg-surface hover:border-outline-strong hover:bg-surface-subtle/60'"
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-title font-medium text-[14px] text-on-surface">{{ c.className }}</span>
+                        <span class="font-code text-[11px] text-on-surface-muted tabular-nums">Rank #{{ c.myRank ?? '—' }}</span>
                       </div>
-                    </article>
+                      <p class="font-code text-[11px] text-on-surface-muted tabular-nums">
+                        {{ c.myPoints }} pts · {{ c.solvedCount }}/{{ c.assignedCount }} solved
+                      </p>
+                      <div class="w-full h-1.5 rounded-full bg-outline/50 overflow-hidden mt-0.5">
+                        <div
+                          class="h-full rounded-full bg-on-surface transition-all duration-500 ease-out"
+                          [style.width.%]="c.assignedCount > 0 ? (c.solvedCount * 100 / c.assignedCount) : 0"
+                        ></div>
+                      </div>
+                    </button>
                   }
                 </div>
               } @else {
                 <p class="text-body-sm text-on-surface-muted">No classes joined yet.</p>
-                <a routerLink="/classes" class="font-label text-label-md text-primary hover:underline">Join a class →</a>
+                <a routerLink="/classes" class="font-label text-label-md text-on-surface underline underline-offset-4">Join a class ↗</a>
               }
             </section>
 
+            <!-- Continue Practicing Card -->
             @if (continueLoading) {
               <section aria-busy="true" class="min-h-36 ca-card p-xl flex flex-col justify-center gap-md">
                 <h2 class="font-title text-card-title text-on-surface">Continue practicing</h2>
-                <span class="block h-4 w-32 rounded-sm bg-surface-subtle animate-pulse" aria-hidden="true"></span>
+                <span class="block h-4 w-32 rounded-sm ca-skeleton" aria-hidden="true"></span>
                 <span class="sr-only">Loading your latest submission</span>
               </section>
             } @else if (continueSubmission) {
-              <section aria-labelledby="continue-heading" class="ca-card p-xl flex flex-col justify-center gap-md">
-                <h2 id="continue-heading" class="font-title text-card-title text-on-surface">Continue practicing</h2>
+              <section aria-labelledby="continue-heading" class="ca-card ca-card-interactive p-xl flex flex-col justify-center gap-md">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+                  </svg>
+                  <h2 id="continue-heading" class="font-title text-card-title text-on-surface">Continue practicing</h2>
+                </div>
                 <div class="flex flex-col items-start gap-sm">
-                  <a [routerLink]="['/problems', continueSubmission.problemId]" class="font-label text-body-md text-on-surface hover:text-primary hover:underline">
+                  <a [routerLink]="['/problems', continueSubmission.problemId]" class="font-title font-medium text-[15px] text-on-surface hover:underline underline-offset-4">
                     {{ continueSubmission.problemTitle }}
                   </a>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-label text-label-sm"
-                    [ngClass]="continueVerdictClass(continueSubmission.verdict)">
+                  <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-code text-[11px]"
+                    [ngClass]="continueVerdictClass(continueSubmission.verdict)"
+                  >
                     {{ continueSummary(continueSubmission) }}
                   </span>
                 </div>
                 <a
                   [routerLink]="['/problems', continueSubmission.problemId]"
-                  class="inline-flex items-center justify-center w-full px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
+                  class="group inline-flex items-center justify-center gap-2 w-full px-lg py-sm rounded ca-btn-primary font-label text-label-md"
                 >
-                  Resume in editor →
+                  <span>Resume in editor</span>
+                  <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                 </a>
               </section>
             } @else if (continueError) {
@@ -320,16 +482,35 @@ import { PaginationComponent } from '../../shared/pagination.component';
     </div>
   `
 })
-export class ProblemListComponent implements OnInit {
+export class ProblemListComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
-  private readonly route=inject(ActivatedRoute); private readonly router=inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly auth = inject(AuthService);
-  readonly skeletonRows = Array.from({ length: 10 }, (_, index) => index);
+
+  readonly skeletonRows = Array.from({ length: 8 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
+
+  readonly difficultyOptions: readonly { label: string; value: Difficulty | '' }[] = [
+    { label: 'All', value: '' },
+    { label: 'Easy', value: 'EASY' },
+    { label: 'Medium', value: 'MEDIUM' },
+    { label: 'Hard', value: 'HARD' }
+  ];
+
+  readonly statusOptions: readonly { label: string; value: 'all' | 'solved' | 'unsolved' }[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Solved', value: 'solved' },
+    { label: 'Unsolved', value: 'unsolved' }
+  ];
 
   problems: ProblemSummary[] = [];
   tags: TagDto[] = [];
-  classes: ClassDto[] = []; selectedClassId:number|null=null; studentDashboard:StudentDashboard|null=null; studentDashboardLoading=true; studentDashboardError='';
+  classes: ClassDto[] = [];
+  selectedClassId: number | null = null;
+  studentDashboard: StudentDashboard | null = null;
+  studentDashboardLoading = true;
+  studentDashboardError = '';
 
   selectedDifficulty: Difficulty | '' = '';
   selectedTag = '';
@@ -350,12 +531,24 @@ export class ProblemListComponent implements OnInit {
   continueLoading = true;
   continueError = '';
 
+  private searchDebounceId?: number;
+
   get problemCount(): number {
     return this.totalElements;
   }
 
   get solvedOnPageCount(): number {
     return this.problems.filter((p) => p.solved).length;
+  }
+
+  get hasActiveFilters(): boolean {
+    return Boolean(
+      this.selectedDifficulty ||
+      this.selectedTag ||
+      this.searchQuery.trim() ||
+      this.selectedStatus !== 'all' ||
+      this.selectedClassId !== null
+    );
   }
 
   get filteredProblems(): ProblemSummary[] {
@@ -369,21 +562,112 @@ export class ProblemListComponent implements OnInit {
   }
 
   ngOnInit() {
-    const q=this.route.snapshot.queryParamMap;
-    this.selectedDifficulty=(q.get('difficulty') as Difficulty)||'';this.selectedTag=q.get('tag')||'';this.searchQuery=q.get('q')||'';this.selectedStatus=(q.get('status') as 'all'|'solved'|'unsolved')||'all';this.page=Number(q.get('page')||0);
+    const q = this.route.snapshot.queryParamMap;
+    this.selectedDifficulty = (q.get('difficulty') as Difficulty) || '';
+    this.selectedTag = q.get('tag') || '';
+    this.searchQuery = q.get('q') || '';
+    this.selectedStatus = (q.get('status') as 'all' | 'solved' | 'unsolved') || 'all';
+    this.page = Number(q.get('page') || 0);
+
     this.api.getTags().subscribe({
       next: (tags) => (this.tags = tags),
       error: () => {}
     });
+
     if (this.auth.role() === 'STUDENT') {
-      const requested=Number(q.get('classId'));
-      this.api.getMyClasses().subscribe({next:cs=>{this.classes=cs;this.selectedClassId=cs.some(c=>c.id===requested)?requested:null;this.loadStudentDashboard();this.loadProblems();this.loadStudentRanking();this.loadContinueSubmission();},error:()=>{this.classes=[];this.studentDashboardLoading=false;this.studentDashboardError='Unable to load your classes.';this.loadProblems();}});
-    } else this.loadProblems();
+      const requested = Number(q.get('classId'));
+      this.api.getMyClasses().subscribe({
+        next: (cs) => {
+          this.classes = cs;
+          this.selectedClassId = cs.some((c) => c.id === requested) ? requested : null;
+          this.loadStudentDashboard();
+          this.loadProblems();
+          this.loadStudentRanking();
+          this.loadContinueSubmission();
+        },
+        error: () => {
+          this.classes = [];
+          this.studentDashboardLoading = false;
+          this.studentDashboardError = 'Unable to load your classes.';
+          this.loadProblems();
+        }
+      });
+    } else {
+      this.loadProblems();
+    }
   }
 
-  private loadStudentDashboard(){this.studentDashboardLoading=true;this.api.getStudentDashboard().subscribe({next:d=>{this.studentDashboard=d;this.studentDashboardLoading=false;},error:()=>{this.studentDashboardError='Unable to load class progress.';this.studentDashboardLoading=false;}});}
-  classChanged(id:number|null){this.selectedClassId=id;this.page=0;this.syncQuery();this.loadProblems();this.loadStudentRanking();}
-  private syncQuery(){void this.router.navigate([], {relativeTo:this.route,queryParams:{classId:this.selectedClassId,difficulty:this.selectedDifficulty||null,tag:this.selectedTag||null,q:this.searchQuery||null,status:this.selectedStatus==='all'?null:this.selectedStatus,page:this.page||null},queryParamsHandling:'merge',replaceUrl:true});}
+  ngOnDestroy() {
+    if (this.searchDebounceId) {
+      window.clearTimeout(this.searchDebounceId);
+    }
+  }
+
+  onSearchInput(value: string) {
+    this.searchQuery = value;
+    if (this.searchDebounceId) {
+      window.clearTimeout(this.searchDebounceId);
+    }
+    this.searchDebounceId = window.setTimeout(() => {
+      this.applyFilters();
+    }, 260);
+  }
+
+  clearSearch() {
+    if (this.searchDebounceId) {
+      window.clearTimeout(this.searchDebounceId);
+    }
+    this.searchQuery = '';
+    this.applyFilters();
+  }
+
+  setDifficulty(diff: Difficulty | '') {
+    this.selectedDifficulty = diff;
+    this.applyFilters();
+  }
+
+  setStatus(status: 'all' | 'solved' | 'unsolved') {
+    this.selectedStatus = status;
+    this.syncQuery();
+  }
+
+  private loadStudentDashboard() {
+    this.studentDashboardLoading = true;
+    this.api.getStudentDashboard().subscribe({
+      next: (d) => {
+        this.studentDashboard = d;
+        this.studentDashboardLoading = false;
+      },
+      error: () => {
+        this.studentDashboardError = 'Unable to load class progress.';
+        this.studentDashboardLoading = false;
+      }
+    });
+  }
+
+  classChanged(id: number | null) {
+    this.selectedClassId = id;
+    this.page = 0;
+    this.syncQuery();
+    this.loadProblems();
+    this.loadStudentRanking();
+  }
+
+  private syncQuery() {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        classId: this.selectedClassId,
+        difficulty: this.selectedDifficulty || null,
+        tag: this.selectedTag || null,
+        q: this.searchQuery.trim() || null,
+        status: this.selectedStatus === 'all' ? null : this.selectedStatus,
+        page: this.page || null
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
 
   private loadStudentRanking() {
     if (this.selectedClassId === null) {
@@ -392,7 +676,8 @@ export class ProblemListComponent implements OnInit {
       this.rankingError = '';
       return;
     }
-    this.api.getRanking(this.selectedClassId??undefined).subscribe({
+    this.rankingLoading = true;
+    this.api.getRanking(this.selectedClassId ?? undefined).subscribe({
       next: (ranking) => {
         this.ranking = ranking;
         this.rankingLoading = false;
@@ -456,7 +741,7 @@ export class ProblemListComponent implements OnInit {
         difficulty: this.selectedDifficulty,
         tag: this.selectedTag,
         q: this.searchQuery,
-        classId:this.selectedClassId??undefined,
+        classId: this.selectedClassId ?? undefined,
         page: this.page,
         size: this.size
       })
@@ -482,19 +767,23 @@ export class ProblemListComponent implements OnInit {
   }
 
   filterByTag(tag: string) {
-    this.selectedTag = tag;
+    this.selectedTag = this.selectedTag === tag ? '' : tag;
     this.applyFilters();
   }
 
   resetFilters() {
+    if (this.searchDebounceId) {
+      window.clearTimeout(this.searchDebounceId);
+    }
     this.selectedDifficulty = '';
     this.selectedTag = '';
     this.selectedStatus = 'all';
     this.searchQuery = '';
-    this.selectedClassId=null;
+    this.selectedClassId = null;
     this.page = 0;
     this.syncQuery();
     this.loadProblems();
+    this.loadStudentRanking();
   }
 
   onPageChange(nextPage: number) {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -7,23 +7,31 @@ import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
 import { Role } from '../core/models';
 
+type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users';
+
 interface NavigationItem {
   label: string;
   path: string;
+  icon: NavIcon;
 }
 
 const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationItem[]> = {
   STUDENT: [
-    { label: 'Problems', path: '/problems' }, { label: 'Submissions', path: '/submissions' },
-    { label: 'Ranking', path: '/ranking' }, { label: 'My classes', path: '/classes' }
+    { label: 'Problems', path: '/problems', icon: 'code' },
+    { label: 'Submissions', path: '/submissions', icon: 'history' },
+    { label: 'Ranking', path: '/ranking', icon: 'trophy' },
+    { label: 'My classes', path: '/classes', icon: 'classes' }
   ],
   TEACHER: [
-    { label: 'Dashboard', path: '/dashboard' }, { label: 'My classes', path: '/classes' },
-    { label: 'My problems', path: '/creator/problems' }
+    { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+    { label: 'My classes', path: '/classes', icon: 'classes' },
+    { label: 'My problems', path: '/creator/problems', icon: 'code' }
   ],
   ADMIN: [
-    { label: 'Dashboard', path: '/dashboard' }, { label: 'Review queue', path: '/admin/problems' },
-    { label: 'Classes', path: '/admin/classes' }, { label: 'Users', path: '/admin/users' }
+    { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+    { label: 'Review queue', path: '/admin/problems', icon: 'review' },
+    { label: 'Classes', path: '/admin/classes', icon: 'classes' },
+    { label: 'Users', path: '/admin/users', icon: 'users' }
   ]
 };
 
@@ -47,9 +55,49 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                   routerLinkActive="bg-primary-tint text-on-surface font-semibold"
                   [routerLinkActiveOptions]="{ exact: false }"
                   ariaCurrentWhenActive="page"
-                  class="inline-flex items-center px-md py-1.5 rounded whitespace-nowrap font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-primary-tint/70 transition-colors"
+                  class="inline-flex items-center gap-2 px-md py-1.5 rounded whitespace-nowrap font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-primary-tint/70 transition-colors"
                 >
-                  {{ item.label }}
+                  @switch (item.icon) {
+                    @case ('code') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                      </svg>
+                    }
+                    @case ('history') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                      </svg>
+                    }
+                    @case ('trophy') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                      </svg>
+                    }
+                    @case ('classes') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                      </svg>
+                    }
+                    @case ('dashboard') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+                      </svg>
+                    }
+                    @case ('review') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                      </svg>
+                    }
+                    @case ('users') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                    }
+                  }
+                  <span>{{ item.label }}</span>
                 </a>
               }
             </div>
@@ -77,31 +125,99 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
           <app-theme-toggle [compactLabelOnMobile]="true" />
 
           @if (auth.user(); as u) {
-            <div class="flex items-center gap-sm pl-xs pr-sm py-xs rounded border border-outline bg-surface-subtle">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-sm ca-brand-icon font-code text-[10px] font-semibold uppercase">
-                {{ initials(u.username) }}
-              </span>
-              <span class="font-code text-code-sm text-on-surface hidden xl:inline">{{ u.username }}</span>
-              <span
-                role="status"
-                class="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-surface border border-outline font-code text-[10px] uppercase tracking-wider text-on-surface-muted"
+            <!-- Sleek Interactive Profile Menu -->
+            <div class="relative">
+              <button
+                type="button"
+                (click)="toggleProfileMenu()"
+                [attr.aria-expanded]="profileOpen()"
+                aria-haspopup="menu"
+                class="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-full border border-outline bg-surface hover:border-on-surface transition-colors"
               >
-                {{ displayRole(u.role) }}
-              </span>
+                <span class="relative inline-flex items-center justify-center w-6 h-6 rounded-full ca-brand-icon font-code text-[10px] font-semibold uppercase">
+                  {{ initials(u.username) }}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-surface" aria-hidden="true"></span>
+                </span>
+                <span class="hidden sm:inline font-body text-[13px] font-medium text-on-surface max-w-[110px] truncate">
+                  {{ u.username }}
+                </span>
+                <svg
+                  class="w-3.5 h-3.5 text-on-surface-muted transition-transform duration-200"
+                  [class.rotate-180]="profileOpen()"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              @if (profileOpen()) {
+                <div
+                  role="menu"
+                  aria-label="Account menu"
+                  class="ca-menu-pop absolute right-0 mt-2 w-60 rounded-md border border-outline-strong bg-surface shadow-xl overflow-hidden z-50"
+                >
+                  <!-- Account Identity Header -->
+                  <div class="px-4 py-3.5 border-b border-outline bg-surface-subtle flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-full ca-brand-icon font-code text-[12px] font-semibold uppercase shrink-0">
+                      {{ initials(u.username) }}
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-title font-semibold text-[14px] text-on-surface truncate">{{ u.username }}</span>
+                      <span class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">
+                        {{ displayRole(u.role) }} account
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Quick Navigation inside Profile Menu -->
+                  <div class="py-1.5 px-1.5 flex flex-col gap-0.5">
+                    @for (item of navigationItems(); track item.path) {
+                      <a
+                        [routerLink]="item.path"
+                        (click)="profileOpen.set(false)"
+                        role="menuitem"
+                        class="flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] text-on-surface hover:bg-surface-subtle transition-colors"
+                      >
+                        <span>{{ item.label }}</span>
+                        <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
+                      </a>
+                    }
+                    <button
+                      type="button"
+                      role="menuitem"
+                      (click)="openPaletteFromMenu()"
+                      class="w-full flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] text-on-surface hover:bg-surface-subtle transition-colors"
+                    >
+                      <span>Quick jump</span>
+                      <kbd class="ca-kbd">{{ shortcutHint }}</kbd>
+                    </button>
+                  </div>
+
+                  <!-- Sign Out Footer -->
+                  <div class="p-1.5 border-t border-outline">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      (click)="logout()"
+                      class="w-full flex items-center gap-2.5 px-3 py-2 rounded font-label text-[13px] text-on-verdict-wa-bg hover:bg-verdict-wa-bg transition-colors"
+                    >
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                      </svg>
+                      <span>Sign out</span>
+                    </button>
+                  </div>
+                </div>
+              }
             </div>
-            <button
-              type="button"
-              (click)="logout()"
-              aria-label="Log out"
-              title="Log out"
-              class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-            </button>
           } @else {
             <a
               routerLink="/login"
@@ -111,9 +227,10 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
             </a>
             <a
               routerLink="/register"
-              class="inline-flex items-center justify-center h-9 px-4 rounded ca-btn-primary font-label text-label-md"
+              class="group inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded ca-btn-primary font-label text-label-md"
             >
-              Get started ↗
+              <span>Get started</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
           }
         </div>
@@ -140,11 +257,37 @@ export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly palette = inject(CommandPaletteService);
   private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  readonly profileOpen = signal(false);
 
   readonly shortcutHint =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
       ? '⌘K'
       : 'Ctrl K';
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.profileOpen() && !this.host.nativeElement.contains(event.target as Node)) {
+      this.profileOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.profileOpen()) {
+      this.profileOpen.set(false);
+    }
+  }
+
+  toggleProfileMenu() {
+    this.profileOpen.update((v) => !v);
+  }
+
+  openPaletteFromMenu() {
+    this.profileOpen.set(false);
+    this.palette.open();
+  }
 
   navigationItems(): NavigationItem[] {
     const role = this.auth.role();
@@ -152,6 +295,7 @@ export class NavbarComponent {
   }
 
   logout() {
+    this.profileOpen.set(false);
     this.auth.logout().subscribe(() => this.router.navigate(['/login']));
   }
 

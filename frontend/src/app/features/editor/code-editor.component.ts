@@ -105,10 +105,25 @@ const EDITOR_DARK_THEME = [
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent],
   template: `
-    <div class="flex flex-col flex-1 h-full bg-surface text-on-surface">
-      <!-- Monochrome Editor Toolbar (adapts cleanly to Light & Dark mode) -->
-      <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between gap-md">
-        <div class="flex items-center gap-md">
+    <div class="flex flex-col flex-1 min-h-0 h-full bg-surface text-on-surface">
+      <!-- Monochrome Editor Toolbar with Active Language Icon -->
+      <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm">
+          <!-- Crisp Monochrome Runtime Icon -->
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded border border-outline bg-surface text-on-surface" aria-hidden="true">
+            @if (selectedLanguage === 'python') {
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3H8.5A2.5 2.5 0 0 0 6 5.5V9h6v1.5H5.5A2.5 2.5 0 0 0 3 13v2.5A2.5 2.5 0 0 0 5.5 18H8" />
+                <path d="M12 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15h-6v-1.5h6.5A2.5 2.5 0 0 0 21 11V8.5A2.5 2.5 0 0 0 18.5 6H16" />
+              </svg>
+            } @else {
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.5 3.5c0 1.4-1.5 1.8-1.5 3.2M13.5 3.5c0 1.4-1.5 1.8-1.5 3.2" />
+                <path d="M5 10h10v5a5 5 0 0 1-10 0v-5Z" />
+                <path d="M15 11.5h2a2 2 0 0 1 0 4h-2" />
+              </svg>
+            }
+          </span>
           <label for="language-select" class="sr-only">Language</label>
           <select
             id="language-select"
@@ -137,7 +152,7 @@ const EDITOR_DARK_THEME = [
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
             </svg>
-            <span>Reset template</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
@@ -145,7 +160,7 @@ const EDITOR_DARK_THEME = [
       <!-- CodeMirror 6 Dynamic Light/Dark Editor -->
       <div
         #editorHost
-        class="flex-1 min-h-[380px] max-h-[62vh] overflow-hidden border-b border-outline bg-surface"
+        class="flex-1 min-h-[380px] overflow-hidden border-b border-outline bg-surface"
       ></div>
 
       <!-- Bottom Console Drawer -->

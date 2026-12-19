@@ -29,11 +29,11 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
       @if (problem; as p) {
       <div
         #splitContainer
-        class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-7rem)] border-b border-outline"
+        class="w-full flex flex-col lg:flex-row lg:h-[calc(100vh-4rem)] min-h-[calc(100vh-4rem)] border-b border-outline bg-surface"
         [style.--ca-split-left]="splitPercent() + '%'"
       >
         <!-- LEFT PANE (Resizable on Desktop, 45% default): Problem Statement & Submissions -->
-        <section aria-label="Problem description" class="w-full ca-split-left flex flex-col border-b lg:border-b-0 bg-surface">
+        <section aria-label="Problem description" class="ca-split-left flex flex-col border-b lg:border-b-0 bg-surface lg:h-full lg:overflow-hidden">
           <!-- Problem Header -->
           <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
             @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">Preview, submissions are disabled</p>}
@@ -96,7 +96,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
           </div>
 
           @if (activeTab === 'statement') {
-            <div class="p-xl flex flex-col gap-xl overflow-y-auto ca-animate-in">
+            <div class="p-xl flex-1 min-h-0 flex flex-col gap-xl overflow-y-auto ca-animate-in">
               <!-- Rendered Markdown Statement -->
               <app-markdown-view [content]="p.statement" />
 
@@ -174,7 +174,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               </div>
             </div>
           } @else {
-            <div class="p-xl flex flex-col gap-md">
+            <div class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-md">
               @if (loadingSubmissions) {
                 <p class="font-body text-body-sm text-on-surface-muted">Loading submissions...</p>
               } @else if (submissionErrorMessage) {
@@ -238,9 +238,9 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
         ></div>
 
         <!-- RIGHT PANE (Flexible remaining width): Code Editor + Console + Action Bar -->
-        <section aria-label="Code editor and test console" class="w-full ca-split-right flex flex-col bg-surface">
+        <section aria-label="Code editor and test console" class="ca-split-right flex flex-col bg-surface lg:h-full lg:overflow-hidden">
           <app-code-editor
-            class="flex-1 flex flex-col"
+            class="flex-1 min-h-0 flex flex-col"
             [problemId]="p.id"
             [previewMode]="previewMode"
             [languages]="languages"
