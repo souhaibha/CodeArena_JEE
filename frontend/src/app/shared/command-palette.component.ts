@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { ApiService } from '../core/api.service';
 import { ThemeService } from '../core/theme.service';
+import { SeasonService } from '../core/season.service';
 import { ProblemSummary } from '../core/models';
 import { CommandPaletteService } from './command-palette.service';
 
@@ -132,6 +133,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly theme = inject(ThemeService);
+  private readonly seasonService = inject(SeasonService);
   private readonly paletteService = inject(CommandPaletteService);
 
   @ViewChild('paletteDialog') dialogRef!: ElementRef<HTMLDialogElement>;
@@ -216,6 +218,14 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       keywords: 'theme dark light white mode appearance color',
       run: () => this.theme.toggle()
     });
+
+    actions.push(
+      { id: 'season-auto', group: 'Preferences', label: 'Season: Auto (by date)', hint: this.seasonService.seasonLabel(this.seasonService.detectedSeason()).toUpperCase(), keywords: 'season auto date calendar hiver printemps ete automne', run: () => this.seasonService.setMode('auto') },
+      { id: 'season-winter', group: 'Preferences', label: 'Season: Winter (Snow)', hint: 'SNOW', keywords: 'season winter snow neige hiver', run: () => this.seasonService.setMode('winter') },
+      { id: 'season-spring', group: 'Preferences', label: 'Season: Spring (Trees & Blossoms)', hint: 'TREES', keywords: 'season spring trees arbres printemps fleurs', run: () => this.seasonService.setMode('spring') },
+      { id: 'season-summer', group: 'Preferences', label: 'Season: Summer (Sun, Sea & Sand)', hint: 'BEACH', keywords: 'season summer sun sea sand soleil mer sable ete', run: () => this.seasonService.setMode('summer') },
+      { id: 'season-autumn', group: 'Preferences', label: 'Season: Autumn (Falling Leaves)', hint: 'LEAVES', keywords: 'season autumn fall leaves feuilles automne', run: () => this.seasonService.setMode('autumn') }
+    );
 
     if (role) {
       actions.push({

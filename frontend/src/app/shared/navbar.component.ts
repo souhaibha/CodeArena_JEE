@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, inject, signal } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { SeasonMode, SeasonService } from '../core/season.service';
 import { CommandPaletteService } from './command-palette.service';
 import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
@@ -106,6 +107,98 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
         </div>
 
         <div class="flex shrink-0 items-center gap-sm">
+          <!-- Live Date & Dynamic Season Pill (All Profiles) -->
+          <div class="relative">
+            <button
+              type="button"
+              (click)="toggleSeasonMenu()"
+              [attr.aria-expanded]="seasonMenuOpen()"
+              aria-haspopup="menu"
+              [title]="seasonService.fullDate() + ' · Season: ' + seasonService.seasonLabel(seasonService.activeSeason())"
+              class="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+            >
+              @switch (seasonService.activeSeason()) {
+                @case ('winter') {
+                  <svg class="w-3.5 h-3.5 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="2" x2="12" y2="22"/>
+                    <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+                    <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+                  </svg>
+                }
+                @case ('spring') {
+                  <svg class="w-3.5 h-3.5 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                  </svg>
+                }
+                @case ('summer') {
+                  <svg class="w-3.5 h-3.5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/>
+                    <path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>
+                    <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                  </svg>
+                }
+                @case ('autumn') {
+                  <svg class="w-3.5 h-3.5 shrink-0 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2 9.5 8 4.5 6.5 7 12l-3 2 5 2-1 4 4-2 4 2-1-4 5-2-3-2 2.5-5.5L14.5 8 12 2Z"/>
+                  </svg>
+                }
+                @default {
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                }
+              }
+              <time class="hidden md:inline font-code text-[11.5px] font-medium tabular-nums text-on-surface whitespace-nowrap">
+                {{ seasonService.shortDate() }}
+              </time>
+            </button>
+
+            @if (seasonMenuOpen()) {
+              <div
+                role="menu"
+                aria-label="Date and seasonal ambience"
+                class="ca-menu-pop absolute right-0 mt-2 w-60 rounded-md border border-outline-strong bg-surface shadow-xl overflow-hidden z-50"
+              >
+                <div class="px-3.5 py-2.5 border-b border-outline bg-surface-subtle flex flex-col gap-0.5">
+                  <span class="font-code text-[10px] uppercase tracking-[0.14em] text-on-surface-muted">Today</span>
+                  <span class="font-title font-semibold text-[13.5px] text-on-surface">{{ seasonService.fullDate() }}</span>
+                  <span class="font-body text-[11.5px] text-on-surface-muted">
+                    Detected season: {{ seasonService.seasonLabel(seasonService.detectedSeason()) }}
+                  </span>
+                </div>
+
+                <div class="p-1.5 flex flex-col gap-0.5">
+                  @for (opt of seasonOptions; track opt.value) {
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      [attr.aria-checked]="seasonService.mode() === opt.value"
+                      (click)="selectSeason(opt.value)"
+                      class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded font-body text-[13px] transition-colors"
+                      [ngClass]="seasonService.mode() === opt.value
+                        ? 'bg-primary text-on-primary font-medium'
+                        : 'text-on-surface hover:bg-surface-subtle'"
+                    >
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="font-code text-[11px] opacity-80" aria-hidden="true">{{ opt.badge }}</span>
+                        <span class="truncate">{{ opt.label }}</span>
+                      </span>
+                      @if (seasonService.mode() === opt.value) {
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
           <!-- Command Palette Trigger (Unified Pill) -->
           <button
             type="button"
@@ -288,11 +381,22 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
+  readonly seasonService = inject(SeasonService);
   readonly palette = inject(CommandPaletteService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly profileOpen = signal(false);
+  readonly seasonMenuOpen = signal(false);
+
+  readonly seasonOptions: readonly { value: SeasonMode; label: string; badge: string }[] = [
+    { value: 'auto', label: 'Auto (By date)', badge: 'AUTO' },
+    { value: 'winter', label: 'Winter · Snow', badge: 'WIN' },
+    { value: 'spring', label: 'Spring · Trees', badge: 'SPR' },
+    { value: 'summer', label: 'Summer · Sun & Sea', badge: 'SUM' },
+    { value: 'autumn', label: 'Autumn · Leaves', badge: 'AUT' },
+    { value: 'off', label: 'Ambience off', badge: 'OFF' }
+  ];
 
   readonly shortcutHint =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
@@ -301,8 +405,9 @@ export class NavbarComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (this.profileOpen() && !this.host.nativeElement.contains(event.target as Node)) {
+    if ((this.profileOpen() || this.seasonMenuOpen()) && !this.host.nativeElement.contains(event.target as Node)) {
       this.profileOpen.set(false);
+      this.seasonMenuOpen.set(false);
     }
   }
 
@@ -311,10 +416,24 @@ export class NavbarComponent {
     if (this.profileOpen()) {
       this.profileOpen.set(false);
     }
+    if (this.seasonMenuOpen()) {
+      this.seasonMenuOpen.set(false);
+    }
   }
 
   toggleProfileMenu() {
+    this.seasonMenuOpen.set(false);
     this.profileOpen.update((v) => !v);
+  }
+
+  toggleSeasonMenu() {
+    this.profileOpen.set(false);
+    this.seasonMenuOpen.update((v) => !v);
+  }
+
+  selectSeason(mode: SeasonMode) {
+    this.seasonService.setMode(mode);
+    this.seasonMenuOpen.set(false);
   }
 
   openPaletteFromMenu() {

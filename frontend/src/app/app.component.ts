@@ -5,13 +5,14 @@ import { filter } from 'rxjs';
 import { NavbarComponent } from './shared/navbar.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { BrandLogoComponent } from './shared/brand-logo.component';
+import { SeasonalAmbienceComponent } from './shared/seasonal-ambience.component';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent, BrandLogoComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent, BrandLogoComponent, SeasonalAmbienceComponent],
   template: `
     @if (isAuthPage) {
       <router-outlet />
@@ -31,6 +32,7 @@ import { ThemeService } from './core/theme.service';
         </footer>
       </div>
     }
+    <app-seasonal-ambience />
     <app-command-palette />
   `
 })
