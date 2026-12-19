@@ -16,20 +16,24 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
       <div class="pointer-events-none absolute inset-x-0 top-0 h-52 ca-swiss-grid opacity-25 [mask-image:radial-gradient(ellipse_75%_90%_at_50%_0%,#000_20%,transparent_100%)]" aria-hidden="true"></div>
 
     <main class="relative z-10 mx-auto flex w-full max-w-[1360px] flex-col gap-xl px-page-x py-xl">
-      <!-- Light Animated Editorial Header -->
-      <header class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
-        <div class="flex flex-col gap-1.5">
-          <div class="inline-flex items-center gap-2 font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
-            <app-role-icon [role]="auth.role()" size="sm" [framed]="false" />
+      <!-- Light Animated Editorial Header with Sweeping Hairline Beam -->
+      <header class="relative flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
+        <div class="flex flex-col gap-2">
+          <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
+            <app-role-icon [role]="auth.role()" size="xs" [framed]="false" />
             <span>{{ auth.role() === 'ADMIN' ? 'Administration' : 'Instructor' }}</span>
-            <span class="opacity-40" aria-hidden="true">·</span>
-            <span class="inline-flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
+            <span class="opacity-35" aria-hidden="true">·</span>
+            <span class="relative inline-flex w-2 h-2" aria-hidden="true">
+              <span class="ca-sonar-ring"></span>
+              <span class="relative inline-flex w-2 h-2 rounded-full bg-emerald-500"></span>
+            </span>
+            <span class="text-on-surface">Live</span>
+            <span class="inline-flex items-end gap-[2.5px] h-3.5 ml-0.5" aria-hidden="true">
               <span class="ca-eq-bar ca-eq-bar-1"></span>
               <span class="ca-eq-bar ca-eq-bar-2"></span>
               <span class="ca-eq-bar ca-eq-bar-3"></span>
               <span class="ca-eq-bar ca-eq-bar-4"></span>
             </span>
-            <span>Live</span>
           </div>
           <h1 class="font-title font-semibold text-[34px] sm:text-[42px] leading-[1.04] tracking-[-0.035em] text-on-surface">
             <span class="ca-mask">
@@ -54,6 +58,11 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             <span>+ New Problem</span>
           </a>
         }
+
+        <!-- Continuous Sweeping Monochrome Light Beam -->
+        <div class="ca-header-beam-track" aria-hidden="true">
+          <span class="ca-header-beam"></span>
+        </div>
       </header>
 
       @if (loading()) {
@@ -390,84 +399,224 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </article>
           </section>
 
-          <!-- Animated Analytics Breakdown Row (Users by Role + Verdicts 24h) -->
+          <!-- Animated SVG Donut Analytics Row (Light, Balanced, Interactive) -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl ca-stagger">
-            @if (a.usersByRole.length) {
-              <section class="ca-card p-xl flex flex-col gap-lg">
-                <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
-                  <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Directory Split</span>
-                    <h2 class="font-title font-semibold text-[20px] text-on-surface">Accounts by role</h2>
-                  </div>
-                  <a routerLink="/admin/users" class="ca-action-btn">
-                    <span>Directory</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
+            <!-- Left Donut Card: Accounts by Role -->
+            <section class="ca-card p-xl flex flex-col gap-lg">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Directory split</span>
+                  <h2 class="font-title font-semibold text-[19px] text-on-surface">Accounts by role</h2>
                 </div>
-                <div class="flex flex-col gap-md ca-list-stagger">
-                  @for (row of a.usersByRole; track row.role) {
-                    <div class="flex flex-col gap-1.5">
-                      <div class="flex items-center justify-between gap-sm">
-                        <div class="flex items-center gap-2.5">
-                          <app-role-icon [role]="row.role" size="sm" />
-                          <span class="font-body font-medium text-[13.5px] text-on-surface">{{ roleDisplayName(row.role) }}</span>
-                          @if (row.banned > 0) {
-                            <span class="px-2 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-body text-[11px]">
-                              {{ row.banned }} banned
+                <a routerLink="/admin/users" class="ca-action-btn">
+                  <span>Directory</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+
+              @if (roleDonutSegments(a).length) {
+                <div class="flex flex-col sm:flex-row items-center gap-xl py-xs">
+                  <!-- Interactive Animated SVG Donut Ring -->
+                  <div class="relative w-[136px] h-[136px] shrink-0 flex items-center justify-center">
+                    <svg class="w-full h-full overflow-visible" viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <mask id="ca-role-donut-mask">
+                          <circle
+                            cx="60" cy="60" r="42"
+                            fill="none"
+                            stroke="white"
+                            stroke-width="14"
+                            pathLength="100"
+                            transform="rotate(-90 60 60)"
+                            class="ca-donut-mask-arc"
+                          />
+                        </mask>
+                      </defs>
+
+                      <!-- Slow orbital outer tick hairline -->
+                      <circle
+                        cx="60" cy="60" r="53"
+                        fill="none"
+                        stroke="var(--color-outline-strong)"
+                        stroke-width="1"
+                        stroke-dasharray="1.5 6.5"
+                        opacity="0.45"
+                        class="ca-donut-orbit"
+                      />
+
+                      <!-- Subtle base track -->
+                      <circle cx="60" cy="60" r="42" fill="none" stroke="var(--color-outline)" stroke-width="6.5" opacity="0.55" />
+
+                      <!-- Animated slices -->
+                      <g mask="url(#ca-role-donut-mask)" transform="rotate(-90 60 60)">
+                        @for (seg of roleDonutSegments(a); track seg.key) {
+                          <circle
+                            cx="60" cy="60" r="42"
+                            fill="none"
+                            pathLength="100"
+                            stroke-linecap="butt"
+                            class="ca-donut-arc"
+                            [attr.stroke]="seg.color"
+                            [attr.stroke-width]="hoveredRole() === seg.key ? 9 : 6.5"
+                            [attr.stroke-dasharray]="seg.dash + ' 100'"
+                            [attr.stroke-dashoffset]="-seg.offset"
+                            [style.opacity]="hoveredRole() && hoveredRole() !== seg.key ? 0.25 : 1"
+                            (mouseenter)="hoveredRole.set(seg.key)"
+                            (mouseleave)="hoveredRole.set(null)"
+                          />
+                        }
+                      </g>
+                    </svg>
+
+                    <!-- Dynamic Center Readout -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+                      @if (activeRoleSegment(a); as active) {
+                        <span class="font-title font-semibold text-[24px] leading-none text-on-surface tabular-nums">{{ active.count }}</span>
+                        <span class="font-body text-[11px] text-on-surface-muted mt-1 truncate max-w-[74px]">{{ active.pct }}% · {{ active.label }}</span>
+                      } @else {
+                        <span class="font-title font-semibold text-[26px] leading-none text-on-surface tabular-nums">{{ animUsers() }}</span>
+                        <span class="font-body text-[11px] text-on-surface-muted mt-1">accounts</span>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Clean Interactive Legend -->
+                  <div class="flex-1 w-full flex flex-col gap-1.5 ca-list-stagger">
+                    @for (seg of roleDonutSegments(a); track seg.key) {
+                      <div
+                        class="px-3 py-2 rounded-md border transition-colors flex items-center justify-between gap-sm cursor-default"
+                        [ngClass]="hoveredRole() === seg.key
+                          ? 'border-outline-strong bg-surface-subtle'
+                          : 'border-transparent hover:bg-surface-subtle/60'"
+                        (mouseenter)="hoveredRole.set(seg.key)"
+                        (mouseleave)="hoveredRole.set(null)"
+                      >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="seg.color" aria-hidden="true"></span>
+                          <app-role-icon [role]="seg.key" size="xs" [framed]="false" />
+                          <span class="font-body font-medium text-[13.5px] text-on-surface truncate">{{ seg.label }}</span>
+                          @if (seg.banned > 0) {
+                            <span class="px-1.5 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-body text-[10.5px]">
+                              {{ seg.banned }} banned
                             </span>
                           }
                         </div>
-                        <span class="font-code text-[12.5px] text-on-surface tabular-nums">
-                          {{ row.count }} <span class="text-on-surface-muted">({{ rolePercent(row.count, a.stats.users) }}%)</span>
-                        </span>
+                        <div class="flex items-baseline gap-2 shrink-0">
+                          <span class="font-title font-semibold text-[14px] text-on-surface tabular-nums">{{ seg.count }}</span>
+                          <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums w-9 text-right">{{ seg.pct }}%</span>
+                        </div>
                       </div>
-                      <div class="w-full h-2 rounded-full bg-surface-subtle border border-outline/60 overflow-hidden">
-                        <div
-                          class="h-full rounded-full bg-on-surface ca-bar-grow"
-                          [style.width.%]="rolePercent(row.count, a.stats.users)"
-                        ></div>
-                      </div>
-                    </div>
-                  }
+                    }
+                  </div>
                 </div>
-              </section>
-            }
+              }
+            </section>
 
+            <!-- Right Donut Card: Verdict Breakdown (24h) -->
             <section class="ca-card p-xl flex flex-col gap-lg">
-              <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
+              <div class="flex items-center justify-between gap-sm">
                 <div class="flex flex-col gap-0.5">
-                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Last 24 Hours</span>
-                  <h2 class="font-title font-semibold text-[20px] text-on-surface">Verdict breakdown</h2>
+                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Last 24 hours</span>
+                  <h2 class="font-title font-semibold text-[19px] text-on-surface">Verdict breakdown</h2>
                 </div>
-                <span class="font-code text-[12px] text-on-surface-muted tabular-nums">{{ a.stats.submissions24h }} total</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[11.5px] text-on-surface-muted tabular-nums">
+                  {{ a.stats.submissions24h }} total
+                </span>
               </div>
 
-              @if (a.verdictCounts24h.length) {
-                <div class="flex flex-col gap-md ca-list-stagger">
-                  @for (v of a.verdictCounts24h; track v.verdict) {
-                    <div class="flex flex-col gap-1.5">
-                      <div class="flex items-center justify-between gap-sm">
-                        <span class="inline-flex items-center gap-2">
-                          <span class="w-2 h-2 rounded-full" [ngClass]="verdictDotClass(v.verdict)" aria-hidden="true"></span>
-                          <span class="font-code text-[12.5px] font-semibold text-on-surface">{{ v.verdict }}</span>
-                          <span class="font-body text-[12.5px] text-on-surface-muted">{{ verdictName(v.verdict) }}</span>
-                        </span>
-                        <span class="font-code text-[12.5px] text-on-surface tabular-nums">
-                          {{ v.count }} <span class="text-on-surface-muted">({{ verdictPercent(v.count, a.verdictCounts24h) }}%)</span>
-                        </span>
-                      </div>
-                      <div class="w-full h-2 rounded-full bg-surface-subtle border border-outline/60 overflow-hidden">
-                        <div
-                          class="h-full rounded-full ca-bar-grow"
-                          [ngClass]="verdictBarClass(v.verdict)"
-                          [style.width.%]="verdictPercent(v.count, a.verdictCounts24h)"
-                        ></div>
-                      </div>
+              @if (verdictDonutSegments(a).length) {
+                <div class="flex flex-col sm:flex-row items-center gap-xl py-xs">
+                  <!-- Interactive Animated SVG Donut Ring -->
+                  <div class="relative w-[136px] h-[136px] shrink-0 flex items-center justify-center">
+                    <svg class="w-full h-full overflow-visible" viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <mask id="ca-verdict-donut-mask">
+                          <circle
+                            cx="60" cy="60" r="42"
+                            fill="none"
+                            stroke="white"
+                            stroke-width="14"
+                            pathLength="100"
+                            transform="rotate(-90 60 60)"
+                            class="ca-donut-mask-arc"
+                          />
+                        </mask>
+                      </defs>
+
+                      <circle
+                        cx="60" cy="60" r="53"
+                        fill="none"
+                        stroke="var(--color-outline-strong)"
+                        stroke-width="1"
+                        stroke-dasharray="1.5 6.5"
+                        opacity="0.45"
+                        class="ca-donut-orbit"
+                      />
+
+                      <circle cx="60" cy="60" r="42" fill="none" stroke="var(--color-outline)" stroke-width="6.5" opacity="0.55" />
+
+                      <g mask="url(#ca-verdict-donut-mask)" transform="rotate(-90 60 60)">
+                        @for (seg of verdictDonutSegments(a); track seg.key) {
+                          <circle
+                            cx="60" cy="60" r="42"
+                            fill="none"
+                            pathLength="100"
+                            stroke-linecap="butt"
+                            class="ca-donut-arc"
+                            [attr.stroke]="seg.color"
+                            [attr.stroke-width]="hoveredVerdict() === seg.key ? 9 : 6.5"
+                            [attr.stroke-dasharray]="seg.dash + ' 100'"
+                            [attr.stroke-dashoffset]="-seg.offset"
+                            [style.opacity]="hoveredVerdict() && hoveredVerdict() !== seg.key ? 0.25 : 1"
+                            (mouseenter)="hoveredVerdict.set(seg.key)"
+                            (mouseleave)="hoveredVerdict.set(null)"
+                          />
+                        }
+                      </g>
+                    </svg>
+
+                    <!-- Dynamic Center Readout -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+                      @if (activeVerdictSegment(a); as active) {
+                        <span class="font-title font-semibold text-[24px] leading-none text-on-surface tabular-nums">{{ active.count }}</span>
+                        <span class="font-code text-[11px] text-on-surface-muted mt-1">{{ active.pct }}% · {{ active.key }}</span>
+                      } @else {
+                        <span class="font-title font-semibold text-[26px] leading-none text-on-surface tabular-nums">{{ animSubs24h() }}</span>
+                        <span class="font-body text-[11px] text-on-surface-muted mt-1">evaluated</span>
+                      }
                     </div>
-                  }
+                  </div>
+
+                  <!-- Clean Interactive Verdict Legend -->
+                  <div class="flex-1 w-full flex flex-col gap-1.5 ca-list-stagger">
+                    @for (seg of verdictDonutSegments(a); track seg.key) {
+                      <div
+                        class="px-3 py-2 rounded-md border transition-colors flex items-center justify-between gap-sm cursor-default"
+                        [ngClass]="hoveredVerdict() === seg.key
+                          ? 'border-outline-strong bg-surface-subtle'
+                          : 'border-transparent hover:bg-surface-subtle/60'"
+                        (mouseenter)="hoveredVerdict.set(seg.key)"
+                        (mouseleave)="hoveredVerdict.set(null)"
+                      >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="seg.color" aria-hidden="true"></span>
+                          <span class="font-code text-[12px] font-semibold text-on-surface">{{ seg.key }}</span>
+                          <span class="font-body text-[13px] text-on-surface-muted truncate">{{ seg.label }}</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 shrink-0">
+                          <span class="font-title font-semibold text-[14px] text-on-surface tabular-nums">{{ seg.count }}</span>
+                          <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums w-9 text-right">{{ seg.pct }}%</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
                 </div>
               } @else {
-                <div class="flex-1 flex flex-col items-center justify-center py-lg text-center gap-1.5">
+                <div class="flex-1 flex flex-col items-center justify-center py-lg text-center gap-2">
+                  <div class="w-24 h-24 rounded-full border-[5px] border-outline/60 flex flex-col items-center justify-center">
+                    <span class="font-title font-semibold text-[22px] leading-none text-on-surface-muted">0</span>
+                    <span class="font-body text-[10.5px] text-on-surface-muted mt-0.5">runs</span>
+                  </div>
                   <span class="font-body text-body-sm text-on-surface-muted">No submissions evaluated in the past 24 hours.</span>
                 </div>
               }
@@ -561,6 +710,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   animUsers = signal(0);
   animClasses = signal(0);
   animSubs24h = signal(0);
+  hoveredRole = signal<string | null>(null);
+  hoveredVerdict = signal<string | null>(null);
   private rafId?: number;
 
   ngOnInit() {
@@ -621,6 +772,90 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const total = all.reduce((sum, item) => sum + item.count, 0);
     if (!total) return 0;
     return Math.round((count * 100) / total);
+  }
+
+  roleDonutSegments(a: AdminDashboard): { key: string; label: string; count: number; banned: number; pct: number; dash: number; offset: number; color: string }[] {
+    const items = [...a.usersByRole]
+      .filter((r) => r.count > 0)
+      .sort((x, y) => y.count - x.count);
+    const total = items.reduce((s, r) => s + r.count, 0);
+    if (!total) return [];
+    const gap = items.length > 1 ? 1.4 : 0;
+    let offset = 0;
+    return items.map((r) => {
+      const rawPct = (r.count / total) * 100;
+      const dash = items.length === 1 ? 100 : Math.max(1.5, rawPct - gap);
+      const seg = {
+        key: r.role,
+        label: this.roleDisplayName(r.role),
+        count: r.count,
+        banned: r.banned,
+        pct: Math.round(rawPct),
+        dash,
+        offset,
+        color: this.roleStrokeColor(r.role)
+      };
+      offset += rawPct;
+      return seg;
+    });
+  }
+
+  activeRoleSegment(a: AdminDashboard) {
+    const key = this.hoveredRole();
+    if (!key) return null;
+    return this.roleDonutSegments(a).find((s) => s.key === key) ?? null;
+  }
+
+  verdictDonutSegments(a: AdminDashboard): { key: string; label: string; count: number; pct: number; dash: number; offset: number; color: string }[] {
+    const items = [...a.verdictCounts24h]
+      .filter((v) => v.count > 0)
+      .sort((x, y) => y.count - x.count);
+    const total = items.reduce((s, v) => s + v.count, 0);
+    if (!total) return [];
+    const gap = items.length > 1 ? 1.4 : 0;
+    let offset = 0;
+    return items.map((v) => {
+      const rawPct = (v.count / total) * 100;
+      const dash = items.length === 1 ? 100 : Math.max(1.5, rawPct - gap);
+      const seg = {
+        key: v.verdict,
+        label: this.verdictName(v.verdict),
+        count: v.count,
+        pct: Math.round(rawPct),
+        dash,
+        offset,
+        color: this.verdictStrokeColor(v.verdict)
+      };
+      offset += rawPct;
+      return seg;
+    });
+  }
+
+  activeVerdictSegment(a: AdminDashboard) {
+    const key = this.hoveredVerdict();
+    if (!key) return null;
+    return this.verdictDonutSegments(a).find((s) => s.key === key) ?? null;
+  }
+
+  private roleStrokeColor(role: string): string {
+    switch (role.toUpperCase()) {
+      case 'STUDENT': return 'var(--donut-role-student)';
+      case 'TEACHER': return 'var(--donut-role-teacher)';
+      case 'ADMIN': return 'var(--donut-role-admin)';
+      default: return 'var(--donut-role-teacher)';
+    }
+  }
+
+  private verdictStrokeColor(code: string): string {
+    switch (code) {
+      case 'AC': return '#22C55E';
+      case 'WA': return '#E11D48';
+      case 'TLE': return '#F59E0B';
+      case 'CE': return '#F97316';
+      case 'RE': return '#FB7185';
+      case 'MLE': return '#D97706';
+      default: return 'var(--donut-role-teacher)';
+    }
   }
 
   verdictName(code: string): string {
