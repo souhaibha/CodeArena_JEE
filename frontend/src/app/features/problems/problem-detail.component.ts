@@ -5,12 +5,13 @@ import { ApiService } from '../../core/api.service';
 import { LanguageDto, ProblemDetail, SubmissionHistoryItem } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
+import { MarkdownViewComponent } from '../../shared/markdown-view.component';
 import { CodeEditorComponent } from '../editor/code-editor.component';
 
 @Component({
   selector: 'app-problem-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, VerdictBadgeComponent, CodeEditorComponent],
+  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, VerdictBadgeComponent, MarkdownViewComponent, CodeEditorComponent],
   template: `
     @if (loading) {
       <div class="max-w-[1360px] mx-auto px-page-x py-section min-h-[calc(100vh-7rem)]">
@@ -91,57 +92,82 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
           </div>
 
           @if (activeTab === 'statement') {
-            <div class="p-xl flex flex-col gap-xl overflow-y-auto">
-              <div class="font-body text-body-md text-on-surface max-w-prose whitespace-pre-line">
-                {{ p.statement }}
-              </div>
+            <div class="p-xl flex flex-col gap-xl overflow-y-auto ca-animate-in">
+              <!-- Rendered Markdown Statement -->
+              <app-markdown-view [content]="p.statement" />
 
               <!-- Sample Tests -->
-              @for (sample of p.sampleTests; track sample.id) {
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-                  <div class="flex flex-col gap-xs">
-                    <div class="flex items-center justify-between">
-                      <span class="font-label text-label-sm text-on-surface-muted">Sample input {{ sample.position }}</span>
-                      <button
-                        type="button"
-                        (click)="copyText(sample.input)"
-                        [attr.aria-label]="'Copy sample input ' + sample.position"
-                        title="Copy"
-                        class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface"
-                      >
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                        </svg>
-                      </button>
-                    </div>
-                    <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.input || '(empty)' }}</code></pre>
-                  </div>
+              @if (p.sampleTests.length > 0) {
+                <div class="flex flex-col gap-md pt-sm border-t border-outline">
+                  <h3 class="font-title font-bold text-[15px] text-on-surface flex items-center gap-2">
+                    <span class="w-1 h-4 rounded-full bg-indigo-500" aria-hidden="true"></span>
+                    Examples
+                  </h3>
+                  @for (sample of p.sampleTests; track sample.id) {
+                    <div class="rounded-lg border border-outline bg-surface-subtle/70 p-md flex flex-col gap-md">
+                      <span class="font-code text-[11px] font-bold uppercase tracking-wider text-on-surface-muted">Example {{ sample.position }}</span>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                        <div class="flex flex-col gap-xs">
+                          <div class="flex items-center justify-between">
+                            <span class="font-label text-label-sm text-on-surface-muted">Input</span>
+                            <button
+                              type="button"
+                              (click)="copyText(sample.input, 'in-' + sample.position)"
+                              [attr.aria-label]="'Copy sample input ' + sample.position"
+                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-label transition-colors"
+                              [ngClass]="copiedKey === 'in-' + sample.position ? 'bg-verdict-accepted-bg text-on-verdict-accepted-bg' : 'text-on-surface-muted hover:bg-surface hover:text-on-surface'"
+                            >
+                              @if (copiedKey === 'in-' + sample.position) {
+                                <span>✓ Copied</span>
+                              } @else {
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span>Copy</span>
+                              }
+                            </button>
+                          </div>
+                          <pre class="p-md rounded-md border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.input || '(empty)' }}</code></pre>
+                        </div>
 
-                  <div class="flex flex-col gap-xs">
-                    <div class="flex items-center justify-between">
-                      <span class="font-label text-label-sm text-on-surface-muted">Sample output {{ sample.position }}</span>
-                      <button
-                        type="button"
-                        (click)="copyText(sample.expectedOutput)"
-                        [attr.aria-label]="'Copy sample output ' + sample.position"
-                        title="Copy"
-                        class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface"
-                      >
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                        </svg>
-                      </button>
+                        <div class="flex flex-col gap-xs">
+                          <div class="flex items-center justify-between">
+                            <span class="font-label text-label-sm text-on-surface-muted">Expected output</span>
+                            <button
+                              type="button"
+                              (click)="copyText(sample.expectedOutput, 'out-' + sample.position)"
+                              [attr.aria-label]="'Copy sample output ' + sample.position"
+                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-label transition-colors"
+                              [ngClass]="copiedKey === 'out-' + sample.position ? 'bg-verdict-accepted-bg text-on-verdict-accepted-bg' : 'text-on-surface-muted hover:bg-surface hover:text-on-surface'"
+                            >
+                              @if (copiedKey === 'out-' + sample.position) {
+                                <span>✓ Copied</span>
+                              } @else {
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span>Copy</span>
+                              }
+                            </button>
+                          </div>
+                          <pre class="p-md rounded-md border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.expectedOutput }}</code></pre>
+                        </div>
+                      </div>
                     </div>
-                    <pre class="p-md rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.expectedOutput }}</code></pre>
-                  </div>
+                  }
                 </div>
               }
 
-              <p class="font-body text-body-sm text-on-surface-muted">
-                {{ p.totalTestsCount }} total test case{{ p.totalTestsCount !== 1 ? 's' : '' }} ({{ p.sampleTests.length }} sample, {{ p.totalTestsCount - p.sampleTests.length }} hidden).
-              </p>
+              <div class="flex items-center gap-sm px-md py-sm rounded-lg border border-blue-200 bg-primary-tint/70 text-on-primary-tint font-body text-body-sm">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>
+                  <strong>{{ p.totalTestsCount }}</strong> total test case{{ p.totalTestsCount !== 1 ? 's' : '' }} configured ({{ p.sampleTests.length }} visible sample{{ p.sampleTests.length !== 1 ? 's' : '' }}, {{ p.totalTestsCount - p.sampleTests.length }} hidden Docker test{{ (p.totalTestsCount - p.sampleTests.length) !== 1 ? 's' : '' }}).
+                </span>
+              </div>
             </div>
           } @else {
             <div class="p-xl flex flex-col gap-md">
@@ -216,6 +242,7 @@ export class ProblemDetailComponent implements OnInit {
   loadingSubmissions = false;
   submissionErrorMessage = '';
   problemSubmissions: SubmissionHistoryItem[] = [];
+  copiedKey = '';
 
   ngOnInit() {
     this.api.getLanguages().subscribe({
@@ -267,9 +294,16 @@ export class ProblemDetailComponent implements OnInit {
     });
   }
 
-  copyText(text: string) {
+  copyText(text: string, key = '') {
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
+      navigator.clipboard.writeText(text).then(() => {
+        if (key) {
+          this.copiedKey = key;
+          window.setTimeout(() => {
+            if (this.copiedKey === key) this.copiedKey = '';
+          }, 1600);
+        }
+      }).catch(() => {});
     }
   }
 

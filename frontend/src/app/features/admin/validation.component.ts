@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AdminStats, CreatorProblemDetail, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
+import { MarkdownViewComponent } from '../../shared/markdown-view.component';
 
 @Component({
   selector: 'app-admin-problem-validation',
   standalone: true,
-  imports: [CommonModule, FormsModule, DifficultyBadgeComponent],
+  imports: [CommonModule, FormsModule, DifficultyBadgeComponent, MarkdownViewComponent],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Page Title -->
       <div class="flex flex-wrap items-baseline justify-between gap-md">
         <h1 class="font-title text-page-title text-on-surface">Problems pending review</h1>
@@ -30,19 +31,19 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
           <span class="sr-only">Loading platform statistics</span>
         </section>
       } @else if (stats) {
-        <section aria-label="Platform overview" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
-          <div class="min-h-24 rounded border border-verdict-tle bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-body text-body-sm text-on-surface-muted">Pending review</span>
-            <span class="font-code text-page-title text-on-verdict-tle-bg tabular-nums">{{ stats.pending }}</span>
+        <section aria-label="Platform overview" class="grid grid-cols-1 sm:grid-cols-3 gap-lg ca-stagger">
+          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-amber-400 px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-label text-label-sm text-on-surface-muted">Pending review</span>
+            <span class="font-title font-extrabold text-[30px] text-on-verdict-tle-bg tabular-nums">{{ stats.pending }}</span>
           </div>
-          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-body text-body-sm text-on-surface-muted">Users</span>
-            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.users }}</span>
-            <span class="font-body text-body-sm text-on-surface-muted">{{ stats.bannedUsers }} banned</span>
+          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-primary px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-label text-label-sm text-on-surface-muted">Users</span>
+            <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.users }}</span>
+            <span class="font-body text-label-sm text-on-surface-muted">{{ stats.bannedUsers }} banned</span>
           </div>
-          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-body text-body-sm text-on-surface-muted">Submissions, last 24 h</span>
-            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.submissionsLast24h }}</span>
+          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-indigo-500 px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-label text-label-sm text-on-surface-muted">Submissions, last 24 h</span>
+            <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.submissionsLast24h }}</span>
           </div>
         </section>
       } @else if (statsError) {
@@ -80,7 +81,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
         <!-- Left List -->
-        <div class="lg:col-span-6 w-full overflow-x-auto rounded-md border border-outline bg-surface">
+        <div class="lg:col-span-6 w-full overflow-x-auto ca-card overflow-hidden">
           @if (loading) {
             <div aria-busy="true">
               <span class="sr-only">Loading review queue...</span>
@@ -184,7 +185,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
               Select a problem on the left to inspect its statement and test cases.
             </div>
           } @else {
-            <div class="rounded-md border border-outline bg-surface p-xl flex flex-col gap-lg">
+            <div class="ca-card p-xl flex flex-col gap-lg ca-animate-scale">
               <div class="flex flex-wrap items-start justify-between gap-md pb-md border-b border-outline">
                 <div class="flex flex-col gap-xs">
                   <div class="flex flex-wrap items-center gap-sm">
@@ -215,7 +216,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                       type="button"
                       (click)="publish(selectedProblem.id)"
                       [disabled]="acting"
-                      class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors"
+                      class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
                     >
                       Publish
                     </button>
@@ -277,9 +278,7 @@ import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.componen
                 </form>
               }
 
-              <div class="font-body text-body-md text-on-surface whitespace-pre-line max-w-prose">
-                {{ selectedProblem.statement }}
-              </div>
+              <app-markdown-view [content]="selectedProblem.statement" />
 
               <!-- Test Cases Table -->
               <div class="flex flex-col gap-md">
