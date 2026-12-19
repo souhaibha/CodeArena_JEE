@@ -11,36 +11,43 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
       <!-- Page Title + Subtitle -->
-      <div class="flex flex-col gap-xs">
-        <h1 class="font-title text-page-title text-on-surface">Ranking</h1>
-        <p class="font-body text-body-sm text-on-surface-muted">
-          Points: Easy 1, Medium 2, Hard 3, counted once per problem at the first accepted submission.
-        </p>
+      <div class="flex flex-wrap items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-title text-page-title text-on-surface">Class Leaderboard</h1>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Points: Easy 1 · Medium 2 · Hard 3, awarded once per problem on first Accepted submission.
+          </p>
+        </div>
+
+        @if (student && classes.length > 0) {
+          <label for="ranking-class" class="flex flex-col gap-xs min-w-[260px]">
+            <span class="font-label text-label-sm text-on-surface-muted">Select class</span>
+            <select id="ranking-class" [(ngModel)]="selectedClassId" (ngModelChange)="selectClass($event)" class="min-h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              @for (item of classes; track item.id) { <option [ngValue]="item.id">{{item.name}} · {{item.subjectName}}</option> }
+            </select>
+          </label>
+        }
       </div>
 
-      @if (student && classes.length > 0) {
-        <label for="ranking-class" class="flex flex-col gap-xs max-w-md">Class
-          <select id="ranking-class" [(ngModel)]="selectedClassId" (ngModelChange)="selectClass($event)" class="min-h-10 rounded border border-outline-strong bg-surface px-md">
-            @for (item of classes; track item.id) { <option [ngValue]="item.id">{{item.name}} · {{item.subjectName}}</option> }
-          </select>
-        </label>
-      }
       @if (student && !classLoading && classes.length===0) {
-        <section class="rounded-md border border-outline bg-surface p-xl"><p>Join a class to see a ranking</p><a routerLink="/join" class="text-primary underline">Join a class</a></section>
+        <section class="ca-card p-2xl flex flex-col items-center text-center gap-md">
+          <p class="font-body text-body-md text-on-surface-muted">Join a class to unlock your class ranking.</p>
+          <a routerLink="/join" class="inline-flex items-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">Join a class</a>
+        </section>
       }
 
       @if (loading) {
         <div aria-busy="true" class="flex flex-col gap-xl">
           <span class="sr-only">Loading ranking...</span>
-          <div class="h-24 rounded-md border border-outline bg-surface p-xl flex items-center justify-between gap-lg">
-            <span class="h-5 w-40 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
-            <span class="h-5 w-48 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+          <div class="h-28 ca-card p-xl flex items-center justify-between gap-lg">
+            <span class="h-6 w-40 rounded ca-skeleton" aria-hidden="true"></span>
+            <span class="h-6 w-48 rounded ca-skeleton" aria-hidden="true"></span>
           </div>
           <section aria-label="Leaderboard loading" class="flex flex-col gap-md">
             <h2 class="font-section text-section-heading text-on-surface">Leaderboard</h2>
-            <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+            <div class="w-full overflow-x-auto ca-card overflow-hidden">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
@@ -56,7 +63,7 @@ import { AuthService } from '../../core/auth.service';
                     <tr class="h-12">
                       @for (cell of skeletonCells; track cell) {
                         <td [ngClass]="cell === 4 ? 'hidden sm:table-cell' : ''" class="px-lg py-md">
-                          <span class="block h-4 rounded-sm bg-surface-subtle" [class.w-20]="cell === 1" [class.w-12]="cell !== 1"></span>
+                          <span class="block h-4 rounded ca-skeleton" [class.w-24]="cell === 1" [class.w-12]="cell !== 1"></span>
                         </td>
                       }
                     </tr>
@@ -74,21 +81,21 @@ import { AuthService } from '../../core/auth.service';
         } @else if (ranking) {
           @let data = ranking;
         @if (data.myRank !== null) {
-          <section aria-label="Your rank" class="rounded-md border border-outline border-l-4 border-l-primary bg-surface p-xl flex flex-wrap items-center justify-between gap-lg">
+          <section aria-label="Your rank" class="ca-rank-card p-xl sm:p-2xl flex flex-wrap items-center justify-between gap-xl ca-animate-scale">
             <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-sm text-on-surface-muted">Your rank</span>
-              <span class="font-title text-section-heading text-on-surface tabular-nums">
-                Rank {{ data.myRank }} of {{ data.totalUsers }}
+              <span class="font-code text-[11px] font-bold uppercase tracking-wider text-blue-200">Your Standing</span>
+              <span class="font-title font-extrabold text-[30px] leading-[36px] text-white tabular-nums">
+                Rank #{{ data.myRank }} <span class="text-[18px] font-medium text-blue-200">of {{ data.totalUsers }}</span>
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-xl">
-              <div class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface-muted">Points</span>
-                <span class="font-code text-card-title text-on-surface tabular-nums">{{ data.myPoints }} points</span>
+            <div class="flex flex-wrap items-center gap-2xl">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-blue-200">Total Points</span>
+                <span class="font-code font-bold text-[22px] text-white tabular-nums">{{ data.myPoints }} pts</span>
               </div>
-              <div class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface-muted">Solved</span>
-                <span class="font-code text-card-title text-on-surface tabular-nums">{{ data.mySolvedCount }} problems solved</span>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-blue-200">Problems Solved</span>
+                <span class="font-code font-bold text-[22px] text-white tabular-nums">{{ data.mySolvedCount }}</span>
               </div>
             </div>
           </section>
@@ -98,29 +105,46 @@ import { AuthService } from '../../core/auth.service';
           <h2 id="leaderboard-heading" class="font-section text-section-heading text-on-surface">Leaderboard</h2>
 
           @if (data.entries.length === 0) {
-            <div class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
+            <div class="min-h-40 ca-card flex items-center justify-center px-xl text-center font-body text-body-md text-on-surface-muted">
               No ranked submissions yet.
             </div>
           } @else {
-            <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+            <div class="w-full overflow-x-auto ca-card overflow-hidden">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
-                    <th scope="col" class="px-lg py-md w-24 font-label text-label-sm text-on-surface-muted">Rank</th>
-                    <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Username</th>
-                    <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted">Points</th>
-                    <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted">Problems solved</th>
-                    <th scope="col" class="px-lg py-md w-44 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Last accepted</th>
+                    <th scope="col" class="px-xl py-md w-24 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Rank</th>
+                    <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Student</th>
+                    <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Points</th>
+                    <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Solved</th>
+                    <th scope="col" class="px-xl py-md w-48 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">Last accepted</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-outline">
+                <tbody class="divide-y divide-outline/70">
                   @for (row of data.entries; track row.username) {
-                    <tr [class.bg-primary-subtle]="student && row.username === username" class="hover:bg-surface-subtle transition-colors duration-state-change">
-                      <td class="px-lg py-md font-code text-code-sm text-on-surface tabular-nums">{{ row.rank }}</td>
-                      <td class="px-lg py-md font-code text-code-sm text-on-surface">{{ row.username }}</td>
-                      <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums">{{ row.points }}</td>
-                      <td class="px-lg py-md text-right font-code text-code-sm text-on-surface tabular-nums">{{ row.solvedCount }}</td>
-                      <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
+                    <tr [ngClass]="student && row.username === username ? 'bg-primary-tint/70 font-semibold' : 'ca-row-hover'">
+                      <td class="px-xl py-md">
+                        @if (row.rank === 1) {
+                          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 border border-amber-300 text-amber-800 font-code font-bold text-code-sm">1</span>
+                        } @else if (row.rank === 2) {
+                          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 border border-slate-300 text-slate-700 font-code font-bold text-code-sm">2</span>
+                        } @else if (row.rank === 3) {
+                          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 border border-orange-300 text-orange-800 font-code font-bold text-code-sm">3</span>
+                        } @else {
+                          <span class="font-code text-code-sm text-on-surface-muted tabular-nums pl-2">{{ row.rank }}</span>
+                        }
+                      </td>
+                      <td class="px-lg py-md">
+                        <div class="flex items-center gap-sm">
+                          <span class="font-code text-code-md text-on-surface">{{ row.username }}</span>
+                          @if (student && row.username === username) {
+                            <span class="px-2 py-0.5 rounded-full bg-primary text-white font-label text-[10px] uppercase tracking-wide">You</span>
+                          }
+                        </div>
+                      </td>
+                      <td class="px-lg py-md text-right font-code font-bold text-code-md text-on-surface tabular-nums">{{ row.points }}</td>
+                      <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">{{ row.solvedCount }}</td>
+                      <td class="px-xl py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
                         {{ row.lastAcceptedAt ? (row.lastAcceptedAt | date:'dd/MM/yyyy HH:mm') : '—' }}
                       </td>
                     </tr>

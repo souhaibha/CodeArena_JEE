@@ -10,7 +10,7 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
   standalone: true,
   imports: [CommonModule, DatePipe, DecimalPipe, RouterLink],
   template: `
-    <main class="mx-auto flex w-full max-w-[1360px] flex-col gap-2xl px-page-x py-2xl">
+    <main class="mx-auto flex w-full max-w-[1360px] flex-col gap-2xl px-page-x py-2xl ca-animate-in">
       <!-- Header -->
       <header class="flex flex-wrap items-center justify-between gap-md">
         <div class="flex flex-col gap-xs">
@@ -50,7 +50,7 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
         @if (data(); as d) {
           @if (auth.role() === 'TEACHER') {
             <!-- Teacher KPI Row -->
-            <section aria-label="Teacher statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Teacher statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
               <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
                 <div class="flex items-center justify-between">
                   <h2 class="font-label text-label-md text-on-surface-muted">Active Classes</h2>
@@ -220,7 +220,7 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
         }
 
         @if (adminData(); as a) {
-          <section aria-label="Administration statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Administration statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
             <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
               <div class="flex items-center justify-between">
                 <h2 class="font-label text-label-md text-on-surface-muted">Pending review</h2>

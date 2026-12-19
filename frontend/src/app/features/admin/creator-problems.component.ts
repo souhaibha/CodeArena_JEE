@@ -11,15 +11,18 @@ import { forkJoin, Observable } from 'rxjs';
   standalone: true,
   imports: [CommonModule, RouterLink, DifficultyBadgeComponent],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Page Header -->
       <div class="flex flex-wrap items-center justify-between gap-lg">
-        <h1 class="font-title text-page-title text-on-surface">My problems</h1>
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-title text-page-title text-on-surface">My problems</h1>
+          <p class="font-body text-body-md text-on-surface-muted">Author exercises, manage test suites, and track publication status.</p>
+        </div>
         <a
           routerLink="/creator/problems/new"
-          class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change font-label text-label-md"
+          class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md"
         >
-          New problem
+          + New problem
         </a>
       </div>
 
@@ -34,23 +37,23 @@ import { forkJoin, Observable } from 'rxjs';
           <span class="sr-only">Loading problem statistics</span>
         </section>
       } @else if (stats) {
-        <section aria-label="Problem statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
-          <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-body text-body-sm text-on-surface-muted">Total submissions</span>
-            <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.totalSubmissions }}</span>
+        <section aria-label="Problem statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-lg ca-stagger">
+          <div class="min-h-24 ca-card ca-card-interactive px-xl py-lg flex flex-col justify-center gap-xs">
+            <span class="font-label text-label-sm text-on-surface-muted">Total submissions</span>
+            <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.totalSubmissions }}</span>
           </div>
           @if (stats.averageAcceptance != null) {
-            <div class="min-h-24 rounded border border-outline bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
-              <span class="font-body text-body-sm text-on-surface-muted">Average acceptance</span>
-              <span class="font-code text-page-title text-on-surface tabular-nums">{{ stats.averageAcceptance | number:'1.0-1' }}%</span>
+            <div class="min-h-24 ca-card ca-card-interactive px-xl py-lg flex flex-col justify-center gap-xs">
+              <span class="font-label text-label-sm text-on-surface-muted">Average acceptance</span>
+              <span class="font-title font-extrabold text-[30px] text-on-verdict-accepted-bg tabular-nums">{{ stats.averageAcceptance | number:'1.0-1' }}%</span>
             </div>
           }
-          <div class="min-h-24 rounded border border-verdict-wa bg-surface px-xl py-lg flex flex-col justify-center gap-xs">
+          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-rose-400 px-xl py-lg flex flex-col justify-center gap-xs">
             <div class="flex items-center justify-between gap-sm">
-              <span class="font-body text-body-sm text-on-surface-muted">Needs changes</span>
-              <button type="button" (click)="activeFilter = 'DRAFT'" class="font-label text-label-sm text-on-verdict-wa-bg hover:underline">View</button>
+              <span class="font-label text-label-sm text-on-surface-muted">Needs changes</span>
+              <button type="button" (click)="activeFilter = 'DRAFT'" class="font-label text-label-sm text-on-verdict-wa-bg hover:underline">View →</button>
             </div>
-            <span class="font-code text-page-title text-on-verdict-wa-bg tabular-nums">{{ stats.changesRequested }}</span>
+            <span class="font-title font-extrabold text-[30px] text-on-verdict-wa-bg tabular-nums">{{ stats.changesRequested }}</span>
           </div>
         </section>
       } @else if (statsError) {
@@ -139,7 +142,7 @@ import { forkJoin, Observable } from 'rxjs';
         </div>
       } @else {
         <!-- Problems Table -->
-        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+        <div class="w-full overflow-x-auto ca-card overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">

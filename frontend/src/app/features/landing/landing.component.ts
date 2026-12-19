@@ -12,7 +12,7 @@ import { AuthService } from '../../core/auth.service';
       <!-- Hero Section (Synced with Figma Screen 01) -->
       <section aria-labelledby="hero-title" class="w-full ca-hero-gradient border-b border-outline">
         <div class="max-w-[1360px] mx-auto px-page-x py-section lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
-          <div class="lg:col-span-6 flex flex-col gap-lg">
+          <div class="lg:col-span-6 flex flex-col gap-lg ca-animate-in">
             <div class="inline-flex items-center gap-sm px-md py-1.5 rounded-full bg-primary-tint border border-blue-200 w-fit">
               <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
               <span class="font-label text-label-sm text-on-primary-tint">ENSIASD Taroudant · Jakarta EE 10 + Docker Sandbox</span>
@@ -74,8 +74,8 @@ import { AuthService } from '../../core/auth.service';
           </div>
 
           <!-- Dark IDE Preview Window -->
-          <div class="lg:col-span-6">
-            <div class="rounded-[16px] overflow-hidden bg-[#0B1120] border border-[#1E293B] shadow-hero-ide">
+          <div class="lg:col-span-6 ca-animate-in">
+            <div class="rounded-[16px] overflow-hidden bg-[#0B1120] border border-[#1E293B] shadow-hero-ide ca-float">
               <!-- Window Chrome -->
               <div class="px-lg py-md bg-[#111827] border-b border-[#1E293B] flex items-center justify-between">
                 <div class="flex items-center gap-md">
@@ -121,7 +121,7 @@ import { AuthService } from '../../core/auth.service';
             <p class="font-body text-body-md text-on-surface-muted">Three streamlined steps from course assignment to verified submission.</p>
           </div>
 
-          <ol class="grid grid-cols-1 md:grid-cols-3 gap-xl">
+          <ol class="grid grid-cols-1 md:grid-cols-3 gap-xl ca-stagger">
             <li class="ca-card ca-card-interactive p-xl flex flex-col gap-md">
               <span class="inline-flex items-center px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-code text-[11px] font-bold w-fit">STEP 01</span>
               <h3 class="font-title font-bold text-[17px] text-on-surface">Pick a course exercise</h3>

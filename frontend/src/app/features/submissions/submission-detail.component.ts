@@ -11,7 +11,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
   standalone: true,
   imports: [CommonModule, RouterLink, VerdictBadgeComponent],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
       @if (loading) {
         <div aria-busy="true" class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
           Loading submission...
@@ -40,23 +40,23 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
           <div class="flex items-center gap-md">
             <a
               [routerLink]="['/problems', sub.problemId]"
-              class="inline-flex items-center justify-center px-lg py-sm rounded bg-surface text-on-surface border border-outline hover:bg-surface-subtle hover:border-outline-strong transition-colors duration-state-change font-label text-label-md"
+              class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
             >
               Back to problem
             </a>
             <a
               [routerLink]="['/problems', sub.problemId]"
-              class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-md"
+              class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-primary font-label text-label-md"
             >
               Try another solution
             </a>
           </div>
         </div>
 
-        <!-- Sober Verdict Block (4px left border in verdict color) -->
+        <!-- Elevated Verdict Banner -->
         <section
           aria-label="Verdict summary"
-          class="rounded border border-outline border-l-4 bg-surface p-xl flex flex-col gap-sm"
+          class="ca-card border-l-4 p-xl flex flex-col gap-sm"
           [ngClass]="verdictBorderClass(sub)"
         >
           <div class="flex flex-wrap items-baseline justify-between gap-md">
@@ -94,7 +94,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
         @if (sub.compileOutput) {
           <section aria-labelledby="compiler-heading" class="flex flex-col gap-md">
             <h2 id="compiler-heading" class="font-section text-section-heading text-on-surface">Compiler output</h2>
-            <pre class="p-lg rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto">{{ sub.compileOutput }}</pre>
+            <pre class="p-lg rounded-lg border border-[#1E293B] bg-[#0B1120] font-code text-code-sm text-rose-200 overflow-x-auto shadow-card">{{ sub.compileOutput }}</pre>
           </section>
         }
 
@@ -103,7 +103,7 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
           <section aria-labelledby="test-cases-heading" class="flex flex-col gap-md">
             <h2 id="test-cases-heading" class="font-section text-section-heading text-on-surface">Test cases</h2>
 
-            <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+            <div class="w-full overflow-x-auto ca-card overflow-hidden">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
@@ -168,10 +168,20 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
           </section>
         }
 
-        <!-- Source Code -->
+        <!-- Source Code (Dark IDE Viewer) -->
         <section aria-labelledby="source-heading" class="flex flex-col gap-md">
           <h2 id="source-heading" class="font-section text-section-heading text-on-surface">Submitted source code</h2>
-          <pre class="p-lg rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sub.sourceCode }}</code></pre>
+          <div class="rounded-lg overflow-hidden border border-[#1E293B] bg-[#0B1120] shadow-card">
+            <div class="px-lg py-sm bg-[#111827] border-b border-[#1E293B] flex items-center justify-between">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <span class="font-code text-code-sm text-slate-400">{{ sub.languageName }}</span>
+            </div>
+            <pre class="p-xl font-code text-code-md leading-[22px] text-slate-200 overflow-x-auto"><code>{{ sub.sourceCode }}</code></pre>
+          </div>
         </section>
         }
       }

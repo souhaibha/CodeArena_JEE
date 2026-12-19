@@ -10,15 +10,15 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
       <header class="flex flex-wrap items-center justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <h1 class="font-title text-page-title text-on-surface">My classes</h1>
-          <p class="font-body text-body-sm text-on-surface-muted">Manage your classes and student access.</p>
+          <p class="font-body text-body-md text-on-surface-muted">Manage your classes, join codes, and student access.</p>
         </div>
         <button #newClassTrigger type="button" (click)="openCreate()"
-          class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-label text-label-md">
-          New class
+          class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">
+          + New class
         </button>
       </header>
 
@@ -39,7 +39,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
           <button type="button" (click)="openCreate()" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md hover:bg-primary-hover">New class</button>
         </section>
       } @else {
-        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+        <div class="w-full overflow-x-auto ca-card overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
@@ -89,7 +89,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
       @if (createOpen()) {
         <div class="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-lg" (click)="closeCreate()" (keydown)="trapDialogFocus($event)">
           <section role="dialog" aria-modal="true" aria-labelledby="new-class-title" (click)="$event.stopPropagation()"
-            class="w-full max-w-lg rounded-md border border-outline bg-surface p-xl flex flex-col gap-lg shadow-lg">
+            class="w-full max-w-lg ca-card p-xl flex flex-col gap-lg ca-animate-scale">
             <h2 id="new-class-title" class="font-section text-section-heading text-on-surface">New class</h2>
             @if (!createdClass()) {
               <form (ngSubmit)="createClass()" class="flex flex-col gap-lg">

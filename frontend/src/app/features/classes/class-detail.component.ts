@@ -9,20 +9,35 @@ import { AuthService } from '../../core/auth.service';
 import { AdminUserDto } from '../../core/models';
 
 @Component({ selector: 'app-class-detail', standalone: true, imports: [CommonModule, FormsModule, RouterLink, DatePipe], template: `
-<main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)]">
+<main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
   @if (loading()) { <section aria-busy="true" class="min-h-56 rounded-md border border-outline bg-surface p-xl"><span class="sr-only">Loading class…</span></section> }
   @else if(error()) { <p role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg p-lg">{{error()}}</p> }
   @else if(item()) {
     <p class="font-body text-body-sm"><a routerLink="/classes" class="text-primary underline">My classes</a> / {{item()!.name}}</p>
-    <header class="rounded-md border border-outline bg-surface p-xl flex flex-wrap justify-between gap-lg">
-      <div><h1 class="font-title text-page-title">{{item()!.name}}</h1><p class="text-on-surface-muted">{{item()!.subjectName}} · {{item()!.studentCount}} students</p></div>
-      <div class="flex flex-wrap items-center gap-md"><code class="font-code">{{item()!.joinCode || '—'}}</code><button (click)="copy()" [disabled]="!item()!.joinCode" class="rounded border border-outline px-md py-sm">Copy</button>
-        @if(!item()!.archived) { <button (click)="rename()" class="rounded border border-outline px-md py-sm">Rename</button><button (click)="regenerate()" class="rounded border border-outline px-md py-sm">Regenerate code</button><button (click)="archive()" class="rounded border border-outline px-md py-sm">Archive</button> }
-        @if(isAdmin && !item()!.archived) { <button (click)="openReassign()" class="rounded border border-outline px-md py-sm">Reassign teacher</button> }
+    <header class="ca-card p-xl flex flex-wrap items-center justify-between gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-title text-page-title text-on-surface">{{item()!.name}}</h1>
+        <p class="font-body text-body-md text-on-surface-muted">{{item()!.subjectName}} · {{item()!.studentCount}} students</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <code class="px-md py-1.5 rounded-full bg-primary-tint text-on-primary-tint border border-blue-200 font-code font-bold text-code-sm tracking-wider">{{item()!.joinCode || '—'}}</code>
+        <button (click)="copy()" [disabled]="!item()!.joinCode" class="rounded ca-btn-secondary px-md py-1.5 font-label text-label-sm">Copy</button>
+        @if(!item()!.archived) {
+          <button (click)="rename()" class="rounded ca-btn-secondary px-md py-1.5 font-label text-label-sm">Rename</button>
+          <button (click)="regenerate()" class="rounded ca-btn-secondary px-md py-1.5 font-label text-label-sm">Regenerate code</button>
+          <button (click)="archive()" class="rounded ca-btn-secondary px-md py-1.5 font-label text-label-sm">Archive</button>
+        }
+        @if(isAdmin && !item()!.archived) { <button (click)="openReassign()" class="rounded ca-btn-secondary px-md py-1.5 font-label text-label-sm">Reassign teacher</button> }
       </div>
     </header>
-    <nav class="flex flex-wrap gap-md border-b border-outline" aria-label="Class details"><button (click)="selectTab('overview')" [attr.aria-current]="tab()==='overview'?'page':null" class="px-md py-sm">Overview</button><button (click)="selectTab('students')" [attr.aria-current]="tab()==='students'?'page':null" class="px-md py-sm">Students</button><button (click)="selectTab('problems')" [attr.aria-current]="tab()==='problems'?'page':null" class="px-md py-sm">Problems</button><button (click)="selectTab('ranking')" [attr.aria-current]="tab()==='ranking'?'page':null" class="px-md py-sm">Ranking</button><button (click)="selectTab('activity')" [attr.aria-current]="tab()==='activity'?'page':null" class="px-md py-sm">Activity</button></nav>
-    @if(tab()==='overview') {<section class="grid gap-md sm:grid-cols-3"><article class="rounded border border-outline bg-surface p-lg">Students <strong>{{item()!.studentCount}}</strong></article><article class="rounded border border-outline bg-surface p-lg">Assigned problems <strong>{{problems().length}}</strong></article><article class="rounded border border-outline bg-surface p-lg">Join code <strong>{{item()!.joinCode||'—'}}</strong></article></section>}
+    <nav class="flex flex-wrap gap-xs p-1.5 rounded-lg bg-surface border border-outline w-fit shadow-sm" aria-label="Class details">
+      <button (click)="selectTab('overview')" [attr.aria-current]="tab()==='overview'?'page':null" [ngClass]="tab()==='overview' ? 'bg-primary-tint text-on-primary-tint' : 'text-on-surface-muted hover:text-on-surface'" class="px-md py-1.5 rounded font-label text-label-md transition-colors">Overview</button>
+      <button (click)="selectTab('students')" [attr.aria-current]="tab()==='students'?'page':null" [ngClass]="tab()==='students' ? 'bg-primary-tint text-on-primary-tint' : 'text-on-surface-muted hover:text-on-surface'" class="px-md py-1.5 rounded font-label text-label-md transition-colors">Students</button>
+      <button (click)="selectTab('problems')" [attr.aria-current]="tab()==='problems'?'page':null" [ngClass]="tab()==='problems' ? 'bg-primary-tint text-on-primary-tint' : 'text-on-surface-muted hover:text-on-surface'" class="px-md py-1.5 rounded font-label text-label-md transition-colors">Problems</button>
+      <button (click)="selectTab('ranking')" [attr.aria-current]="tab()==='ranking'?'page':null" [ngClass]="tab()==='ranking' ? 'bg-primary-tint text-on-primary-tint' : 'text-on-surface-muted hover:text-on-surface'" class="px-md py-1.5 rounded font-label text-label-md transition-colors">Ranking</button>
+      <button (click)="selectTab('activity')" [attr.aria-current]="tab()==='activity'?'page':null" [ngClass]="tab()==='activity' ? 'bg-primary-tint text-on-primary-tint' : 'text-on-surface-muted hover:text-on-surface'" class="px-md py-1.5 rounded font-label text-label-md transition-colors">Activity</button>
+    </nav>
+    @if(tab()==='overview') {<section class="grid gap-lg sm:grid-cols-3 ca-stagger"><article class="ca-card ca-card-interactive p-xl flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-muted">Students</span><strong class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{item()!.studentCount}}</strong></article><article class="ca-card ca-card-interactive p-xl flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-muted">Assigned problems</span><strong class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{problems().length}}</strong></article><article class="ca-card ca-card-interactive p-xl flex flex-col gap-xs"><span class="font-label text-label-sm text-on-surface-muted">Join code</span><strong class="font-code font-bold text-[24px] text-primary tracking-wider">{{item()!.joinCode||'—'}}</strong></article></section>}
     @if(tab()==='ranking') {
       <p class="text-body-sm text-on-surface-muted">Points: Easy 1, Medium 2, Hard 3, counted once per problem at the first accepted submission.</p>
       <label class="flex flex-col gap-xs max-w-sm">Search username<input [(ngModel)]="query" (ngModelChange)="searchChanged()" class="rounded border border-outline-strong px-md py-sm" /></label>

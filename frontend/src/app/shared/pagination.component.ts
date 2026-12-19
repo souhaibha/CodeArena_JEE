@@ -18,17 +18,17 @@ import { CommonModule } from '@angular/common';
             type="button"
             (click)="changePage(page - 1)"
             [disabled]="page <= 0"
-            class="inline-flex items-center gap-xs px-md py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md transition-colors duration-state-change ease-state-change"
+            class="inline-flex items-center gap-xs px-md py-sm rounded ca-btn-secondary disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md"
           >
-            Previous
+            ← Previous
           </button>
           <button
             type="button"
             (click)="changePage(page + 1)"
             [disabled]="page + 1 >= totalPages"
-            class="inline-flex items-center gap-xs px-md py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md transition-colors duration-state-change ease-state-change"
+            class="inline-flex items-center gap-xs px-md py-sm rounded ca-btn-secondary disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md"
           >
-            Next
+            Next →
           </button>
         </div>
       </div>

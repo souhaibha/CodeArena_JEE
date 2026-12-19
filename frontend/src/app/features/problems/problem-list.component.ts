@@ -13,7 +13,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent],
   template: `
-    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Page Title + Count -->
       <div class="flex flex-wrap items-center justify-between gap-md">
         <div class="flex flex-col gap-xs">
@@ -240,7 +240,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
 
         <!-- Right Sidebar (300px — Synced with Figma Screen 02) -->
         @if (auth.role() === 'STUDENT') {
-          <aside class="w-full lg:w-[300px] lg:shrink-0 flex flex-col gap-lg">
+          <aside class="w-full lg:w-[300px] lg:shrink-0 flex flex-col gap-lg ca-stagger">
             @if (rankingLoading) {
               <section aria-busy="true" class="min-h-40 ca-card p-xl flex flex-col justify-center gap-md">
                 <h2 class="font-title text-card-title text-on-surface">Class Ranking</h2>

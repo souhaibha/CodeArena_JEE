@@ -12,7 +12,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent],
   template: `
-    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Page Title -->
       <div class="flex flex-wrap items-baseline justify-between gap-md">
         <div class="flex items-baseline gap-md">
@@ -39,10 +39,10 @@ import { PaginationComponent } from '../../shared/pagination.component';
       </div>
 
       <!-- Filter Bar -->
-      <div class="flex flex-wrap lg:flex-nowrap items-center gap-md">
-        <div class="relative flex-1 min-w-0 flex items-center">
+      <div class="ca-card p-md flex flex-wrap lg:flex-nowrap items-center gap-sm">
+        <div class="relative flex-1 min-w-[200px] flex items-center">
           <span class="absolute left-md text-on-surface-muted pointer-events-none" aria-hidden="true">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
@@ -51,15 +51,15 @@ import { PaginationComponent } from '../../shared/pagination.component';
             type="search"
             [(ngModel)]="searchQuery"
             aria-label="Search by problem"
-            placeholder="Search by problem"
-            class="w-full pl-2xl pr-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+            placeholder="Search by problem..."
+            class="w-full pl-2xl pr-md py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
           />
         </div>
 
         <select
           [(ngModel)]="selectedVerdict"
           aria-label="Verdict"
-          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
           <option value="">Verdict: All</option>
           <option value="AC">Accepted</option>
@@ -74,7 +74,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
         <select
           [(ngModel)]="selectedLanguage"
           aria-label="Language"
-          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
           <option value="">Language: All</option>
           @for (lang of languageOptions; track lang) {
@@ -140,22 +140,22 @@ import { PaginationComponent } from '../../shared/pagination.component';
         </div>
       } @else {
         <!-- Submissions Table -->
-        <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
+        <div class="w-full overflow-x-auto ca-card overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="px-lg py-md w-24 font-label text-label-sm text-on-surface-muted">ID</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Problem</th>
-                <th scope="col" class="px-lg py-md w-44 font-label text-label-sm text-on-surface-muted">Verdict</th>
-                <th scope="col" class="px-lg py-md w-24 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Tests</th>
-                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted hidden md:table-cell">Runtime</th>
-                <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted">Language</th>
-                <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted hidden lg:table-cell">Submitted</th>
+                <th scope="col" class="px-lg py-md w-24 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">ID</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Problem</th>
+                <th scope="col" class="px-lg py-md w-44 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Verdict</th>
+                <th scope="col" class="px-lg py-md w-24 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">Tests</th>
+                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden md:table-cell">Runtime</th>
+                <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Language</th>
+                <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden lg:table-cell">Submitted</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-outline">
+            <tbody class="divide-y divide-outline/70">
               @for (s of filteredItems; track s.id) {
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <tr class="ca-row-hover">
                   <td class="px-lg py-md">
                     <a [routerLink]="['/submissions', s.id]" class="font-code text-code-sm text-primary hover:underline">
                       #{{ s.id }}

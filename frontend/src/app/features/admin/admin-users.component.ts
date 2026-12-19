@@ -22,7 +22,7 @@ export interface AdminUserRow {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Page Title + Count -->
       <div class="flex items-baseline gap-md">
         <h1 class="font-title text-page-title text-on-surface">Users</h1>
@@ -37,10 +37,10 @@ export interface AdminUserRow {
       </div>
 
       <!-- Filter Bar -->
-      <div class="flex flex-wrap lg:flex-nowrap items-center gap-md">
-        <div class="relative flex-1 min-w-0 flex items-center">
+      <div class="ca-card p-md flex flex-wrap lg:flex-nowrap items-center gap-sm">
+        <div class="relative flex-1 min-w-[200px] flex items-center">
           <span class="absolute left-md text-on-surface-muted pointer-events-none" aria-hidden="true">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
@@ -49,15 +49,15 @@ export interface AdminUserRow {
             type="search"
             [(ngModel)]="searchQuery"
             aria-label="Search by username or email"
-            placeholder="Search by username or email"
-            class="w-full pl-2xl pr-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change"
+            placeholder="Search by username or email..."
+            class="w-full pl-2xl pr-md py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change"
           />
         </div>
 
         <select
           [(ngModel)]="roleFilter"
           aria-label="Role filter"
-          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
           <option value="">Role: All</option>
           <option value="STUDENT">Student</option>
@@ -68,7 +68,7 @@ export interface AdminUserRow {
         <select
           [(ngModel)]="statusFilter"
           aria-label="Status filter"
-          class="px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
           <option value="">Status: All</option>
           <option value="active">Active</option>
@@ -125,7 +125,7 @@ export interface AdminUserRow {
         </div>
       } @else {
         <!-- Users Table -->
-        <div class="w-full overflow-x-auto rounded-md border border-outline bg-surface">
+        <div class="w-full overflow-x-auto ca-card overflow-hidden">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
