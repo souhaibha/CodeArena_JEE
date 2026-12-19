@@ -73,19 +73,12 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
         </header>
 
         @if (loading()) {
-          <div class="h-44 rounded-md ca-skeleton"></div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
             <div class="lg:col-span-4 h-96 rounded-md ca-skeleton"></div>
             <div class="lg:col-span-8 h-96 rounded-md ca-skeleton"></div>
           </div>
+          <div class="h-44 rounded-md ca-skeleton"></div>
         } @else {
-          <!-- GitHub-Style Exercise Contribution Heatmap -->
-          <app-activity-heatmap
-            [data]="activity()"
-            [loading]="activityLoading()"
-            [role]="auth.role()"
-          />
-
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
             <!-- LEFT COLUMN: Live Identity Preview & Avatar Studio -->
             <aside class="lg:col-span-4 flex flex-col gap-lg">
@@ -482,6 +475,13 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
               </section>
             </div>
           </div>
+
+          <!-- GitHub-Style Exercise Contribution Heatmap -->
+          <app-activity-heatmap
+            [data]="activity()"
+            [loading]="activityLoading()"
+            [role]="auth.role()"
+          />
         }
       </div>
     </div>

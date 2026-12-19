@@ -248,7 +248,7 @@ export class ActivityHeatmapComponent implements OnChanges {
         cursor.setDate(cursor.getDate() + 1);
       }
 
-      if (monthForWeek !== null && monthForWeek !== lastMonth && weekIndex - lastMarkerWeek >= 3) {
+      if (monthForWeek !== null && monthForWeek !== lastMonth && weekIndex - lastMarkerWeek >= 2) {
         markers.push({ label: SHORT_MONTHS[monthForWeek], weekIndex });
         lastMonth = monthForWeek;
         lastMarkerWeek = weekIndex;
