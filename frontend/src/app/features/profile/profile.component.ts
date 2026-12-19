@@ -15,6 +15,124 @@ const USERNAME_REGEX = /^[A-Za-z0-9._-]{3,30}$/;
 const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client resize
 
+interface QuoteItem {
+  text: string;
+  author: string;
+  context: string;
+  tag: string;
+}
+
+const CS_QUOTES: QuoteItem[] = [
+  {
+    text: 'Programs must be written for people to read, and only incidentally for machines to execute.',
+    author: 'Harold Abelson',
+    context: 'Structure and Interpretation of Computer Programs',
+    tag: 'Clarity'
+  },
+  {
+    text: 'Simplicity is prerequisite for reliability.',
+    author: 'Edsger W. Dijkstra',
+    context: 'Turing Award Laureate',
+    tag: 'Engineering'
+  },
+  {
+    text: 'First, solve the problem. Then, write the code.',
+    author: 'John Johnson',
+    context: 'Problem Solving Craft',
+    tag: 'Algorithms'
+  },
+  {
+    text: 'Premature optimization is the root of all evil — yet we should not pass up our opportunities in that critical 3%.',
+    author: 'Donald Knuth',
+    context: 'The Art of Computer Programming',
+    tag: 'Performance'
+  },
+  {
+    text: 'Talk is cheap. Show me the code.',
+    author: 'Linus Torvalds',
+    context: 'Creator of Linux & Git',
+    tag: 'Execution'
+  },
+  {
+    text: 'Debugging is twice as hard as writing the code in the first place.',
+    author: 'Brian Kernighan',
+    context: 'Co-author of The C Programming Language',
+    tag: 'Debugging'
+  },
+  {
+    text: 'The best way to predict the future is to invent it.',
+    author: 'Alan Kay',
+    context: 'Object-Oriented Programming Pioneer',
+    tag: 'Innovation'
+  },
+  {
+    text: 'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.',
+    author: 'Martin Fowler',
+    context: 'Refactoring',
+    tag: 'Craft'
+  },
+  {
+    text: 'Controlling complexity is the essence of computer programming.',
+    author: 'Brian Kernighan',
+    context: 'Software Design',
+    tag: 'Architecture'
+  },
+  {
+    text: 'The most dangerous phrase in the language is: we have always done it this way.',
+    author: 'Grace Hopper',
+    context: 'Compiler Pioneer & Rear Admiral',
+    tag: 'Curiosity'
+  },
+  {
+    text: 'We can only see a short distance ahead, but we can see plenty there that needs to be done.',
+    author: 'Alan Turing',
+    context: 'Computing Machinery and Intelligence',
+    tag: 'Vision'
+  },
+  {
+    text: 'Good judgment comes from experience, and experience comes from bad judgment.',
+    author: 'Fred Brooks',
+    context: 'The Mythical Man-Month',
+    tag: 'Growth'
+  },
+  {
+    text: 'Make it work, make it right, make it fast.',
+    author: 'Kent Beck',
+    context: 'Extreme Programming & TDD',
+    tag: 'Discipline'
+  },
+  {
+    text: 'Bad programmers worry about the code. Good programmers worry about data structures and their relationships.',
+    author: 'Linus Torvalds',
+    context: 'Systems Design',
+    tag: 'Data Structures'
+  },
+  {
+    text: 'If you cannot explain something in simple terms, you do not understand it well enough.',
+    author: 'Richard Feynman',
+    context: 'Physicist & Educator',
+    tag: 'Teaching'
+  },
+  {
+    text: 'Testing shows the presence, not the absence of bugs.',
+    author: 'Edsger W. Dijkstra',
+    context: 'Formal Verification',
+    tag: 'Verification'
+  },
+  {
+    text: 'A language that does not affect the way you think about programming is not worth knowing.',
+    author: 'Alan Perlis',
+    context: 'First Turing Award Laureate',
+    tag: 'Learning'
+  },
+  {
+    text: 'Consistency beats intensity. One clean solution every day compounds into mastery.',
+    author: 'CodeArena Studio',
+    context: 'Daily Practice',
+    tag: 'Mindset'
+  }
+];
+
 @Component({
   selector: 'app-profile',
   standalone: true,
@@ -61,17 +179,19 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
           </div>
 
           <div class="flex flex-wrap items-center gap-sm">
-            <button
-              type="button"
-              (click)="toggleSectionOrder()"
-              title="Swap order of Profile Settings and Activity Graph (or drag sections to reorder)"
-              class="ca-action-btn !h-9 !px-3.5"
-            >
-              <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
-              </svg>
-              <span>{{ activityOnTop() ? 'Activity first' : 'Profile first' }}</span>
-            </button>
+            @if (isStudent()) {
+              <button
+                type="button"
+                (click)="toggleSectionOrder()"
+                title="Swap order of Profile Settings and Activity Graph (or drag sections to reorder)"
+                class="ca-action-btn !h-9 !px-3.5"
+              >
+                <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+                </svg>
+                <span>{{ activityOnTop() ? 'Activity first' : 'Profile first' }}</span>
+              </button>
+            }
             <a [routerLink]="workspacePath()" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
               <span>Back to workspace</span>
@@ -91,35 +211,37 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
           <div class="h-44 rounded-md ca-skeleton"></div>
         } @else {
           <div class="flex flex-col gap-2xl">
-            <!-- Section A: Profile Personalization Grid (Drag or click to reorder) -->
+            <!-- Section A: Profile Personalization Grid (Students can drag/swap with Activity Graph) -->
             <div
-              [style.order]="activityOnTop() ? 2 : 1"
-              draggable="true"
-              (dragstart)="onSectionDragStart('profile', $event)"
-              (dragover)="onSectionDragOver('profile', $event)"
-              (dragleave)="onSectionDragLeave('profile')"
-              (drop)="onSectionDrop('profile', $event)"
-              (dragend)="onSectionDragEnd()"
+              [style.order]="isStudent() && activityOnTop() ? 2 : 1"
+              [attr.draggable]="isStudent() ? 'true' : null"
+              (dragstart)="isStudent() && onSectionDragStart('profile', $event)"
+              (dragover)="isStudent() && onSectionDragOver('profile', $event)"
+              (dragleave)="isStudent() && onSectionDragLeave('profile')"
+              (drop)="isStudent() && onSectionDrop('profile', $event)"
+              (dragend)="isStudent() && onSectionDragEnd()"
               class="flex flex-col gap-3 rounded-lg transition-all duration-200"
               [ngClass]="dragOverSection() === 'profile' ? 'ring-2 ring-on-surface/50 ring-offset-4 ring-offset-surface-subtle' : ''"
             >
-              <div class="flex items-center justify-between gap-2 px-1">
-                <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
-                  <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
-                    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
-                    <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
-                  </svg>
-                  <span>Profile Personalization</span>
-                </span>
-                <button
-                  type="button"
-                  (click)="toggleSectionOrder()"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[10.5px] transition-colors"
-                >
-                  <span>{{ activityOnTop() ? '↑ Move to top' : '↓ Move below graph' }}</span>
-                </button>
-              </div>
+              @if (isStudent()) {
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
+                    <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+                      <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                      <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+                    </svg>
+                    <span>Profile Personalization</span>
+                  </span>
+                  <button
+                    type="button"
+                    (click)="toggleSectionOrder()"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[10.5px] transition-colors"
+                  >
+                    <span>{{ activityOnTop() ? '↑ Move to top' : '↓ Move below graph' }}</span>
+                  </button>
+                </div>
+              }
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
             <!-- LEFT COLUMN: Live Identity Preview & Avatar Studio -->
             <aside class="lg:col-span-4 flex flex-col gap-lg">
@@ -237,6 +359,90 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
                   </span>
                 </div>
                 <app-theme-toggle />
+              </section>
+
+              <!-- Curated Random CS & Coding Quote Card -->
+              <section
+                caSpotlight
+                aria-label="Daily computer science quote"
+                class="ca-card ca-spotlight p-xl flex flex-col justify-between gap-lg relative overflow-hidden"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                    <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
+                      <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+                    </svg>
+                    <span>Daily Quote</span>
+                  </span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] uppercase tracking-[0.08em] text-on-surface-muted">
+                    {{ currentQuote().tag }}
+                  </span>
+                </div>
+
+                <blockquote
+                  class="flex flex-col gap-3 transition-all duration-300"
+                  [ngClass]="quoteSwitching() ? 'opacity-0 translate-y-1' : 'opacity-100 translate-y-0'"
+                >
+                  <p class="font-editorial text-[21px] leading-[1.38] tracking-[-0.01em] text-on-surface">
+                    “{{ currentQuote().text }}”
+                  </p>
+                  <footer class="flex flex-col gap-0.5 pt-1">
+                    <cite class="not-italic font-title text-[13.5px] font-semibold text-on-surface">
+                      — {{ currentQuote().author }}
+                    </cite>
+                    <span class="font-code text-[11px] text-on-surface-muted">
+                      {{ currentQuote().context }}
+                    </span>
+                  </footer>
+                </blockquote>
+
+                <div class="pt-md border-t border-outline flex items-center justify-between gap-2">
+                  <span class="font-code text-[10.5px] text-on-surface-muted tabular-nums">
+                    {{ quoteIndex() + 1 }} / {{ totalQuotes }}
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      (click)="copyCurrentQuote()"
+                      class="ca-action-btn !h-8 !px-2.5 !text-[11.5px]"
+                      title="Copy quote to clipboard"
+                    >
+                      @if (quoteCopied()) {
+                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <span>Copied</span>
+                      } @else {
+                        <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                        <span>Copy</span>
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      (click)="nextRandomQuote()"
+                      class="ca-action-btn !h-8 !px-3 !text-[11.5px]"
+                      title="Show another random quote"
+                    >
+                      <svg
+                        class="w-3.5 h-3.5 text-on-surface-muted shrink-0 transition-transform duration-300"
+                        [ngClass]="quoteSwitching() ? 'rotate-180' : ''"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+                      </svg>
+                      <span>New quote</span>
+                    </button>
+                  </div>
+                </div>
               </section>
             </aside>
 
@@ -518,37 +724,39 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
               </div>
             </div>
 
-            <!-- Section B: GitHub-Style Exercise Contribution Heatmap (Drag or click to reorder) -->
-            <div
-              [style.order]="activityOnTop() ? 1 : 2"
-              draggable="true"
-              (dragstart)="onSectionDragStart('activity', $event)"
-              (dragover)="onSectionDragOver('activity', $event)"
-              (dragleave)="onSectionDragLeave('activity')"
-              (drop)="onSectionDrop('activity', $event)"
-              (dragend)="onSectionDragEnd()"
-              class="flex flex-col gap-3 rounded-lg transition-all duration-200"
-              [ngClass]="dragOverSection() === 'activity' ? 'ring-2 ring-on-surface/50 ring-offset-4 ring-offset-surface-subtle' : ''"
-            >
-              <div class="flex items-center justify-between gap-2 px-1">
-                <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
-                  <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
-                    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
-                    <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
-                  </svg>
-                  <span>Activity Heatmap · Drag to reorder</span>
-                </span>
+            <!-- Section B: GitHub-Style Exercise Contribution Heatmap (STUDENTS ONLY) -->
+            @if (isStudent()) {
+              <div
+                [style.order]="activityOnTop() ? 1 : 2"
+                draggable="true"
+                (dragstart)="onSectionDragStart('activity', $event)"
+                (dragover)="onSectionDragOver('activity', $event)"
+                (dragleave)="onSectionDragLeave('activity')"
+                (drop)="onSectionDrop('activity', $event)"
+                (dragend)="onSectionDragEnd()"
+                class="flex flex-col gap-3 rounded-lg transition-all duration-200"
+                [ngClass]="dragOverSection() === 'activity' ? 'ring-2 ring-on-surface/50 ring-offset-4 ring-offset-surface-subtle' : ''"
+              >
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
+                    <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+                      <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                      <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+                    </svg>
+                    <span>Activity Heatmap · Drag to reorder</span>
+                  </span>
+                </div>
+                <app-activity-heatmap
+                  [data]="activity()"
+                  [loading]="activityLoading()"
+                  [role]="auth.role()"
+                  [position]="activityOnTop() ? 'top' : 'bottom'"
+                  [showMoveControl]="true"
+                  (togglePosition)="toggleSectionOrder()"
+                />
               </div>
-              <app-activity-heatmap
-                [data]="activity()"
-                [loading]="activityLoading()"
-                [role]="auth.role()"
-                [position]="activityOnTop() ? 'top' : 'bottom'"
-                [showMoveControl]="true"
-                (togglePosition)="toggleSectionOrder()"
-              />
-            </div>
+            }
           </div>
         }
       </div>
@@ -602,6 +810,14 @@ export class ProfileComponent implements OnInit {
   readonly workspacePath = computed(() =>
     this.auth.role() === 'TEACHER' ? '/dashboard' : '/problems'
   );
+  readonly isStudent = computed(() => this.auth.role() === 'STUDENT');
+
+  // Curated random quotes
+  readonly totalQuotes = CS_QUOTES.length;
+  readonly quoteIndex = signal(Math.floor(Math.random() * CS_QUOTES.length));
+  readonly currentQuote = computed(() => CS_QUOTES[this.quoteIndex()]);
+  readonly quoteSwitching = signal(false);
+  readonly quoteCopied = signal(false);
 
   ngOnInit() {
     this.loadSavedLayoutOrder();
@@ -620,23 +836,53 @@ export class ProfileComponent implements OnInit {
       }
     });
 
-    this.api.getMyProfileActivity().subscribe({
-      next: (res) => {
-        this.activity.set(res);
-        this.activityLoading.set(false);
-      },
-      error: () => {
-        this.activity.set({
-          totalCount: 0,
-          acceptedCount: 0,
-          activeDays: 0,
-          currentStreak: 0,
-          longestStreak: 0,
-          days: []
-        });
-        this.activityLoading.set(false);
+    if (this.isStudent()) {
+      this.api.getMyProfileActivity().subscribe({
+        next: (res) => {
+          this.activity.set(res);
+          this.activityLoading.set(false);
+        },
+        error: () => {
+          this.activity.set({
+            totalCount: 0,
+            acceptedCount: 0,
+            activeDays: 0,
+            currentStreak: 0,
+            longestStreak: 0,
+            days: []
+          });
+          this.activityLoading.set(false);
+        }
+      });
+    } else {
+      this.activityLoading.set(false);
+    }
+  }
+
+  nextRandomQuote() {
+    if (CS_QUOTES.length <= 1) return;
+    this.quoteSwitching.set(true);
+    this.quoteCopied.set(false);
+    setTimeout(() => {
+      let next = this.quoteIndex();
+      while (next === this.quoteIndex()) {
+        next = Math.floor(Math.random() * CS_QUOTES.length);
       }
-    });
+      this.quoteIndex.set(next);
+      this.quoteSwitching.set(false);
+    }, 150);
+  }
+
+  copyCurrentQuote() {
+    const q = this.currentQuote();
+    const formatted = `"${q.text}" — ${q.author}`;
+    try {
+      navigator.clipboard?.writeText(formatted);
+      this.quoteCopied.set(true);
+      setTimeout(() => this.quoteCopied.set(false), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
   }
 
   hasUnsavedProfileChanges(): boolean {

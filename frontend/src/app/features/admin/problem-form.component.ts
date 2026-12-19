@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 import {
   CreatorProblemDetail,
   Difficulty,
@@ -11,556 +13,984 @@ import {
   TestCaseDto
 } from '../../core/models';
 
+const QUICK_CHAPTERS = [
+  'Chapitre 1 : Entrées-Sorties',
+  'Chapitre 2 : Arrays',
+  'Chapitre 3 : Strings',
+  'Chapitre 4 : Récursivité',
+  'Chapitre 5 : Graphes & BFS'
+];
+
+const JAVA_SCANNER_TEMPLATE = `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        // Write your solution here
+    }
+}
+`;
+
 @Component({
   selector: 'app-problem-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SpotlightCardDirective, RoleIconComponent],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl">
-      <!-- Breadcrumb + Status Badge -->
-      <div class="flex flex-wrap items-center justify-between gap-md pb-lg border-b border-outline">
-        <div class="flex items-center gap-md">
-          <nav aria-label="Breadcrumb" class="flex items-center gap-sm font-body text-body-md text-on-surface-muted">
-            <a routerLink="/creator/problems" class="ca-action-btn !h-7">
+    <div class="relative min-h-[calc(100vh-4rem)]">
+      <!-- Subtle Architectural Grid Backdrop -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-56 ca-swiss-grid opacity-[0.22] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        aria-hidden="true"
+      ></div>
+
+      <main class="relative w-full max-w-[1360px] mx-auto px-page-x py-section flex flex-col gap-2xl ca-animate-in">
+        <!-- Editorial Studio Header -->
+        <header class="relative pb-xl border-b border-outline flex flex-wrap items-end justify-between gap-lg">
+          <div class="flex flex-col gap-sm max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex items-center gap-2">
+                <app-role-icon role="TEACHER" size="sm" />
+                <span class="font-code text-[11px] uppercase tracking-[0.16em] text-on-surface-muted">
+                  Teacher Studio · Problem Authoring
+                </span>
+              </div>
+              @if (currentStatus) {
+                <span
+                  class="inline-flex items-center gap-1.5 h-5 px-2.5 rounded-full border font-code text-[10px] uppercase tracking-[0.1em]"
+                  [ngClass]="statusClass(currentStatus)"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full" [ngClass]="statusDotClass(currentStatus)" aria-hidden="true"></span>
+                  <span>{{ statusLabel(currentStatus) }}</span>
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1.5 h-5 px-2.5 rounded-full border border-outline bg-surface font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">
+                  <span class="w-1.5 h-1.5 rounded-full bg-on-surface-muted" aria-hidden="true"></span>
+                  <span>New Draft</span>
+                </span>
+              }
+            </div>
+
+            <h1 class="ca-mask font-title text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.03em] font-semibold text-on-surface">
+              <span class="ca-mask-line">
+                @if (editId) {
+                  Edit <span class="font-editorial font-normal">Problem.</span>
+                } @else {
+                  Create a <span class="font-editorial font-normal">Problem.</span>
+                }
+              </span>
+            </h1>
+
+            <p class="font-body text-[14.5px] leading-relaxed text-on-surface-muted">
+              Author clear statements, starter templates, proctoring rules, and Docker-verified test suites.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a routerLink="/creator/problems" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
               <span>My problems</span>
             </a>
-            <span aria-hidden="true">/</span>
-            <span class="font-title text-section-heading text-on-surface">
-              {{ editId ? 'Edit: ' + (title || 'Problem #' + editId) : 'New problem' }}
-            </span>
-          </nav>
-          @if (currentStatus) {
-            <span
-              class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
-              [ngClass]="statusClass(currentStatus)"
-            >
-              {{ statusLabel(currentStatus) }}
-            </span>
-          }
-        </div>
+            @if (editId && currentStatus === 'PUBLISHED') {
+              <a [routerLink]="['/creator/problems', editId, 'flags']" class="ca-action-btn !h-9 !px-3.5">
+                <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                <span>Flagged attempts</span>
+              </a>
+            }
+            @if (editId) {
+              <a routerLink="/creator/problems/new" class="ca-action-btn-primary !h-9 !px-3.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>New problem</span>
+              </a>
+            }
+          </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          @if (editId && currentStatus === 'PUBLISHED') {
-            <a [routerLink]="['/creator/problems', editId, 'flags']" class="ca-action-btn !h-9 !px-3.5">
-              <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+          <div class="ca-header-beam-track" aria-hidden="true">
+            <div class="ca-header-beam"></div>
+          </div>
+        </header>
+
+        <!-- Status Feedback Banners -->
+        @if (successMessage) {
+          <div role="status" aria-live="polite" class="rounded-lg border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-[13.5px] text-on-verdict-accepted-bg flex items-center justify-between gap-md ca-animate-scale">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
-              <span>Flagged attempts</span>
-            </a>
-          }
-          @if (editId) {
-            <a
-              routerLink="/creator/problems/new"
-              class="ca-action-btn !h-9 !px-3.5"
-            >
-              + New problem
-            </a>
-          }
-        </div>
-      </div>
+              <span>{{ successMessage }}</span>
+            </div>
+            <button type="button" (click)="successMessage = ''" class="opacity-70 hover:opacity-100 font-code text-[11px]" aria-label="Dismiss notice">✕</button>
+          </div>
+        }
+        @if (errorMessage) {
+          <div role="alert" class="rounded-lg border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-[13.5px] text-on-verdict-wa-bg flex items-center justify-between gap-md ca-animate-scale">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span class="whitespace-pre-line">{{ errorMessage }}</span>
+            </div>
+            <button type="button" (click)="errorMessage = ''" class="opacity-70 hover:opacity-100 font-code text-[11px]" aria-label="Dismiss error">✕</button>
+          </div>
+        }
 
-      @if (successMessage) {
-        <div class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-lg py-md font-body text-body-sm text-on-verdict-accepted-bg">
-          {{ successMessage }}
-        </div>
-      }
-      @if (errorMessage) {
-        <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
-          {{ errorMessage }}
-        </div>
-      }
+        <!-- Two-Column Studio Workspace -->
+        @if (problemLoading) {
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl" aria-busy="true">
+            <div class="lg:col-span-9 flex flex-col gap-lg">
+              <div class="h-28 rounded-lg ca-skeleton"></div>
+              <div class="h-72 rounded-lg ca-skeleton"></div>
+              <div class="h-64 rounded-lg ca-skeleton"></div>
+            </div>
+            <div class="lg:col-span-3 h-96 rounded-lg ca-skeleton"></div>
+          </div>
+        } @else if (!problemLoadFailed) {
+          <div class="flex flex-col lg:flex-row items-start gap-2xl">
+            <!-- Left Main Authoring Column -->
+            <div class="flex-1 min-w-0 w-full flex flex-col gap-xl">
 
-      <!-- Two-Column Layout -->
-      @if (problemLoading) {
-        <div aria-busy="true" class="min-h-96 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading problem draft...
-        </div>
-      } @else if (!problemLoadFailed) {
-      <div class="flex flex-col lg:flex-row items-start gap-2xl">
-        <!-- Left (Wide) Form Sections -->
-        <div class="flex-1 min-w-0 w-full flex flex-col gap-2xl">
-          <!-- Post-MVP: AI-Assisted Problem Generator Verified by Docker Judge (Section 9.2) -->
-          <section aria-labelledby="section-ai-gen" class="ca-card p-lg flex flex-col gap-md">
-            <div class="flex flex-wrap items-center justify-between gap-sm">
-              <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface" aria-hidden="true">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                  </svg>
-                </span>
-                <div class="flex flex-col">
-                  <h2 id="section-ai-gen" class="font-title text-[15px] font-semibold text-on-surface">
-                    AI-Assisted Problem Drafter
-                    <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg font-code text-[10px] text-on-verdict-accepted-bg align-middle">
-                      Judge-Verified
+              <!-- AI-Assisted Problem Drafter (Judge-Verified) -->
+              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+                <div class="flex flex-wrap items-center justify-between gap-md">
+                  <div class="flex items-start gap-3.5">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
+                      <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                      </svg>
                     </span>
-                  </h2>
-                  <p class="font-body text-[12.5px] text-on-surface-muted">
-                    Drafts statement, starter code, inputs &amp; reference solution — Docker computes every expected output.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                (click)="showAiPanel = !showAiPanel"
-                class="ca-action-btn"
-              >
-                {{ showAiPanel ? 'Hide' : 'Open generator' }}
-              </button>
-            </div>
-
-            @if (showAiPanel) {
-              <div class="pt-md border-t border-outline flex flex-col gap-md">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
-                  <label class="flex flex-col gap-xs">
-                    <span class="font-label text-label-sm text-on-surface">Chapter / Topic</span>
-                    <input
-                      type="text"
-                      [(ngModel)]="aiChapter"
-                      placeholder="e.g. Chapitre 2: Arrays"
-                      class="w-full h-9 px-3 rounded border border-outline bg-surface-subtle text-[13px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none"
-                    />
-                  </label>
-                  <label class="flex flex-col gap-xs">
-                    <span class="font-label text-label-sm text-on-surface">Difficulty</span>
-                    <select
-                      [(ngModel)]="aiDifficulty"
-                      class="w-full h-9 px-3 rounded border border-outline bg-surface-subtle text-[13px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none"
-                    >
-                      <option value="EASY">Easy (1 pt)</option>
-                      <option value="MEDIUM">Medium (2 pts)</option>
-                      <option value="HARD">Hard (3 pts)</option>
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-xs">
-                    <span class="font-label text-label-sm text-on-surface">Short idea (optional)</span>
-                    <input
-                      type="text"
-                      [(ngModel)]="aiIdea"
-                      placeholder="e.g. sliding window or vowel count"
-                      class="w-full h-9 px-3 rounded border border-outline bg-surface-subtle text-[13px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none"
-                    />
-                  </label>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-sm">
-                  <span class="font-code text-[11px] text-on-surface-muted">
-                    Expected outputs are never invented by AI — always executed in Docker sandbox.
-                  </span>
-                  <button
-                    type="button"
-                    (click)="generateWithAi()"
-                    [disabled]="generatingAi"
-                    class="ca-action-btn-primary !h-9 !px-4"
-                  >
-                    {{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & verify draft' }}
-                  </button>
-                </div>
-              </div>
-            }
-          </section>
-
-          <!-- 1 General -->
-          <section aria-labelledby="section-general" class="flex flex-col gap-lg">
-            <h2 id="section-general" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
-              General
-            </h2>
-
-            <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Title</span>
-              <input
-                type="text"
-                [(ngModel)]="title"
-                placeholder="e.g. Matrix Transpose"
-                class="w-full px-md py-sm rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </label>
-
-            <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Difficulty</span>
-              <div class="flex flex-wrap items-center gap-md">
-                <div role="radiogroup" aria-label="Difficulty" class="inline-flex rounded border border-outline bg-surface-subtle p-xs gap-xs">
-                  <button
-                    type="button"
-                    (click)="difficulty = 'EASY'"
-                    [ngClass]="difficulty === 'EASY' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
-                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
-                  >
-                    Easy
-                  </button>
-                  <button
-                    type="button"
-                    (click)="difficulty = 'MEDIUM'"
-                    [ngClass]="difficulty === 'MEDIUM' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
-                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
-                  >
-                    Medium
-                  </button>
-                  <button
-                    type="button"
-                    (click)="difficulty = 'HARD'"
-                    [ngClass]="difficulty === 'HARD' ? 'border border-outline bg-surface text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
-                    class="px-md py-xs rounded-sm font-label text-label-sm transition-colors"
-                  >
-                    Hard
-                  </button>
-                </div>
-                <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
-                  {{ difficulty === 'EASY' ? '1 point' : difficulty === 'MEDIUM' ? '2 points' : '3 points' }}
-                </span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-md text-on-surface">Tags (comma-separated)</span>
-                <input
-                  type="text"
-                  [(ngModel)]="tagsInput"
-                  placeholder="Arrays, Math"
-                  class="w-full px-md py-sm rounded border border-outline bg-surface text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                />
-              </label>
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-md text-on-surface">Time limit (ms)</span>
-                <input
-                  type="number"
-                  [(ngModel)]="timeLimitMs"
-                  min="100"
-                  max="10000"
-                  class="w-full px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                />
-              </label>
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-md text-on-surface">Memory limit (MB)</span>
-                <input
-                  type="number"
-                  [(ngModel)]="memoryLimitMb"
-                  min="16"
-                  max="1024"
-                  class="w-full px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                />
-              </label>
-            </div>
-
-            <!-- Integrity Settings (Section 10) -->
-            <div class="p-md rounded-md border border-outline bg-surface-subtle grid grid-cols-1 sm:grid-cols-2 gap-md items-center">
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface">Focus flag threshold (seconds away)</span>
-                <input
-                  type="number"
-                  [(ngModel)]="focusThresholdSeconds"
-                  min="10"
-                  max="3600"
-                  class="w-full h-9 px-3 rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-on-surface focus:outline-none"
-                />
-              </label>
-              <label class="inline-flex items-start gap-2.5 cursor-pointer pt-2 sm:pt-4">
-                <input
-                  type="checkbox"
-                  [(ngModel)]="strictLockMode"
-                  class="mt-0.5 rounded-sm border-outline-strong text-primary focus:ring-primary"
-                />
-                <span class="flex flex-col">
-                  <span class="font-label text-label-sm text-on-surface">Strict lock mode (supervised lab)</span>
-                  <span class="font-body text-[12px] text-on-surface-muted">Locks student submission if they switch tabs.</span>
-                </span>
-              </label>
-            </div>
-          </section>
-
-          <!-- 2 Statement -->
-          <section aria-labelledby="section-statement" class="flex flex-col gap-lg">
-            <h2 id="section-statement" class="font-title text-card-title text-on-surface pb-sm border-b border-outline">
-              Problem statement
-            </h2>
-
-            <div class="rounded-md border border-outline bg-surface overflow-hidden">
-              <div class="px-md py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
-                <div role="tablist" aria-label="Statement editor mode" class="inline-flex rounded border border-outline bg-surface p-xs gap-xs">
-                  <button
-                    type="button"
-                    (click)="statementMode = 'write'"
-                    [ngClass]="statementMode === 'write' ? 'bg-primary-tint text-primary' : 'text-on-surface-muted hover:text-on-surface'"
-                    class="px-md py-xs rounded-sm font-label text-label-sm"
-                  >
-                    Write
-                  </button>
-                  <button
-                    type="button"
-                    (click)="statementMode = 'preview'"
-                    [ngClass]="statementMode === 'preview' ? 'bg-primary-tint text-primary' : 'text-on-surface-muted hover:text-on-surface'"
-                    class="px-md py-xs rounded-sm font-label text-label-sm"
-                  >
-                    Preview
-                  </button>
-                </div>
-              </div>
-
-              @if (statementMode === 'write') {
-                <textarea
-                  [(ngModel)]="statement"
-                  aria-label="Problem statement"
-                  rows="10"
-                  placeholder="Describe the problem statement, input format, output format, and constraints..."
-                  class="w-full p-lg border-0 bg-surface font-code text-code-sm text-on-surface focus:ring-0 focus:outline-none"
-                ></textarea>
-              } @else {
-                <div class="p-lg font-body text-body-md text-on-surface whitespace-pre-line min-h-[220px]">
-                  {{ statement || 'Nothing to preview yet.' }}
-                </div>
-              }
-            </div>
-          </section>
-
-          <!-- 2b Starter Code per Problem (Section 5.5) -->
-          <section aria-labelledby="section-starter" class="flex flex-col gap-md">
-            <div class="flex items-center justify-between pb-sm border-b border-outline">
-              <h2 id="section-starter" class="font-title text-card-title text-on-surface">
-                Starter code <span class="font-body text-[13px] font-normal text-on-surface-muted">(optional · Java 21)</span>
-              </h2>
-              @if (starterCode.trim()) {
-                <button type="button" (click)="starterCode = ''" class="ca-action-btn !h-7">Clear</button>
-              }
-            </div>
-            <p class="font-body text-[12.5px] text-on-surface-muted -mt-2">
-              Pre-fills the student editor with input-reading boilerplate so beginners focus on the algorithm.
-            </p>
-            <textarea
-              [(ngModel)]="starterCode"
-              aria-label="Optional Java starter code"
-              rows="6"
-              placeholder="import java.util.*;&#10;&#10;public class Main {&#10;    public static void main(String[] args) {&#10;        Scanner sc = new Scanner(System.in);&#10;        // Starter code for students...&#10;    }&#10;}"
-              class="w-full p-md rounded-md border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-on-surface focus:outline-none"
-            ></textarea>
-          </section>
-
-          <!-- 3 Test Cases -->
-          <section aria-labelledby="section-tests" class="flex flex-col gap-lg">
-            <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-outline">
-              <h2 id="section-tests" class="font-title text-card-title text-on-surface">
-                Test cases ({{ testCases.length }})
-              </h2>
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  (click)="showJsonImport = !showJsonImport; showRefSolution = false"
-                  class="ca-action-btn"
-                >
-                  <span>Import JSON</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="showRefSolution = !showRefSolution; showJsonImport = false"
-                  class="ca-action-btn"
-                >
-                  <span>Reference solution → Outputs</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="addTestCaseRow()"
-                  class="ca-action-btn-primary"
-                >
-                  + Add test case
-                </button>
-              </div>
-            </div>
-
-            <!-- Post-MVP Level 2: Bulk JSON Test Case Import (Section 9.1) -->
-            @if (showJsonImport) {
-              <div class="rounded-md border border-outline-strong bg-surface-subtle p-lg flex flex-col gap-md">
-                <div class="flex flex-wrap items-center justify-between gap-sm">
-                  <span class="font-title text-[14px] font-semibold text-on-surface">Bulk JSON import</span>
-                  <label class="ca-action-btn cursor-pointer">
-                    <input type="file" accept=".json,application/json" (change)="onJsonFileSelected($event)" class="sr-only" />
-                    <span>Upload .json file</span>
-                  </label>
-                </div>
-                <p class="font-code text-[11.5px] text-on-surface-muted">
-                  Format: [&#123; "input": "2 3", "expectedOutput": "5", "visible": true &#125;, ...]
-                </p>
-                <textarea
-                  [(ngModel)]="jsonImportText"
-                  rows="5"
-                  placeholder='[{"input": "2 3", "expectedOutput": "5", "visible": true}, {"input": "10 20", "expectedOutput": "30", "visible": false}]'
-                  class="w-full p-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-on-surface focus:outline-none"
-                ></textarea>
-                @if (jsonImportError) {
-                  <p role="alert" class="font-body text-[12.5px] text-on-verdict-wa-bg">{{ jsonImportError }}</p>
-                }
-                <div class="flex items-center justify-end gap-2">
-                  <button type="button" (click)="showJsonImport = false" class="ca-action-btn">Cancel</button>
-                  <button type="button" (click)="applyJsonImport(false)" class="ca-action-btn">Append</button>
-                  <button type="button" (click)="applyJsonImport(true)" class="ca-action-btn-primary">Replace all tests</button>
-                </div>
-              </div>
-            }
-
-            <!-- Post-MVP Level 3: Reference Solution -> Docker Judge Outputs (Section 9.1) -->
-            @if (showRefSolution) {
-              <div class="rounded-md border border-outline-strong bg-surface-subtle p-lg flex flex-col gap-md">
-                <div class="flex flex-wrap items-center justify-between gap-sm">
-                  <div class="flex flex-col">
-                    <span class="font-title text-[14px] font-semibold text-on-surface">Compute expected outputs via Docker Judge</span>
-                    <span class="font-body text-[12px] text-on-surface-muted">
-                      Enter your test inputs below, paste one correct solution here, and Docker fills every Expected Output automatically.
-                    </span>
-                  </div>
-                  <select
-                    [(ngModel)]="refLanguage"
-                    class="h-8 px-2.5 rounded border border-outline bg-surface font-code text-[12px] text-on-surface"
-                  >
-                    <option value="java">Java 21 (Main.java)</option>
-                    <option value="python">Python 3 (solution.py)</option>
-                  </select>
-                </div>
-                <textarea
-                  [(ngModel)]="referenceSolution"
-                  rows="8"
-                  placeholder="Paste a working Java 21 (public class Main) or Python 3 solution..."
-                  class="w-full p-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface focus:border-on-surface focus:outline-none"
-                ></textarea>
-                <div class="flex items-center justify-end gap-2">
-                  <button type="button" (click)="showRefSolution = false" class="ca-action-btn">Close</button>
-                  <button
-                    type="button"
-                    (click)="computeOutputsFromReference()"
-                    [disabled]="computingOutputs"
-                    class="ca-action-btn-primary"
-                  >
-                    {{ computingOutputs ? 'Running in Docker…' : 'Run in Docker & fill outputs' }}
-                  </button>
-                </div>
-              </div>
-            }
-
-            <div class="flex flex-col gap-md">
-              @for (tc of testCases; track $index) {
-                <div class="rounded-md border border-outline bg-surface p-lg flex flex-col gap-md">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-md">
-                      <span class="font-code text-code-sm text-on-surface-muted tabular-nums">#{{ $index + 1 }}</span>
-                      <label class="inline-flex items-center gap-xs cursor-pointer">
-                        <input
-                          type="checkbox"
-                          [(ngModel)]="tc.visible"
-                          class="rounded-sm border-outline-strong text-primary focus:ring-primary"
-                        />
-                        <span class="font-label text-label-sm text-on-surface">
-                          {{ tc.visible ? 'Visible sample' : 'Hidden test' }}
+                    <div class="flex flex-col gap-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="section-ai-gen" class="font-title text-[16px] font-semibold tracking-[-0.015em] text-on-surface">
+                          AI-Assisted Problem Drafter
+                        </h2>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg font-code text-[10px] uppercase tracking-[0.08em] text-on-verdict-accepted-bg">
+                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"/>
+                          </svg>
+                          Judge-Verified
                         </span>
-                      </label>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] text-on-surface-muted">
+                          Free Built-in · Gemini · Groq
+                        </span>
+                      </div>
+                      <p class="font-body text-[13px] text-on-surface-muted leading-relaxed">
+                        Generates statement, Java starter code, inputs &amp; reference solution — Docker computes every expected output.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="showAiPanel = !showAiPanel"
+                    [attr.aria-expanded]="showAiPanel"
+                    aria-controls="ai-drafter-panel"
+                    class="ca-action-btn !h-9 !px-4 shrink-0"
+                  >
+                    <span>{{ showAiPanel ? 'Collapse' : 'Open generator' }}</span>
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200" [ngClass]="showAiPanel ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </button>
+                </div>
+
+                @if (showAiPanel) {
+                  <div id="ai-drafter-panel" class="pt-lg border-t border-outline flex flex-col gap-lg ca-animate-scale">
+                    <!-- Quick Chapter Chips -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Presets:</span>
+                      @for (preset of quickChapters; track preset) {
+                        <button
+                          type="button"
+                          (click)="aiChapter = preset"
+                          [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                          class="px-2.5 py-1 rounded-full border font-code text-[11px] transition-colors"
+                        >
+                          {{ preset }}
+                        </button>
+                      }
                     </div>
 
-                    @if (testCases.length > 1) {
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-md items-end">
+                      <div class="md:col-span-5 flex flex-col gap-1.5">
+                        <label for="ai-chapter" class="font-label text-[12.5px] font-medium text-on-surface">
+                          Chapter / Topic
+                        </label>
+                        <input
+                          id="ai-chapter"
+                          name="aiChapter"
+                          type="text"
+                          [(ngModel)]="aiChapter"
+                          placeholder="e.g. Chapitre 2 : Arrays"
+                          class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                        />
+                      </div>
+
+                      <div class="md:col-span-3 flex flex-col gap-1.5">
+                        <span class="font-label text-[12.5px] font-medium text-on-surface">Target difficulty</span>
+                        <div role="radiogroup" aria-label="Generated problem difficulty" class="grid grid-cols-3 h-10 rounded-md border border-outline bg-surface-subtle p-1 gap-1">
+                          <button
+                            type="button"
+                            role="radio"
+                            [attr.aria-checked]="aiDifficulty === 'EASY'"
+                            (click)="aiDifficulty = 'EASY'"
+                            [ngClass]="aiDifficulty === 'EASY' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                            class="rounded font-code text-[11px] font-medium transition-all"
+                          >
+                            Easy
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
+                            (click)="aiDifficulty = 'MEDIUM'"
+                            [ngClass]="aiDifficulty === 'MEDIUM' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                            class="rounded font-code text-[11px] font-medium transition-all"
+                          >
+                            Med
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            [attr.aria-checked]="aiDifficulty === 'HARD'"
+                            (click)="aiDifficulty = 'HARD'"
+                            [ngClass]="aiDifficulty === 'HARD' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                            class="rounded font-code text-[11px] font-medium transition-all"
+                          >
+                            Hard
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="md:col-span-4 flex flex-col gap-1.5">
+                        <label for="ai-idea" class="font-label text-[12.5px] font-medium text-on-surface">
+                          Short idea <span class="text-on-surface-muted font-normal">(optional)</span>
+                        </label>
+                        <input
+                          id="ai-idea"
+                          name="aiIdea"
+                          type="text"
+                          [(ngModel)]="aiIdea"
+                          placeholder="e.g. vowel count, binary search"
+                          class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
+                      <span class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted">
+                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        <span>Expected outputs are never hallucinated — always executed inside Docker sandbox.</span>
+                      </span>
                       <button
                         type="button"
-                        (click)="removeTestCaseRow($index)"
-                        class="ca-action-btn-danger !h-7"
+                        (click)="generateWithAi()"
+                        [disabled]="generatingAi"
+                        class="ca-action-btn-primary !h-10 !px-5"
                       >
-                        Remove
+                        <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="generatingAi ? 'animate-spin' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          @if (generatingAi) {
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                          } @else {
+                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                          }
+                        </svg>
+                        <span>{{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & verify draft' }}</span>
                       </button>
+                    </div>
+                  </div>
+                }
+              </section>
+
+              <!-- 01 · General Details -->
+              <section caSpotlight aria-labelledby="section-general" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+                <div class="pb-md border-b border-outline flex items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · General</span>
+                    <h2 id="section-general" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                      Identity &amp; runtime limits
+                    </h2>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
+                    <span class="w-1.5 h-1.5 rounded-full" [ngClass]="difficultyDotClass(difficulty)" aria-hidden="true"></span>
+                    <span>{{ difficulty === 'EASY' ? '1 pt' : difficulty === 'MEDIUM' ? '2 pts' : '3 pts' }}</span>
+                  </span>
+                </div>
+
+                <!-- Title -->
+                <div class="flex flex-col gap-1.5">
+                  <label for="prob-title" class="font-label text-[13.5px] font-medium text-on-surface">
+                    Problem title <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                  </label>
+                  <input
+                    id="prob-title"
+                    name="title"
+                    type="text"
+                    required
+                    minlength="3"
+                    [(ngModel)]="title"
+                    placeholder="e.g. Matrix Transpose or Balanced Parentheses"
+                    class="w-full h-11 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[14.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <!-- Difficulty Segmented Picker -->
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label text-[13.5px] font-medium text-on-surface">Difficulty tier</span>
+                  <div role="radiogroup" aria-label="Problem difficulty" class="grid grid-cols-3 gap-2.5 max-w-md">
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="difficulty === 'EASY'"
+                      (click)="difficulty = 'EASY'"
+                      [ngClass]="difficulty === 'EASY'
+                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
+                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                    >
+                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                        Easy
+                      </span>
+                      <span class="font-code text-[11px] opacity-70">1pt</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="difficulty === 'MEDIUM'"
+                      (click)="difficulty = 'MEDIUM'"
+                      [ngClass]="difficulty === 'MEDIUM'
+                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
+                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                    >
+                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
+                        <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                        Medium
+                      </span>
+                      <span class="font-code text-[11px] opacity-70">2pts</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="difficulty === 'HARD'"
+                      (click)="difficulty = 'HARD'"
+                      [ngClass]="difficulty === 'HARD'
+                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
+                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                    >
+                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
+                        <span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>
+                        Hard
+                      </span>
+                      <span class="font-code text-[11px] opacity-70">3pts</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tags + Runtime Limits -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-md">
+                  <div class="md:col-span-6 flex flex-col gap-1.5">
+                    <label for="prob-tags" class="font-label text-[13px] font-medium text-on-surface">
+                      Chapter &amp; topic tags
+                    </label>
+                    <input
+                      id="prob-tags"
+                      name="tagsInput"
+                      type="text"
+                      [(ngModel)]="tagsInput"
+                      placeholder="Chapitre 2 : Arrays, Math"
+                      class="w-full h-11 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                    />
+                    @if (parsedTags().length > 0) {
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        @for (tag of parsedTags(); track tag) {
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] text-on-surface-muted">
+                            #{{ tag }}
+                          </span>
+                        }
+                      </div>
                     }
                   </div>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-                    <label class="flex flex-col gap-xs">
-                      <span class="font-label text-label-sm text-on-surface-muted">Input (stdin)</span>
-                      <textarea
-                        [(ngModel)]="tc.input"
-                        rows="3"
-                        class="w-full p-sm rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                      ></textarea>
+                  <div class="md:col-span-3 flex flex-col gap-1.5">
+                    <label for="prob-time" class="font-label text-[13px] font-medium text-on-surface">
+                      Time limit
                     </label>
-                    <label class="flex flex-col gap-xs">
-                      <span class="font-label text-label-sm text-on-surface-muted">Expected output (stdout)</span>
-                      <textarea
-                        [(ngModel)]="tc.expectedOutput"
-                        rows="3"
-                        class="w-full p-sm rounded border border-outline bg-surface-subtle font-code text-code-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                      ></textarea>
+                    <div class="relative flex items-center">
+                      <input
+                        id="prob-time"
+                        name="timeLimitMs"
+                        type="number"
+                        [(ngModel)]="timeLimitMs"
+                        min="100"
+                        max="10000"
+                        class="w-full h-11 pl-3.5 pr-12 rounded-md border border-outline bg-surface-subtle font-code text-[13.5px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
+                      />
+                      <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">ms</span>
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-3 flex flex-col gap-1.5">
+                    <label for="prob-mem" class="font-label text-[13px] font-medium text-on-surface">
+                      Memory limit
                     </label>
+                    <div class="relative flex items-center">
+                      <input
+                        id="prob-mem"
+                        name="memoryLimitMb"
+                        type="number"
+                        [(ngModel)]="memoryLimitMb"
+                        min="16"
+                        max="1024"
+                        class="w-full h-11 pl-3.5 pr-12 rounded-md border border-outline bg-surface-subtle font-code text-[13.5px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
+                      />
+                      <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">MB</span>
+                    </div>
                   </div>
                 </div>
-              }
-            </div>
-          </section>
+              </section>
 
-          <!-- Action Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-md pt-lg border-t border-outline">
-            <div>
-              @if (editId && !hasSubmissions) {
-                <button
-                  type="button"
-                  (click)="deleteDraft()"
-                  [disabled]="saving"
-                  class="inline-flex items-center justify-center px-lg py-sm rounded border border-verdict-wa bg-surface text-on-verdict-wa-bg hover:bg-verdict-wa-bg disabled:opacity-50 font-label text-label-md transition-colors"
-                >
-                  Delete draft
-                </button>
-              }
-            </div>
-
-            <div class="flex flex-wrap items-center gap-md">
-              <button
-                type="button"
-                (click)="saveProblem(false)"
-                [disabled]="saving"
-                class="inline-flex items-center justify-center px-lg py-sm rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle hover:border-outline-strong disabled:opacity-50 font-label text-label-md transition-colors"
-              >
-                {{ saving ? 'Saving...' : 'Save draft' }}
-              </button>
-
-              @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'CHANGES_REQUESTED' || currentStatus === 'RETIRED') {
-                <button
-                  type="button"
-                  (click)="saveProblem(true)"
-                  [disabled]="saving"
-                  class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 font-label text-label-md transition-colors"
-                >
-                  Save & submit for review
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Sidebar: My Problems quick list -->
-        <aside class="w-full lg:w-[280px] lg:shrink-0">
-          <div class="min-h-40 rounded-md border border-outline bg-surface p-xl flex flex-col gap-md">
-            <h2 class="font-title text-card-title text-on-surface">
-              My problems
-              @if (!myProblemsLoading && !myProblemsError) {
-                <span class="font-code text-code-sm text-on-surface-muted">({{ myProblems.length }})</span>
-              }
-            </h2>
-            @if (myProblemsLoading) {
-              <p aria-live="polite" class="font-body text-body-sm text-on-surface-muted">Loading your problems...</p>
-            } @else if (myProblemsError) {
-              <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ myProblemsError }}</p>
-            } @else if (myProblems.length === 0) {
-              <p class="font-body text-body-sm text-on-surface-muted">No problems created yet.</p>
-            } @else {
-              <div class="flex flex-col divide-y divide-outline max-h-[480px] overflow-y-auto">
-                @for (p of myProblems; track p.id) {
-                  <a
-                    [routerLink]="['/creator/problems', p.id, 'edit']"
-                    [ngClass]="editId === p.id ? 'text-primary font-semibold' : 'text-on-surface hover:text-primary'"
-                    class="py-sm flex items-center justify-between gap-sm font-body text-body-sm transition-colors"
+              <!-- 02 · Academic Integrity & Proctoring -->
+              <section caSpotlight aria-labelledby="section-integrity" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+                <div class="pb-md border-b border-outline flex items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">02 · Integrity &amp; Proctoring</span>
+                    <h2 id="section-integrity" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                      Tab focus &amp; supervised lab rules
+                    </h2>
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-code text-[10.5px]"
+                    [ngClass]="strictLockMode ? 'border-amber-500/40 bg-amber-500/10 text-amber-500' : 'border-outline bg-surface-subtle text-on-surface-muted'"
                   >
-                    <span class="truncate">{{ p.title }}</span>
-                    <span class="font-label text-label-sm text-on-surface-muted shrink-0">{{ statusLabel(p.status) }}</span>
-                  </a>
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span>{{ strictLockMode ? 'Supervised Lock ON' : 'Standard Flagging' }}</span>
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+                  <!-- Threshold Input -->
+                  <div class="rounded-lg border border-outline bg-surface-subtle p-lg flex flex-col justify-between gap-3">
+                    <div class="flex flex-col gap-1">
+                      <label for="prob-focus-threshold" class="font-label text-[13.5px] font-medium text-on-surface">
+                        Focus flag threshold
+                      </label>
+                      <p class="font-body text-[12.5px] text-on-surface-muted leading-relaxed">
+                        Flag a student attempt for teacher review if they leave the exercise tab longer than this duration.
+                      </p>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input
+                        id="prob-focus-threshold"
+                        name="focusThresholdSeconds"
+                        type="number"
+                        [(ngModel)]="focusThresholdSeconds"
+                        min="10"
+                        max="3600"
+                        class="w-full h-10 pl-3.5 pr-16 rounded-md border border-outline bg-surface font-code text-[13.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
+                      />
+                      <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">seconds</span>
+                    </div>
+                  </div>
+
+                  <!-- Accessible Toggle Switch for Strict Lock Mode -->
+                  <div class="rounded-lg border border-outline bg-surface-subtle p-lg flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-md">
+                      <div class="flex flex-col gap-1">
+                        <span id="strict-lock-label" class="font-label text-[13.5px] font-medium text-on-surface">
+                          Strict lock mode (supervised lab)
+                        </span>
+                        <p class="font-body text-[12.5px] text-on-surface-muted leading-relaxed">
+                          Automatically locks student submissions once they switch away from the exercise tab during an exam.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-labelledby="strict-lock-label"
+                        [attr.aria-checked]="strictLockMode"
+                        (click)="strictLockMode = !strictLockMode"
+                        [ngClass]="strictLockMode ? 'bg-on-surface' : 'bg-surface border border-outline-strong'"
+                        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                      >
+                        <span
+                          [ngClass]="strictLockMode ? 'translate-x-5 bg-surface' : 'translate-x-1 bg-on-surface-muted'"
+                          class="pointer-events-none inline-block h-4 w-4 rounded-full transition-transform duration-200"
+                        ></span>
+                      </button>
+                    </div>
+
+                    <span class="font-code text-[11px] text-on-surface-muted">
+                      {{ strictLockMode ? 'Active · Switching tabs locks the Submit button.' : 'Disabled · Tab leaves are logged silently for review.' }}
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 03 · Problem Statement -->
+              <section caSpotlight aria-labelledby="section-statement" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+                <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">03 · Statement</span>
+                    <h2 id="section-statement" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                      Markdown problem description
+                    </h2>
+                  </div>
+
+                  <div role="tablist" aria-label="Statement view mode" class="inline-flex rounded-md border border-outline bg-surface-subtle p-1 gap-1">
+                    <button
+                      type="button"
+                      role="tab"
+                      [attr.aria-selected]="statementMode === 'write'"
+                      (click)="statementMode = 'write'"
+                      [ngClass]="statementMode === 'write' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                      class="px-3 py-1 rounded font-code text-[11.5px] font-medium transition-all"
+                    >
+                      Write
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      [attr.aria-selected]="statementMode === 'preview'"
+                      (click)="statementMode = 'preview'"
+                      [ngClass]="statementMode === 'preview' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                      class="px-3 py-1 rounded font-code text-[11.5px] font-medium transition-all"
+                    >
+                      Preview
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Quick Markdown Snippets -->
+                @if (statementMode === 'write') {
+                  <div class="flex flex-wrap items-center justify-between gap-2 -mt-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted mr-1">Insert:</span>
+                      <button type="button" (click)="insertStatementSection('input')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
+                        + Input Format
+                      </button>
+                      <button type="button" (click)="insertStatementSection('output')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
+                        + Output Format
+                      </button>
+                      <button type="button" (click)="insertStatementSection('constraints')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
+                        + Constraints
+                      </button>
+                    </div>
+                    <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
+                      {{ statement.length }} chars
+                    </span>
+                  </div>
+                }
+
+                <div class="rounded-lg border border-outline bg-surface-subtle overflow-hidden">
+                  @if (statementMode === 'write') {
+                    <textarea
+                      id="prob-statement"
+                      name="statement"
+                      [(ngModel)]="statement"
+                      aria-label="Problem statement in Markdown"
+                      rows="10"
+                      placeholder="### Statement&#10;Describe the task clearly...&#10;&#10;### Input Format&#10;Describe stdin lines...&#10;&#10;### Output Format&#10;Describe expected stdout..."
+                      class="w-full p-lg border-0 bg-transparent font-code text-[13px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:ring-0 focus:outline-none resize-y min-h-[240px]"
+                    ></textarea>
+                  } @else {
+                    <div class="p-lg font-body text-[14.5px] leading-relaxed text-on-surface whitespace-pre-line min-h-[240px]">
+                      {{ statement || 'Nothing to preview yet. Switch to Write or generate a draft above.' }}
+                    </div>
+                  }
+                </div>
+              </section>
+
+              <!-- 04 · Starter Code per Problem -->
+              <section caSpotlight aria-labelledby="section-starter" class="ca-card ca-spotlight p-xl flex flex-col gap-md">
+                <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">04 · Starter Code</span>
+                    <h2 id="section-starter" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                      Student editor template <span class="font-body text-[13px] font-normal text-on-surface-muted">(optional)</span>
+                    </h2>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button type="button" (click)="insertDefaultStarterCode()" class="ca-action-btn !h-8 !px-3 !text-[11.5px]">
+                      Load Java 21 template
+                    </button>
+                    @if (starterCode.trim()) {
+                      <button type="button" (click)="starterCode = ''" class="ca-action-btn-danger !h-8 !px-3 !text-[11.5px]">
+                        Clear
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <p class="font-body text-[13px] text-on-surface-muted">
+                  Pre-fills the student's code workspace with input-reading boilerplate so they can focus straight on the algorithm.
+                </p>
+
+                <div class="rounded-lg border border-outline bg-surface-subtle overflow-hidden">
+                  <div class="px-md py-2 border-b border-outline bg-surface flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="flex items-center gap-1.5" aria-hidden="true">
+                        <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                      </span>
+                      <span class="font-code text-[11px] text-on-surface-muted ml-1">Main.java · Java 21</span>
+                    </div>
+                    <span class="font-code text-[10.5px] text-on-surface-muted">
+                      {{ starterCode.trim() ? 'Custom template active' : 'Default global template' }}
+                    </span>
+                  </div>
+                  <textarea
+                    id="prob-starter"
+                    name="starterCode"
+                    [(ngModel)]="starterCode"
+                    aria-label="Optional Java starter code"
+                    rows="7"
+                    placeholder="import java.util.*;&#10;&#10;public class Main {&#10;    public static void main(String[] args) {&#10;        Scanner sc = new Scanner(System.in);&#10;        // Starter boilerplate for students...&#10;    }&#10;}"
+                    class="w-full p-lg border-0 bg-transparent font-code text-[13px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:ring-0 focus:outline-none resize-y"
+                  ></textarea>
+                </div>
+              </section>
+
+              <!-- 05 · Test Cases & Reliable Tooling -->
+              <section caSpotlight aria-labelledby="section-tests" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+                <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-md">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">05 · Evaluation Suite</span>
+                    <div class="flex items-center gap-2.5">
+                      <h2 id="section-tests" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                        Test cases
+                      </h2>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
+                        {{ visibleCount() }} sample · {{ hiddenCount() }} hidden
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      (click)="showJsonImport = !showJsonImport; showRefSolution = false"
+                      [attr.aria-expanded]="showJsonImport"
+                      [ngClass]="showJsonImport ? '!border-on-surface !text-on-surface' : ''"
+                      class="ca-action-btn !h-9 !px-3.5"
+                    >
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                      </svg>
+                      <span>Import JSON</span>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="showRefSolution = !showRefSolution; showJsonImport = false"
+                      [attr.aria-expanded]="showRefSolution"
+                      [ngClass]="showRefSolution ? '!border-on-surface !text-on-surface' : ''"
+                      class="ca-action-btn !h-9 !px-3.5"
+                    >
+                      <svg class="w-3.5 h-3.5 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                      </svg>
+                      <span>Docker Outputs</span>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="addTestCaseRow()"
+                      class="ca-action-btn-primary !h-9 !px-3.5"
+                    >
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                      <span>Add test</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Drawer A: Bulk JSON Test Case Import -->
+                @if (showJsonImport) {
+                  <div class="rounded-lg border border-outline-strong bg-surface-subtle p-lg flex flex-col gap-md ca-animate-scale">
+                    <div class="flex flex-wrap items-center justify-between gap-sm">
+                      <div class="flex flex-col gap-0.5">
+                        <span class="font-title text-[14.5px] font-semibold text-on-surface">Bulk JSON import</span>
+                        <span class="font-code text-[11px] text-on-surface-muted">
+                          Format: [&#123; "input": "2 3", "expectedOutput": "5", "visible": true &#125;, ...]
+                        </span>
+                      </div>
+                      <label class="ca-action-btn !h-8 !px-3 cursor-pointer">
+                        <input type="file" accept=".json,application/json" (change)="onJsonFileSelected($event)" class="sr-only" />
+                        <span>Upload .json file</span>
+                      </label>
+                    </div>
+                    <textarea
+                      [(ngModel)]="jsonImportText"
+                      rows="5"
+                      placeholder='[{"input": "2 3", "expectedOutput": "5", "visible": true}, {"input": "10 20", "expectedOutput": "30", "visible": false}]'
+                      class="w-full p-md rounded-md border border-outline bg-surface font-code text-[12.5px] text-on-surface focus:border-on-surface focus:outline-none"
+                    ></textarea>
+                    @if (jsonImportError) {
+                      <p role="alert" class="font-body text-[12.5px] text-on-verdict-wa-bg">{{ jsonImportError }}</p>
+                    }
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" (click)="showJsonImport = false" class="ca-action-btn !h-8">Cancel</button>
+                      <button type="button" (click)="applyJsonImport(false)" class="ca-action-btn !h-8">Append</button>
+                      <button type="button" (click)="applyJsonImport(true)" class="ca-action-btn-primary !h-8">Replace all tests</button>
+                    </div>
+                  </div>
+                }
+
+                <!-- Drawer B: Reference Solution -> Docker Judge Outputs -->
+                @if (showRefSolution) {
+                  <div class="rounded-lg border border-outline-strong bg-surface-subtle p-lg flex flex-col gap-md ca-animate-scale">
+                    <div class="flex flex-wrap items-center justify-between gap-sm">
+                      <div class="flex flex-col gap-0.5">
+                        <span class="font-title text-[14.5px] font-semibold text-on-surface">Compute expected outputs via Docker Judge</span>
+                        <span class="font-body text-[12.5px] text-on-surface-muted">
+                          Fill your test inputs below, paste one verified solution here, and Docker computes every expected output automatically.
+                        </span>
+                      </div>
+                      <div role="radiogroup" aria-label="Reference solution language" class="inline-flex rounded-md border border-outline bg-surface p-1 gap-1">
+                        <button
+                          type="button"
+                          role="radio"
+                          [attr.aria-checked]="refLanguage === 'java'"
+                          (click)="refLanguage = 'java'"
+                          [ngClass]="refLanguage === 'java' ? 'bg-surface-subtle text-on-surface border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                          class="px-2.5 py-1 rounded font-code text-[11px] transition-colors"
+                        >
+                          Java 21
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          [attr.aria-checked]="refLanguage === 'python'"
+                          (click)="refLanguage = 'python'"
+                          [ngClass]="refLanguage === 'python' ? 'bg-surface-subtle text-on-surface border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                          class="px-2.5 py-1 rounded font-code text-[11px] transition-colors"
+                        >
+                          Python 3
+                        </button>
+                      </div>
+                    </div>
+                    <textarea
+                      [(ngModel)]="referenceSolution"
+                      rows="8"
+                      placeholder="Paste a working Java 21 (public class Main) or Python 3 solution..."
+                      class="w-full p-md rounded-md border border-outline bg-surface font-code text-[12.5px] leading-relaxed text-on-surface focus:border-on-surface focus:outline-none"
+                    ></textarea>
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" (click)="showRefSolution = false" class="ca-action-btn !h-9">Close</button>
+                      <button
+                        type="button"
+                        (click)="computeOutputsFromReference()"
+                        [disabled]="computingOutputs"
+                        class="ca-action-btn-primary !h-9 !px-4"
+                      >
+                        {{ computingOutputs ? 'Running in Docker…' : 'Run in Docker & fill outputs' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <!-- Test Case Cards -->
+                <div class="flex flex-col gap-md">
+                  @for (tc of testCases; track $index) {
+                    <div class="rounded-lg border border-outline bg-surface-subtle p-lg flex flex-col gap-md transition-colors hover:border-outline-strong">
+                      <div class="flex flex-wrap items-center justify-between gap-sm">
+                        <div class="flex items-center gap-3">
+                          <span class="inline-flex items-center justify-center h-6 px-2 rounded border border-outline bg-surface font-code text-[11px] font-medium text-on-surface tabular-nums">
+                            #{{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}
+                          </span>
+
+                          <!-- Accessible Visibility Switch Pill -->
+                          <button
+                            type="button"
+                            role="switch"
+                            [attr.aria-checked]="tc.visible"
+                            (click)="tc.visible = !tc.visible"
+                            [ngClass]="tc.visible
+                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
+                              : 'border-outline bg-surface text-on-surface-muted hover:text-on-surface'"
+                            class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-code text-[11px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                          >
+                            @if (tc.visible) {
+                              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                              </svg>
+                              <span>Visible sample</span>
+                            } @else {
+                              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>
+                              </svg>
+                              <span>Hidden test</span>
+                            }
+                          </button>
+                        </div>
+
+                        @if (testCases.length > 1) {
+                          <button
+                            type="button"
+                            (click)="removeTestCaseRow($index)"
+                            class="ca-action-btn-danger !h-7 !px-2.5 !text-[11px]"
+                            [attr.aria-label]="'Remove test case ' + ($index + 1)"
+                          >
+                            Remove
+                          </button>
+                        }
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                        <div class="flex flex-col gap-1.5">
+                          <label [attr.for]="'tc-in-' + $index" class="font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">
+                            Input (stdin)
+                          </label>
+                          <textarea
+                            [id]="'tc-in-' + $index"
+                            [(ngModel)]="tc.input"
+                            rows="3"
+                            placeholder="stdin..."
+                            class="w-full p-3 rounded-md border border-outline bg-surface font-code text-[12.5px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors resize-y"
+                          ></textarea>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                          <label [attr.for]="'tc-out-' + $index" class="font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">
+                            Expected output (stdout)
+                          </label>
+                          <textarea
+                            [id]="'tc-out-' + $index"
+                            [(ngModel)]="tc.expectedOutput"
+                            rows="3"
+                            placeholder="stdout..."
+                            class="w-full p-3 rounded-md border border-outline bg-surface font-code text-[12.5px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors resize-y"
+                          ></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </section>
+
+              <!-- Elevated Studio Action Footer -->
+              <div class="ca-card p-lg flex flex-wrap items-center justify-between gap-md">
+                <div class="flex items-center gap-3">
+                  @if (editId && !hasSubmissions) {
+                    <button
+                      type="button"
+                      (click)="deleteDraft()"
+                      [disabled]="saving"
+                      class="ca-action-btn-danger !h-10 !px-4"
+                    >
+                      Delete draft
+                    </button>
+                  } @else {
+                    <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums">
+                      {{ testCases.length }} test case{{ testCases.length === 1 ? '' : 's' }} · {{ timeLimitMs }} ms · {{ memoryLimitMb }} MB
+                    </span>
+                  }
+                </div>
+
+                <div class="flex flex-wrap items-center gap-sm">
+                  <button
+                    type="button"
+                    (click)="saveProblem(false)"
+                    [disabled]="saving"
+                    class="ca-action-btn !h-10 !px-5"
+                  >
+                    {{ saving ? 'Saving…' : 'Save draft' }}
+                  </button>
+
+                  @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'CHANGES_REQUESTED' || currentStatus === 'RETIRED') {
+                    <button
+                      type="button"
+                      (click)="saveProblem(true)"
+                      [disabled]="saving"
+                      class="ca-action-btn-primary !h-10 !px-5"
+                    >
+                      <span>{{ saving ? 'Submitting…' : 'Save & submit for review' }}</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Sticky Studio Sidebar: My Problems -->
+            <aside class="w-full lg:w-[310px] lg:shrink-0 lg:sticky lg:top-20 flex flex-col gap-lg">
+              <div caSpotlight class="ca-card ca-spotlight p-lg flex flex-col gap-md">
+                <div class="flex items-center justify-between gap-2 pb-sm border-b border-outline">
+                  <div class="flex flex-col">
+                    <span class="font-code text-[10px] uppercase tracking-[0.14em] text-on-surface-muted">Library</span>
+                    <h2 class="font-title text-[16px] font-semibold text-on-surface">
+                      My problems
+                    </h2>
+                  </div>
+                  @if (!myProblemsLoading && !myProblemsError) {
+                    <span class="inline-flex items-center justify-center h-6 min-w-6 px-2 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
+                      {{ myProblems.length }}
+                    </span>
+                  }
+                </div>
+
+                @if (!myProblemsLoading && !myProblemsError && myProblems.length > 0) {
+                  <search>
+                    <label for="sidebar-prob-filter" class="sr-only">Filter your problems</label>
+                    <input
+                      id="sidebar-prob-filter"
+                      type="search"
+                      [(ngModel)]="sidebarQuery"
+                      placeholder="Filter your problems…"
+                      class="w-full h-9 px-3 rounded-md border border-outline bg-surface-subtle font-body text-[12.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                    />
+                  </search>
+                }
+
+                @if (myProblemsLoading) {
+                  <div class="flex flex-col gap-2" aria-live="polite">
+                    <div class="h-10 rounded ca-skeleton"></div>
+                    <div class="h-10 rounded ca-skeleton"></div>
+                    <div class="h-10 rounded ca-skeleton"></div>
+                  </div>
+                } @else if (myProblemsError) {
+                  <p role="alert" class="font-body text-[13px] text-on-verdict-wa-bg">{{ myProblemsError }}</p>
+                } @else if (filteredProblems().length === 0) {
+                  <p class="py-md text-center font-body text-[13px] text-on-surface-muted">
+                    {{ myProblems.length === 0 ? 'No problems created yet.' : 'No matching problem.' }}
+                  </p>
+                } @else {
+                  <div class="flex flex-col gap-1 max-h-[520px] overflow-y-auto pr-0.5">
+                    @for (p of filteredProblems(); track p.id) {
+                      <a
+                        [routerLink]="['/creator/problems', p.id, 'edit']"
+                        [ngClass]="editId === p.id
+                          ? 'border-on-surface bg-surface-subtle text-on-surface font-medium'
+                          : 'border-transparent hover:border-outline hover:bg-surface-subtle text-on-surface-muted hover:text-on-surface'"
+                        class="px-2.5 py-2 rounded-md border flex items-center justify-between gap-2 transition-all"
+                      >
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-1.5 h-1.5 rounded-full shrink-0" [ngClass]="statusDotClass(p.status)" aria-hidden="true"></span>
+                          <span class="truncate font-body text-[13px]">{{ p.title }}</span>
+                        </div>
+                        <span class="font-code text-[10px] uppercase tracking-[0.06em] opacity-75 shrink-0">
+                          {{ shortStatusLabel(p.status) }}
+                        </span>
+                      </a>
+                    }
+                  </div>
                 }
               </div>
-            }
+            </aside>
           </div>
-        </aside>
-      </div>
-      }
-    </main>
+        }
+      </main>
+    </div>
   `
 })
 export class ProblemFormComponent implements OnInit {
@@ -568,9 +998,13 @@ export class ProblemFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly quickChapters = QUICK_CHAPTERS;
+
   myProblems: ProblemSummary[] = [];
   myProblemsLoading = true;
   myProblemsError = '';
+  sidebarQuery = '';
+
   editId: number | null = null;
   problemLoading = false;
   problemLoadFailed = false;
@@ -594,7 +1028,7 @@ export class ProblemFormComponent implements OnInit {
 
   // Post-MVP Tooling state
   showAiPanel = false;
-  aiChapter = 'Chapitre 2: Arrays';
+  aiChapter = 'Chapitre 2 : Arrays';
   aiDifficulty: Difficulty = 'EASY';
   aiIdea = '';
   generatingAi = false;
@@ -630,6 +1064,40 @@ export class ProblemFormComponent implements OnInit {
         this.resetForm();
       }
     });
+  }
+
+  parsedTags(): string[] {
+    return this.tagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+  }
+
+  visibleCount(): number {
+    return this.testCases.filter((tc) => tc.visible).length;
+  }
+
+  hiddenCount(): number {
+    return this.testCases.length - this.visibleCount();
+  }
+
+  filteredProblems(): ProblemSummary[] {
+    const q = this.sidebarQuery.trim().toLowerCase();
+    if (!q) return this.myProblems;
+    return this.myProblems.filter((p) => p.title.toLowerCase().includes(q));
+  }
+
+  insertStatementSection(kind: 'input' | 'output' | 'constraints') {
+    const map: Record<'input' | 'output' | 'constraints', string> = {
+      input: '\n### Input Format\nDescribe the input lines here.\n',
+      output: '\n### Output Format\nDescribe the expected output here.\n',
+      constraints: '\n### Constraints\n- `1 <= N <= 10^5`\n'
+    };
+    this.statement = (this.statement || '').trimEnd() + '\n' + map[kind];
+  }
+
+  insertDefaultStarterCode() {
+    this.starterCode = JAVA_SCANNER_TEMPLATE;
   }
 
   loadMyProblems() {
@@ -813,7 +1281,7 @@ export class ProblemFormComponent implements OnInit {
           }));
           this.generatingAi = false;
           this.showAiPanel = false;
-          this.successMessage = `Generated "${draft.title}" with ${draft.testCases.length} test cases verified by Docker Judge. Review and save when ready.`;
+          this.successMessage = `Generated "${draft.title}" (${draft.source}) with ${draft.testCases.length} test cases verified by Docker Judge. Review and save when ready.`;
         },
         error: (err) => {
           this.generatingAi = false;
@@ -835,10 +1303,7 @@ export class ProblemFormComponent implements OnInit {
       return;
     }
 
-    const tags = this.tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+    const tags = this.parsedTags();
 
     const payload = {
       title: this.title.trim(),
@@ -919,12 +1384,41 @@ export class ProblemFormComponent implements OnInit {
     });
   }
 
+  difficultyDotClass(diff: Difficulty): string {
+    switch (diff) {
+      case 'EASY': return 'bg-emerald-500';
+      case 'MEDIUM': return 'bg-amber-500';
+      case 'HARD': return 'bg-rose-500';
+    }
+  }
+
+  statusDotClass(status: ProblemStatus): string {
+    switch (status) {
+      case 'PUBLISHED': return 'bg-emerald-500';
+      case 'PENDING': return 'bg-amber-500';
+      case 'CHANGES_REQUESTED': return 'bg-rose-500';
+      case 'RETIRED':
+      case 'DRAFT':
+      default: return 'bg-on-surface-muted';
+    }
+  }
+
   statusLabel(status: ProblemStatus): string {
     switch (status) {
       case 'DRAFT': return 'Draft';
       case 'CHANGES_REQUESTED': return 'Changes requested';
       case 'PENDING': return 'Pending review';
       case 'PUBLISHED': return 'Published';
+      case 'RETIRED': return 'Retired';
+    }
+  }
+
+  shortStatusLabel(status: ProblemStatus): string {
+    switch (status) {
+      case 'DRAFT': return 'Draft';
+      case 'CHANGES_REQUESTED': return 'Fix';
+      case 'PENDING': return 'Pending';
+      case 'PUBLISHED': return 'Live';
       case 'RETIRED': return 'Retired';
     }
   }

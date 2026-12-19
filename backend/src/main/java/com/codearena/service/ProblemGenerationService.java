@@ -156,15 +156,23 @@ public class ProblemGenerationService {
         ProblemDraft draft = null;
         String source = "built-in-verified";
 
-        String anthropicKey = System.getenv("ANTHROPIC_API_KEY");
         String geminiKey = System.getenv("GEMINI_API_KEY");
+        String groqKey = System.getenv("GROQ_API_KEY");
+        String anthropicKey = System.getenv("ANTHROPIC_API_KEY");
 
         if (geminiKey != null && !geminiKey.isBlank()) {
             draft = tryDraftWithGemini(geminiKey.trim(), chapter, difficulty, idea);
             if (draft != null) {
                 source = "gemini-api";
             }
-        } else if (anthropicKey != null && !anthropicKey.isBlank()) {
+        }
+        if (draft == null && groqKey != null && !groqKey.isBlank()) {
+            draft = tryDraftWithGroq(groqKey.trim(), chapter, difficulty, idea);
+            if (draft != null) {
+                source = "groq-api";
+            }
+        }
+        if (draft == null && anthropicKey != null && !anthropicKey.isBlank()) {
             draft = tryDraftWithAnthropic(anthropicKey.trim(), chapter, difficulty, idea);
             if (draft != null) {
                 source = "anthropic-api";
@@ -177,14 +185,33 @@ public class ProblemGenerationService {
         }
 
         // Golden rule (Section 9.2): NEVER trust AI-written outputs — always execute referenceSolution in Docker!
-        List<String> rawInputs = draft.inputs().stream().map(DraftInput::input).toList();
-        ComputeOutputsResponse computed = computeOutputs(new ComputeOutputsRequest(
-                "java",
-                draft.referenceSolution(),
-                rawInputs,
-                2000,
-                256
-        ));
+        ComputeOutputsResponse computed;
+        try {
+            List<String> rawInputs = draft.inputs().stream().map(DraftInput::input).toList();
+            computed = computeOutputs(new ComputeOutputsRequest(
+                    "java",
+                    draft.referenceSolution(),
+                    rawInputs,
+                    2000,
+                    256
+            ));
+        } catch (ServiceException ex) {
+            if (!"built-in-verified".equals(source)) {
+                LOG.log(Level.WARNING, "External AI draft (" + source + ") failed Docker judge verification; falling back to built-in synthesizer", ex);
+                draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea);
+                source = "built-in-verified";
+                List<String> fallbackInputs = draft.inputs().stream().map(DraftInput::input).toList();
+                computed = computeOutputs(new ComputeOutputsRequest(
+                        "java",
+                        draft.referenceSolution(),
+                        fallbackInputs,
+                        2000,
+                        256
+                ));
+            } else {
+                throw ex;
+            }
+        }
 
         List<TestCaseDto> verifiedTests = new ArrayList<>(draft.inputs().size());
         for (int i = 0; i < draft.inputs().size(); i++) {
@@ -266,6 +293,48 @@ public class ProblemGenerationService {
             }
         } catch (Exception e) {
             LOG.log(Level.WARNING, "Gemini draft generation failed; using built-in synthesizer", e);
+            return null;
+        }
+    }
+
+    private ProblemDraft tryDraftWithGroq(String apiKey, String chapter, Difficulty difficulty, String idea) {
+        try {
+            String prompt = buildAiPrompt(chapter, difficulty, idea);
+            JsonObject payload = Json.createObjectBuilder()
+                    .add("model", "llama-3.3-70b-versatile")
+                    .add("temperature", 0.4)
+                    .add("response_format", Json.createObjectBuilder().add("type", "json_object"))
+                    .add("messages", Json.createArrayBuilder()
+                            .add(Json.createObjectBuilder()
+                                    .add("role", "system")
+                                    .add("content", "You are a university computer science professor who outputs strictly valid JSON."))
+                            .add(Json.createObjectBuilder()
+                                    .add("role", "user")
+                                    .add("content", prompt)))
+                    .build();
+
+            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://api.groq.com/openai/v1/chat/completions"))
+                    .timeout(Duration.ofSeconds(25))
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
+                    .build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                LOG.warning("Groq API returned status " + response.statusCode() + "; falling back to built-in synthesizer");
+                return null;
+            }
+            try (JsonReader reader = Json.createReader(new StringReader(response.body()))) {
+                JsonObject root = reader.readObject();
+                String text = root.getJsonArray("choices").getJsonObject(0)
+                        .getJsonObject("message").getString("content");
+                return parseAiDraftJson(text, chapter);
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Groq draft generation failed; using built-in synthesizer", e);
             return null;
         }
     }
