@@ -239,6 +239,56 @@
     box-shadow: var(--shadow-card-hover);
   }
 
+  /* Animated Admin/Teacher KPI Card with Top Hairline Sweep */
+  .ca-kpi-card {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--color-on-surface);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-outline-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .ca-kpi-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  /* Smooth Left-to-Right Data Bar Growth */
+  .ca-bar-grow {
+    transform-origin: left center;
+    animation: caBarGrow 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ca-list-stagger > * {
+    animation: caEditorialFade 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ca-list-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .ca-list-stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .ca-list-stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .ca-list-stagger > *:nth-child(4) { animation-delay: 120ms; }
+  .ca-list-stagger > *:nth-child(5) { animation-delay: 160ms; }
+  .ca-list-stagger > *:nth-child(6) { animation-delay: 200ms; }
+  .ca-list-stagger > *:nth-child(7) { animation-delay: 240ms; }
+  .ca-list-stagger > *:nth-child(8) { animation-delay: 280ms; }
+
   .ca-brand-icon {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
@@ -874,6 +924,17 @@
 @keyframes caBreathe {
   0%, 100% { opacity: 0.35; transform: scale(0.85); }
   50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes caBarGrow {
+  from {
+    transform: scaleX(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
 }
 
 /* Split-Pane Layout placed outside @layer components so Tailwind utilities never override it */

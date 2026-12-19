@@ -41,18 +41,52 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         </section>
       } @else if (stats) {
         <section aria-label="Platform overview" class="grid grid-cols-1 sm:grid-cols-3 gap-lg ca-stagger">
-          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-amber-400 px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-label text-label-sm text-on-surface-muted">Pending review</span>
-            <span class="font-title font-extrabold text-[30px] text-on-verdict-tle-bg tabular-nums">{{ stats.pending }}</span>
+          <div class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-[13px] font-medium text-on-surface-muted">Pending review</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                </svg>
+              </span>
+            </div>
+            <span class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ stats.pending }}</span>
           </div>
-          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-primary px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-label text-label-sm text-on-surface-muted">Users</span>
-            <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.users }}</span>
-            <span class="font-body text-label-sm text-on-surface-muted">{{ stats.bannedUsers }} banned</span>
+
+          <div class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-[13px] font-medium text-on-surface-muted">Users</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-sm">
+              <span class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ stats.users }}</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-body text-[11.5px] text-on-surface-muted tabular-nums">
+                {{ stats.bannedUsers }} banned
+              </span>
+            </div>
           </div>
-          <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-indigo-500 px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-label text-label-sm text-on-surface-muted">Submissions, last 24 h</span>
-            <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.submissionsLast24h }}</span>
+
+          <div class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-body text-[13px] font-medium text-on-surface-muted">Submissions (24h)</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-sm">
+              <span class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ stats.submissionsLast24h }}</span>
+              <span class="inline-flex items-center gap-1.5 font-body text-[11.5px] text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ca-breathe-dot" aria-hidden="true"></span>
+                Live
+              </span>
+            </div>
           </div>
         </section>
       } @else if (statsError) {
@@ -61,16 +95,18 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         </div>
       }
 
-      <!-- Tabs: Pending review | Published | Retired -->
-      <div role="tablist" aria-label="Review queue status" class="border-b border-outline flex items-center gap-xl">
+      <!-- Segmented Status Tabs: Pending review | Published | Retired -->
+      <div role="tablist" aria-label="Review queue status" class="inline-flex items-center p-1 rounded-md border border-outline bg-surface-subtle w-fit gap-1">
         @for (tab of tabs; track tab.value) {
           <button
             type="button"
             role="tab"
             (click)="selectTab(tab.value)"
             [attr.aria-selected]="activeStatus === tab.value"
-            [ngClass]="activeStatus === tab.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
-            class="pb-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+            [ngClass]="activeStatus === tab.value
+              ? 'bg-primary text-on-primary shadow-sm'
+              : 'text-on-surface-muted hover:text-on-surface hover:bg-surface/60'"
+            class="px-4 py-1.5 rounded font-body text-[13px] font-medium transition-all duration-150"
           >
             {{ tab.label }}
           </button>
@@ -138,7 +174,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                   <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-outline">
+              <tbody class="divide-y divide-outline/70 ca-list-stagger">
                 @for (p of problems; track p.id) {
                   <tr
                     class="transition-colors duration-state-change"
@@ -146,11 +182,11 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                   >
                     <td class="px-lg py-md">
                       <div class="flex flex-col gap-xs">
-                        <span class="font-label text-label-md text-on-surface">{{ p.title }}</span>
+                        <span class="font-title font-medium text-[15px] text-on-surface">{{ p.title }}</span>
                         <app-difficulty-badge [difficulty]="p.difficulty" />
                       </div>
                     </td>
-                    <td class="px-lg py-md font-code text-code-sm text-on-surface-muted">{{ p.authorUsername }}</td>
+                    <td class="px-lg py-md font-body text-[13px] text-on-surface-muted">{{ p.authorUsername }}</td>
                     @if (activeStatus === 'PENDING') {
                       <td class="px-lg py-md font-body text-body-sm text-on-surface-muted whitespace-nowrap">
                         @if (p.submittedAt) {
@@ -171,9 +207,10 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                       <button
                         type="button"
                         (click)="inspectProblem(p.id)"
-                        class="inline-flex items-center justify-center px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm transition-colors"
+                        [ngClass]="selectedProblem?.id === p.id ? 'ca-action-btn-primary' : 'ca-action-btn'"
                       >
-                        Review
+                        <span>Review</span>
+                        <span aria-hidden="true">→</span>
                       </button>
                     </td>
                   </tr>
@@ -194,7 +231,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               Select a problem on the left to inspect its statement and test cases.
             </div>
           } @else {
-            <div class="ca-card p-xl flex flex-col gap-lg ca-animate-scale">
+            @for (sp of [selectedProblem]; track sp.id) {
+            <div class="ca-card p-xl flex flex-col gap-lg ca-specimen-enter">
               <div class="flex flex-wrap items-start justify-between gap-md pb-md border-b border-outline">
                 <div class="flex flex-col gap-xs">
                   <div class="flex flex-wrap items-center gap-sm">
@@ -324,6 +362,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 </div>
               </div>
             </div>
+            }
           }
         </div>
 

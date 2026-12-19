@@ -50,7 +50,7 @@ export interface AdminUserRow {
 
       <!-- 4-Column Architectural Summary Strip -->
       <section aria-label="Account summary" class="grid grid-cols-2 lg:grid-cols-4 gap-md ca-stagger">
-        <div class="ca-card p-lg flex flex-col gap-1.5">
+        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-code text-[11px] uppercase tracking-wider">Total accounts</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -61,7 +61,7 @@ export interface AdminUserRow {
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ users.length }}</span>
         </div>
 
-        <div class="ca-card p-lg flex flex-col gap-1.5">
+        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-label text-[12px] text-on-surface-muted">Students</span>
             <app-role-icon role="STUDENT" size="sm" [framed]="false" />
@@ -69,7 +69,7 @@ export interface AdminUserRow {
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ countByRole('STUDENT') }}</span>
         </div>
 
-        <div class="ca-card p-lg flex flex-col gap-1.5">
+        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-label text-[12px] text-on-surface-muted">Teachers &amp; Admins</span>
             <span class="inline-flex items-center gap-1">
@@ -85,7 +85,7 @@ export interface AdminUserRow {
           </span>
         </div>
 
-        <div class="ca-card p-lg flex flex-col gap-1.5">
+        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-code text-[11px] uppercase tracking-wider">Active / Banned</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -242,7 +242,7 @@ export interface AdminUserRow {
                 <th scope="col" class="pl-sm pr-lg py-3 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-outline/70 ca-stagger">
+            <tbody class="divide-y divide-outline/70 ca-list-stagger">
               @for (u of filteredUsers; track u.id) {
                 <tr class="group ca-row-hover transition-colors">
                   <!-- Role Icon Avatar + Username + Email (Clean Geist Typography) -->

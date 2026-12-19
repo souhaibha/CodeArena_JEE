@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -28,12 +28,25 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           </p>
         </div>
         @if (auth.role() === 'ADMIN') {
-          <a routerLink="/admin/problems" class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">
-            Open review queue
-          </a>
+          <div class="flex flex-wrap items-center gap-2">
+            <a routerLink="/admin/users" class="ca-action-btn !h-10 !px-4">
+              <app-role-icon role="STUDENT" size="xs" [framed]="false" />
+              <span>Users</span>
+            </a>
+            <a routerLink="/admin/classes" class="ca-action-btn !h-10 !px-4">
+              <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              </svg>
+              <span>Classes</span>
+            </a>
+            <a routerLink="/admin/problems" class="group inline-flex items-center gap-2 h-10 px-5 rounded ca-btn-primary font-label text-label-md">
+              <span>Review queue</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
+            </a>
+          </div>
         } @else {
-          <a routerLink="/creator/problems/new" class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">
-            + New Problem
+          <a routerLink="/creator/problems/new" class="group inline-flex items-center gap-2 h-10 px-5 rounded ca-btn-primary font-label text-label-md">
+            <span>+ New Problem</span>
           </a>
         }
       </header>
@@ -57,7 +70,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           @if (auth.role() === 'TEACHER') {
             <!-- Teacher KPI Row -->
             <section aria-label="Teacher statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
-              <a routerLink="/classes" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <a routerLink="/classes" class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
                   <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active Classes</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface-muted group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
@@ -76,7 +89,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 </div>
               </a>
 
-              <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <article class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
                   <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Enrolled Students</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface-muted group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
@@ -94,7 +107,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 </div>
               </article>
 
-              <a routerLink="/creator/problems" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <a routerLink="/creator/problems" class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
                   <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Published Problems</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform group-hover:scale-105" aria-hidden="true">
@@ -113,7 +126,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 </div>
               </a>
 
-              <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <article class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
                   <h2 class="font-body text-[13px] font-medium text-on-surface-muted">7-Day Acceptance</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform group-hover:scale-105" aria-hidden="true">
@@ -287,16 +300,16 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         @if (adminData(); as a) {
           <section aria-label="Administration statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
             <!-- Pending Review Card -->
-            <a routerLink="/admin/problems" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+            <a routerLink="/admin/problems" class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
                 <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Pending review</h2>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
                   </svg>
                 </span>
               </div>
-              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.pendingReviews }}</p>
+              <p class="font-title font-semibold text-[38px] leading-none text-on-surface tabular-nums">{{ animPending() }}</p>
               <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
                 @if (a.stats.pendingReviews > 0) {
                   <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-body text-[11.5px] font-medium tabular-nums">
@@ -318,17 +331,17 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </a>
 
             <!-- Users & Banned Card -->
-            <a routerLink="/admin/users" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+            <a routerLink="/admin/users" class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
                 <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Users</h2>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                     <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                   </svg>
                 </span>
               </div>
-              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.users }}</p>
+              <p class="font-title font-semibold text-[38px] leading-none text-on-surface tabular-nums">{{ animUsers() }}</p>
               <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
                 <span
                   class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border font-body text-[11.5px] font-medium tabular-nums"
@@ -346,16 +359,16 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </a>
 
             <!-- Active & Archived Classes Card -->
-            <a routerLink="/admin/classes" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+            <a routerLink="/admin/classes" class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
                 <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active classes</h2>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                   </svg>
                 </span>
               </div>
-              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.activeClasses }}</p>
+              <p class="font-title font-semibold text-[38px] leading-none text-on-surface tabular-nums">{{ animClasses() }}</p>
               <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium tabular-nums">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -368,16 +381,16 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </a>
 
             <!-- Submissions (24h) Card -->
-            <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+            <article class="group ca-card ca-kpi-card p-xl flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
                 <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Submissions (24h)</h2>
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
                   </svg>
                 </span>
               </div>
-              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.submissions24h }}</p>
+              <p class="font-title font-semibold text-[38px] leading-none text-on-surface tabular-nums">{{ animSubs24h() }}</p>
               <div class="flex items-center gap-2 pt-xs border-t border-outline/60">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ca-breathe-dot" aria-hidden="true"></span>
@@ -387,29 +400,106 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </article>
           </section>
 
-          @if (a.verdictCounts24h.length) {
-            <section class="ca-card p-xl flex flex-col gap-md">
-              <h2 class="font-section text-section-heading text-on-surface">Verdicts, last 24 hours</h2>
-              <ul class="flex flex-wrap gap-md">
-                @for (v of a.verdictCounts24h; track v.verdict) {
-                  <li class="px-lg py-sm rounded-full bg-surface-subtle border border-outline font-code text-code-sm text-on-surface">
-                    <span class="font-bold">{{ v.verdict }}</span>: {{ v.count }}
-                  </li>
-                }
-              </ul>
-            </section>
-          }
+          <!-- Animated Analytics Breakdown Row (Users by Role + Verdicts 24h) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl ca-stagger">
+            @if (a.usersByRole.length) {
+              <section class="ca-card p-xl flex flex-col gap-lg">
+                <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Directory Split</span>
+                    <h2 class="font-title font-semibold text-[20px] text-on-surface">Accounts by role</h2>
+                  </div>
+                  <a routerLink="/admin/users" class="ca-action-btn">
+                    <span>Directory</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <div class="flex flex-col gap-md ca-list-stagger">
+                  @for (row of a.usersByRole; track row.role) {
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-sm">
+                        <div class="flex items-center gap-2.5">
+                          <app-role-icon [role]="row.role" size="sm" />
+                          <span class="font-body font-medium text-[13.5px] text-on-surface">{{ roleDisplayName(row.role) }}</span>
+                          @if (row.banned > 0) {
+                            <span class="px-2 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-body text-[11px]">
+                              {{ row.banned }} banned
+                            </span>
+                          }
+                        </div>
+                        <span class="font-code text-[12.5px] text-on-surface tabular-nums">
+                          {{ row.count }} <span class="text-on-surface-muted">({{ rolePercent(row.count, a.stats.users) }}%)</span>
+                        </span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-surface-subtle border border-outline/60 overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-on-surface ca-bar-grow"
+                          [style.width.%]="rolePercent(row.count, a.stats.users)"
+                        ></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+            <section class="ca-card p-xl flex flex-col gap-lg">
+              <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Last 24 Hours</span>
+                  <h2 class="font-title font-semibold text-[20px] text-on-surface">Verdict breakdown</h2>
+                </div>
+                <span class="font-code text-[12px] text-on-surface-muted tabular-nums">{{ a.stats.submissions24h }} total</span>
+              </div>
+
+              @if (a.verdictCounts24h.length) {
+                <div class="flex flex-col gap-md ca-list-stagger">
+                  @for (v of a.verdictCounts24h; track v.verdict) {
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-sm">
+                        <span class="inline-flex items-center gap-2">
+                          <span class="w-2 h-2 rounded-full" [ngClass]="verdictDotClass(v.verdict)" aria-hidden="true"></span>
+                          <span class="font-code text-[12.5px] font-semibold text-on-surface">{{ v.verdict }}</span>
+                          <span class="font-body text-[12.5px] text-on-surface-muted">{{ verdictName(v.verdict) }}</span>
+                        </span>
+                        <span class="font-code text-[12.5px] text-on-surface tabular-nums">
+                          {{ v.count }} <span class="text-on-surface-muted">({{ verdictPercent(v.count, a.verdictCounts24h) }}%)</span>
+                        </span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-surface-subtle border border-outline/60 overflow-hidden">
+                        <div
+                          class="h-full rounded-full ca-bar-grow"
+                          [ngClass]="verdictBarClass(v.verdict)"
+                          [style.width.%]="verdictPercent(v.count, a.verdictCounts24h)"
+                        ></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="flex-1 flex flex-col items-center justify-center py-lg text-center gap-1.5">
+                  <span class="font-body text-body-sm text-on-surface-muted">No submissions evaluated in the past 24 hours.</span>
+                </div>
+              }
+            </section>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl ca-stagger">
             @if (a.classesNeedingAttention.length) {
               <section class="ca-card p-xl flex flex-col gap-md">
-                <h2 class="font-section text-section-heading text-on-surface">Classes needing attention</h2>
-                <ul class="divide-y divide-outline/70">
+                <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 ca-breathe-dot" aria-hidden="true"></span>
+                    <h2 class="font-title font-semibold text-[20px] text-on-surface">Classes needing attention</h2>
+                  </div>
+                  <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums">{{ a.classesNeedingAttention.length }}</span>
+                </div>
+                <ul class="divide-y divide-outline/70 ca-list-stagger">
                   @for (c of a.classesNeedingAttention; track c.classId) {
                     <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
                       <div class="flex flex-col gap-0.5">
                         <span class="font-title font-medium text-on-surface">{{ c.name }}</span>
-                        <span class="font-code text-[11.5px] text-on-surface-muted">
+                        <span class="font-body text-[12px] text-on-surface-muted">
                           {{ c.teacherUsername }}@if (c.noStudents) { · no students }@if (c.noProblems) { · no problems }@if (c.inactiveTeacher) { · inactive teacher }
                         </span>
                       </div>
@@ -425,20 +515,20 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
 
             @if (a.newestRegistrations.length) {
               <section class="ca-card p-xl flex flex-col gap-md">
-                <div class="flex items-center justify-between gap-sm">
-                  <h2 class="font-section text-section-heading text-on-surface">Newest registrations</h2>
+                <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
+                  <h2 class="font-title font-semibold text-[20px] text-on-surface">Newest registrations</h2>
                   <a routerLink="/admin/users" class="ca-action-btn">
                     <span>All users</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
-                <ul class="divide-y divide-outline/70">
+                <ul class="divide-y divide-outline/70 ca-list-stagger">
                   @for (u of a.newestRegistrations; track u.userId) {
                     <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
                       <div class="flex items-center gap-2.5">
                         <app-role-icon [role]="u.role" size="sm" />
                         <span class="font-title font-medium text-[14px] text-on-surface">{{ u.username }}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline text-[11px] font-label text-on-surface-muted">{{ u.role }}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline text-[11px] font-label text-on-surface-muted">{{ roleDisplayName(u.role) }}</span>
                       </div>
                       <span class="text-on-surface-muted font-body text-[12.5px]">
                         {{ u.createdAt | date:'mediumDate' }} · {{ u.active ? 'Active' : 'Banned' }}
@@ -454,7 +544,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
     </main>
   `
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   data = signal<TeacherDashboard | null>(null);
@@ -462,12 +552,19 @@ export class DashboardComponent implements OnInit {
   loading = signal(true);
   error = signal('');
 
+  animPending = signal(0);
+  animUsers = signal(0);
+  animClasses = signal(0);
+  animSubs24h = signal(0);
+  private rafId?: number;
+
   ngOnInit() {
     if (this.auth.role() === 'ADMIN') {
       this.api.getAdminDashboard().subscribe({
         next: (d) => {
           this.adminData.set(d);
           this.loading.set(false);
+          this.animateAdminCounters(d);
         },
         error: () => {
           this.error.set('Unable to load dashboard data.');
@@ -486,5 +583,76 @@ export class DashboardComponent implements OnInit {
         }
       });
     }
+  }
+
+  ngOnDestroy() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+  }
+
+  roleDisplayName(role: string): string {
+    switch (role.toUpperCase()) {
+      case 'ADMIN': return 'Admins';
+      case 'TEACHER': return 'Teachers';
+      case 'STUDENT': return 'Students';
+      default: return role;
+    }
+  }
+
+  rolePercent(count: number, total: number): number {
+    if (!total || total <= 0) return 0;
+    return Math.round((count * 100) / total);
+  }
+
+  verdictPercent(count: number, all: readonly { count: number }[]): number {
+    const total = all.reduce((sum, item) => sum + item.count, 0);
+    if (!total) return 0;
+    return Math.round((count * 100) / total);
+  }
+
+  verdictName(code: string): string {
+    switch (code) {
+      case 'AC': return 'Accepted';
+      case 'WA': return 'Wrong answer';
+      case 'TLE': return 'Time limit';
+      case 'CE': return 'Compile error';
+      case 'RE': return 'Runtime error';
+      case 'MLE': return 'Memory limit';
+      default: return code;
+    }
+  }
+
+  verdictDotClass(code: string): string {
+    switch (code) {
+      case 'AC': return 'bg-emerald-500';
+      case 'WA': return 'bg-rose-500';
+      case 'TLE': return 'bg-amber-500';
+      default: return 'bg-on-surface-muted';
+    }
+  }
+
+  verdictBarClass(code: string): string {
+    switch (code) {
+      case 'AC': return 'bg-emerald-500/80';
+      case 'WA': return 'bg-rose-500/80';
+      case 'TLE': return 'bg-amber-500/80';
+      default: return 'bg-on-surface';
+    }
+  }
+
+  private animateAdminCounters(d: AdminDashboard) {
+    const start = performance.now();
+    const duration = 680;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 4);
+      this.animPending.set(Math.round(d.stats.pendingReviews * eased));
+      this.animUsers.set(Math.round(d.stats.users * eased));
+      this.animClasses.set(Math.round(d.stats.activeClasses * eased));
+      this.animSubs24h.set(Math.round(d.stats.submissions24h * eased));
+      if (p < 1) {
+        this.rafId = requestAnimationFrame(tick);
+      }
+    };
+    this.rafId = requestAnimationFrame(tick);
   }
 }
