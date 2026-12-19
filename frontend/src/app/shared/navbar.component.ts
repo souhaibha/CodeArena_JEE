@@ -7,6 +7,7 @@ import { CommandPaletteService } from './command-palette.service';
 import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
 import { RoleIconComponent } from './role-icon.component';
+import { SeasonalAmbienceComponent } from './seasonal-ambience.component';
 import { Role } from '../core/models';
 
 type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users';
@@ -40,10 +41,11 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, RoleIconComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, RoleIconComponent, SeasonalAmbienceComponent],
   template: `
-    <header class="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline ca-vt-header">
-      <nav aria-label="Primary navigation" class="max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
+    <header class="sticky top-0 z-40 w-full bg-surface/92 backdrop-blur-md border-b border-outline ca-vt-header">
+      <app-seasonal-ambience />
+      <nav aria-label="Primary navigation" class="relative z-10 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
         <div class="flex items-center gap-2xl min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
             <app-brand-logo />
@@ -363,7 +365,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
       </nav>
 
       @if (auth.isLoggedIn()) {
-        <div class="lg:hidden border-t border-outline bg-surface px-page-x py-xs flex items-center gap-xs overflow-x-auto">
+        <div class="relative z-10 lg:hidden border-t border-outline bg-surface/90 px-page-x py-xs flex items-center gap-xs overflow-x-auto">
           @for (item of navigationItems(); track item.path) {
             <a
               [routerLink]="item.path"

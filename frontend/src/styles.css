@@ -90,20 +90,23 @@
   --donut-role-admin: #B4B4BC;
   --spotlight-glow: rgba(10, 10, 10, 0.055);
 
-  /* Seasonal Ambience Palette — Light Mode (clearly visible on white paper) */
+  /* Seasonal Ambience Palette — Light Mode (top-bar strip) */
   --season-snow-color: #64748B;
-  --season-snow-frost: rgba(148, 163, 184, 0.14);
-  --season-spring-trunk: rgba(101, 78, 56, 0.42);
+  --season-snowbank-back: rgba(203, 213, 225, 0.78);
+  --season-snowbank-front: rgba(226, 232, 240, 0.92);
+  --season-spring-trunk: rgba(101, 78, 56, 0.52);
   --season-spring-leaf: #16A34A;
   --season-spring-leaf-soft: #4ADE80;
-  --season-spring-blossom: #F472B6;
+  --season-spring-blossom: #EC4899;
+  --season-spring-meadow: rgba(74, 222, 128, 0.24);
   --season-summer-sun: #D97706;
-  --season-summer-halo: rgba(245, 158, 11, 0.16);
-  --season-summer-sea-back: rgba(14, 165, 233, 0.16);
-  --season-summer-sea-front: rgba(2, 132, 199, 0.22);
-  --season-summer-foam: rgba(255, 255, 255, 0.72);
-  --season-summer-sand: rgba(217, 169, 98, 0.34);
-  --season-summer-mote: rgba(217, 119, 6, 0.45);
+  --season-summer-halo: rgba(245, 158, 11, 0.2);
+  --season-summer-sea-back: rgba(14, 165, 233, 0.22);
+  --season-summer-sea-front: rgba(2, 132, 199, 0.3);
+  --season-summer-foam: rgba(255, 255, 255, 0.85);
+  --season-summer-sand: rgba(217, 169, 98, 0.48);
+  --season-summer-mote: rgba(217, 119, 6, 0.55);
+  --season-autumn-drift: rgba(217, 119, 6, 0.22);
 }
 
 :root:has(> head > meta[name='color-scheme'][content='light']) {
@@ -168,20 +171,23 @@
   --donut-role-admin: #52525B;
   --spotlight-glow: rgba(255, 255, 255, 0.075);
 
-  /* Seasonal Ambience Palette — Dark Mode (crisp luminous subtlety on matte carbon) */
-  --season-snow-color: #E2E8F0;
-  --season-snow-frost: rgba(226, 232, 240, 0.08);
-  --season-spring-trunk: rgba(168, 162, 158, 0.35);
+  /* Seasonal Ambience Palette — Dark Mode (top-bar strip) */
+  --season-snow-color: #F1F5F9;
+  --season-snowbank-back: rgba(203, 219, 238, 0.72);
+  --season-snowbank-front: rgba(226, 236, 248, 0.92);
+  --season-spring-trunk: rgba(168, 162, 158, 0.45);
   --season-spring-leaf: #4ADE80;
   --season-spring-leaf-soft: #86EFAC;
   --season-spring-blossom: #F9A8D4;
+  --season-spring-meadow: rgba(74, 222, 128, 0.2);
   --season-summer-sun: #FBBF24;
-  --season-summer-halo: rgba(251, 191, 36, 0.14);
-  --season-summer-sea-back: rgba(56, 189, 248, 0.14);
-  --season-summer-sea-front: rgba(14, 165, 233, 0.22);
-  --season-summer-foam: rgba(224, 242, 254, 0.45);
-  --season-summer-sand: rgba(234, 179, 8, 0.24);
-  --season-summer-mote: rgba(251, 191, 36, 0.5);
+  --season-summer-halo: rgba(251, 191, 36, 0.18);
+  --season-summer-sea-back: rgba(56, 189, 248, 0.2);
+  --season-summer-sea-front: rgba(14, 165, 233, 0.3);
+  --season-summer-foam: rgba(224, 242, 254, 0.55);
+  --season-summer-sand: rgba(234, 179, 8, 0.36);
+  --season-summer-mote: rgba(251, 191, 36, 0.6);
+  --season-autumn-drift: rgba(217, 119, 6, 0.26);
 }
 
 @layer base {
@@ -1219,187 +1225,183 @@
 }
 
 /* ==========================================================================
-   4-Season Global Ambience (Winter Snow · Spring Trees · Summer Sun/Sea/Sand · Autumn Leaves)
-   Pure GPU transforms · pointer-events: none · respects prefers-reduced-motion
+   4-Season Top-Bar Ambience (Confined strictly inside the Navbar header)
+   Zero interference with code editor or workspace · Pure GPU transforms
    ========================================================================== */
-.ca-winter-frost {
+.ca-bar-ledge {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 44px;
-  background: linear-gradient(to top, var(--season-snow-frost), transparent);
+  width: 100%;
+  display: block;
 }
 
-.ca-snowflake {
+.ca-bar-snowbank {
+  height: 11px;
+}
+
+.ca-bar-snowdot {
   position: absolute;
-  top: -20px;
-  color: var(--season-snow-color);
-  opacity: var(--alpha, 0.45);
+  top: -8px;
+  border-radius: 999px;
+  background-color: var(--season-snow-color);
+  opacity: var(--alpha, 0.65);
   will-change: transform;
-  animation: caSnowFall var(--dur, 12s) linear var(--delay, 0s) infinite;
+  animation: caBarSnowFall var(--dur, 4.5s) linear var(--delay, 0s) infinite;
 }
 
-.ca-snowflake.is-crystal {
-  filter: drop-shadow(0 0 3px var(--season-snow-frost));
-}
-
-@keyframes caSnowFall {
+@keyframes caBarSnowFall {
   0% {
-    transform: translate3d(0, -24px, 0) rotate(0deg);
+    transform: translate3d(0, -6px, 0);
+    opacity: 0;
   }
-  50% {
-    transform: translate3d(var(--drift, 24px), 52vh, 0) rotate(180deg);
+  15% {
+    opacity: var(--alpha, 0.65);
+  }
+  85% {
+    opacity: var(--alpha, 0.65);
   }
   100% {
-    transform: translate3d(calc(var(--drift, 24px) * -0.4), calc(100vh + 28px), 0) rotate(360deg);
+    transform: translate3d(var(--drift, 8px), 66px, 0);
+    opacity: 0;
   }
 }
 
-.ca-spring-tree {
+.ca-bar-spring-grove {
   position: absolute;
-  bottom: -6px;
-  width: clamp(140px, 16vw, 220px);
-  height: auto;
+  inset-inline: 0;
+  bottom: 0;
+  height: 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-inline: 18px;
+}
+
+.ca-bar-mini-tree {
+  width: 78px;
+  height: 44px;
   transform-origin: bottom center;
-  animation: caTreeSway 7.5s ease-in-out infinite;
+  animation: caTreeSway 6.5s ease-in-out infinite;
 }
 
-.ca-spring-tree-left {
-  left: -12px;
+.ca-bar-mini-tree-2 {
+  animation-delay: -2.8s;
+  animation-duration: 7.4s;
 }
 
-.ca-spring-tree-right {
-  right: -12px;
-  animation-delay: -3.2s;
-  animation-duration: 8.6s;
-}
-
-.ca-spring-canopy {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: caCanopyBreathe 5.5s ease-in-out infinite;
-}
-
-.ca-spring-petal {
+.ca-bar-petal {
   position: absolute;
-  top: -22px;
-  opacity: 0.62;
+  top: -10px;
+  opacity: 0.7;
   will-change: transform;
-  animation: caPetalFall var(--dur, 13s) ease-in-out var(--delay, 0s) infinite;
+  animation: caBarPetalFall var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
 }
 
 @keyframes caTreeSway {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50% { transform: rotate(1.6deg); }
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.8deg); }
 }
 
-@keyframes caCanopyBreathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
-
-@keyframes caPetalFall {
+@keyframes caBarPetalFall {
   0% {
-    transform: translate3d(0, -24px, 0) rotate(0deg);
+    transform: translate3d(0, -8px, 0) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: 0.62;
+  18% {
+    opacity: 0.72;
   }
-  50% {
-    transform: translate3d(var(--sway, 36px), 52vh, 0) rotate(160deg);
-  }
-  90% {
-    opacity: 0.52;
+  55% {
+    transform: translate3d(var(--sway, 12px), 36px, 0) rotate(130deg);
   }
   100% {
-    transform: translate3d(calc(var(--sway, 36px) * -0.5), calc(100vh + 28px), 0) rotate(320deg);
+    transform: translate3d(calc(var(--sway, 12px) * -0.4), 68px, 0) rotate(260deg);
     opacity: 0;
   }
 }
 
-.ca-summer-sun-wrap {
+.ca-bar-sun {
   position: absolute;
-  top: 60px;
-  right: 18px;
-  width: 112px;
-  height: 112px;
+  top: 4px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.ca-summer-sun-halo {
+.ca-bar-sun-halo {
   position: absolute;
-  inset: -44px;
+  inset: -18px;
   border-radius: 999px;
   background: radial-gradient(circle, var(--season-summer-halo) 0%, transparent 68%);
-  animation: caBreathe 4.8s ease-in-out infinite;
+  animation: caBreathe 4.2s ease-in-out infinite;
 }
 
-.ca-summer-sun-svg {
-  width: 88px;
-  height: 88px;
+.ca-bar-sun-svg {
+  width: 40px;
+  height: 40px;
 }
 
 .ca-summer-sun-rays {
   transform-box: fill-box;
   transform-origin: center;
-  animation: caLogoOrbit 28s linear infinite;
+  animation: caLogoOrbit 26s linear infinite;
 }
 
-.ca-summer-mote {
+.ca-bar-sparkle {
   position: absolute;
   border-radius: 999px;
   background-color: var(--season-summer-mote);
   will-change: transform, opacity;
-  animation: caSunMote var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
+  animation: caBarSparkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
 }
 
-@keyframes caSunMote {
+@keyframes caBarSparkle {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.8);
+    transform: translate3d(0, 0, 0) scale(0.75);
     opacity: 0.15;
   }
   50% {
-    transform: translate3d(10px, -28px, 0) scale(1.25);
-    opacity: 0.72;
+    transform: translate3d(4px, -6px, 0) scale(1.25);
+    opacity: 0.8;
   }
 }
 
-.ca-summer-shore {
+.ca-bar-shore {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 68px;
+  height: 22px;
   overflow: hidden;
 }
 
-.ca-summer-wave {
+.ca-bar-wave {
   position: absolute;
-  bottom: 8px;
+  bottom: 3px;
   left: 0;
   width: 200%;
-  height: 58px;
+  height: 18px;
   display: flex;
   will-change: transform;
 }
 
-.ca-summer-wave-back {
-  animation: caWaveSlide 18s linear infinite;
+.ca-bar-wave-back {
+  animation: caWaveSlide 16s linear infinite;
 }
 
-.ca-summer-wave-front {
-  bottom: 4px;
-  animation: caWaveSlideReverse 13s linear infinite;
+.ca-bar-wave-front {
+  bottom: 1px;
+  animation: caWaveSlideReverse 11s linear infinite;
 }
 
-.ca-summer-sand {
+.ca-bar-sand {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   width: 100%;
-  height: 30px;
+  height: 9px;
 }
 
 @keyframes caWaveSlide {
@@ -1412,33 +1414,27 @@
   to { transform: translate3d(0, 0, 0); }
 }
 
-.ca-autumn-leaf {
+.ca-bar-leaf {
   position: absolute;
-  top: -28px;
-  opacity: 0.68;
+  top: -12px;
+  opacity: 0.78;
   will-change: transform;
-  animation: caLeafFall var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+  animation: caBarLeafFall var(--dur, 4.8s) ease-in-out var(--delay, 0s) infinite;
 }
 
-@keyframes caLeafFall {
+@keyframes caBarLeafFall {
   0% {
-    transform: translate3d(0, -28px, 0) rotate(0deg) rotateY(0deg);
+    transform: translate3d(0, -10px, 0) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: 0.68;
+  18% {
+    opacity: 0.8;
   }
-  35% {
-    transform: translate3d(var(--sway, 42px), 34vh, 0) rotate(calc(var(--spin, 240deg) * 0.4)) rotateY(120deg);
-  }
-  70% {
-    transform: translate3d(calc(var(--sway, 42px) * -0.7), 70vh, 0) rotate(calc(var(--spin, 240deg) * 0.8)) rotateY(240deg);
-  }
-  92% {
-    opacity: 0.58;
+  55% {
+    transform: translate3d(var(--sway, 16px), 34px, 0) rotate(calc(var(--spin, 160deg) * 0.55));
   }
   100% {
-    transform: translate3d(calc(var(--sway, 42px) * 0.35), calc(100vh + 32px), 0) rotate(var(--spin, 240deg)) rotateY(360deg);
+    transform: translate3d(calc(var(--sway, 16px) * -0.45), 68px, 0) rotate(var(--spin, 160deg));
     opacity: 0;
   }
 }

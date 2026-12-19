@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SeasonService } from '../core/season.service';
 
-interface SnowFlake {
+interface SnowDot {
   id: number;
   left: number;
   size: number;
@@ -10,10 +10,19 @@ interface SnowFlake {
   delay: number;
   drift: number;
   opacity: number;
-  crystal: boolean;
 }
 
-interface FallingLeaf {
+interface BarPetal {
+  id: number;
+  left: number;
+  size: number;
+  duration: number;
+  delay: number;
+  sway: number;
+  color: string;
+}
+
+interface BarLeaf {
   id: number;
   left: number;
   size: number;
@@ -25,26 +34,19 @@ interface FallingLeaf {
   maple: boolean;
 }
 
-interface SpringPetal {
+interface BarSparkle {
   id: number;
   left: number;
-  size: number;
-  duration: number;
-  delay: number;
-  sway: number;
-  color: string;
-  isLeaf: boolean;
-}
-
-interface SunMote {
-  id: number;
-  left: number;
-  bottom: number;
+  top: number;
   size: number;
   duration: number;
   delay: number;
 }
 
+/**
+ * Compact top-bar seasonal ambience strictly confined inside the sticky Navbar header.
+ * Never overlays the code editor or page content.
+ */
 @Component({
   selector: 'app-seasonal-ambience',
   standalone: true,
@@ -52,129 +54,48 @@ interface SunMote {
   template: `
     @if (seasonService.activeSeason(); as season) {
       <div
-        class="ca-season-layer pointer-events-none fixed inset-0 z-30 overflow-hidden select-none"
+        class="ca-season-bar pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
         [attr.data-season]="season"
         aria-hidden="true"
       >
-        <!-- ======================== WINTER: GENTLE SNOWFALL ======================== -->
+        <!-- ======================== WINTER: CRISP SNOW DOTS + SCULPTED SNOWBANK ======================== -->
         @if (season === 'winter') {
-          <div class="ca-winter-frost"></div>
-          @for (flake of snowflakes; track flake.id) {
+          @for (dot of snowDots; track dot.id) {
             <span
-              class="ca-snowflake"
-              [class.is-crystal]="flake.crystal"
-              [style.left.%]="flake.left"
-              [style.width.px]="flake.size"
-              [style.height.px]="flake.size"
-              [style.--dur.s]="flake.duration"
-              [style.--delay.s]="flake.delay"
-              [style.--drift.px]="flake.drift"
-              [style.--alpha]="flake.opacity"
-            >
-              @if (flake.crystal) {
-                <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                  <line x1="12" y1="2" x2="12" y2="22"/>
-                  <line x1="3.34" y1="7" x2="20.66" y2="17"/>
-                  <line x1="20.66" y1="7" x2="3.34" y2="17"/>
-                  <polyline points="9.5 4.5 12 7 14.5 4.5"/>
-                  <polyline points="9.5 19.5 12 17 14.5 19.5"/>
-                </svg>
-              } @else {
-                <span class="block w-full h-full rounded-full bg-current"></span>
-              }
-            </span>
+              class="ca-bar-snowdot"
+              [style.left.%]="dot.left"
+              [style.width.px]="dot.size"
+              [style.height.px]="dot.size"
+              [style.--dur.s]="dot.duration"
+              [style.--delay.s]="dot.delay"
+              [style.--drift.px]="dot.drift"
+              [style.--alpha]="dot.opacity"
+            ></span>
           }
+
+          <!-- Smooth sculpted icy snowbank perched along the bottom lip of the top bar -->
+          <svg
+            class="ca-bar-ledge ca-bar-snowbank"
+            viewBox="0 0 1440 16"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0,16 L0,10 C52,4 94,7 148,8 C206,9 250,3 318,6 C386,9 434,5 504,7 C572,9 616,3 692,6 C766,9 820,4 892,7 C968,10 1020,3 1096,6 C1172,9 1228,5 1296,7 C1356,9 1404,4 1440,9 L1440,16 Z"
+              fill="var(--season-snowbank-back)"
+            />
+            <path
+              d="M0,16 L0,12 C68,7 124,11 196,9 C272,7 330,11 410,9 C488,7 556,11 638,8 C722,5 786,11 870,9 C954,7 1018,11 1104,8 C1190,5 1264,11 1348,9 C1392,8 1418,10 1440,11 L1440,16 Z"
+              fill="var(--season-snowbank-front)"
+            />
+          </svg>
         }
 
-        <!-- ======================== SPRING: SWAYING TREES & BLOSSOMS ======================== -->
+        <!-- ======================== SPRING: MINI TREES & DRIFTING BLOSSOMS ======================== -->
         @if (season === 'spring') {
-          <!-- Subtle Architectural Botanical Tree (Bottom-Left) -->
-          <svg
-            class="ca-spring-tree ca-spring-tree-left"
-            viewBox="0 0 220 260"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <!-- Trunk & Branches -->
-            <path
-              d="M52 260 C54 214, 58 176, 66 142 C72 116, 86 92, 108 72"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="5"
-              stroke-linecap="round"
-            />
-            <path
-              d="M64 156 C44 136, 30 118, 22 96"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="3.2"
-              stroke-linecap="round"
-            />
-            <path
-              d="M74 128 C98 118, 122 116, 148 122"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="2.8"
-              stroke-linecap="round"
-            />
-            <path
-              d="M84 102 C78 78, 76 58, 86 38"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <!-- Layered Soft Foliage Canopy -->
-            <g class="ca-spring-canopy">
-              <circle cx="88" cy="64" r="38" fill="var(--season-spring-leaf)" opacity="0.28" />
-              <circle cx="128" cy="88" r="34" fill="var(--season-spring-leaf-soft)" opacity="0.26" />
-              <circle cx="48" cy="96" r="30" fill="var(--season-spring-leaf)" opacity="0.24" />
-              <circle cx="152" cy="122" r="24" fill="var(--season-spring-leaf-soft)" opacity="0.24" />
-              <circle cx="102" cy="112" r="28" fill="var(--season-spring-leaf)" opacity="0.2" />
-              <!-- Delicate Spring Blossom Accents -->
-              <circle cx="72" cy="54" r="4.5" fill="var(--season-spring-blossom)" opacity="0.72" />
-              <circle cx="116" cy="70" r="5" fill="var(--season-spring-blossom)" opacity="0.68" />
-              <circle cx="144" cy="108" r="4" fill="var(--season-spring-blossom)" opacity="0.64" />
-              <circle cx="38" cy="88" r="4.2" fill="var(--season-spring-blossom)" opacity="0.65" />
-              <circle cx="96" cy="96" r="3.8" fill="var(--season-spring-blossom)" opacity="0.6" />
-            </g>
-          </svg>
-
-          <!-- Subtle Architectural Botanical Tree (Bottom-Right) -->
-          <svg
-            class="ca-spring-tree ca-spring-tree-right"
-            viewBox="0 0 220 260"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M168 260 C166 218, 160 184, 150 152 C142 126, 128 104, 108 86"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-            />
-            <path
-              d="M156 168 C176 148, 190 130, 198 108"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="3"
-              stroke-linecap="round"
-            />
-            <path
-              d="M144 138 C120 130, 98 132, 76 140"
-              stroke="var(--season-spring-trunk)"
-              stroke-width="2.5"
-              stroke-linecap="round"
-            />
-            <g class="ca-spring-canopy">
-              <circle cx="130" cy="82" r="36" fill="var(--season-spring-leaf)" opacity="0.26" />
-              <circle cx="176" cy="106" r="28" fill="var(--season-spring-leaf-soft)" opacity="0.24" />
-              <circle cx="92" cy="118" r="28" fill="var(--season-spring-leaf)" opacity="0.22" />
-              <circle cx="142" cy="64" r="4.5" fill="var(--season-spring-blossom)" opacity="0.7" />
-              <circle cx="104" cy="104" r="4" fill="var(--season-spring-blossom)" opacity="0.65" />
-              <circle cx="182" cy="96" r="4.2" fill="var(--season-spring-blossom)" opacity="0.64" />
-            </g>
-          </svg>
-
-          <!-- Drifting Spring Petals & Fresh Leaves -->
           @for (petal of springPetals; track petal.id) {
             <span
-              class="ca-spring-petal"
+              class="ca-bar-petal"
               [style.left.%]="petal.left"
               [style.width.px]="petal.size"
               [style.height.px]="petal.size"
@@ -183,114 +104,129 @@ interface SunMote {
               [style.--sway.px]="petal.sway"
               [style.color]="petal.color"
             >
-              @if (petal.isLeaf) {
-                <svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
-                </svg>
-              } @else {
-                <svg class="w-full h-full" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 2C13.5 5 16 9.5 14 14C12.5 17 9 18 6 16C3.5 14 4 9.5 6.5 6C8 3.8 9 2.8 10 2Z"/>
-                </svg>
-              }
+              <svg class="w-full h-full" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 1.5C11 4 12.8 7.5 11.2 11C10 13.5 7.2 14.3 4.8 12.8C2.8 11.2 3.2 7.5 5.2 4.8C6.4 3 7.2 2.2 8 1.5Z"/>
+              </svg>
             </span>
           }
-        }
 
-        <!-- ======================== SUMMER: SUN + ANIMATED SEA + WARM SAND ======================== -->
-        @if (season === 'summer') {
-          <!-- Warm Atmospheric Sun (Top-Right) -->
-          <div class="ca-summer-sun-wrap">
-            <div class="ca-summer-sun-halo"></div>
-            <svg class="ca-summer-sun-svg" viewBox="0 0 120 120" fill="none">
-              <g class="ca-summer-sun-rays" stroke="var(--season-summer-sun)" stroke-width="2" stroke-linecap="round" opacity="0.55">
-                <line x1="60" y1="8" x2="60" y2="20"/>
-                <line x1="60" y1="100" x2="60" y2="112"/>
-                <line x1="8" y1="60" x2="20" y2="60"/>
-                <line x1="100" y1="60" x2="112" y2="60"/>
-                <line x1="23.2" y1="23.2" x2="31.7" y2="31.7"/>
-                <line x1="88.3" y1="88.3" x2="96.8" y2="96.8"/>
-                <line x1="96.8" y1="23.2" x2="88.3" y2="31.7"/>
-                <line x1="31.7" y1="88.3" x2="23.2" y2="96.8"/>
-              </g>
-              <circle cx="60" cy="60" r="24" fill="var(--season-summer-sun)" opacity="0.32"/>
-              <circle cx="60" cy="60" r="16" fill="var(--season-summer-sun)" opacity="0.65"/>
+          <!-- Miniature Swaying Spring Trees along Bottom Edge of Top Bar -->
+          <div class="ca-bar-spring-grove">
+            <svg class="ca-bar-mini-tree" viewBox="0 0 90 48" fill="none">
+              <path d="M22 48 L22 28 M22 36 L14 28 M22 33 L30 26" stroke="var(--season-spring-trunk)" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="22" cy="21" r="11" fill="var(--season-spring-leaf)" opacity="0.32"/>
+              <circle cx="13" cy="25" r="7.5" fill="var(--season-spring-leaf-soft)" opacity="0.28"/>
+              <circle cx="31" cy="24" r="8" fill="var(--season-spring-leaf)" opacity="0.28"/>
+              <circle cx="19" cy="18" r="2" fill="var(--season-spring-blossom)" opacity="0.85"/>
+              <circle cx="28" cy="22" r="1.8" fill="var(--season-spring-blossom)" opacity="0.8"/>
+              <circle cx="12" cy="24" r="1.6" fill="var(--season-spring-blossom)" opacity="0.75"/>
+            </svg>
+
+            <svg class="ca-bar-mini-tree ca-bar-mini-tree-2" viewBox="0 0 90 48" fill="none">
+              <path d="M64 48 L64 30 M64 38 L56 31 M64 36 L72 29" stroke="var(--season-spring-trunk)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="64" cy="23" r="10" fill="var(--season-spring-leaf-soft)" opacity="0.3"/>
+              <circle cx="55" cy="27" r="7" fill="var(--season-spring-leaf)" opacity="0.26"/>
+              <circle cx="72" cy="27" r="7.5" fill="var(--season-spring-leaf)" opacity="0.26"/>
+              <circle cx="61" cy="20" r="1.9" fill="var(--season-spring-blossom)" opacity="0.85"/>
+              <circle cx="70" cy="25" r="1.7" fill="var(--season-spring-blossom)" opacity="0.8"/>
             </svg>
           </div>
 
-          <!-- Warm Floating Sun Motes -->
-          @for (mote of sunMotes; track mote.id) {
+          <!-- Soft Spring Meadow Grass Ledge -->
+          <svg class="ca-bar-ledge h-[9px]" viewBox="0 0 1440 12" preserveAspectRatio="none">
+            <path
+              d="M0,12 L0,7 C180,2 340,9 540,6 C760,2 960,9 1180,5 C1310,3 1390,7 1440,6 L1440,12 Z"
+              fill="var(--season-spring-meadow)"
+            />
+          </svg>
+        }
+
+        <!-- ======================== SUMMER: SUN + MINI SEA WAVES + GOLDEN SAND ======================== -->
+        @if (season === 'summer') {
+          <!-- Subtle Warm Sun Glow nested in Top Bar -->
+          <div class="ca-bar-sun">
+            <div class="ca-bar-sun-halo"></div>
+            <svg class="ca-bar-sun-svg" viewBox="0 0 48 48" fill="none">
+              <g class="ca-summer-sun-rays" stroke="var(--season-summer-sun)" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
+                <line x1="24" y1="4" x2="24" y2="9"/><line x1="24" y1="39" x2="24" y2="44"/>
+                <line x1="4" y1="24" x2="9" y2="24"/><line x1="39" y1="24" x2="44" y2="24"/>
+                <line x1="9.8" y1="9.8" x2="13.4" y2="13.4"/><line x1="34.6" y1="34.6" x2="38.2" y2="38.2"/>
+                <line x1="38.2" y1="9.8" x2="34.6" y2="13.4"/><line x1="13.4" y1="34.6" x2="9.8" y2="38.2"/>
+              </g>
+              <circle cx="24" cy="24" r="9.5" fill="var(--season-summer-sun)" opacity="0.28"/>
+              <circle cx="24" cy="24" r="6" fill="var(--season-summer-sun)" opacity="0.65"/>
+            </svg>
+          </div>
+
+          <!-- Warm Sun Sparkles -->
+          @for (sp of sunSparkles; track sp.id) {
             <span
-              class="ca-summer-mote"
-              [style.left.%]="mote.left"
-              [style.bottom.px]="mote.bottom"
-              [style.width.px]="mote.size"
-              [style.height.px]="mote.size"
-              [style.--dur.s]="mote.duration"
-              [style.--delay.s]="mote.delay"
+              class="ca-bar-sparkle"
+              [style.left.%]="sp.left"
+              [style.top.px]="sp.top"
+              [style.width.px]="sp.size"
+              [style.height.px]="sp.size"
+              [style.--dur.s]="sp.duration"
+              [style.--delay.s]="sp.delay"
             ></span>
           }
 
-          <!-- Layered Ocean Waves & Golden Sand Shore along Bottom Edge -->
-          <div class="ca-summer-shore">
-            <!-- Back Sea Wave -->
-            <div class="ca-summer-wave ca-summer-wave-back">
-              <svg viewBox="0 0 1440 72" preserveAspectRatio="none" class="w-full h-full">
+          <!-- Compact Animated Sea Waves + Warm Golden Sand Shore along Bottom Edge -->
+          <div class="ca-bar-shore">
+            <div class="ca-bar-wave ca-bar-wave-back">
+              <svg viewBox="0 0 1440 20" preserveAspectRatio="none" class="w-full h-full">
                 <path
-                  d="M0,34 C180,10 360,54 540,30 C720,8 900,52 1080,28 C1260,6 1350,42 1440,34 L1440,72 L0,72 Z"
+                  d="M0,10 C180,2 360,16 540,8 C720,1 900,15 1080,8 C1260,2 1350,13 1440,10 L1440,20 L0,20 Z"
                   fill="var(--season-summer-sea-back)"
                 />
               </svg>
-              <svg viewBox="0 0 1440 72" preserveAspectRatio="none" class="w-full h-full">
+              <svg viewBox="0 0 1440 20" preserveAspectRatio="none" class="w-full h-full">
                 <path
-                  d="M0,34 C180,10 360,54 540,30 C720,8 900,52 1080,28 C1260,6 1350,42 1440,34 L1440,72 L0,72 Z"
+                  d="M0,10 C180,2 360,16 540,8 C720,1 900,15 1080,8 C1260,2 1350,13 1440,10 L1440,20 L0,20 Z"
                   fill="var(--season-summer-sea-back)"
                 />
               </svg>
             </div>
-
-            <!-- Front Sea Wave with Subtle Foam Crest -->
-            <div class="ca-summer-wave ca-summer-wave-front">
-              <svg viewBox="0 0 1440 72" preserveAspectRatio="none" class="w-full h-full">
+            <div class="ca-bar-wave ca-bar-wave-front">
+              <svg viewBox="0 0 1440 20" preserveAspectRatio="none" class="w-full h-full">
                 <path
-                  d="M0,44 C200,24 400,60 600,40 C800,20 1000,58 1200,38 C1320,26 1380,48 1440,44 L1440,72 L0,72 Z"
+                  d="M0,12 C200,5 400,17 600,10 C800,4 1000,16 1200,10 C1320,6 1380,14 1440,12 L1440,20 L0,20 Z"
                   fill="var(--season-summer-sea-front)"
                 />
                 <path
-                  d="M0,44 C200,24 400,60 600,40 C800,20 1000,58 1200,38 C1320,26 1380,48 1440,44"
+                  d="M0,12 C200,5 400,17 600,10 C800,4 1000,16 1200,10 C1320,6 1380,14 1440,12"
                   fill="none"
                   stroke="var(--season-summer-foam)"
-                  stroke-width="1.5"
+                  stroke-width="1"
                 />
               </svg>
-              <svg viewBox="0 0 1440 72" preserveAspectRatio="none" class="w-full h-full">
+              <svg viewBox="0 0 1440 20" preserveAspectRatio="none" class="w-full h-full">
                 <path
-                  d="M0,44 C200,24 400,60 600,40 C800,20 1000,58 1200,38 C1320,26 1380,48 1440,44 L1440,72 L0,72 Z"
+                  d="M0,12 C200,5 400,17 600,10 C800,4 1000,16 1200,10 C1320,6 1380,14 1440,12 L1440,20 L0,20 Z"
                   fill="var(--season-summer-sea-front)"
                 />
                 <path
-                  d="M0,44 C200,24 400,60 600,40 C800,20 1000,58 1200,38 C1320,26 1380,48 1440,44"
+                  d="M0,12 C200,5 400,17 600,10 C800,4 1000,16 1200,10 C1320,6 1380,14 1440,12"
                   fill="none"
                   stroke="var(--season-summer-foam)"
-                  stroke-width="1.5"
+                  stroke-width="1"
                 />
               </svg>
             </div>
-
-            <!-- Warm Golden Sand Dune Horizon -->
-            <svg viewBox="0 0 1440 34" preserveAspectRatio="none" class="ca-summer-sand">
+            <svg viewBox="0 0 1440 10" preserveAspectRatio="none" class="ca-bar-sand">
               <path
-                d="M0,20 C260,4 520,28 840,14 C1120,2 1300,22 1440,14 L1440,34 L0,34 Z"
+                d="M0,6 C260,1 540,8 840,4 C1120,1 1300,7 1440,4 L1440,10 L0,10 Z"
                 fill="var(--season-summer-sand)"
               />
             </svg>
           </div>
         }
 
-        <!-- ======================== AUTUMN: FALLING MAPLE & OAK LEAVES ======================== -->
+        <!-- ======================== AUTUMN: FALLING MINI LEAVES + LEAF DRIFT ======================== -->
         @if (season === 'autumn') {
           @for (leaf of autumnLeaves; track leaf.id) {
             <span
-              class="ca-autumn-leaf"
+              class="ca-bar-leaf"
               [style.left.%]="leaf.left"
               [style.width.px]="leaf.size"
               [style.height.px]="leaf.size"
@@ -311,6 +247,14 @@ interface SunMote {
               }
             </span>
           }
+
+          <!-- Soft Warm Autumn Leaf Drift along Bottom Edge of Top Bar -->
+          <svg class="ca-bar-ledge h-[10px]" viewBox="0 0 1440 12" preserveAspectRatio="none">
+            <path
+              d="M0,12 L0,8 C130,3 240,10 380,6 C520,2 660,10 820,6 C980,2 1140,9 1300,5 C1370,3 1410,7 1440,6 L1440,12 Z"
+              fill="var(--season-autumn-drift)"
+            />
+          </svg>
         }
       </div>
     }
@@ -319,50 +263,48 @@ interface SunMote {
 export class SeasonalAmbienceComponent {
   readonly seasonService = inject(SeasonService);
 
-  readonly snowflakes: readonly SnowFlake[] = Array.from({ length: 28 }, (_, i) => ({
+  readonly snowDots: readonly SnowDot[] = Array.from({ length: 34 }, (_, i) => ({
     id: i,
-    left: (i * 3.6 + (i % 4) * 1.9) % 98,
-    size: i % 5 === 0 ? 13 : 4 + (i % 5) * 1.6,
-    duration: 9 + (i % 7) * 2.1,
-    delay: -((i * 1.7) % 16),
-    drift: (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 12),
-    opacity: i % 5 === 0 ? 0.62 : 0.32 + (i % 4) * 0.12,
-    crystal: i % 5 === 0
+    left: (i * 2.95 + (i % 5) * 1.1) % 99,
+    size: 2 + (i % 4) * 1.15,
+    duration: 3.4 + (i % 6) * 0.9,
+    delay: -((i * 0.65) % 6),
+    drift: (i % 2 === 0 ? 1 : -1) * (6 + (i % 4) * 4),
+    opacity: 0.4 + (i % 4) * 0.17
   }));
 
-  readonly springPetals: readonly SpringPetal[] = Array.from({ length: 18 }, (_, i) => {
-    const palette = ['#86EFAC', '#FBCFE8', '#4ADE80', '#F9A8D4', '#A7F3D0'];
+  readonly springPetals: readonly BarPetal[] = Array.from({ length: 16 }, (_, i) => {
+    const palette = ['#4ADE80', '#F9A8D4', '#86EFAC', '#FBCFE8', '#34D399'];
     return {
       id: i,
-      left: (i * 5.7 + (i % 3) * 2.3) % 96,
-      size: 11 + (i % 4) * 3,
-      duration: 11 + (i % 6) * 2.2,
-      delay: -((i * 2.1) % 18),
-      sway: (i % 2 === 0 ? 1 : -1) * (28 + (i % 4) * 16),
-      color: palette[i % palette.length],
-      isLeaf: i % 3 === 0
+      left: (i * 6.3 + (i % 3) * 1.8) % 97,
+      size: 6 + (i % 3) * 2,
+      duration: 4.2 + (i % 5) * 0.9,
+      delay: -((i * 0.8) % 6),
+      sway: (i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 6),
+      color: palette[i % palette.length]
     };
   });
 
-  readonly sunMotes: readonly SunMote[] = Array.from({ length: 14 }, (_, i) => ({
+  readonly sunSparkles: readonly BarSparkle[] = Array.from({ length: 12 }, (_, i) => ({
     id: i,
-    left: 8 + (i * 6.8) % 86,
-    bottom: 24 + (i % 5) * 18,
-    size: 3 + (i % 3) * 2,
-    duration: 7 + (i % 5) * 2,
-    delay: -((i * 1.4) % 10)
+    left: 6 + (i * 8.1) % 88,
+    top: 10 + (i % 4) * 10,
+    size: 2.5 + (i % 3) * 1,
+    duration: 3.2 + (i % 4) * 0.8,
+    delay: -((i * 0.7) % 4)
   }));
 
-  readonly autumnLeaves: readonly FallingLeaf[] = Array.from({ length: 22 }, (_, i) => {
-    const palette = ['#D97706', '#C2410C', '#CA8A04', '#B45309', '#EA580C', '#9A3412'];
+  readonly autumnLeaves: readonly BarLeaf[] = Array.from({ length: 18 }, (_, i) => {
+    const palette = ['#D97706', '#C2410C', '#CA8A04', '#EA580C', '#B45309'];
     return {
       id: i,
-      left: (i * 4.6 + (i % 3) * 2.1) % 97,
-      size: 14 + (i % 4) * 3.5,
-      duration: 10 + (i % 6) * 2.2,
-      delay: -((i * 1.9) % 18),
-      sway: (i % 2 === 0 ? 1 : -1) * (36 + (i % 4) * 18),
-      spin: (i % 2 === 0 ? 1 : -1) * (220 + (i % 3) * 120),
+      left: (i * 5.6 + (i % 3) * 1.7) % 97,
+      size: 8 + (i % 3) * 2.5,
+      duration: 4.0 + (i % 5) * 0.9,
+      delay: -((i * 0.75) % 6),
+      sway: (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 7),
+      spin: (i % 2 === 0 ? 1 : -1) * (150 + (i % 3) * 70),
       color: palette[i % palette.length],
       maple: i % 2 === 0
     };
