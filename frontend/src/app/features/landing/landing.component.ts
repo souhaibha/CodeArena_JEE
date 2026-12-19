@@ -51,21 +51,13 @@ interface VerdictIndexRow {
         <div class="pointer-events-none absolute inset-0 ca-swiss-grid opacity-35 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_20%,#000_30%,transparent_100%)]" aria-hidden="true"></div>
 
         <div class="relative z-10 max-w-[1440px] mx-auto px-page-x">
-          <!-- Architectural Coordinate Metadata Rail -->
-          <div class="py-5 border-b border-outline flex flex-wrap items-center justify-between gap-4 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted ca-animate-in">
-            <span>001 / CODEARENA ONLINE JUDGE</span>
-            <span class="hidden md:inline">ENSIASD TAROUDANT · 30.47° N, 8.87° W</span>
-            <span class="inline-flex items-center gap-2.5">
-              <span>JAKARTA EE 10 · DOCKER</span>
-              <span class="hidden sm:inline-flex items-center gap-1 text-on-surface-muted/80">
-                <kbd class="ca-kbd">Ctrl K</kbd>
-              </span>
-            </span>
-          </div>
-
           <!-- Monumental Swiss Headline -->
-          <div class="py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-            <div class="lg:col-span-8 flex flex-col gap-2">
+          <div class="pt-16 sm:pt-24 lg:pt-28 pb-16 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+            <div class="lg:col-span-8 flex flex-col gap-5">
+              <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[11px] uppercase tracking-[0.12em] text-on-surface-muted ca-animate-in">
+                <span class="w-1.5 h-1.5 rounded-full bg-on-surface ca-breathe-dot" aria-hidden="true"></span>
+                <span>Academic Online Judge</span>
+              </div>
               <h1 id="hero-title" class="font-title font-semibold text-[48px] sm:text-[68px] lg:text-[84px] leading-[0.98] tracking-[-0.045em] text-on-surface">
                 <span class="ca-mask"><span class="ca-mask-line ca-mask-delay-1">Write clean code.</span></span>
                 <span class="ca-mask">
@@ -86,10 +78,10 @@ interface VerdictIndexRow {
                   @if (auth.isLoggedIn()) {
                     <a
                       [routerLink]="auth.landingPath() ?? '/login'"
-                      class="inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
+                      class="group inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
                     >
                       <span>Enter Workspace</span>
-                      <span aria-hidden="true">↗</span>
+                      <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                     </a>
                     <a
                       routerLink="/submissions"
@@ -100,10 +92,10 @@ interface VerdictIndexRow {
                   } @else {
                     <a
                       routerLink="/register"
-                      class="inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
+                      class="group inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
                     >
                       <span>Create Account</span>
-                      <span aria-hidden="true">↗</span>
+                      <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                     </a>
                     <a
                       routerLink="/login"
@@ -146,15 +138,71 @@ interface VerdictIndexRow {
         </div>
       </section>
 
-      <!-- ==================== SCROLL-LINKED KINETIC TYPOGRAPHY BAND ==================== -->
-      <div class="w-full border-b border-outline bg-surface-subtle py-6 overflow-hidden select-none" aria-hidden="true">
-        <div
-          class="ca-kinetic-track whitespace-nowrap font-title font-semibold text-[28px] sm:text-[38px] tracking-[-0.03em] text-on-surface/15 will-change-transform"
-          [style.transform]="supportsScrollTimeline ? null : 'translateX(' + (-scrollOffset() * 0.28) + 'px)'"
-        >
-          CODEARENA — JAKARTA EE 10 — WILDFLY — POSTGRESQL — DOCKER SANDBOX — ENSIASD TAROUDANT — CODEARENA — JAKARTA EE 10 — WILDFLY — POSTGRESQL —
+      <!-- ==================== ANIMATED LIVE EVALUATION PIPELINE ==================== -->
+      <section aria-label="Automated evaluation pipeline" class="w-full border-b border-outline bg-surface-subtle overflow-hidden">
+        <div class="max-w-[1440px] mx-auto px-page-x py-10 relative">
+          <!-- Continuous hairline signal track (desktop) -->
+          <div class="hidden md:block absolute left-0 right-0 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">
+            <div class="ca-pipeline-line w-full">
+              <span class="ca-pipeline-packet"></span>
+            </div>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="ca-pipeline-node rounded border border-outline bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-1 shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title font-semibold text-[14px] text-on-surface">01 · Submit</span>
+                  <span class="font-code text-[11px] text-on-surface-muted truncate">Main.java / solution.py</span>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+
+            <div class="ca-pipeline-node rounded border border-outline bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-2 shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title font-semibold text-[14px] text-on-surface">02 · Compile</span>
+                  <span class="font-code text-[11px] text-on-surface-muted truncate">Bounded build step</span>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/>
+              </svg>
+            </div>
+
+            <div class="ca-pipeline-node rounded border border-outline bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-3 shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title font-semibold text-[14px] text-on-surface">03 · Isolate</span>
+                  <span class="font-code text-[11px] text-on-surface-muted truncate">Offline sandbox run</span>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+
+            <div class="ca-pipeline-node rounded border border-outline bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-4 shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title font-semibold text-[14px] text-on-surface">04 · Verdict</span>
+                  <span class="font-code text-[11px] text-on-surface-muted truncate">AC · WA · TLE · CE</span>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       <!-- ==================== ANIMATED MONOCHROME STACK LOGOS ==================== -->
       <section aria-label="Core technology stack" class="w-full border-b border-outline bg-surface">
@@ -306,8 +354,8 @@ interface VerdictIndexRow {
 
           <!-- Right Monochrome Architectural Specimen Panel -->
           <div class="lg:col-span-6 py-8 lg:py-10 lg:pl-12 flex flex-col justify-between gap-8">
-            @if (currentChapter(); as ch) {
-              <div class="flex flex-col gap-6 ca-animate-in">
+            @for (ch of [currentChapter()]; track ch.index) {
+              <div class="flex flex-col gap-6 ca-specimen-enter">
                 <div class="flex items-center justify-between border-b border-outline pb-4">
                   <div class="flex flex-col gap-1">
                     <span class="font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">SPECIMEN {{ ch.index }}</span>
@@ -396,9 +444,9 @@ interface VerdictIndexRow {
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <a routerLink="/register" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded ca-btn-primary font-label text-label-md">
+            <a routerLink="/register" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded ca-btn-primary font-label text-label-md">
               <span>Create Student Account</span>
-              <span aria-hidden="true">↗</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
             <a routerLink="/login" class="inline-flex items-center gap-2 px-6 py-3.5 rounded ca-btn-secondary font-label text-label-md">
               Sign In
@@ -417,7 +465,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   activeChapter = signal(0);
   scrollProgressRatio = signal(0);
-  scrollOffset = signal(0);
   statProblems = signal(0);
   statTests = signal(0);
 
@@ -507,7 +554,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   onScroll() {
     if (this.supportsScrollTimeline) return;
     const y = window.scrollY || 0;
-    this.scrollOffset.set(y);
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     this.scrollProgressRatio.set(Math.min(1, Math.max(0, y / max)));
   }

@@ -22,16 +22,10 @@ import { ThemeService } from './core/theme.service';
           <router-outlet />
         </div>
         <footer class="w-full border-t border-outline bg-surface">
-          <div class="max-w-[1440px] mx-auto px-page-x py-xl flex flex-wrap items-center justify-between gap-md">
-            <div class="flex items-center gap-sm">
-              <app-brand-logo size="sm" />
-              <span class="text-outline-strong">/</span>
-              <p class="font-body text-body-sm text-on-surface-muted">
-                Jakarta EE 10 Academic Online Judge — ENSIASD Taroudant
-              </p>
-            </div>
-            <span class="font-code text-code-sm text-on-surface-muted">
-              JAVA 21 · PYTHON 3 · DOCKER SANDBOX
+          <div class="max-w-[1440px] mx-auto px-page-x py-lg flex flex-wrap items-center justify-between gap-md">
+            <app-brand-logo size="sm" />
+            <span class="font-body text-body-sm text-on-surface-muted">
+              © 2026 CodeArena · ENSIASD Taroudant
             </span>
           </div>
         </footer>
