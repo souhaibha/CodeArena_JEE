@@ -271,6 +271,43 @@
     transform: scaleX(1);
   }
 
+  /* Animated live telemetry bars (subtle monochrome equalizer) */
+  .ca-eq-bar {
+    width: 2px;
+    border-radius: 999px;
+    background-color: var(--color-on-surface);
+    transform-origin: bottom center;
+    animation: caEqWave 1.5s ease-in-out infinite;
+  }
+  .ca-eq-bar-1 { height: 7px; animation-delay: 0s; }
+  .ca-eq-bar-2 { height: 12px; animation-delay: 0.2s; }
+  .ca-eq-bar-3 { height: 9px; animation-delay: 0.42s; }
+  .ca-eq-bar-4 { height: 13px; animation-delay: 0.65s; }
+
+  /* Subtle Navbar link animated underline */
+  .ca-nav-link {
+    position: relative;
+  }
+
+  .ca-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 2px;
+    height: 1.5px;
+    border-radius: 999px;
+    background-color: var(--color-on-surface);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-nav-link:hover::after,
+  .ca-nav-link.is-active::after {
+    transform: scaleX(1);
+  }
+
   /* Smooth Left-to-Right Data Bar Growth */
   .ca-bar-grow {
     transform-origin: left center;
@@ -935,6 +972,11 @@
     transform: scaleX(1);
     opacity: 1;
   }
+}
+
+@keyframes caEqWave {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
 }
 
 /* Split-Pane Layout placed outside @layer components so Tailwind utilities never override it */

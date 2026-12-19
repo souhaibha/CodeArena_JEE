@@ -53,10 +53,10 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               @for (item of navigationItems(); track item.path) {
                 <a
                   [routerLink]="item.path"
-                  routerLinkActive="bg-primary-tint text-on-surface font-semibold"
+                  routerLinkActive="is-active text-on-surface font-semibold"
                   [routerLinkActiveOptions]="{ exact: false }"
                   ariaCurrentWhenActive="page"
-                  class="inline-flex items-center gap-2 px-md py-1.5 rounded whitespace-nowrap font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-primary-tint/70 transition-colors"
+                  class="ca-nav-link inline-flex items-center gap-2 px-md py-2 rounded whitespace-nowrap font-body text-[13.5px] font-medium text-on-surface-muted hover:text-on-surface transition-colors"
                 >
                   @switch (item.icon) {
                     @case ('code') {
