@@ -63,11 +63,11 @@
   --space-section: 56px;
   --space-page-x: clamp(20px, 3.5vw, 56px);
 
-  /* Typography — Geist + Instrument Serif + IBM Plex Mono */
-  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Typography — Bricolage Grotesque + Instrument Serif + DM Sans + JetBrains Mono */
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Motion — Awwwards expo-out deceleration */
   --duration-state-change: 180ms;
