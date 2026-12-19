@@ -2,8 +2,9 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
-import { ThemeService } from '../core/theme.service';
 import { CommandPaletteService } from './command-palette.service';
+import { BrandLogoComponent } from './brand-logo.component';
+import { ThemeToggleComponent } from './theme-toggle.component';
 import { Role } from '../core/models';
 
 interface NavigationItem {
@@ -29,14 +30,13 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent],
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline ca-vt-header">
       <nav aria-label="Primary navigation" class="max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
         <div class="flex items-center gap-2xl min-w-0">
-          <a routerLink="/" class="flex shrink-0 items-center gap-2.5 text-on-surface group">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm ca-brand-icon font-code text-[12px] font-semibold transition-transform duration-200 group-hover:scale-105">{{ '{}' }}</span>
-            <span class="font-title font-semibold text-[17px] tracking-[-0.03em] text-on-surface">CodeArena</span>
+          <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
+            <app-brand-logo />
           </a>
 
           @if (auth.isLoggedIn()) {
@@ -73,27 +73,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
             <kbd class="hidden sm:inline-flex ca-kbd">{{ shortcutHint }}</kbd>
           </button>
 
-          <!-- Crisp Monochrome Light / Dark Mode Switch -->
-          <button
-            type="button"
-            (click)="theme.toggle()"
-            [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
-            [title]="theme.isDark() ? 'Light mode' : 'Dark mode'"
-            class="inline-flex items-center gap-2 h-9 px-3 rounded border border-outline bg-surface text-on-surface hover:border-on-surface transition-colors font-code text-[11px] uppercase tracking-wider"
-          >
-            @if (theme.isDark()) {
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-              </svg>
-              <span class="hidden sm:inline">Light</span>
-            } @else {
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-              </svg>
-              <span class="hidden sm:inline">Dark</span>
-            }
-          </button>
+          <!-- Animated Sun/Moon Monochrome Theme Switch -->
+          <app-theme-toggle [compactLabelOnMobile]="true" />
 
           @if (auth.user(); as u) {
             <div class="flex items-center gap-sm pl-xs pr-sm py-xs rounded border border-outline bg-surface-subtle">
@@ -157,7 +138,6 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
-  readonly theme = inject(ThemeService);
   readonly palette = inject(CommandPaletteService);
   private readonly router = inject(Router);
 

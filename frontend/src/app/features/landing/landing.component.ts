@@ -156,6 +156,99 @@ interface VerdictIndexRow {
         </div>
       </div>
 
+      <!-- ==================== ANIMATED MONOCHROME STACK LOGOS ==================== -->
+      <section aria-label="Core technology stack" class="w-full border-b border-outline bg-surface">
+        <div class="max-w-[1440px] mx-auto px-page-x">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-outline border-x border-outline">
+            <!-- Jakarta EE 10 -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.5L20 12L12 21.5L4 12L12 2.5Z" />
+                <path class="ca-stack-float" d="M12 7L16 12L12 17L8 12L12 7Z" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">Jakarta EE</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">Platform 10</span>
+              </div>
+            </div>
+
+            <!-- WildFly 34 -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="6" rx="1.5" />
+                <rect x="3" y="14" width="18" height="6" rx="1.5" />
+                <circle class="ca-stack-pulse" cx="7.5" cy="7" r="1" fill="currentColor" stroke="none" />
+                <circle class="ca-stack-pulse" cx="7.5" cy="17" r="1" fill="currentColor" stroke="none" />
+                <line x1="12" y1="7" x2="17" y2="7" />
+                <line x1="12" y1="17" x2="17" y2="17" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">WildFly</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">Server 34</span>
+              </div>
+            </div>
+
+            <!-- Java 21 -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="ca-stack-float" d="M9.5 3.5c0 1.4-1.5 1.8-1.5 3.2M13.5 3.5c0 1.4-1.5 1.8-1.5 3.2" />
+                <path d="M5 10h10v5a5 5 0 0 1-10 0v-5Z" />
+                <path d="M15 11.5h2a2 2 0 0 1 0 4h-2" />
+                <line x1="4" y1="21" x2="17" y2="21" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">Java 21</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">LTS Runner</span>
+              </div>
+            </div>
+
+            <!-- Python 3 -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3H8.5A2.5 2.5 0 0 0 6 5.5V9h6v1.5H5.5A2.5 2.5 0 0 0 3 13v2.5A2.5 2.5 0 0 0 5.5 18H8" />
+                <path d="M12 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15h-6v-1.5h6.5A2.5 2.5 0 0 0 21 11V8.5A2.5 2.5 0 0 0 18.5 6H16" />
+                <circle class="ca-stack-pulse" cx="9.25" cy="6" r="0.9" fill="currentColor" stroke="none" />
+                <circle class="ca-stack-pulse" cx="14.75" cy="18" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">Python 3</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">CPython Runner</span>
+              </div>
+            </div>
+
+            <!-- PostgreSQL 16 -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="6" rx="7.5" ry="3" />
+                <path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6" />
+                <path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">PostgreSQL</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">Database 16</span>
+              </div>
+            </div>
+
+            <!-- Docker Sandbox -->
+            <div class="ca-stack-tile bg-surface py-6 px-5 flex flex-col gap-3 cursor-default">
+              <svg class="ca-stack-icon w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="ca-stack-float">
+                  <rect x="4" y="9" width="3.5" height="3.5" rx="0.5" />
+                  <rect x="8.5" y="9" width="3.5" height="3.5" rx="0.5" />
+                  <rect x="13" y="9" width="3.5" height="3.5" rx="0.5" />
+                  <rect x="8.5" y="4.5" width="3.5" height="3.5" rx="0.5" />
+                </g>
+                <path d="M2.5 14.5h17.5c-.6 3.4-3.3 5.5-7.6 5.5H8.5c-3.7 0-6-2-6-5.5Z" />
+              </svg>
+              <div class="flex flex-col">
+                <span class="font-title font-semibold text-[14px] tracking-tight">Docker</span>
+                <span class="ca-stack-meta font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">Zero-Trust Cage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== INTERACTIVE ARCHITECTURAL SYSTEM INDEX ==================== -->
       <section aria-labelledby="system-heading" class="max-w-[1440px] mx-auto px-page-x py-20 lg:py-28 ca-reveal">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-outline items-end">

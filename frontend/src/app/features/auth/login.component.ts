@@ -4,31 +4,24 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { ThemeService } from '../../core/theme.service';
+import { BrandLogoComponent } from '../../shared/brand-logo.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent],
   template: `
     <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
-      <!-- Top-right Light/Dark switch -->
-      <button
-        type="button"
-        (click)="theme.toggle()"
-        [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
-        class="fixed top-5 right-5 inline-flex items-center gap-2 h-9 px-3 rounded border border-outline bg-surface text-on-surface hover:border-on-surface transition-colors font-code text-[11px] uppercase tracking-wider"
-      >
-        {{ theme.isDark() ? 'Light' : 'Dark' }}
-      </button>
+      <!-- Top-right Animated Light/Dark switch -->
+      <app-theme-toggle class="fixed top-5 right-5 z-20" />
 
       <main class="w-full max-w-md ca-animate-scale">
         <section aria-labelledby="login-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl">
           <!-- Wordmark + Title -->
           <div class="flex flex-col gap-md">
-            <a routerLink="/" class="inline-flex items-center gap-2.5 text-on-surface w-fit">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm ca-brand-icon font-code text-[12px] font-semibold">{{ '{}' }}</span>
-              <span class="font-title font-semibold text-[17px] tracking-[-0.03em] text-on-surface">CodeArena</span>
+            <a routerLink="/" class="inline-flex items-center text-on-surface w-fit">
+              <app-brand-logo />
             </a>
             <div class="flex flex-col gap-xs pt-xs">
               <h1 id="login-title" class="font-title text-[28px] leading-[34px] font-semibold tracking-[-0.03em] text-on-surface">
@@ -114,7 +107,6 @@ export class LoginComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  readonly theme = inject(ThemeService);
 
   identifier = '';
   password = '';

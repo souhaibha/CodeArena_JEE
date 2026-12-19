@@ -411,6 +411,134 @@
     box-shadow: 0 1px 0 var(--color-outline);
   }
 
+  /* Animated Brand Logo Emblem */
+  .ca-brand-badge {
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-brand-mark .ca-logo-left,
+  .ca-brand-mark .ca-logo-right,
+  .ca-brand-mark .ca-logo-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-brand-mark .ca-logo-core {
+    transform: rotate(45deg);
+  }
+
+  a:hover .ca-brand-mark .ca-logo-left,
+  .ca-brand-mark:hover .ca-logo-left {
+    transform: translateX(-1.6px);
+  }
+
+  a:hover .ca-brand-mark .ca-logo-right,
+  .ca-brand-mark:hover .ca-logo-right {
+    transform: translateX(1.6px);
+  }
+
+  a:hover .ca-brand-mark .ca-logo-core,
+  .ca-brand-mark:hover .ca-logo-core {
+    transform: rotate(135deg) scale(1.22);
+  }
+
+  /* Animated Sun <-> Moon Morphing Theme Toggle */
+  .ca-theme-toggle .ca-sun-core,
+  .ca-theme-toggle .ca-sun-rays,
+  .ca-theme-toggle .ca-moon-cutout {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Light mode active -> button shows Moon (switch to Dark) */
+  .ca-theme-toggle .ca-sun-core {
+    transform: scale(1.38);
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-theme-toggle .ca-moon-cutout {
+    transform: translate(-7.5px, -1.2px);
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-theme-toggle .ca-sun-rays {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.55);
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+  }
+
+  .ca-theme-toggle:hover .ca-sun-moon {
+    transform: rotate(-10deg);
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Dark mode active -> button shows Sun (switch to Light) */
+  .ca-theme-toggle.is-dark .ca-sun-core {
+    transform: scale(1);
+  }
+
+  .ca-theme-toggle.is-dark .ca-moon-cutout {
+    transform: translate(5px, -4px);
+  }
+
+  .ca-theme-toggle.is-dark .ca-sun-rays {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .ca-theme-toggle.is-dark:hover .ca-sun-moon {
+    transform: rotate(28deg);
+  }
+
+  /* Smooth vertical slot label swap (Dark <-> Light) */
+  .ca-theme-label-track {
+    transform: translateY(0);
+    transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-theme-toggle.is-dark .ca-theme-label-track {
+    transform: translateY(-50%);
+  }
+
+  /* Animated Monochrome Stack Logos (Landing Page) */
+  .ca-stack-tile {
+    transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-stack-tile:hover {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .ca-stack-tile .ca-stack-icon {
+    transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-stack-tile:hover .ca-stack-icon {
+    transform: translateY(-3px) scale(1.08);
+  }
+
+  .ca-stack-tile:hover .ca-stack-meta {
+    color: var(--color-on-primary);
+    opacity: 0.72;
+  }
+
+  .ca-stack-tile .ca-stack-pulse {
+    animation: caLogoPulse 2.8s ease-in-out infinite;
+  }
+
+  .ca-stack-tile .ca-stack-float {
+    animation: caLogoFloat 3.6s ease-in-out infinite;
+  }
+
+  .ca-stack-tile .ca-stack-orbit {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: caLogoOrbit 12s linear infinite;
+  }
+
   /* Sticky Header View Transition Anchor */
   .ca-vt-header {
     view-transition-name: ca-navbar;
@@ -609,4 +737,19 @@
 @keyframes caShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes caLogoPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes caLogoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes caLogoOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

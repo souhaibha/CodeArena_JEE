@@ -4,13 +4,14 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { NavbarComponent } from './shared/navbar.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
+import { BrandLogoComponent } from './shared/brand-logo.component';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent, BrandLogoComponent],
   template: `
     @if (isAuthPage) {
       <router-outlet />
@@ -23,8 +24,7 @@ import { ThemeService } from './core/theme.service';
         <footer class="w-full border-t border-outline bg-surface">
           <div class="max-w-[1440px] mx-auto px-page-x py-xl flex flex-wrap items-center justify-between gap-md">
             <div class="flex items-center gap-sm">
-              <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-sm ca-brand-icon font-code text-[11px] font-semibold">{{ '{}' }}</span>
-              <span class="font-title font-semibold text-body-sm tracking-tight text-on-surface">CodeArena</span>
+              <app-brand-logo size="sm" />
               <span class="text-outline-strong">/</span>
               <p class="font-body text-body-sm text-on-surface-muted">
                 Jakarta EE 10 Academic Online Judge — ENSIASD Taroudant
