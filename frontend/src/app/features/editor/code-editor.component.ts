@@ -53,50 +53,58 @@ if __name__ == "__main__":
 
 const EDITOR_LIGHT_THEME = [
   EditorView.theme({
-    '&': { backgroundColor: '#FFFFFF', color: '#0A0A0A', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
+    '&': { backgroundColor: '#FFFFFF', color: '#1F2328', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
     '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-code)', lineHeight: '22px' },
     '.cm-content': { padding: '18px 0', caretColor: '#0A0A0A' },
     '.cm-line': { padding: '0 20px' },
     '.cm-gutters': { backgroundColor: '#F7F7F5', color: '#8E8E93', borderRight: '1px solid #E5E5E3', minWidth: '48px' },
-    '.cm-activeLineGutter': { backgroundColor: '#EFEFED', color: '#0A0A0A' },
+    '.cm-activeLineGutter': { backgroundColor: '#EFEFED', color: '#0A0A0A', fontWeight: '600' },
     '.cm-activeLine': { backgroundColor: 'rgba(10, 10, 10, 0.03)' },
     '&.cm-focused': { outline: 'none' },
-    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(10, 10, 10, 0.12) !important' }
+    '.cm-matchingBracket': { backgroundColor: 'rgba(9, 105, 218, 0.14)', outline: '1px solid rgba(9, 105, 218, 0.45)', borderRadius: '2px' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(9, 105, 218, 0.16) !important' }
   }),
   syntaxHighlighting(HighlightStyle.define([
-    { tag: [t.keyword, t.modifier, t.controlKeyword], color: '#0A0A0A', fontWeight: '600' },
-    { tag: [t.typeName, t.className, t.namespace], color: '#27272A', fontWeight: '600' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#18181B' },
-    { tag: [t.string, t.special(t.string)], color: '#166534' },
-    { tag: [t.number, t.bool, t.null], color: '#854D0E' },
-    { tag: [t.comment, t.lineComment, t.blockComment], color: '#8E8E93', fontStyle: 'italic' },
-    { tag: [t.operator, t.punctuation], color: '#52525B' },
-    { tag: [t.variableName, t.propertyName], color: '#18181B' }
+    { tag: [t.keyword, t.modifier, t.controlKeyword, t.moduleKeyword, t.definitionKeyword], color: '#CF222E', fontWeight: '600' },
+    { tag: [t.typeName, t.className, t.namespace, t.standard(t.typeName)], color: '#953800', fontWeight: '600' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.function(t.definition(t.variableName))], color: '#8250DF', fontWeight: '500' },
+    { tag: [t.string, t.special(t.string), t.character], color: '#116329' },
+    { tag: [t.number, t.integer, t.float, t.bool, t.null, t.atom], color: '#0550AE' },
+    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: '#6E7781', fontStyle: 'italic' },
+    { tag: [t.operator, t.operatorKeyword, t.arithmeticOperator, t.logicOperator, t.compareOperator], color: '#CF222E' },
+    { tag: [t.punctuation, t.bracket, t.paren, t.brace, t.squareBracket], color: '#57606A' },
+    { tag: [t.propertyName, t.attributeName], color: '#0550AE' },
+    { tag: [t.variableName, t.self], color: '#1F2328' },
+    { tag: [t.annotation, t.meta], color: '#8250DF' }
   ]))
 ];
 
 const EDITOR_DARK_THEME = [
   EditorView.theme({
-    '&': { backgroundColor: '#0E0E0F', color: '#F4F4F5', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
+    '&': { backgroundColor: '#0E0E10', color: '#E6EDF3', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
     '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-code)', lineHeight: '22px' },
     '.cm-content': { padding: '18px 0', caretColor: '#FAFAFA' },
     '.cm-line': { padding: '0 20px' },
-    '.cm-gutters': { backgroundColor: '#0A0A0A', color: '#52525B', borderRight: '1px solid #242426', minWidth: '48px' },
-    '.cm-activeLineGutter': { backgroundColor: '#18181B', color: '#FAFAFA' },
-    '.cm-activeLine': { backgroundColor: 'rgba(255, 255, 255, 0.035)' },
+    '.cm-gutters': { backgroundColor: '#0A0A0B', color: '#52525B', borderRight: '1px solid #242426', minWidth: '48px' },
+    '.cm-activeLineGutter': { backgroundColor: '#18181B', color: '#FAFAFA', fontWeight: '600' },
+    '.cm-activeLine': { backgroundColor: 'rgba(255, 255, 255, 0.04)' },
     '&.cm-focused': { outline: 'none' },
     '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#FAFAFA' },
-    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(255, 255, 255, 0.16) !important' }
+    '.cm-matchingBracket': { backgroundColor: 'rgba(121, 192, 255, 0.18)', outline: '1px solid rgba(121, 192, 255, 0.45)', borderRadius: '2px' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(121, 192, 255, 0.22) !important' }
   }, { dark: true }),
   syntaxHighlighting(HighlightStyle.define([
-    { tag: [t.keyword, t.modifier, t.controlKeyword], color: '#FAFAFA', fontWeight: '600' },
-    { tag: [t.typeName, t.className, t.namespace], color: '#E4E4E7', fontWeight: '600' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#D4D4D8' },
-    { tag: [t.string, t.special(t.string)], color: '#86EFAC' },
-    { tag: [t.number, t.bool, t.null], color: '#FCD34D' },
-    { tag: [t.comment, t.lineComment, t.blockComment], color: '#71717A', fontStyle: 'italic' },
-    { tag: [t.operator, t.punctuation], color: '#A1A1AA' },
-    { tag: [t.variableName, t.propertyName], color: '#E4E4E7' }
+    { tag: [t.keyword, t.modifier, t.controlKeyword, t.moduleKeyword, t.definitionKeyword], color: '#FF7B72', fontWeight: '600' },
+    { tag: [t.typeName, t.className, t.namespace, t.standard(t.typeName)], color: '#FFA657', fontWeight: '600' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.function(t.definition(t.variableName))], color: '#D2A8FF', fontWeight: '500' },
+    { tag: [t.string, t.special(t.string), t.character], color: '#7EE787' },
+    { tag: [t.number, t.integer, t.float, t.bool, t.null, t.atom], color: '#79C0FF' },
+    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: '#8B949E', fontStyle: 'italic' },
+    { tag: [t.operator, t.operatorKeyword, t.arithmeticOperator, t.logicOperator, t.compareOperator], color: '#FF7B72' },
+    { tag: [t.punctuation, t.bracket, t.paren, t.brace, t.squareBracket], color: '#A1A1AA' },
+    { tag: [t.propertyName, t.attributeName], color: '#79C0FF' },
+    { tag: [t.variableName, t.self], color: '#E6EDF3' },
+    { tag: [t.annotation, t.meta], color: '#D2A8FF' }
   ]))
 ];
 
@@ -138,6 +146,17 @@ const EDITOR_DARK_THEME = [
         </div>
 
         <div class="flex items-center gap-md">
+          <span
+            class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-outline bg-surface font-code text-[10.5px] text-on-surface-muted"
+            title="Active syntax highlighting"
+          >
+            <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FF7B72]"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FFA657]"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D2A8FF]"></span>
+            </span>
+            <span>Syntax · {{ selectedLanguage === 'python' ? 'PY' : 'JAVA' }}</span>
+          </span>
           <span class="hidden sm:inline font-code text-[11px] text-on-surface-muted tabular-nums">
             Ln {{ cursorLine }}, Col {{ cursorCol }}
           </span>

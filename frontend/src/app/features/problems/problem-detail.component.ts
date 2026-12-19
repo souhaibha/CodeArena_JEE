@@ -55,16 +55,38 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               }
             </div>
 
-            <!-- Metadata Row -->
-            <div class="flex flex-wrap items-center gap-sm">
+            <!-- Refined Metadata & Topics Strip -->
+            <div class="flex flex-wrap items-center gap-2 pt-xs">
               <app-difficulty-badge [difficulty]="p.difficulty" [showPoints]="true" [points]="p.points" />
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline font-code text-[11px] text-on-surface-muted tabular-nums">
-                {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
+
+              <span class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums" title="CPU time limit per test">
+                <svg class="w-3 h-3 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                </svg>
+                <span>{{ p.timeLimitMs }} ms</span>
               </span>
+
+              <span class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums" title="Memory limit">
+                <svg class="w-3 h-3 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+                  <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+                  <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+                </svg>
+                <span>{{ p.memoryLimitMb }} MB</span>
+              </span>
+
               @if (p.tags.length > 0) {
+                <span class="h-4 w-px bg-outline mx-0.5 hidden sm:inline-block" aria-hidden="true"></span>
                 @for (tag of p.tags; track tag) {
-                  <span class="inline-flex items-center px-sm py-0.5 rounded bg-surface-subtle border border-outline font-label text-[11px] text-on-surface-muted">
-                    {{ tag }}
+                  <span class="inline-flex items-center gap-1 h-6 px-2.5 rounded-md border border-outline bg-surface font-code text-[11px] text-on-surface-muted hover:text-on-surface hover:border-outline-strong transition-colors">
+                    @if (tag.startsWith('Chapitre')) {
+                      <svg class="w-3 h-3 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                      </svg>
+                    } @else {
+                      <span class="opacity-55" aria-hidden="true">#</span>
+                    }
+                    <span>{{ tag }}</span>
                   </span>
                 }
               }

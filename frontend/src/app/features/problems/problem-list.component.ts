@@ -273,46 +273,114 @@ import { PaginationComponent } from '../../shared/pagination.component';
                         <span class="font-code text-[12px] text-on-surface-muted tabular-nums">{{ p.id | number:'2.0-0' }}</span>
                       </td>
                       <td class="px-md py-3.5 align-middle">
-                        <div class="flex flex-col gap-1">
+                        <div class="flex items-center gap-3">
+                          <!-- Thematic Monochrome Icon per Exercise -->
                           <a
                             [routerLink]="['/problems', p.id]"
-                            class="inline-flex items-center gap-1.5 font-title font-medium text-[15px] text-on-surface group-hover:underline underline-offset-4"
+                            tabindex="-1"
+                            aria-hidden="true"
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface-muted group-hover:border-on-surface group-hover:bg-primary group-hover:text-on-primary transition-all duration-200 shrink-0"
                           >
-                            <span>{{ p.title }}</span>
-                            <span class="font-code text-[11px] text-on-surface-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">↗</span>
-                          </a>
-                          @if ((p.classes?.length ?? 0) > 0) {
-                            <div class="flex flex-wrap items-center gap-1.5">
-                              @for (c of p.classes ?? []; track c.classId) {
-                                <button
-                                  type="button"
-                                  (click)="classChanged(c.classId)"
-                                  class="inline-flex items-center gap-1 font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-colors"
-                                >
-                                  <span class="w-1 h-1 rounded-full bg-outline-strong" aria-hidden="true"></span>
-                                  {{ c.className }}
-                                </button>
+                            @switch (problemIcon(p)) {
+                              @case ('io') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+                                </svg>
                               }
-                            </div>
-                          }
+                              @case ('branch') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>
+                                </svg>
+                              }
+                              @case ('math') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M18 6H6l6 6-6 6h12"/>
+                                </svg>
+                              }
+                              @case ('string') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+                                </svg>
+                              }
+                              @case ('array') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <rect x="3" y="8" width="5" height="8" rx="1"/><rect x="9.5" y="8" width="5" height="8" rx="1"/><rect x="16" y="8" width="5" height="8" rx="1"/>
+                                </svg>
+                              }
+                              @case ('stack') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
+                                </svg>
+                              }
+                              @case ('search') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+                                </svg>
+                              }
+                              @case ('dp') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                                  <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                                </svg>
+                              }
+                              @case ('graph') {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+                                  <line x1="8.2" y1="7.2" x2="10.8" y2="15.8"/><line x1="15.8" y1="7.2" x2="13.2" y2="15.8"/><line x1="8.5" y1="6" x2="15.5" y2="6"/>
+                                </svg>
+                              }
+                              @default {
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                  <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                                </svg>
+                              }
+                            }
+                          </a>
+
+                          <div class="flex flex-col gap-0.5 min-w-0">
+                            <a
+                              [routerLink]="['/problems', p.id]"
+                              class="inline-flex items-center gap-1.5 font-title font-medium text-[15px] text-on-surface group-hover:underline underline-offset-4"
+                            >
+                              <span>{{ p.title }}</span>
+                              <span class="font-code text-[11px] text-on-surface-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">↗</span>
+                            </a>
+                            @if ((p.classes?.length ?? 0) > 0) {
+                              <div class="flex flex-wrap items-center gap-1.5">
+                                @for (c of p.classes ?? []; track c.classId) {
+                                  <button
+                                    type="button"
+                                    (click)="classChanged(c.classId)"
+                                    class="inline-flex items-center gap-1 font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-colors"
+                                  >
+                                    <span class="w-1 h-1 rounded-full bg-outline-strong" aria-hidden="true"></span>
+                                    {{ c.className }}
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
                         </div>
                       </td>
                       <td class="px-md py-3.5 align-middle hidden md:table-cell">
-                        <div class="flex flex-wrap items-center gap-1">
-                          @for (tag of p.tags.slice(0, 2); track tag) {
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          @for (chip of formatTopics(p.tags); track chip.raw) {
                             <button
                               type="button"
-                              (click)="filterByTag(tag)"
-                              class="inline-flex items-center max-w-[160px] truncate px-2 py-0.5 rounded border border-outline bg-surface-subtle font-code text-[10.5px] text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
-                              [title]="tag"
+                              (click)="filterByTag(chip.raw)"
+                              [title]="chip.raw"
+                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-code text-[11px] whitespace-nowrap transition-colors"
+                              [ngClass]="selectedTag === chip.raw
+                                ? 'border-on-surface bg-primary text-on-primary'
+                                : chip.isChapter
+                                  ? 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface'
+                                  : 'border-outline bg-surface text-on-surface hover:border-on-surface'"
                             >
-                              {{ tag }}
+                              @if (!chip.isChapter) {
+                                <span class="opacity-50" aria-hidden="true">#</span>
+                              }
+                              <span>{{ chip.shortLabel }}</span>
                             </button>
-                          }
-                          @if (p.tags.length > 2) {
-                            <span class="px-1.5 py-0.5 rounded bg-surface-subtle font-code text-[10px] text-on-surface-muted">
-                              +{{ p.tags.length - 2 }}
-                            </span>
                           }
                         </div>
                       </td>
@@ -790,5 +858,32 @@ export class ProblemListComponent implements OnInit, OnDestroy {
     this.page = nextPage;
     this.syncQuery();
     this.loadProblems();
+  }
+
+  formatTopics(tags: string[]): { raw: string; shortLabel: string; isChapter: boolean }[] {
+    const mapped = tags.map((raw) => {
+      const chMatch = raw.match(/^Chapitre\s*(\d+)/i);
+      if (chMatch) {
+        return { raw, shortLabel: `Ch. ${chMatch[1]}`, isChapter: true };
+      }
+      return { raw, shortLabel: raw, isChapter: false };
+    });
+    // Place compact chapter chip first, followed by full readable concept tags
+    mapped.sort((a, b) => Number(b.isChapter) - Number(a.isChapter));
+    return mapped.slice(0, 3);
+  }
+
+  problemIcon(p: ProblemSummary): 'io' | 'branch' | 'math' | 'string' | 'array' | 'stack' | 'search' | 'dp' | 'graph' | 'code' {
+    const text = `${p.title} ${p.tags.join(' ')}`.toLowerCase();
+    if (/graphe|arbre|bfs|dfs|chemin|tree|graph/.test(text)) return 'graph';
+    if (/dynamique|kadane|sous-tableau|dp/.test(text)) return 'dp';
+    if (/pile|file|parenth|stack|queue|structures/.test(text)) return 'stack';
+    if (/dichotom|tri|recherche|diviser|sort|search/.test(text)) return 'search';
+    if (/chaîne|chaine|voyelle|palindrome|string/.test(text)) return 'string';
+    if (/tableau|intervalle|maximum|pointeur|array/.test(text)) return 'array';
+    if (/factorielle|math|boucle|récursiv|recursiv/.test(text)) return 'math';
+    if (/parité|parite|condition|signe/.test(text)) return 'branch';
+    if (/entrée|entree|sortie|somme|bases/.test(text)) return 'io';
+    return 'code';
   }
 }
