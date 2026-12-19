@@ -1,0 +1,9 @@
+.git
+.idea
+.vscode
+*.iml
+*.log
+**/node_modules
+frontend/dist
+frontend/.angular
+**/target
