@@ -54,7 +54,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
             </h1>
 
             <p class="font-body text-[14.5px] leading-relaxed text-on-surface-muted">
-              Rename your handle, upload a profile photo, and configure your default coding environment.
+              Rename your handle, upload a profile photo, and keep your account secure.
             </p>
           </div>
 
@@ -182,14 +182,6 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
                     </p>
                   }
                 </div>
-
-                <!-- Live Workspace Tags -->
-                <div class="w-full pt-md border-t border-outline flex items-center justify-between text-[12px]">
-                  <span class="font-body text-on-surface-muted">Default editor</span>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline bg-surface-subtle font-code text-[11px] text-on-surface">
-                    {{ preferredLanguage === 'python' ? 'Python 3' : 'Java 21' }}
-                  </span>
-                </div>
               </section>
 
               <!-- Quick Appearance Card -->
@@ -210,7 +202,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
               <section caSpotlight class="ca-card ca-spotlight p-xl">
                 <div class="pb-lg mb-lg border-b border-outline flex flex-wrap items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · Identity & Workspace</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · Identity</span>
                     <h2 id="profile-identity-heading" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
                       Personal details
                     </h2>
@@ -312,92 +304,6 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
                       class="w-full px-3.5 py-2.5 rounded border border-outline bg-surface font-body text-[14px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors resize-y min-h-[84px]"
                     ></textarea>
                   </div>
-
-                  <!-- Default Language Selection (Native Accessible Radio Group) -->
-                  <fieldset class="flex flex-col gap-2.5 border-0 p-0 m-0">
-                    <legend class="font-label text-[13.5px] font-medium text-on-surface mb-1">
-                      Default editor language
-                    </legend>
-                    <p class="font-body text-[12.5px] text-on-surface-muted -mt-1.5 mb-1">
-                      Automatically pre-selected whenever you open a problem in the code workspace.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
-                      <label
-                        for="lang-java"
-                        class="relative flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-on-surface"
-                        [ngClass]="preferredLanguage === 'java'
-                          ? 'border-on-surface bg-primary-tint shadow-sm'
-                          : 'border-outline bg-surface hover:border-outline-strong'"
-                      >
-                        <input
-                          id="lang-java"
-                          type="radio"
-                          name="preferredLanguage"
-                          value="java"
-                          [(ngModel)]="preferredLanguage"
-                          (ngModelChange)="clearProfileFeedback()"
-                          class="sr-only"
-                        />
-                        <span class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface shrink-0" aria-hidden="true">
-                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9.5 3.5c0 1.4-1.5 1.8-1.5 3.2M13.5 3.5c0 1.4-1.5 1.8-1.5 3.2"/>
-                            <path d="M5 10h10v5a5 5 0 0 1-10 0v-5Z"/>
-                            <path d="M15 11.5h2a2 2 0 0 1 0 4h-2"/>
-                          </svg>
-                        </span>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-title text-[14px] font-semibold text-on-surface">Java 21</span>
-                          <span class="font-code text-[11px] text-on-surface-muted">Main.java · JVM sandbox</span>
-                        </div>
-                        <span
-                          class="ml-auto w-4 h-4 rounded-full border flex items-center justify-center shrink-0"
-                          [ngClass]="preferredLanguage === 'java' ? 'border-on-surface bg-primary' : 'border-outline-strong'"
-                          aria-hidden="true"
-                        >
-                          @if (preferredLanguage === 'java') {
-                            <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
-                          }
-                        </span>
-                      </label>
-
-                      <label
-                        for="lang-python"
-                        class="relative flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-on-surface"
-                        [ngClass]="preferredLanguage === 'python'
-                          ? 'border-on-surface bg-primary-tint shadow-sm'
-                          : 'border-outline bg-surface hover:border-outline-strong'"
-                      >
-                        <input
-                          id="lang-python"
-                          type="radio"
-                          name="preferredLanguage"
-                          value="python"
-                          [(ngModel)]="preferredLanguage"
-                          (ngModelChange)="clearProfileFeedback()"
-                          class="sr-only"
-                        />
-                        <span class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface shrink-0" aria-hidden="true">
-                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 3H8.5A2.5 2.5 0 0 0 6 5.5V9h6v1.5H5.5A2.5 2.5 0 0 0 3 13v2.5A2.5 2.5 0 0 0 5.5 18H8"/>
-                            <path d="M12 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15h-6v-1.5h6.5A2.5 2.5 0 0 0 21 11V8.5A2.5 2.5 0 0 0 18.5 6H16"/>
-                          </svg>
-                        </span>
-                        <div class="flex flex-col min-w-0">
-                          <span class="font-title text-[14px] font-semibold text-on-surface">Python 3</span>
-                          <span class="font-code text-[11px] text-on-surface-muted">solution.py · CPython 3</span>
-                        </div>
-                        <span
-                          class="ml-auto w-4 h-4 rounded-full border flex items-center justify-center shrink-0"
-                          [ngClass]="preferredLanguage === 'python' ? 'border-on-surface bg-primary' : 'border-outline-strong'"
-                          aria-hidden="true"
-                        >
-                          @if (preferredLanguage === 'python') {
-                            <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
-                          }
-                        </span>
-                      </label>
-                    </div>
-                  </fieldset>
 
                   <!-- Feedback Banner -->
                   @if (profileError()) {

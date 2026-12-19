@@ -75,143 +75,175 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
       <div class="flex flex-col lg:flex-row items-start gap-2xl">
         <!-- Left Main Column -->
         <div class="flex-1 min-w-0 w-full flex flex-col gap-lg">
-          <!-- Two-Tier Overflow-Safe Filter Bar -->
-          <div class="ca-card p-md flex flex-col gap-md">
-            <!-- Row 1: Live Search + Segmented Difficulty Pills -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm">
-              <div class="relative flex-1 min-w-0 flex items-center">
-                <span class="absolute left-3 text-on-surface-muted pointer-events-none" aria-hidden="true">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                  </svg>
-                </span>
-                <input
-                  type="search"
-                  [ngModel]="searchQuery"
-                  (ngModelChange)="onSearchInput($event)"
-                  (keyup.enter)="applyFilters()"
-                  aria-label="Search by title"
-                  placeholder="Search exercises by title..."
-                  class="w-full pl-9 pr-8 py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
-                />
-                @if (searchQuery) {
-                  <button
-                    type="button"
-                    (click)="clearSearch()"
-                    aria-label="Clear search"
-                    class="absolute right-2 inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors"
-                  >
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          <!-- Architectural Minimalist Filter Surface -->
+          <search>
+            <div caSpotlight class="ca-card ca-spotlight p-4 flex flex-col gap-3.5">
+              <!-- Row 1: Unified Search Field + Difficulty Segmented Pill -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="relative flex-1 min-w-0 flex items-center">
+                  <span class="absolute left-3.5 text-on-surface-muted pointer-events-none" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="8"/>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
-                  </button>
-                }
+                  </span>
+                  <input
+                    type="search"
+                    [ngModel]="searchQuery"
+                    (ngModelChange)="onSearchInput($event)"
+                    (keyup.enter)="applyFilters()"
+                    aria-label="Search exercises by title"
+                    placeholder="Search exercises by title…"
+                    class="w-full h-10 pl-10 pr-9 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                  />
+                  @if (searchQuery) {
+                    <button
+                      type="button"
+                      (click)="clearSearch()"
+                      aria-label="Clear search"
+                      class="absolute right-2 inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                      </svg>
+                    </button>
+                  }
+                </div>
+
+                <!-- Difficulty Segmented Pill with Micro Indicators -->
+                <div role="group" aria-label="Filter by difficulty" class="inline-flex items-center h-10 p-1 rounded-md border border-outline bg-surface-subtle shrink-0 overflow-x-auto">
+                  @for (opt of difficultyOptions; track opt.value) {
+                    <button
+                      type="button"
+                      (click)="setDifficulty(opt.value)"
+                      [attr.aria-pressed]="selectedDifficulty === opt.value"
+                      class="inline-flex items-center gap-1.5 h-full px-3 rounded font-body text-[12.5px] font-medium whitespace-nowrap transition-all duration-150"
+                      [ngClass]="selectedDifficulty === opt.value
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : 'text-on-surface-muted hover:text-on-surface'"
+                    >
+                      @if (opt.value === 'EASY') {
+                        <span class="w-1.5 h-1.5 rounded-full" [ngClass]="selectedDifficulty === 'EASY' ? 'bg-emerald-400' : 'bg-emerald-500/80'" aria-hidden="true"></span>
+                      } @else if (opt.value === 'MEDIUM') {
+                        <span class="w-1.5 h-1.5 rounded-full" [ngClass]="selectedDifficulty === 'MEDIUM' ? 'bg-amber-400' : 'bg-amber-500/80'" aria-hidden="true"></span>
+                      } @else if (opt.value === 'HARD') {
+                        <span class="w-1.5 h-1.5 rounded-full" [ngClass]="selectedDifficulty === 'HARD' ? 'bg-rose-400' : 'bg-rose-500/80'" aria-hidden="true"></span>
+                      }
+                      <span>{{ opt.label }}</span>
+                    </button>
+                  }
+                </div>
               </div>
 
-              <!-- Difficulty Segmented Control -->
-              <div role="group" aria-label="Filter by difficulty" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle shrink-0 overflow-x-auto">
-                @for (opt of difficultyOptions; track opt.value) {
-                  <button
-                    type="button"
-                    (click)="setDifficulty(opt.value)"
-                    [attr.aria-pressed]="selectedDifficulty === opt.value"
-                    class="px-3 py-1.5 rounded-sm font-label text-[12px] whitespace-nowrap transition-all duration-150"
-                    [ngClass]="selectedDifficulty === opt.value
-                      ? 'bg-primary text-on-primary shadow-sm'
-                      : 'text-on-surface-muted hover:text-on-surface'"
-                  >
-                    {{ opt.label }}
-                  </button>
-                }
-              </div>
-            </div>
-
-            <!-- Row 2: Status Segmented Control + Compact Class & Tag Selects -->
-            <div class="flex flex-wrap items-center justify-between gap-sm pt-sm border-t border-outline/70">
-              <div class="flex flex-wrap items-center gap-sm">
-                <!-- Status Segmented Control -->
-                <div role="group" aria-label="Filter by completion status" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle overflow-x-auto">
+              <!-- Row 2: Interactive Status Pills (with Icons + Counts) & Custom Icon Dropdowns -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-outline/50">
+                <!-- Interactive Status Pills (replaces redundant legend + mismatched tabs) -->
+                <div role="group" aria-label="Filter by completion status" class="flex flex-wrap items-center gap-1.5">
                   @for (st of statusOptions; track st.value) {
                     <button
                       type="button"
                       (click)="setStatus(st.value)"
                       [attr.aria-pressed]="selectedStatus === st.value"
-                      class="px-2.5 py-1 rounded-sm font-label text-[11.5px] whitespace-nowrap transition-all duration-150"
+                      class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border font-body text-[12px] font-medium whitespace-nowrap transition-all duration-150"
                       [ngClass]="selectedStatus === st.value
-                        ? 'bg-surface text-on-surface shadow-sm font-semibold border border-outline'
-                        : 'text-on-surface-muted hover:text-on-surface border border-transparent'"
+                        ? 'border-on-surface bg-primary text-on-primary shadow-sm'
+                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong hover:bg-surface'"
                     >
-                      {{ st.label }}
+                      @if (st.value === 'solved') {
+                        <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="selectedStatus === 'solved' ? 'text-emerald-400' : 'text-emerald-500'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                      } @else if (st.value === 'attempted') {
+                        <span class="w-2 h-2 rounded-full shrink-0" [ngClass]="selectedStatus === 'attempted' ? 'bg-amber-400' : 'bg-amber-500'" aria-hidden="true"></span>
+                      } @else if (st.value === 'unsolved') {
+                        <span class="w-2 h-2 rounded-full border border-current opacity-65 shrink-0" aria-hidden="true"></span>
+                      }
+                      <span>{{ st.label }}</span>
+                      @if (!loading) {
+                        <span
+                          class="font-code text-[10.5px] tabular-nums px-1.5 py-0.5 rounded-full leading-none"
+                          [ngClass]="selectedStatus === st.value
+                            ? 'bg-on-primary/15 text-on-primary'
+                            : 'bg-surface text-on-surface-muted border border-outline/80'"
+                        >
+                          {{ statusCount(st.value) }}
+                        </span>
+                      }
                     </button>
                   }
                 </div>
 
-                @if (auth.role() === 'STUDENT') {
-                  <label for="problem-class-filter" class="sr-only">Class</label>
-                  <select
-                    id="problem-class-filter"
-                    [(ngModel)]="selectedClassId"
-                    (ngModelChange)="classChanged($event)"
-                    aria-label="Filter by class"
-                    class="max-w-[210px] px-2.5 py-1.5 rounded border border-outline bg-surface text-[12.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
-                  >
-                    <option [ngValue]="null">All my classes</option>
-                    @for (c of classes; track c.id) {
-                      <option [ngValue]="c.id">{{ c.name }} · {{ c.subjectName }}</option>
-                    }
-                  </select>
-                }
-
-                <select
-                  [(ngModel)]="selectedTag"
-                  (change)="applyFilters()"
-                  aria-label="Filter by tag"
-                  class="max-w-[190px] px-2.5 py-1.5 rounded border border-outline bg-surface text-[12.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
-                >
-                  <option value="">All topics</option>
-                  @for (t of tags; track t.id) {
-                    <option [value]="t.name">{{ t.name }}</option>
+                <!-- Right-aligned Custom Pill Selects + Reset -->
+                <div class="flex flex-wrap items-center gap-2">
+                  @if (auth.role() === 'STUDENT') {
+                    <div class="relative inline-flex items-center">
+                      <label for="problem-class-filter" class="sr-only">Class</label>
+                      <svg class="pointer-events-none absolute left-2.5 w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                      </svg>
+                      <select
+                        id="problem-class-filter"
+                        [(ngModel)]="selectedClassId"
+                        (ngModelChange)="classChanged($event)"
+                        aria-label="Filter by class"
+                        class="appearance-none h-8 max-w-[195px] pl-8 pr-7 rounded-full border font-body text-[12px] font-medium focus:border-on-surface focus:outline-none transition-colors cursor-pointer"
+                        [ngClass]="selectedClassId !== null
+                          ? 'border-on-surface bg-surface text-on-surface'
+                          : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                      >
+                        <option [ngValue]="null">All my classes</option>
+                        @for (c of classes; track c.id) {
+                          <option [ngValue]="c.id">{{ c.name }} · {{ c.subjectName }}</option>
+                        }
+                      </select>
+                      <svg class="pointer-events-none absolute right-2.5 w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </div>
                   }
-                </select>
-              </div>
 
-              @if (hasActiveFilters) {
-                <button
-                  type="button"
-                  (click)="resetFilters()"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] uppercase tracking-wider transition-colors"
-                >
-                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-                  </svg>
-                  Reset
-                </button>
-              }
+                  <div class="relative inline-flex items-center">
+                    <label for="problem-topic-filter" class="sr-only">Topic</label>
+                    <svg class="pointer-events-none absolute left-2.5 w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/>
+                      <line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>
+                    </svg>
+                    <select
+                      id="problem-topic-filter"
+                      [(ngModel)]="selectedTag"
+                      (change)="applyFilters()"
+                      aria-label="Filter by topic"
+                      class="appearance-none h-8 max-w-[180px] pl-8 pr-7 rounded-full border font-body text-[12px] font-medium focus:border-on-surface focus:outline-none transition-colors cursor-pointer"
+                      [ngClass]="selectedTag
+                        ? 'border-on-surface bg-surface text-on-surface'
+                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                    >
+                      <option value="">All topics</option>
+                      @for (t of tags; track t.id) {
+                        <option [value]="t.name">{{ t.name }}</option>
+                      }
+                    </select>
+                    <svg class="pointer-events-none absolute right-2.5 w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </div>
+
+                  @if (hasActiveFilters) {
+                    <button
+                      type="button"
+                      (click)="resetFilters()"
+                      class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-outline-strong bg-surface text-on-surface hover:bg-primary hover:text-on-primary hover:border-on-surface font-code text-[11px] uppercase tracking-wider transition-colors"
+                    >
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                      </svg>
+                      <span>Reset</span>
+                    </button>
+                  }
+                </div>
+              </div>
             </div>
-
-            <!-- Clear 3-State Status Legend -->
-            @if (auth.role() === 'STUDENT') {
-              <div class="flex flex-wrap items-center gap-4 pt-xs font-code text-[11px] text-on-surface-muted">
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg" aria-hidden="true">
-                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  </span>
-                  <span>Solved</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg" aria-hidden="true">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  </span>
-                  <span>Attempted</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-outline bg-surface-subtle text-on-surface-muted text-[10px] leading-none" aria-hidden="true">—</span>
-                  <span>Untouched</span>
-                </span>
-              </div>
-            }
-          </div>
+          </search>
 
           @if (errorMessage) {
             <div role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-lg py-md font-body text-body-sm text-on-verdict-wa-bg">
@@ -666,6 +698,19 @@ export class ProblemListComponent implements OnInit, OnDestroy {
 
   get solvedOnPageCount(): number {
     return this.problems.filter((p) => p.solved).length;
+  }
+
+  statusCount(status: 'all' | 'solved' | 'attempted' | 'unsolved'): number {
+    if (status === 'solved') {
+      return this.problems.filter((p) => p.solved).length;
+    }
+    if (status === 'attempted') {
+      return this.problems.filter((p) => !p.solved && this.attemptedProblemIds.has(p.id)).length;
+    }
+    if (status === 'unsolved') {
+      return this.problems.filter((p) => !p.solved && !this.attemptedProblemIds.has(p.id)).length;
+    }
+    return this.problems.length;
   }
 
   get hasActiveFilters(): boolean {
