@@ -25,12 +25,20 @@ import { forkJoin, Observable } from 'rxjs';
           </h1>
           <p class="font-body text-body-sm text-on-surface-muted">Author exercises, manage test suites, and track publication status.</p>
         </div>
-        <a
-          routerLink="/creator/problems/new"
-          class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md"
-        >
-          + New problem
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <a routerLink="/creator/progress" class="ca-action-btn !h-10 !px-4">
+            <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+            </svg>
+            <span>Chapter progress</span>
+          </a>
+          <a
+            routerLink="/creator/problems/new"
+            class="inline-flex items-center justify-center h-10 px-xl rounded ca-btn-primary font-label text-label-md"
+          >
+            + New problem
+          </a>
+        </div>
       </div>
 
       @if (statsLoading) {
@@ -247,6 +255,12 @@ import { forkJoin, Observable } from 'rxjs';
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                           </svg>
                           <span>Preview</span>
+                        </a>
+                        <a [routerLink]="['/creator/problems', p.id, 'flags']" class="ca-action-btn" title="Review integrity signals and flagged attempts">
+                          <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+                          </svg>
+                          <span>Flags</span>
                         </a>
                         <button type="button" (click)="openAssignment(p)" class="ca-action-btn-primary">
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

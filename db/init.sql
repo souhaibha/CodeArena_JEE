@@ -36,7 +36,10 @@ CREATE TABLE problems (
                           base_xp               INTEGER,
                           optimal_runtime_ms    INTEGER,
                           acceptable_runtime_ms INTEGER,
-                          countdown_seconds     INTEGER
+                          countdown_seconds     INTEGER,
+                          starter_code          TEXT,
+                          focus_threshold_seconds INTEGER NOT NULL DEFAULT 60,
+                          strict_lock_mode      BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE tags (
@@ -91,7 +94,9 @@ CREATE TABLE submissions (
                              finished_at    TIMESTAMP,
                              practice       BOOLEAN NOT NULL DEFAULT FALSE,
                              tier           VARCHAR(8) CHECK (tier IN ('OPTIMAL','GOOD','SLOW')),
-                             xp_awarded     INTEGER NOT NULL DEFAULT 0
+                             xp_awarded     INTEGER NOT NULL DEFAULT 0,
+                             review_status  VARCHAR(11) NOT NULL DEFAULT 'CLEAN'
+                                 CHECK (review_status IN ('CLEAN','FLAGGED','CLEARED','INVALIDATED'))
 );
 
 CREATE TABLE test_results (
@@ -158,3 +163,15 @@ CREATE TABLE IF NOT EXISTS class_problems (
 );
 
 CREATE INDEX IF NOT EXISTS idx_class_problems_problem ON class_problems (problem_id);
+
+CREATE TABLE IF NOT EXISTS attempt_signals (
+    user_id       BIGINT    NOT NULL REFERENCES users(id),
+    problem_id    BIGINT    NOT NULL REFERENCES problems(id),
+    away_ms       INTEGER   NOT NULL DEFAULT 0,
+    away_count    INTEGER   NOT NULL DEFAULT 0,
+    pasted_chars  INTEGER   NOT NULL DEFAULT 0,
+    typed_chars   INTEGER   NOT NULL DEFAULT 0,
+    locked        BOOLEAN   NOT NULL DEFAULT FALSE,
+    updated_at    TIMESTAMP NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, problem_id)
+);

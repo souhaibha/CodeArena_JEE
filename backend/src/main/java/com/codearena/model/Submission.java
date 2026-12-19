@@ -81,6 +81,9 @@ public class Submission implements Serializable {
     @Column(name = "xp_awarded", nullable = false)
     private int xpAwarded = 0;
 
+    @Column(name = "review_status", nullable = false, length = 11)
+    private String reviewStatus = "CLEAN";
+
     @OneToMany(mappedBy = "submission", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<TestResult> testResults = new ArrayList<>();
 
@@ -94,6 +97,9 @@ public class Submission implements Serializable {
         }
         if (this.status == null) {
             this.status = SubmissionStatus.PENDING;
+        }
+        if (this.reviewStatus == null || this.reviewStatus.isBlank()) {
+            this.reviewStatus = "CLEAN";
         }
     }
 
@@ -231,6 +237,14 @@ public class Submission implements Serializable {
 
     public void setXpAwarded(int xpAwarded) {
         this.xpAwarded = xpAwarded;
+    }
+
+    public String getReviewStatus() {
+        return reviewStatus;
+    }
+
+    public void setReviewStatus(String reviewStatus) {
+        this.reviewStatus = reviewStatus;
     }
 
     public List<TestResult> getTestResults() {

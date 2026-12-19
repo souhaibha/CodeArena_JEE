@@ -207,6 +207,9 @@ export interface ProblemDetail {
   solved: boolean;
   createdAt: string;
   publishedAt?: string;
+  starterCode?: string | null;
+  focusThresholdSeconds?: number;
+  strictLockMode?: boolean;
 }
 
 export interface CreatorProblemDetail {
@@ -229,6 +232,9 @@ export interface CreatorProblemDetail {
   reviewComment?: string | null;
   reviewedAt?: string | null;
   submittedAt?: string | null;
+  starterCode?: string | null;
+  focusThresholdSeconds?: number;
+  strictLockMode?: boolean;
 }
 
 export interface ProblemUpsertPayload {
@@ -239,6 +245,96 @@ export interface ProblemUpsertPayload {
   memoryLimitMb: number;
   tags: string[];
   testCases?: TestCaseDto[];
+  starterCode?: string | null;
+  focusThresholdSeconds?: number;
+  strictLockMode?: boolean;
+}
+
+export interface ComputeOutputsPayload {
+  languageCode: 'java' | 'python';
+  referenceSolution: string;
+  inputs: string[];
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
+}
+
+export interface ComputeOutputsResponse {
+  outputs: string[];
+  runtimeMs: number;
+}
+
+export interface GenerateProblemPayload {
+  chapter: string;
+  difficulty: Difficulty;
+  idea?: string;
+}
+
+export interface GeneratedProblemDto {
+  title: string;
+  statement: string;
+  difficulty: Difficulty;
+  timeLimitMs: number;
+  memoryLimitMb: number;
+  tags: string[];
+  starterCode: string;
+  referenceSolution: string;
+  testCases: TestCaseDto[];
+  source: string;
+  verifiedByJudge: boolean;
+}
+
+export interface AttemptSignalPayload {
+  awayMsDelta: number;
+  awayCountDelta: number;
+  pastedCharsDelta: number;
+  typedCharsDelta: number;
+  locked: boolean;
+}
+
+export interface AttemptSignalDto {
+  userId: number;
+  problemId: number;
+  awayMs: number;
+  awayCount: number;
+  pastedChars: number;
+  typedChars: number;
+  locked: boolean;
+  flaggedThresholdExceeded: boolean;
+}
+
+export interface FlaggedAttemptDto {
+  submissionId: number;
+  studentId: number;
+  studentUsername: string;
+  languageCode: string;
+  verdict: Verdict | null;
+  passedCount: number;
+  totalCount: number;
+  runtimeMs: number | null;
+  createdAt: string;
+  reviewStatus: 'CLEAN' | 'FLAGGED' | 'CLEARED' | 'INVALIDATED';
+  awayMs: number;
+  awayCount: number;
+  pastedChars: number;
+  typedChars: number;
+  pasteRatio: number;
+  sourceCode: string;
+  flagReason: string;
+}
+
+export interface TeacherProgressResponse {
+  classes: { id: number; name: string; subjectName: string }[];
+  chapters: { name: string; problemCount: number; solvedCells: number; totalCells: number; completionRate: number }[];
+  problems: { id: number; title: string; difficulty: Difficulty; chapter: string; tags: string[] }[];
+  students: {
+    studentId: number;
+    username: string;
+    classNames: string[];
+    solvedCount: number;
+    attemptedCount: number;
+    totalProblems: number;
+    cells: Record<string, 'SOLVED' | 'ATTEMPTED' | 'UNTOUCHED'>;
+  }[];
 }
 
 export interface TestResultDto {

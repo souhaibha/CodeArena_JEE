@@ -56,6 +56,9 @@ public class SubmissionService {
     @Inject
     private SubmissionWorker submissionWorker;
 
+    @Inject
+    private IntegrityService integrityService;
+
     @Resource
     private TransactionSynchronizationRegistry txSyncRegistry;
 
@@ -179,6 +182,9 @@ public class SubmissionService {
         submission.setStatus(SubmissionStatus.PENDING);
         submission.setTotalCount(allTests.size());
         submission.setPassedCount(0);
+        if (integrityService != null) {
+            submission.setReviewStatus(integrityService.evaluateReviewStatusForSubmission(currentUser.getId(), problem));
+        }
 
         Submission saved = submissionRepository.save(submission);
         Long submissionId = saved.getId();

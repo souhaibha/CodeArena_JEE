@@ -270,6 +270,9 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
             [problemId]="p.id"
             [previewMode]="previewMode"
             [languages]="languages"
+            [starterCode]="p.starterCode ?? null"
+            [focusThresholdSeconds]="p.focusThresholdSeconds ?? 60"
+            [strictLockMode]="p.strictLockMode ?? false"
             (solvedChange)="reloadProblem()"
           />
         </section>

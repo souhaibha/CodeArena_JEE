@@ -27,7 +27,10 @@ public record ProblemDetailDto(
         int totalTestsCount,
         boolean solved,
         LocalDateTime createdAt,
-        LocalDateTime publishedAt
+        LocalDateTime publishedAt,
+        String starterCode,
+        int focusThresholdSeconds,
+        boolean strictLockMode
 ) {
     public static ProblemDetailDto fromPublic(Problem problem, boolean solved) {
         List<String> tagNames = problem.getTags().stream()
@@ -57,7 +60,10 @@ public record ProblemDetailDto(
                 problem.getTestCases().size(),
                 solved,
                 problem.getCreatedAt(),
-                problem.getPublishedAt()
+                problem.getPublishedAt(),
+                problem.getStarterCode(),
+                problem.getFocusThresholdSeconds(),
+                problem.isStrictLockMode()
         );
     }
 }

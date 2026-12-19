@@ -29,7 +29,10 @@ public record CreatorProblemDetailDto(
         LocalDateTime publishedAt,
         String reviewComment,
         LocalDateTime reviewedAt,
-        LocalDateTime submittedAt
+        LocalDateTime submittedAt,
+        String starterCode,
+        int focusThresholdSeconds,
+        boolean strictLockMode
 ) {
     public static CreatorProblemDetailDto from(Problem problem, boolean hasSubmissions) {
         List<String> tagNames = problem.getTags().stream()
@@ -59,7 +62,10 @@ public record CreatorProblemDetailDto(
                 problem.getPublishedAt(),
                 problem.getReviewComment(),
                 problem.getReviewedAt(),
-                problem.getSubmittedAt()
+                problem.getSubmittedAt(),
+                problem.getStarterCode(),
+                problem.getFocusThresholdSeconds(),
+                problem.isStrictLockMode()
         );
     }
 }

@@ -1,6 +1,11 @@
 package com.codearena.rest;
 
+import com.codearena.dto.ComputeOutputsRequest;
+import com.codearena.dto.ComputeOutputsResponse;
 import com.codearena.dto.CreatorProblemDetailDto;
+import com.codearena.dto.FlaggedAttemptDto;
+import com.codearena.dto.GenerateProblemRequest;
+import com.codearena.dto.GeneratedProblemDto;
 import com.codearena.dto.ProblemSummaryDto;
 import com.codearena.dto.ProblemUpsertRequest;
 import com.codearena.dto.TestCaseDto;
@@ -8,6 +13,8 @@ import com.codearena.dto.TestCaseUpsertRequest;
 import com.codearena.model.Role;
 import com.codearena.model.User;
 import com.codearena.service.CurrentUserService;
+import com.codearena.service.IntegrityService;
+import com.codearena.service.ProblemGenerationService;
 import com.codearena.service.ProblemWorkflowService;
 import com.codearena.service.TestCaseService;
 import jakarta.annotation.security.RolesAllowed;
@@ -45,6 +52,12 @@ public class CreatorProblemResource {
 
     @Inject
     private CurrentUserService currentUserService;
+
+    @Inject
+    private ProblemGenerationService problemGenerationService;
+
+    @Inject
+    private IntegrityService integrityService;
 
     @GET
     public List<ProblemSummaryDto> listMyProblems(@Context HttpServletRequest request) {
@@ -139,5 +152,38 @@ public class CreatorProblemResource {
     ) {
         User creator = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return workflowService.submitForValidation(problemId, creator);
+    }
+
+    @POST
+    @Path("/compute-outputs")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public ComputeOutputsResponse computeExpectedOutputs(
+            ComputeOutputsRequest body,
+            @Context HttpServletRequest request
+    ) {
+        currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
+        return problemGenerationService.computeOutputs(body);
+    }
+
+    @POST
+    @Path("/generate")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public GeneratedProblemDto generateProblemWithAi(
+            GenerateProblemRequest body,
+            @Context HttpServletRequest request
+    ) {
+        currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
+        return problemGenerationService.generateProblem(body);
+    }
+
+    @GET
+    @Path("/{id: \\d+}/flags")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public List<FlaggedAttemptDto> listFlaggedAttempts(
+            @PathParam("id") Long problemId,
+            @Context HttpServletRequest request
+    ) {
+        User actor = currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
+        return integrityService.listFlagsForProblem(problemId, actor);
     }
 }

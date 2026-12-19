@@ -86,6 +86,9 @@ public class ProblemWorkflowService {
         problem.setStatus(ProblemStatus.DRAFT);
         problem.setTimeLimitMs(req.getTimeLimitMs() != null ? req.getTimeLimitMs() : 2000);
         problem.setMemoryLimitMb(req.getMemoryLimitMb() != null ? req.getMemoryLimitMb() : 256);
+        problem.setStarterCode(normalizeStarterCode(req.getStarterCode()));
+        problem.setFocusThresholdSeconds(req.getFocusThresholdSeconds() != null ? req.getFocusThresholdSeconds() : 60);
+        problem.setStrictLockMode(Boolean.TRUE.equals(req.getStrictLockMode()));
         problem.setAuthor(creator);
         problem.setTags(resolveTags(req.getTags()));
 
@@ -122,6 +125,13 @@ public class ProblemWorkflowService {
         }
         if (req.getMemoryLimitMb() != null) {
             problem.setMemoryLimitMb(req.getMemoryLimitMb());
+        }
+        problem.setStarterCode(normalizeStarterCode(req.getStarterCode()));
+        if (req.getFocusThresholdSeconds() != null) {
+            problem.setFocusThresholdSeconds(req.getFocusThresholdSeconds());
+        }
+        if (req.getStrictLockMode() != null) {
+            problem.setStrictLockMode(req.getStrictLockMode());
         }
         problem.setTags(resolveTags(req.getTags()));
 
@@ -354,5 +364,12 @@ public class ProblemWorkflowService {
             }
             candidate = normalized + "-" + suffix++;
         }
+    }
+
+    private static String normalizeStarterCode(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return raw;
     }
 }

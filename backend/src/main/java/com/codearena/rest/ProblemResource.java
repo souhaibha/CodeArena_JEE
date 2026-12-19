@@ -1,5 +1,7 @@
 package com.codearena.rest;
 
+import com.codearena.dto.AttemptSignalDto;
+import com.codearena.dto.AttemptSignalRequest;
 import com.codearena.dto.CodeExecutionRequest;
 import com.codearena.dto.LanguageDto;
 import com.codearena.dto.PageResponseDto;
@@ -9,6 +11,7 @@ import com.codearena.dto.RunResultDto;
 import com.codearena.dto.SubmissionCreateResponseDto;
 import com.codearena.model.User;
 import com.codearena.service.CurrentUserService;
+import com.codearena.service.IntegrityService;
 import com.codearena.service.ProblemService;
 import com.codearena.service.SubmissionService;
 import jakarta.annotation.security.RolesAllowed;
@@ -43,6 +46,9 @@ public class ProblemResource {
 
     @Inject
     private SubmissionService submissionService;
+
+    @Inject
+    private IntegrityService integrityService;
 
     @Inject
     private CurrentUserService currentUserService;
@@ -102,5 +108,28 @@ public class ProblemResource {
         return Response.status(Response.Status.ACCEPTED)
                 .entity(created)
                 .build();
+    }
+
+    @POST
+    @Path("/{id: \\d+}/signals")
+    @RolesAllowed("STUDENT")
+    public AttemptSignalDto recordSignals(
+            @PathParam("id") Long problemId,
+            AttemptSignalRequest body,
+            @Context HttpServletRequest request
+    ) {
+        User user = currentUserService.requireUser(request);
+        return integrityService.recordSignal(problemId, body, user);
+    }
+
+    @GET
+    @Path("/{id: \\d+}/signals/me")
+    @RolesAllowed("STUDENT")
+    public AttemptSignalDto getMySignals(
+            @PathParam("id") Long problemId,
+            @Context HttpServletRequest request
+    ) {
+        User user = currentUserService.requireUser(request);
+        return integrityService.getMySignal(problemId, user);
     }
 }

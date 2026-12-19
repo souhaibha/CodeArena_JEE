@@ -9,6 +9,8 @@ import { SubmissionDetailComponent } from './features/submissions/submission-det
 import { RankingComponent } from './features/ranking/ranking.component';
 import { CreatorProblemsComponent } from './features/admin/creator-problems.component';
 import { ProblemFormComponent } from './features/admin/problem-form.component';
+import { FlaggedAttemptsComponent } from './features/admin/flagged-attempts.component';
+import { TeacherProgressComponent } from './features/admin/teacher-progress.component';
 import { AdminProblemValidationComponent } from './features/admin/validation.component';
 import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { ForbiddenComponent } from './features/errors/forbidden.component';
@@ -52,6 +54,8 @@ export const routes: Routes = [
     canActivate: [roleGuard(['TEACHER', 'ADMIN'])]
   },
   { path: 'creator/problems/:id/preview', component: ProblemDetailComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  { path: 'creator/problems/:id/flags', component: FlaggedAttemptsComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  { path: 'creator/progress', component: TeacherProgressComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   {
     path: 'admin/problems',
     component: AdminProblemValidationComponent,

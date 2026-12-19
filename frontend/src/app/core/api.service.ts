@@ -36,7 +36,15 @@ import {
   UserSummary,
   ProfileUpdatePayload,
   PasswordChangePayload,
-  ProfileActivityResponse
+  ProfileActivityResponse,
+  ComputeOutputsPayload,
+  ComputeOutputsResponse,
+  GenerateProblemPayload,
+  GeneratedProblemDto,
+  AttemptSignalPayload,
+  AttemptSignalDto,
+  FlaggedAttemptDto,
+  TeacherProgressResponse
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -250,6 +258,40 @@ export class ApiService {
 
   submitForValidation(problemId: number): Observable<CreatorProblemDetail> {
     return this.http.post<CreatorProblemDetail>(`/api/creator/problems/${problemId}/submit-for-validation`, {});
+  }
+
+  // Post-MVP Teacher Tools: Reference-solution judge execution & AI drafting (Section 9)
+  computeExpectedOutputs(payload: ComputeOutputsPayload): Observable<ComputeOutputsResponse> {
+    return this.http.post<ComputeOutputsResponse>('/api/creator/problems/compute-outputs', payload);
+  }
+
+  generateProblemWithAi(payload: GenerateProblemPayload): Observable<GeneratedProblemDto> {
+    return this.http.post<GeneratedProblemDto>('/api/creator/problems/generate', payload);
+  }
+
+  // Post-MVP Integrity Signals & Flagged Attempts Review (Section 10)
+  recordProblemSignals(problemId: number, payload: AttemptSignalPayload): Observable<AttemptSignalDto> {
+    return this.http.post<AttemptSignalDto>(`/api/problems/${problemId}/signals`, payload);
+  }
+
+  getMyProblemSignals(problemId: number): Observable<AttemptSignalDto> {
+    return this.http.get<AttemptSignalDto>(`/api/problems/${problemId}/signals/me`);
+  }
+
+  getFlaggedAttempts(problemId: number): Observable<FlaggedAttemptDto[]> {
+    return this.http.get<FlaggedAttemptDto[]>(`/api/creator/problems/${problemId}/flags`);
+  }
+
+  reviewFlaggedSubmission(submissionId: number, action: 'CLEAR' | 'INVALIDATE'): Observable<void> {
+    return this.http.post<void>(`/api/creator/submissions/${submissionId}/review`, { action });
+  }
+
+  // Post-MVP Teacher Chapter Progress Matrix (Section 4.1 & 11.4)
+  getTeacherProgress(classId?: number | null, chapter?: string | null): Observable<TeacherProgressResponse> {
+    let params = new HttpParams();
+    if (classId != null) params = params.set('classId', String(classId));
+    if (chapter && chapter.trim()) params = params.set('chapter', chapter.trim());
+    return this.http.get<TeacherProgressResponse>('/api/creator/progress', { params });
   }
 
   // Admin Validation (B11)

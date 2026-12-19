@@ -36,6 +36,15 @@ public class ProblemUpsertRequest {
     @Valid
     private List<TestCaseUpsertRequest> testCases;
 
+    @Size(max = 16000, message = "Starter code must not exceed 16000 characters")
+    private String starterCode;
+
+    @Min(value = 10, message = "Focus threshold must be at least 10 seconds")
+    @Max(value = 3600, message = "Focus threshold must not exceed 3600 seconds")
+    private Integer focusThresholdSeconds = 60;
+
+    private Boolean strictLockMode = Boolean.FALSE;
+
     public ProblemUpsertRequest() {
     }
 
@@ -93,5 +102,29 @@ public class ProblemUpsertRequest {
 
     public void setTestCases(List<TestCaseUpsertRequest> testCases) {
         this.testCases = testCases;
+    }
+
+    public String getStarterCode() {
+        return starterCode;
+    }
+
+    public void setStarterCode(String starterCode) {
+        this.starterCode = starterCode;
+    }
+
+    public Integer getFocusThresholdSeconds() {
+        return focusThresholdSeconds;
+    }
+
+    public void setFocusThresholdSeconds(Integer focusThresholdSeconds) {
+        this.focusThresholdSeconds = focusThresholdSeconds;
+    }
+
+    public Boolean getStrictLockMode() {
+        return strictLockMode;
+    }
+
+    public void setStrictLockMode(Boolean strictLockMode) {
+        this.strictLockMode = strictLockMode;
     }
 }

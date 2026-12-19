@@ -192,6 +192,33 @@ const EDITOR_DARK_THEME = [
         </div>
       </div>
 
+      <!-- Post-MVP Integrity Focus Notice / Strict Lock Banner (Section 10) -->
+      @if (!previewMode && (attemptLocked || focusWarningBanner)) {
+        <div
+          role="status"
+          class="px-lg py-2.5 border-b flex flex-wrap items-center justify-between gap-2 font-body text-[12.5px] shrink-0"
+          [ngClass]="attemptLocked
+            ? 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg'
+            : 'border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg'"
+        >
+          <span class="inline-flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>
+              {{ attemptLocked
+                ? 'Supervised lab mode: leaving this page locked submissions for this attempt.'
+                : focusWarningBanner }}
+            </span>
+          </span>
+          @if (!attemptLocked) {
+            <button type="button" (click)="focusWarningBanner = ''" class="font-code text-[11px] underline opacity-80 hover:opacity-100">
+              Dismiss
+            </button>
+          }
+        </div>
+      }
+
       <!-- CodeMirror 6 Dynamic Light/Dark Editor -->
       <div
         #editorHost
@@ -312,7 +339,7 @@ const EDITOR_DARK_THEME = [
           @if(!previewMode){<button
             type="button"
             (click)="submitCode()"
-            [disabled]="busy"
+            [disabled]="busy || attemptLocked"
             title="Submit solution (Ctrl+Shift+Enter)"
             class="inline-flex items-center justify-center gap-2 px-xl py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
           >
@@ -336,6 +363,9 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
   @Input({ required: true }) problemId!: number;
   @Input() previewMode = false;
   @Input() languages: LanguageDto[] = [];
+  @Input() starterCode: string | null = null;
+  @Input() focusThresholdSeconds = 60;
+  @Input() strictLockMode = false;
   @Output() solvedChange = new EventEmitter<void>();
 
   selectedLanguage = 'java';
@@ -351,6 +381,8 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
   running = false;
   submitting = false;
   errorBanner = '';
+  focusWarningBanner = '';
+  attemptLocked = false;
 
   runResult: RunResultDto | null = null;
   activeSubmission: SubmissionDetail | null = null;
@@ -362,6 +394,9 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
   private suppressDraftSave = false;
   private userEdited = false;
   private hasPendingDraftWrite = false;
+  private hiddenSinceMs: number | null = null;
+  private pendingTypedChars = 0;
+  private pendingPastedChars = 0;
   private editorView?: EditorView;
   private readonly languageCompartment = new Compartment();
   private readonly themeCompartment = new Compartment();
@@ -392,6 +427,7 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
 
   ngOnInit() {
     this.loadProblemDraft(this.problemId, false);
+    this.loadExistingSignalState(this.problemId);
   }
 
   ngAfterViewInit() {
@@ -425,11 +461,30 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
         ),
         keymap.of([indentWithTab]),
         this.languageCompartment.of(this.languageExtension(this.selectedLanguage)),
+        EditorView.domEventHandlers({
+          paste: (event) => {
+            if (!this.previewMode && this.auth.role() === 'STUDENT') {
+              const text = event.clipboardData?.getData('text/plain') ?? '';
+              if (text.length > 0) {
+                this.pendingPastedChars += text.length;
+              }
+            }
+            return false;
+          }
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
+            const prevLen = update.startState.doc.length;
+            const nextLen = update.state.doc.length;
             this.sourceCode = update.state.doc.toString();
             if (!this.suppressDraftSave) {
               this.userEdited = true;
+              if (!this.previewMode && this.auth.role() === 'STUDENT') {
+                const added = nextLen - prevLen;
+                if (added > 0 && added <= 12) {
+                  this.pendingTypedChars += added;
+                }
+              }
               this.scheduleDraftSave();
             }
           }
@@ -460,7 +515,29 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
       this.runResult = null;
       this.activeSubmission = null;
       this.errorBanner = '';
+      this.focusWarningBanner = '';
+      this.attemptLocked = false;
+      this.hiddenSinceMs = null;
+      this.pendingTypedChars = 0;
+      this.pendingPastedChars = 0;
       this.loadProblemDraft(this.problemId, true);
+      this.loadExistingSignalState(this.problemId);
+    }
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange() {
+    if (this.previewMode || this.auth.role() !== 'STUDENT' || !this.problemId) return;
+    if (document.hidden) {
+      this.hiddenSinceMs = Date.now();
+    } else if (this.hiddenSinceMs !== null) {
+      const awayMs = Math.max(0, Date.now() - this.hiddenSinceMs);
+      this.hiddenSinceMs = null;
+      if (awayMs >= 1500) {
+        const secs = Math.max(1, Math.round(awayMs / 1000));
+        this.focusWarningBanner = `You left the page for ${secs}s — focus events are recorded for your teacher.`;
+        this.flushSignals(awayMs, 1, this.strictLockMode);
+      }
     }
   }
 
@@ -476,7 +553,7 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
     this.writeSavedLanguage(this.problemId, code);
 
     const saved = this.readDraft(this.problemId, code);
-    const nextDoc = saved !== null ? saved : (STARTER_TEMPLATES[code] ?? '');
+    const nextDoc = saved !== null ? saved : this.defaultTemplateFor(code);
     this.saveState = saved !== null ? 'saved' : 'idle';
     this.setEditorContent(nextDoc, code);
   }
@@ -487,8 +564,15 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
     this.userEdited = true;
     this.removeDraft(this.problemId, this.activeLanguage);
     this.saveState = 'idle';
-    const template = STARTER_TEMPLATES[this.activeLanguage] ?? '';
+    const template = this.defaultTemplateFor(this.activeLanguage);
     this.setEditorContent(template, this.activeLanguage);
+  }
+
+  private defaultTemplateFor(code: string): string {
+    if (code === 'java' && this.starterCode && this.starterCode.trim().length > 0) {
+      return this.starterCode;
+    }
+    return STARTER_TEMPLATES[code] ?? '';
   }
 
   private setEditorContent(doc: string, languageCode: string) {
@@ -528,7 +612,7 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
       return;
     }
 
-    const starter = STARTER_TEMPLATES[lang] ?? '';
+    const starter = this.defaultTemplateFor(lang);
     this.saveState = 'idle';
     if (updateView) {
       this.setEditorContent(starter, lang);
@@ -683,9 +767,16 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
   }
 
   submitCode() {
+    if (this.attemptLocked) {
+      this.errorBanner = 'Submissions are locked for this supervised session.';
+      return;
+    }
     if (!this.sourceCode.trim()) {
       this.errorBanner = 'Please enter source code before submitting.';
       return;
+    }
+    if (!this.previewMode && this.auth.role() === 'STUDENT') {
+      this.flushSignals(0, 0, false);
     }
     this.stopPolling();
     this.submitting = true;
@@ -728,7 +819,48 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
     this.pollSub = undefined;
   }
 
+  private loadExistingSignalState(problemId: number) {
+    if (this.previewMode || this.auth.role() !== 'STUDENT' || !problemId) return;
+    this.api.getMyProblemSignals(problemId).subscribe({
+      next: (sig) => {
+        if (this.problemId === problemId && sig.locked && this.strictLockMode) {
+          this.attemptLocked = true;
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private flushSignals(awayMsDelta: number, awayCountDelta: number, lockTriggered: boolean) {
+    if (this.previewMode || this.auth.role() !== 'STUDENT' || !this.problemId) return;
+    const pasted = this.pendingPastedChars;
+    const typed = this.pendingTypedChars;
+    if (awayMsDelta <= 0 && awayCountDelta <= 0 && pasted <= 0 && typed <= 0 && !lockTriggered) {
+      return;
+    }
+    this.pendingPastedChars = 0;
+    this.pendingTypedChars = 0;
+
+    this.api
+      .recordProblemSignals(this.problemId, {
+        awayMsDelta,
+        awayCountDelta,
+        pastedCharsDelta: pasted,
+        typedCharsDelta: typed,
+        locked: lockTriggered
+      })
+      .subscribe({
+        next: (sig) => {
+          if (sig.locked && this.strictLockMode) {
+            this.attemptLocked = true;
+          }
+        },
+        error: () => {}
+      });
+  }
+
   ngOnDestroy() {
+    this.flushSignals(0, 0, false);
     this.flushDraftSave(this.problemId, this.activeLanguage);
     this.clearSaveTimer();
     this.restoreSub?.unsubscribe();

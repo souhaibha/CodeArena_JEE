@@ -61,6 +61,17 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
           </div>
 
           <div class="flex flex-wrap items-center gap-sm">
+            <button
+              type="button"
+              (click)="toggleSectionOrder()"
+              title="Swap order of Profile Settings and Activity Graph (or drag sections to reorder)"
+              class="ca-action-btn !h-9 !px-3.5"
+            >
+              <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+              </svg>
+              <span>{{ activityOnTop() ? 'Activity first' : 'Profile first' }}</span>
+            </button>
             <a [routerLink]="workspacePath()" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
               <span>Back to workspace</span>
@@ -79,7 +90,37 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
           </div>
           <div class="h-44 rounded-md ca-skeleton"></div>
         } @else {
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <div class="flex flex-col gap-2xl">
+            <!-- Section A: Profile Personalization Grid (Drag or click to reorder) -->
+            <div
+              [style.order]="activityOnTop() ? 2 : 1"
+              draggable="true"
+              (dragstart)="onSectionDragStart('profile', $event)"
+              (dragover)="onSectionDragOver('profile', $event)"
+              (dragleave)="onSectionDragLeave('profile')"
+              (drop)="onSectionDrop('profile', $event)"
+              (dragend)="onSectionDragEnd()"
+              class="flex flex-col gap-3 rounded-lg transition-all duration-200"
+              [ngClass]="dragOverSection() === 'profile' ? 'ring-2 ring-on-surface/50 ring-offset-4 ring-offset-surface-subtle' : ''"
+            >
+              <div class="flex items-center justify-between gap-2 px-1">
+                <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
+                  <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+                    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                    <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+                  </svg>
+                  <span>Profile Personalization</span>
+                </span>
+                <button
+                  type="button"
+                  (click)="toggleSectionOrder()"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[10.5px] transition-colors"
+                >
+                  <span>{{ activityOnTop() ? '↑ Move to top' : '↓ Move below graph' }}</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
             <!-- LEFT COLUMN: Live Identity Preview & Avatar Studio -->
             <aside class="lg:col-span-4 flex flex-col gap-lg">
               <section
@@ -474,14 +515,41 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
                 </form>
               </section>
             </div>
-          </div>
+              </div>
+            </div>
 
-          <!-- GitHub-Style Exercise Contribution Heatmap -->
-          <app-activity-heatmap
-            [data]="activity()"
-            [loading]="activityLoading()"
-            [role]="auth.role()"
-          />
+            <!-- Section B: GitHub-Style Exercise Contribution Heatmap (Drag or click to reorder) -->
+            <div
+              [style.order]="activityOnTop() ? 1 : 2"
+              draggable="true"
+              (dragstart)="onSectionDragStart('activity', $event)"
+              (dragover)="onSectionDragOver('activity', $event)"
+              (dragleave)="onSectionDragLeave('activity')"
+              (drop)="onSectionDrop('activity', $event)"
+              (dragend)="onSectionDragEnd()"
+              class="flex flex-col gap-3 rounded-lg transition-all duration-200"
+              [ngClass]="dragOverSection() === 'activity' ? 'ring-2 ring-on-surface/50 ring-offset-4 ring-offset-surface-subtle' : ''"
+            >
+              <div class="flex items-center justify-between gap-2 px-1">
+                <span class="inline-flex items-center gap-2 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted cursor-grab active:cursor-grabbing select-none" title="Drag to swap section order">
+                  <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+                    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                    <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+                  </svg>
+                  <span>Activity Heatmap · Drag to reorder</span>
+                </span>
+              </div>
+              <app-activity-heatmap
+                [data]="activity()"
+                [loading]="activityLoading()"
+                [role]="auth.role()"
+                [position]="activityOnTop() ? 'top' : 'bottom'"
+                [showMoveControl]="true"
+                (togglePosition)="toggleSectionOrder()"
+              />
+            </div>
+          </div>
         }
       </div>
     </div>
@@ -495,6 +563,9 @@ export class ProfileComponent implements OnInit {
   readonly loading = signal(true);
   readonly activityLoading = signal(true);
   readonly activity = signal<ProfileActivityResponse | null>(null);
+  readonly activityOnTop = signal(false);
+  readonly dragOverSection = signal<'profile' | 'activity' | null>(null);
+  private draggingSection: 'profile' | 'activity' | null = null;
   readonly email = signal('');
   readonly avatarUrl = signal<string | null>(null);
   readonly isDraggingPhoto = signal(false);
@@ -533,6 +604,7 @@ export class ProfileComponent implements OnInit {
   );
 
   ngOnInit() {
+    this.loadSavedLayoutOrder();
     this.api.getMyProfile().subscribe({
       next: (profile) => {
         this.applySnapshot(profile);
@@ -574,6 +646,66 @@ export class ProfileComponent implements OnInit {
       this.avatarUrl() !== this.initialAvatarUrl ||
       this.preferredLanguage !== this.initialPreferredLanguage
     );
+  }
+
+  toggleSectionOrder() {
+    const next = !this.activityOnTop();
+    this.activityOnTop.set(next);
+    this.saveLayoutOrder(next);
+  }
+
+  onSectionDragStart(section: 'profile' | 'activity', event: DragEvent) {
+    this.draggingSection = section;
+    event.dataTransfer?.setData('text/plain', section);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+  }
+
+  onSectionDragOver(target: 'profile' | 'activity', event: DragEvent) {
+    if (!this.draggingSection || this.draggingSection === target) return;
+    event.preventDefault();
+    this.dragOverSection.set(target);
+  }
+
+  onSectionDragLeave(target: 'profile' | 'activity') {
+    if (this.dragOverSection() === target) {
+      this.dragOverSection.set(null);
+    }
+  }
+
+  onSectionDrop(target: 'profile' | 'activity', event: DragEvent) {
+    if (!this.draggingSection || this.draggingSection === target) return;
+    event.preventDefault();
+    this.toggleSectionOrder();
+    this.dragOverSection.set(null);
+    this.draggingSection = null;
+  }
+
+  onSectionDragEnd() {
+    this.dragOverSection.set(null);
+    this.draggingSection = null;
+  }
+
+  private layoutStorageKey(): string {
+    const uid = this.auth.user()?.id ?? 'user';
+    return `codearena.profile.activityOnTop.v1:${uid}`;
+  }
+
+  private loadSavedLayoutOrder() {
+    try {
+      this.activityOnTop.set(localStorage.getItem(this.layoutStorageKey()) === '1');
+    } catch {
+      this.activityOnTop.set(false);
+    }
+  }
+
+  private saveLayoutOrder(onTop: boolean) {
+    try {
+      localStorage.setItem(this.layoutStorageKey(), onTop ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   onUsernameBlur() {

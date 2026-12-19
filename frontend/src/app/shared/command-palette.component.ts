@@ -172,7 +172,8 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
         { id: 'nav-dashboard', group: 'Navigation', label: 'Teacher dashboard', hint: '/dashboard', keywords: 'overview stats analytics', run: () => this.navigate('/dashboard') },
         { id: 'nav-classes', group: 'Navigation', label: 'My classes', hint: '/classes', keywords: 'students roster', run: () => this.navigate('/classes') },
         { id: 'nav-creator', group: 'Navigation', label: 'My problems', hint: '/creator/problems', keywords: 'drafts authored exercises', run: () => this.navigate('/creator/problems') },
-        { id: 'nav-new-problem', group: 'Navigation', label: 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise tests', run: () => this.navigate('/creator/problems/new') }
+        { id: 'nav-progress', group: 'Navigation', label: 'Chapter progress matrix', hint: '/creator/progress', keywords: 'progress chapter matrix students solved', run: () => this.navigate('/creator/progress') },
+        { id: 'nav-new-problem', group: 'Navigation', label: 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise tests ai generate', run: () => this.navigate('/creator/problems/new') }
       );
     } else if (role === 'ADMIN') {
       actions.push(

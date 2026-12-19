@@ -10,7 +10,7 @@ import { RoleIconComponent } from './role-icon.component';
 import { SeasonalAmbienceComponent } from './seasonal-ambience.component';
 import { Role } from '../core/models';
 
-type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users';
+type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users' | 'progress';
 
 interface NavigationItem {
   label: string;
@@ -28,7 +28,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   TEACHER: [
     { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
     { label: 'My classes', path: '/classes', icon: 'classes' },
-    { label: 'My problems', path: '/creator/problems', icon: 'code' }
+    { label: 'My problems', path: '/creator/problems', icon: 'code' },
+    { label: 'Progress', path: '/creator/progress', icon: 'progress' }
   ],
   ADMIN: [
     { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
@@ -98,6 +99,11 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                       <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                         <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                    }
+                    @case ('progress') {
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
                       </svg>
                     }
                   }

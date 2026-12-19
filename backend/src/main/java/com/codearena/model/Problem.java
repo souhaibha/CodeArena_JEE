@@ -90,6 +90,15 @@ public class Problem implements Serializable {
     @Column(name = "countdown_seconds")
     private Integer countdownSeconds;
 
+    @Column(name = "starter_code", columnDefinition = "TEXT")
+    private String starterCode;
+
+    @Column(name = "focus_threshold_seconds", nullable = false)
+    private int focusThresholdSeconds = 60;
+
+    @Column(name = "strict_lock_mode", nullable = false)
+    private boolean strictLockMode = false;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "problem_tags",
@@ -124,6 +133,9 @@ public class Problem implements Serializable {
         }
         if (this.memoryLimitMb <= 0) {
             this.memoryLimitMb = 256;
+        }
+        if (this.focusThresholdSeconds <= 0) {
+            this.focusThresholdSeconds = 60;
         }
     }
 
@@ -282,6 +294,30 @@ public class Problem implements Serializable {
 
     public void setCountdownSeconds(Integer countdownSeconds) {
         this.countdownSeconds = countdownSeconds;
+    }
+
+    public String getStarterCode() {
+        return starterCode;
+    }
+
+    public void setStarterCode(String starterCode) {
+        this.starterCode = starterCode;
+    }
+
+    public int getFocusThresholdSeconds() {
+        return focusThresholdSeconds;
+    }
+
+    public void setFocusThresholdSeconds(int focusThresholdSeconds) {
+        this.focusThresholdSeconds = focusThresholdSeconds;
+    }
+
+    public boolean isStrictLockMode() {
+        return strictLockMode;
+    }
+
+    public void setStrictLockMode(boolean strictLockMode) {
+        this.strictLockMode = strictLockMode;
     }
 
     public Set<Tag> getTags() {

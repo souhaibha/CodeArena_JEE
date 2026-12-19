@@ -7,7 +7,11 @@ import com.codearena.auth.rest.AuthResource;
 import com.codearena.auth.rest.MeProfileResource;
 import com.codearena.rest.AdminClassResource;
 import com.codearena.rest.ClassResource;
+import com.codearena.rest.CreatorProblemResource;
+import com.codearena.rest.CreatorProgressResource;
+import com.codearena.rest.CreatorSubmissionReviewResource;
 import com.codearena.rest.MeClassesResource;
+import com.codearena.rest.ProblemResource;
 import com.codearena.rest.RankingResource;
 import com.codearena.rest.SubjectResource;
 import jakarta.ws.rs.DELETE;
@@ -36,7 +40,8 @@ class DenyByDefaultScanTest {
     void everyAuthEndpointMethodHasSecurityAnnotation() {
         List<Class<?>> resources = List.of(AuthResource.class, AdminPingResource.class, AdminUserResource.class,
                 MeProfileResource.class, ClassResource.class, AdminClassResource.class, MeClassesResource.class,
-                SubjectResource.class, RankingResource.class);
+                SubjectResource.class, RankingResource.class, ProblemResource.class, CreatorProblemResource.class,
+                CreatorProgressResource.class, CreatorSubmissionReviewResource.class);
         for (Class<?> clazz : resources) {
             for (Method m : clazz.getDeclaredMethods()) {
                 if (isHttpMethod(m)) {
