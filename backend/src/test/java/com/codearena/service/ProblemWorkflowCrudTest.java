@@ -174,6 +174,7 @@ class ProblemWorkflowCrudTest {
                 assertThrows(ServiceException.class, () -> service.submitForValidation(30L, teacher)).getStatus());
 
         // Only hidden test -> rejected on publish as well
+        draft.setStatus(ProblemStatus.PENDING);
         when(testCaseRepository.findByProblemId(30L)).thenReturn(List.of(new TestCase(1, "1", "1", false)));
         assertEquals(Response.Status.BAD_REQUEST,
                 assertThrows(ServiceException.class, () -> service.publishProblem(30L)).getStatus());

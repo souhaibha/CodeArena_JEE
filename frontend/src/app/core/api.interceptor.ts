@@ -10,7 +10,8 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   });
   return next(cloned).pipe(catchError((error) => {
     const authEntry = /\/api\/auth\/(?:login|register|csrf)$/.test(req.url);
-    if (error.status === 401 && !authEntry) {
+    const sessionCheck = /\/api\/auth\/me$/.test(req.url);
+    if (error.status === 401 && !authEntry && !sessionCheck) {
       void router.navigate(['/login']);
     } else if (error.status === 403) {
       void router.navigate(['/forbidden']);

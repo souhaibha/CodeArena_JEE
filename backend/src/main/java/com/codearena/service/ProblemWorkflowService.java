@@ -234,6 +234,9 @@ public class ProblemWorkflowService {
     public CreatorProblemDetailDto publishProblem(Long problemId) {
         Problem problem = problemRepository.findByIdWithDetails(problemId)
                 .orElseThrow(() -> ServiceException.notFound("Problem not found: " + problemId));
+        if (problem.getStatus() != ProblemStatus.PENDING) {
+            throw ServiceException.badRequest("Only PENDING problems can be published");
+        }
         validateTestCasesBeforePublication(problem.getId());
         problem.setStatus(ProblemStatus.PUBLISHED);
         if (problem.getPublishedAt() == null) {

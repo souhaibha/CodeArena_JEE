@@ -105,6 +105,23 @@ class ProblemWorkflowServiceTest {
     }
 
     @Test
+    void publishingRequiresPendingReview() {
+        ProblemRepository problems = mock(ProblemRepository.class);
+        Problem problem = problem(ProblemStatus.DRAFT, teacher(7L, "owner"));
+        when(problems.findByIdWithDetails(1L)).thenReturn(Optional.of(problem));
+        ProblemWorkflowService service = service(problems, mock(TestCaseRepository.class));
+
+        for (ProblemStatus status : List.of(ProblemStatus.DRAFT, ProblemStatus.CHANGES_REQUESTED,
+                ProblemStatus.PUBLISHED, ProblemStatus.RETIRED)) {
+            problem.setStatus(status);
+            assertEquals(Response.Status.BAD_REQUEST,
+                    assertThrows(ServiceException.class, () -> service.publishProblem(1L)).getStatus());
+            assertEquals(status, problem.getStatus());
+        }
+        verify(problems, never()).save(any());
+    }
+
+    @Test
     void publishClearsTheReviewComment() {
         ProblemRepository problems = mock(ProblemRepository.class);
         TestCaseRepository testCases = mock(TestCaseRepository.class);
