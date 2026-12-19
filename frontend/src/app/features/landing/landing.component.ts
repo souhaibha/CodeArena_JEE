@@ -36,9 +36,12 @@ interface VerdictIndexRow {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <!-- Scroll Progress Hairline -->
+    <!-- GPU-Composited Scroll Progress Hairline -->
     <div class="fixed top-16 left-0 right-0 z-30 h-[1.5px] bg-transparent pointer-events-none" aria-hidden="true">
-      <div class="h-full bg-on-surface transition-[width] duration-75 ease-out" [style.width.%]="scrollProgress()"></div>
+      <div
+        class="h-full w-full bg-on-surface ca-scroll-progress-bar"
+        [style.--scroll-progress]="supportsScrollTimeline ? null : scrollProgressRatio()"
+      ></div>
     </div>
 
     <div class="w-full bg-surface text-on-surface">
@@ -52,7 +55,12 @@ interface VerdictIndexRow {
           <div class="py-5 border-b border-outline flex flex-wrap items-center justify-between gap-4 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted ca-animate-in">
             <span>001 / CODEARENA ONLINE JUDGE</span>
             <span class="hidden md:inline">ENSIASD TAROUDANT · 30.47° N, 8.87° W</span>
-            <span>JAKARTA EE 10 · POSTGRESQL 16 · DOCKER</span>
+            <span class="inline-flex items-center gap-2.5">
+              <span>JAKARTA EE 10 · DOCKER</span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-on-surface-muted/80">
+                <kbd class="ca-kbd">Ctrl K</kbd>
+              </span>
+            </span>
           </div>
 
           <!-- Monumental Swiss Headline -->
@@ -141,8 +149,8 @@ interface VerdictIndexRow {
       <!-- ==================== SCROLL-LINKED KINETIC TYPOGRAPHY BAND ==================== -->
       <div class="w-full border-b border-outline bg-surface-subtle py-6 overflow-hidden select-none" aria-hidden="true">
         <div
-          class="whitespace-nowrap font-title font-semibold text-[28px] sm:text-[38px] tracking-[-0.03em] text-on-surface/15 will-change-transform"
-          [style.transform]="'translateX(' + (-scrollOffset() * 0.28) + 'px)'"
+          class="ca-kinetic-track whitespace-nowrap font-title font-semibold text-[28px] sm:text-[38px] tracking-[-0.03em] text-on-surface/15 will-change-transform"
+          [style.transform]="supportsScrollTimeline ? null : 'translateX(' + (-scrollOffset() * 0.28) + 'px)'"
         >
           CODEARENA — JAKARTA EE 10 — WILDFLY — POSTGRESQL — DOCKER SANDBOX — ENSIASD TAROUDANT — CODEARENA — JAKARTA EE 10 — WILDFLY — POSTGRESQL —
         </div>
@@ -164,12 +172,13 @@ interface VerdictIndexRow {
 
         <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-outline">
           <!-- Left Interactive Accordion Index -->
-          <div class="lg:col-span-6 lg:border-r border-outline divide-y divide-outline">
+          <div class="lg:col-span-6 lg:border-r border-outline divide-y divide-outline" (keydown)="onChapterKeydown($event)">
             @for (chapter of chapters; track chapter.index; let idx = $index) {
               <button
                 type="button"
                 (click)="activeChapter.set(idx)"
                 (mouseenter)="activeChapter.set(idx)"
+                [attr.aria-expanded]="activeChapter() === idx"
                 class="w-full text-left py-7 pr-6 flex flex-col gap-2 transition-colors duration-200 group"
                 [ngClass]="activeChapter() === idx ? 'text-on-surface' : 'text-on-surface-muted hover:text-on-surface'"
               >
@@ -314,10 +323,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly el = inject(ElementRef<HTMLElement>);
 
   activeChapter = signal(0);
-  scrollProgress = signal(0);
+  scrollProgressRatio = signal(0);
   scrollOffset = signal(0);
   statProblems = signal(0);
   statTests = signal(0);
+
+  readonly supportsScrollTimeline =
+    typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
 
   private observer?: IntersectionObserver;
   private rafId?: number;
@@ -400,10 +412,21 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:scroll')
   onScroll() {
+    if (this.supportsScrollTimeline) return;
     const y = window.scrollY || 0;
     this.scrollOffset.set(y);
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    this.scrollProgress.set(Math.min(100, Math.max(0, (y / max) * 100)));
+    this.scrollProgressRatio.set(Math.min(1, Math.max(0, y / max)));
+  }
+
+  onChapterKeydown(event: KeyboardEvent) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.activeChapter.update((idx) => (idx + 1) % this.chapters.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.activeChapter.update((idx) => (idx - 1 + this.chapters.length) % this.chapters.length);
+    }
   }
 
   ngOnInit() {

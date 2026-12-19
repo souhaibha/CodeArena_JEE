@@ -8,6 +8,8 @@
    Zero neon · Pure contrast · Precision hairline geometry
    ========================================================================== */
 :root {
+  color-scheme: light dark;
+
   --color-primary: #0A0A0A;
   --color-on-primary: #FFFFFF;
   --color-primary-hover: #262626;
@@ -85,6 +87,14 @@
   --row-hover-bg: #F7F7F5;
 }
 
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
 /* ==========================================================================
    Dark Mode — Matte Carbon Gallery
    ========================================================================== */
@@ -139,6 +149,9 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-outline-strong) transparent;
   }
 
   html,
@@ -153,6 +166,16 @@
     transition: background-color 260ms var(--ease-state-change), color 260ms var(--ease-state-change);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   code,
   pre,
   textarea.code-font {
@@ -164,6 +187,13 @@
     outline-offset: 2px;
   }
 
+  /* Same-Document View Transitions (Route & Theme Crossfade) */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -172,6 +202,12 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }
@@ -358,6 +394,183 @@
       linear-gradient(to bottom, var(--color-outline) 1px, transparent 1px);
     background-size: 64px 64px;
   }
+
+  /* Monochrome Keyboard Cap Badge */
+  .ca-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--color-outline-strong);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface-muted);
+    box-shadow: 0 1px 0 var(--color-outline);
+  }
+
+  /* Sticky Header View Transition Anchor */
+  .ca-vt-header {
+    view-transition-name: ca-navbar;
+  }
+
+  /* Scroll-Driven Progress Hairline (GPU compositor when supported, CSS var fallback) */
+  .ca-scroll-progress-bar {
+    transform-origin: 0% 50%;
+    transform: scaleX(var(--scroll-progress, 0));
+    will-change: transform;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .ca-scroll-progress-bar {
+      transform: scaleX(0);
+      animation: caScrollProgress auto linear;
+      animation-timeline: scroll(root);
+    }
+
+    .ca-kinetic-track {
+      animation: caKineticShift auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* Responsive Split-Pane Sizing (desktop only via CSS var, stacks vertically on mobile) */
+  @media (min-width: 1024px) {
+    .ca-split-left {
+      width: var(--ca-split-left, 45%);
+    }
+    .ca-split-right {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+  }
+
+  /* Resizable Split-Pane Tactile Divider */
+  .ca-split-handle {
+    position: relative;
+    width: 7px;
+    cursor: col-resize;
+    flex-shrink: 0;
+    background-color: transparent;
+    transition: background-color 160ms var(--ease-state-change);
+    user-select: none;
+    touch-action: none;
+  }
+
+  .ca-split-handle::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 3px;
+    width: 1px;
+    background-color: var(--color-outline);
+    transition: background-color 160ms var(--ease-state-change), width 160ms var(--ease-state-change), left 160ms var(--ease-state-change);
+  }
+
+  .ca-split-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 3px;
+    height: 36px;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background-color: var(--color-outline-strong);
+    opacity: 0;
+    transition: opacity 160ms var(--ease-state-change), background-color 160ms var(--ease-state-change);
+  }
+
+  .ca-split-handle:hover::before,
+  .ca-split-handle.is-dragging::before {
+    background-color: var(--color-on-surface);
+  }
+
+  .ca-split-handle:hover::after,
+  .ca-split-handle.is-dragging::after {
+    opacity: 1;
+    background-color: var(--color-on-surface);
+  }
+
+  /* Native Top-Layer Monochrome Command Palette Dialog */
+  dialog.ca-dialog {
+    width: min(92vw, 600px);
+    max-height: min(76vh, 560px);
+    margin: auto;
+    margin-top: min(13vh, 112px);
+    padding: 0;
+    border: 1px solid var(--color-outline-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    box-shadow: 0 28px 72px -18px rgba(0, 0, 0, 0.34);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 210ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.ca-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.ca-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog.ca-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: var(--color-scrim);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.ca-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  dialog.ca-dialog[data-closing] {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+
+  dialog.ca-dialog[data-closing]::backdrop {
+    opacity: 0;
+  }
+}
+
+@starting-style {
+  dialog.ca-dialog[open] {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+
+  dialog.ca-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@keyframes caScrollProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes caKineticShift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-26%); }
 }
 
 @keyframes caLineReveal {

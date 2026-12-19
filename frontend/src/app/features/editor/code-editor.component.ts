@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { basicSetup } from 'codemirror';
-import { EditorState, Compartment } from '@codemirror/state';
+import { EditorState, Compartment, Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { indentUnit, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
@@ -122,19 +122,24 @@ const EDITOR_DARK_THEME = [
           </select>
         </div>
 
-        <button
-          type="button"
-          (click)="resetTemplate()"
-          aria-label="Reset code to template"
-          title="Reset code"
-          class="inline-flex items-center gap-xs px-md py-1.5 rounded text-on-surface-muted hover:bg-surface hover:text-on-surface border border-transparent hover:border-outline transition-colors font-label text-label-sm"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-          <span>Reset template</span>
-        </button>
+        <div class="flex items-center gap-md">
+          <span class="hidden sm:inline font-code text-[11px] text-on-surface-muted tabular-nums">
+            Ln {{ cursorLine }}, Col {{ cursorCol }}
+          </span>
+          <button
+            type="button"
+            (click)="resetTemplate()"
+            aria-label="Reset code to template"
+            title="Reset code"
+            class="inline-flex items-center gap-xs px-md py-1.5 rounded text-on-surface-muted hover:bg-surface hover:text-on-surface border border-transparent hover:border-outline transition-colors font-label text-label-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset template</span>
+          </button>
+        </div>
       </div>
 
       <!-- CodeMirror 6 Dynamic Light/Dark Editor -->
@@ -237,23 +242,33 @@ const EDITOR_DARK_THEME = [
 
       <!-- Bottom Action Bar -->
       <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
-        <span class="font-body text-label-sm text-on-surface-muted">{{previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab indents · Submit evaluates all visible & hidden tests.'}}</span>
+        <span class="font-body text-label-sm text-on-surface-muted">
+          {{ previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab indents · Submit evaluates all visible & hidden tests.' }}
+        </span>
         <div class="flex items-center gap-md">
           <button
             type="button"
             (click)="runSamples()"
             [disabled]="busy"
-            class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary disabled:opacity-50 font-label text-label-md"
+            title="Run sample tests (Ctrl+Enter)"
+            class="inline-flex items-center justify-center gap-2 px-lg py-sm rounded ca-btn-secondary disabled:opacity-50 font-label text-label-md"
           >
-            {{ running ? 'Running...' : 'Run Samples' }}
+            <span>{{ running ? 'Running...' : 'Run Samples' }}</span>
+            @if (!running) {
+              <kbd class="hidden sm:inline-flex ca-kbd">{{ modKey }}↵</kbd>
+            }
           </button>
           @if(!previewMode){<button
             type="button"
             (click)="submitCode()"
             [disabled]="busy"
-            class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
+            title="Submit solution (Ctrl+Shift+Enter)"
+            class="inline-flex items-center justify-center gap-2 px-xl py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
           >
-            {{ submitting ? 'Submitting...' : 'Submit Solution ↗' }}
+            <span>{{ submitting ? 'Submitting...' : 'Submit Solution' }}</span>
+            @if (!submitting) {
+              <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-current/25 font-code text-[10px] opacity-80">⇧{{ modKey }}↵</span>
+            }
           </button>}
         </div>
       </div>
@@ -273,6 +288,12 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   selectedLanguage = 'java';
   sourceCode = STARTER_TEMPLATES['java'];
+  cursorLine = 1;
+  cursorCol = 1;
+  readonly modKey =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+      ? '⌘'
+      : 'Ctrl ';
 
   running = false;
   submitting = false;
@@ -317,11 +338,39 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
         basicSetup,
         this.themeCompartment.of(this.themeService.isDark() ? EDITOR_DARK_THEME : EDITOR_LIGHT_THEME),
         indentUnit.of('    '),
+        Prec.highest(
+          keymap.of([
+            {
+              key: 'Mod-Shift-Enter',
+              run: () => {
+                if (!this.previewMode && !this.busy) {
+                  this.submitCode();
+                }
+                return true;
+              }
+            },
+            {
+              key: 'Mod-Enter',
+              run: () => {
+                if (!this.busy) {
+                  this.runSamples();
+                }
+                return true;
+              }
+            }
+          ])
+        ),
         keymap.of([indentWithTab]),
         this.languageCompartment.of(this.languageExtension(this.selectedLanguage)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             this.sourceCode = update.state.doc.toString();
+          }
+          if (update.selectionSet || update.docChanged) {
+            const head = update.state.selection.main.head;
+            const line = update.state.doc.lineAt(head);
+            this.cursorLine = line.number;
+            this.cursorCol = head - line.from + 1;
           }
         })
       ]

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
+import { CommandPaletteService } from './command-palette.service';
 import { Role } from '../core/models';
 
 interface NavigationItem {
@@ -30,7 +31,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
-    <header class="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline">
+    <header class="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline ca-vt-header">
       <nav aria-label="Primary navigation" class="max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
         <div class="flex items-center gap-2xl min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center gap-2.5 text-on-surface group">
@@ -56,6 +57,22 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
         </div>
 
         <div class="flex shrink-0 items-center gap-sm">
+          <!-- Command Palette Trigger -->
+          <button
+            type="button"
+            (click)="palette.open()"
+            aria-label="Open command palette"
+            title="Command palette (Ctrl+K)"
+            class="inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span class="hidden md:inline font-body text-[12.5px]">Jump to…</span>
+            <kbd class="hidden sm:inline-flex ca-kbd">{{ shortcutHint }}</kbd>
+          </button>
+
           <!-- Crisp Monochrome Light / Dark Mode Switch -->
           <button
             type="button"
@@ -141,7 +158,13 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+  readonly palette = inject(CommandPaletteService);
   private readonly router = inject(Router);
+
+  readonly shortcutHint =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+      ? '⌘K'
+      : 'Ctrl K';
 
   navigationItems(): NavigationItem[] {
     const role = this.auth.role();

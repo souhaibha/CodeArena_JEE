@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { NavbarComponent } from './shared/navbar.component';
+import { CommandPaletteComponent } from './shared/command-palette.component';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent],
   template: `
     @if (isAuthPage) {
       <router-outlet />
@@ -36,6 +37,7 @@ import { ThemeService } from './core/theme.service';
         </footer>
       </div>
     }
+    <app-command-palette />
   `
 })
 export class AppComponent implements OnInit {

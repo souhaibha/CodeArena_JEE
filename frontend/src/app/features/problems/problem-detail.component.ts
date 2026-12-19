@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -27,9 +27,13 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
       </div>
     } @else {
       @if (problem; as p) {
-      <div class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-7rem)] border-b border-outline">
-        <!-- LEFT PANE (45%): Problem Statement & Submissions -->
-        <section aria-label="Problem description" class="w-full lg:w-[45%] flex flex-col border-b lg:border-b-0 lg:border-r border-outline bg-surface">
+      <div
+        #splitContainer
+        class="w-full flex flex-col lg:flex-row min-h-[calc(100vh-7rem)] border-b border-outline"
+        [style.--ca-split-left]="splitPercent() + '%'"
+      >
+        <!-- LEFT PANE (Resizable on Desktop, 45% default): Problem Statement & Submissions -->
+        <section aria-label="Problem description" class="w-full ca-split-left flex flex-col border-b lg:border-b-0 bg-surface">
           <!-- Problem Header -->
           <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
             @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">Preview, submissions are disabled</p>}
@@ -213,8 +217,28 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
           }
         </section>
 
-        <!-- RIGHT PANE (55%): Code Editor + Console + Action Bar -->
-        <section aria-label="Code editor and test console" class="w-full lg:w-[55%] flex flex-col bg-surface">
+        <!-- ARCHITECTURAL RESIZABLE SPLIT DIVIDER (Desktop) -->
+        <div
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Resize statement and editor panels. Double-click or press Home to reset."
+          [attr.aria-valuenow]="splitPercent()"
+          aria-valuemin="30"
+          aria-valuemax="65"
+          title="Drag to resize · Double-click to reset"
+          class="hidden lg:block ca-split-handle"
+          [class.is-dragging]="draggingSplit()"
+          (pointerdown)="onSplitPointerDown($event)"
+          (pointermove)="onSplitPointerMove($event)"
+          (pointerup)="onSplitPointerUp($event)"
+          (pointercancel)="onSplitPointerUp($event)"
+          (dblclick)="resetSplit()"
+          (keydown)="onSplitKeydown($event)"
+        ></div>
+
+        <!-- RIGHT PANE (Flexible remaining width): Code Editor + Console + Action Bar -->
+        <section aria-label="Code editor and test console" class="w-full ca-split-right flex flex-col bg-surface">
           <app-code-editor
             class="flex-1 flex flex-col"
             [problemId]="p.id"
@@ -231,6 +255,12 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
 export class ProblemDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ApiService);
+  private readonly splitStorageKey = 'codearena-split-pct';
+
+  @ViewChild('splitContainer') splitContainer?: ElementRef<HTMLDivElement>;
+
+  splitPercent = signal<number>(this.readSavedSplit());
+  draggingSplit = signal<boolean>(false);
 
   problem: ProblemDetail | null = null;
   previewMode = this.route.snapshot.url.some(segment => segment.path === 'preview');
@@ -311,5 +341,69 @@ export class ProblemDetailComponent implements OnInit {
     if (this.problem) {
       this.fetchProblem(this.problem.id);
     }
+  }
+
+  onSplitPointerDown(event: PointerEvent) {
+    this.draggingSplit.set(true);
+    (event.currentTarget as HTMLElement)?.setPointerCapture?.(event.pointerId);
+  }
+
+  onSplitPointerMove(event: PointerEvent) {
+    if (!this.draggingSplit()) return;
+    const container = this.splitContainer?.nativeElement;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const rawPct = ((event.clientX - rect.left) / rect.width) * 100;
+    this.updateSplit(rawPct);
+  }
+
+  onSplitPointerUp(event: PointerEvent) {
+    if (!this.draggingSplit()) return;
+    this.draggingSplit.set(false);
+    try {
+      (event.currentTarget as HTMLElement)?.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore if pointer capture already released
+    }
+  }
+
+  onSplitKeydown(event: KeyboardEvent) {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.updateSplit(this.splitPercent() - 2);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.updateSplit(this.splitPercent() + 2);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.resetSplit();
+    }
+  }
+
+  resetSplit() {
+    this.updateSplit(45);
+  }
+
+  private updateSplit(pct: number) {
+    const clamped = Math.round(Math.min(65, Math.max(30, pct)) * 10) / 10;
+    this.splitPercent.set(clamped);
+    try {
+      localStorage.setItem(this.splitStorageKey, String(clamped));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private readSavedSplit(): number {
+    try {
+      const saved = Number(localStorage.getItem(this.splitStorageKey));
+      if (!Number.isNaN(saved) && saved >= 30 && saved <= 65) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return 45;
   }
 }
