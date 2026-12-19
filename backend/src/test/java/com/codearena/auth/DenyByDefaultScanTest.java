@@ -4,6 +4,7 @@ import com.codearena.auth.filter.DenyByDefaultFeature;
 import com.codearena.auth.rest.AdminPingResource;
 import com.codearena.auth.rest.AdminUserResource;
 import com.codearena.auth.rest.AuthResource;
+import com.codearena.auth.rest.MeProfileResource;
 import com.codearena.rest.AdminClassResource;
 import com.codearena.rest.ClassResource;
 import com.codearena.rest.MeClassesResource;
@@ -34,7 +35,7 @@ class DenyByDefaultScanTest {
     @Test
     void everyAuthEndpointMethodHasSecurityAnnotation() {
         List<Class<?>> resources = List.of(AuthResource.class, AdminPingResource.class, AdminUserResource.class,
-                ClassResource.class, AdminClassResource.class, MeClassesResource.class,
+                MeProfileResource.class, ClassResource.class, AdminClassResource.class, MeClassesResource.class,
                 SubjectResource.class, RankingResource.class);
         for (Class<?> clazz : resources) {
             for (Method m : clazz.getDeclaredMethods()) {

@@ -36,7 +36,7 @@ public class UserRepository {
 
     public Optional<AuthUser> findByUsernameOrEmail(String login) {
         String sql = """
-                SELECT id, username, email, password_hash, role, active
+                SELECT id, username, email, password_hash, role, active, avatar_url, bio, preferred_language
                 FROM users
                 WHERE username = ? OR LOWER(email) = LOWER(?)
                 LIMIT 1
@@ -58,7 +58,7 @@ public class UserRepository {
 
     public Optional<AuthUser> findById(long id) {
         String sql = """
-                SELECT id, username, email, password_hash, role, active
+                SELECT id, username, email, password_hash, role, active, avatar_url, bio, preferred_language
                 FROM users
                 WHERE id = ?
                 """;
@@ -114,6 +114,20 @@ public class UserRepository {
         }
     }
 
+    public boolean existsByUsernameExcludingId(String username, long excludeUserId) {
+        String sql = "SELECT 1 FROM users WHERE username = ? AND id <> ? LIMIT 1";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setLong(2, excludeUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while checking username availability");
+        }
+    }
+
     public boolean existsByEmail(String email) {
         String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1";
         try (Connection conn = dataSource.getConnection();
@@ -131,7 +145,7 @@ public class UserRepository {
         String sql = """
                 INSERT INTO users (username, email, password_hash, role, active)
                 VALUES (?, ?, ?, ?, TRUE)
-                RETURNING id, username, email, password_hash, role, active
+                RETURNING id, username, email, password_hash, role, active, avatar_url, bio, preferred_language
                 """;
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -228,14 +242,58 @@ public class UserRepository {
         }
     }
 
+    public AuthUser updateProfile(long id, String username, String bio, String avatarUrl, String preferredLanguage) {
+        String sql = """
+                UPDATE users
+                SET username = ?, bio = ?, avatar_url = ?, preferred_language = ?
+                WHERE id = ?
+                RETURNING id, username, email, password_hash, role, active, avatar_url, bio, preferred_language
+                """;
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setString(2, bio);
+            ps.setString(3, avatarUrl);
+            ps.setString(4, preferredLanguage);
+            ps.setLong(5, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapUser(rs);
+                }
+                throw new AuthException(404, "User not found");
+            }
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new AuthException(409, "Username is already taken");
+            }
+            throw new AuthException(500, "Database error while updating profile");
+        }
+    }
+
+    public boolean updatePasswordHash(long id, String passwordHash) {
+        String sql = "UPDATE users SET password_hash = ? WHERE id = ?";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setLong(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while updating password");
+        }
+    }
+
     private static AuthUser mapUser(ResultSet rs) throws SQLException {
+        String preferredLang = rs.getString("preferred_language");
         return new AuthUser(
                 rs.getLong("id"),
                 rs.getString("username"),
                 rs.getString("email"),
                 rs.getString("password_hash"),
                 rs.getString("role"),
-                rs.getBoolean("active")
+                rs.getBoolean("active"),
+                rs.getString("avatar_url"),
+                rs.getString("bio"),
+                (preferredLang == null || preferredLang.isBlank()) ? "java" : preferredLang
         );
     }
 

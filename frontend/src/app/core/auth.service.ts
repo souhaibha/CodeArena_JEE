@@ -68,6 +68,11 @@ export class AuthService {
     );
   }
 
+  updateCurrentUser(user: UserSummary) {
+    this.sessionLoaded = true;
+    this.currentUserSig.set(user);
+  }
+
   hasAnyRole(roles: Role[]): boolean {
     const r = this.role();
     return r !== null && roles.includes(r);

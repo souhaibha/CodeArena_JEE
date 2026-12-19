@@ -1,14 +1,18 @@
 CREATE TABLE users (
-                       id            BIGSERIAL PRIMARY KEY,
-                       username      VARCHAR(50)  NOT NULL UNIQUE,
-                       email         VARCHAR(120) NOT NULL UNIQUE,
-                       password_hash VARCHAR(255) NOT NULL,
-                       role          VARCHAR(10)  NOT NULL DEFAULT 'STUDENT'
+                       id                 BIGSERIAL PRIMARY KEY,
+                       username           VARCHAR(50)  NOT NULL UNIQUE,
+                       email              VARCHAR(120) NOT NULL UNIQUE,
+                       password_hash      VARCHAR(255) NOT NULL,
+                       role               VARCHAR(10)  NOT NULL DEFAULT 'STUDENT'
                            CHECK (role IN ('STUDENT','TEACHER','ADMIN')),
-                       active        BOOLEAN      NOT NULL DEFAULT TRUE,
-                       created_at    TIMESTAMP    NOT NULL DEFAULT now(),
-                       total_xp      INTEGER      NOT NULL DEFAULT 0,
-                       level         INTEGER      NOT NULL DEFAULT 1
+                       active             BOOLEAN      NOT NULL DEFAULT TRUE,
+                       created_at         TIMESTAMP    NOT NULL DEFAULT now(),
+                       total_xp           INTEGER      NOT NULL DEFAULT 0,
+                       level              INTEGER      NOT NULL DEFAULT 1,
+                       avatar_url         TEXT,
+                       bio                VARCHAR(200),
+                       preferred_language VARCHAR(20)  NOT NULL DEFAULT 'java'
+                           CHECK (preferred_language IN ('java','python'))
 );
 
 CREATE TABLE problems (

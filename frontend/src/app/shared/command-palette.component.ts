@@ -197,6 +197,17 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       }
     }
 
+    if (role === 'STUDENT' || role === 'TEACHER') {
+      actions.push({
+        id: 'pref-profile',
+        group: 'Preferences',
+        label: 'Profile & Personalization',
+        hint: '/profile',
+        keywords: 'profile avatar photo username rename bio password settings preferences personnalisation',
+        run: () => this.navigate('/profile')
+      });
+    }
+
     actions.push({
       id: 'pref-theme',
       group: 'Preferences',

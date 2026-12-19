@@ -176,7 +176,15 @@ public class AuthResource {
                 .filter(AuthUser::active)
                 .orElseThrow(() -> new AuthException(401, "Authentication required"));
 
-        return Response.ok(new MeResponse(user.id(), user.username(), user.email(), user.role())).build();
+        return Response.ok(new MeResponse(
+                user.id(),
+                user.username(),
+                user.email(),
+                user.role(),
+                user.avatarUrl(),
+                user.bio(),
+                user.preferredLanguage()
+        )).build();
     }
 
     private static String resolveClientIp(HttpServletRequest request) {

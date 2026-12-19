@@ -24,6 +24,7 @@ import { tags as t } from '@lezer/highlight';
 import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { LanguageDto, RunResultDto, SubmissionDetail } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
@@ -312,6 +313,7 @@ const EDITOR_DARK_THEME = [
 })
 export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   private readonly themeService = inject(ThemeService);
 
   @ViewChild('editorHost') editorHost!: ElementRef<HTMLDivElement>;
@@ -321,8 +323,8 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() languages: LanguageDto[] = [];
   @Output() solvedChange = new EventEmitter<void>();
 
-  selectedLanguage = 'java';
-  sourceCode = STARTER_TEMPLATES['java'];
+  selectedLanguage = this.auth.user()?.preferredLanguage === 'python' ? 'python' : 'java';
+  sourceCode = STARTER_TEMPLATES[this.selectedLanguage];
   cursorLine = 1;
   cursorCol = 1;
   readonly modKey =

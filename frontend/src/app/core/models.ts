@@ -119,7 +119,22 @@ export interface UserSummary {
   username: string;
   email?: string;
   role: Role;
-  active: boolean;
+  active?: boolean;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  preferredLanguage?: 'java' | 'python' | null;
+}
+
+export interface ProfileUpdatePayload {
+  username: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  preferredLanguage: 'java' | 'python';
+}
+
+export interface PasswordChangePayload {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface ProblemSummary {

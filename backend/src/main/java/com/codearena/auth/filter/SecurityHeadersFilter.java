@@ -18,7 +18,12 @@ public class SecurityHeadersFilter implements ContainerResponseFilter {
         responseContext.getHeaders().putSingle("X-Content-Type-Options", "nosniff");
 
         String path = requestContext.getUriInfo() != null ? requestContext.getUriInfo().getPath() : "";
-        if (path != null && (path.equals("auth") || path.startsWith("auth/") || path.startsWith("/auth/"))) {
+        if (path != null && (path.equals("auth")
+                || path.startsWith("auth/")
+                || path.startsWith("/auth/")
+                || path.equals("me/profile")
+                || path.startsWith("me/profile/")
+                || path.startsWith("/me/profile"))) {
             responseContext.getHeaders().putSingle("Cache-Control", "no-store");
         }
     }

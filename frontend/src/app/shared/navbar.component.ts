@@ -136,7 +136,15 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 class="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-full border border-outline bg-surface hover:border-on-surface transition-colors"
               >
                 <span class="relative inline-flex items-center justify-center">
-                  <app-role-icon [role]="u.role" size="sm" />
+                  @if (u.avatarUrl) {
+                    <img
+                      [src]="u.avatarUrl"
+                      [alt]="u.username"
+                      class="w-6 h-6 rounded-full object-cover border border-outline-strong bg-surface-subtle"
+                    />
+                  } @else {
+                    <app-role-icon [role]="u.role" size="sm" />
+                  }
                   <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-surface" aria-hidden="true"></span>
                 </span>
                 <span class="hidden sm:inline font-body text-[13px] font-medium tracking-[-0.01em] text-on-surface max-w-[110px] truncate">
@@ -165,17 +173,43 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 >
                   <!-- Account Identity Header -->
                   <div class="px-4 py-3.5 border-b border-outline bg-surface-subtle flex items-center gap-3">
-                    <app-role-icon [role]="u.role" size="lg" />
+                    @if (u.avatarUrl) {
+                      <img
+                        [src]="u.avatarUrl"
+                        [alt]="u.username"
+                        class="w-10 h-10 rounded-full object-cover border border-outline-strong shrink-0 bg-surface"
+                      />
+                    } @else {
+                      <app-role-icon [role]="u.role" size="lg" />
+                    }
                     <div class="flex flex-col min-w-0">
                       <span class="font-title font-semibold text-[14.5px] tracking-[-0.01em] text-on-surface truncate">{{ u.username }}</span>
-                      <span class="font-body text-[12px] text-on-surface-muted">
-                        {{ displayRole(u.role) }} account
+                      <span class="font-body text-[12px] text-on-surface-muted truncate">
+                        {{ u.bio || (displayRole(u.role) + ' account') }}
                       </span>
                     </div>
                   </div>
 
                   <!-- Quick Navigation inside Profile Menu -->
                   <div class="py-1.5 px-1.5 flex flex-col gap-0.5">
+                    @if (canCustomizeProfile(u.role)) {
+                      <a
+                        routerLink="/profile"
+                        (click)="profileOpen.set(false)"
+                        role="menuitem"
+                        class="flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] font-medium text-on-surface hover:bg-surface-subtle transition-colors"
+                      >
+                        <span class="inline-flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M20 21a8 8 0 1 0-16 0"/>
+                          </svg>
+                          <span>Profile &amp; Personalization</span>
+                        </span>
+                        <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
+                      </a>
+                      <div class="my-1 border-t border-outline" aria-hidden="true"></div>
+                    }
                     @for (item of navigationItems(); track item.path) {
                       <a
                         [routerLink]="item.path"
@@ -312,5 +346,9 @@ export class NavbarComponent {
       case 'TEACHER': return 'Teacher';
       case 'ADMIN': return 'Admin';
     }
+  }
+
+  canCustomizeProfile(role: Role): boolean {
+    return role === 'STUDENT' || role === 'TEACHER';
   }
 }

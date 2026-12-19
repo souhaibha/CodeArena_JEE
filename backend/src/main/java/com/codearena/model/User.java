@@ -46,6 +46,15 @@ public class User implements Serializable {
     @Column(nullable = false)
     private int level = 1;
 
+    @Column(name = "avatar_url", columnDefinition = "TEXT")
+    private String avatarUrl;
+
+    @Column(length = 200)
+    private String bio;
+
+    @Column(name = "preferred_language", nullable = false, length = 20)
+    private String preferredLanguage = "java";
+
     public User() {
     }
 
@@ -67,6 +76,9 @@ public class User implements Serializable {
         }
         if (this.level <= 0) {
             this.level = 1;
+        }
+        if (this.preferredLanguage == null || this.preferredLanguage.isBlank()) {
+            this.preferredLanguage = "java";
         }
     }
 
@@ -140,5 +152,29 @@ public class User implements Serializable {
 
     public void setLevel(int level) {
         this.level = level;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
     }
 }

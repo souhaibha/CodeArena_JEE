@@ -1,0 +1,879 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { ThemeService } from '../../core/theme.service';
+import { RoleIconComponent } from '../../shared/role-icon.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
+
+const USERNAME_REGEX = /^[A-Za-z0-9._-]{3,30}$/;
+const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client resize
+
+@Component({
+  selector: 'app-profile',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, ThemeToggleComponent, SpotlightCardDirective],
+  template: `
+    <div class="relative min-h-[calc(100vh-4rem)]">
+      <!-- Subtle Architectural Grid Backdrop -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-56 ca-swiss-grid opacity-[0.22] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative max-w-[1200px] mx-auto px-page-x py-section flex flex-col gap-2xl ca-animate-in">
+        <!-- Editorial Header with Monochrome Beam -->
+        <header class="relative pb-xl border-b border-outline flex flex-wrap items-end justify-between gap-lg">
+          <div class="flex flex-col gap-sm max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex items-center gap-2">
+                @if (auth.user(); as u) {
+                  <app-role-icon [role]="u.role" size="sm" />
+                  <span class="font-code text-[11px] uppercase tracking-[0.16em] text-on-surface-muted">
+                    {{ u.role === 'TEACHER' ? 'Teacher Personalization' : 'Student Personalization' }}
+                  </span>
+                }
+              </div>
+              <span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-full border border-outline bg-surface font-code text-[10px] uppercase tracking-[0.12em] text-on-surface-muted">
+                <span class="relative inline-flex w-1.5 h-1.5">
+                  <span class="ca-sonar-ring"></span>
+                  <span class="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                </span>
+                <span>Synced</span>
+              </span>
+            </div>
+
+            <h1 class="ca-mask font-title text-[clamp(2rem,3.6vw,2.9rem)] leading-[1.04] tracking-[-0.03em] font-semibold text-on-surface">
+              <span class="ca-mask-line">
+                Profile <span class="font-editorial font-normal">Settings.</span>
+              </span>
+            </h1>
+
+            <p class="font-body text-[14.5px] leading-relaxed text-on-surface-muted">
+              Rename your handle, upload a profile photo, and configure your default coding environment.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <a [routerLink]="workspacePath()" class="ca-action-btn !h-9 !px-3.5">
+              <span aria-hidden="true">←</span>
+              <span>Back to workspace</span>
+            </a>
+          </div>
+
+          <div class="ca-header-beam-track" aria-hidden="true">
+            <div class="ca-header-beam"></div>
+          </div>
+        </header>
+
+        @if (loading()) {
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+            <div class="lg:col-span-4 h-96 rounded-md ca-skeleton"></div>
+            <div class="lg:col-span-8 h-96 rounded-md ca-skeleton"></div>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+            <!-- LEFT COLUMN: Live Identity Preview & Avatar Studio -->
+            <aside class="lg:col-span-4 flex flex-col gap-lg">
+              <section
+                caSpotlight
+                aria-label="Profile preview and photo"
+                class="ca-card ca-spotlight p-xl flex flex-col items-center text-center gap-lg"
+                [class.border-on-surface]="isDraggingPhoto()"
+                [class.bg-surface-subtle]="isDraggingPhoto()"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDrop($event)"
+              >
+                <div class="w-full flex items-center justify-between">
+                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                    Identity Card
+                  </span>
+                  @if (auth.user(); as u) {
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] text-on-surface-muted">
+                      {{ u.role === 'TEACHER' ? 'Teacher' : 'Student' }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Circular Avatar Frame -->
+                <div class="relative group">
+                  <div
+                    class="w-28 h-28 rounded-full overflow-hidden border-2 border-outline-strong bg-surface-subtle flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-[1.02]"
+                  >
+                    @if (avatarUrl()) {
+                      <img
+                        [src]="avatarUrl()"
+                        [alt]="(username || 'User') + ' profile photo'"
+                        class="w-full h-full object-cover"
+                      />
+                    } @else {
+                      @if (auth.user(); as u) {
+                        <div class="scale-150">
+                          <app-role-icon [role]="u.role" size="lg" />
+                        </div>
+                      }
+                    }
+                  </div>
+                  <span
+                    class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-surface"
+                    title="Active account"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <!-- Live Preview Identity Text -->
+                <div class="w-full flex flex-col items-center gap-1 min-w-0">
+                  <h2 class="font-title text-[20px] font-semibold tracking-[-0.02em] text-on-surface truncate max-w-full">
+                    {{ username.trim() || auth.user()?.username }}
+                  </h2>
+                  <p class="font-code text-[12px] text-on-surface-muted truncate max-w-full">
+                    {{ email() }}
+                  </p>
+                  <p class="mt-2 font-body text-[13px] leading-relaxed text-on-surface-muted max-w-[260px] break-words">
+                    {{ bio.trim() || 'No headline set yet. Add your major, track, or teaching focus.' }}
+                  </p>
+                </div>
+
+                <!-- Photo Upload Controls -->
+                <div class="w-full pt-md border-t border-outline flex flex-col gap-sm">
+                  <input
+                    id="avatar-file-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    (change)="onFileSelected($event)"
+                    class="sr-only"
+                  />
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <label
+                      for="avatar-file-input"
+                      class="ca-action-btn-primary !h-9 !px-3.5 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-primary"
+                    >
+                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                      </svg>
+                      <span>{{ avatarUrl() ? 'Change photo' : 'Upload photo' }}</span>
+                    </label>
+
+                    @if (avatarUrl()) {
+                      <button
+                        type="button"
+                        (click)="removePhoto()"
+                        class="ca-action-btn-danger !h-9 !px-3"
+                      >
+                        Remove
+                      </button>
+                    }
+                  </div>
+
+                  <p class="font-code text-[10.5px] text-on-surface-muted">
+                    {{ isDraggingPhoto() ? 'Drop image to apply…' : 'Drop PNG, JPG or WebP · Auto-cropped square' }}
+                  </p>
+
+                  @if (photoError()) {
+                    <p role="alert" class="font-body text-[12.5px] text-on-verdict-wa-bg">
+                      {{ photoError() }}
+                    </p>
+                  }
+                </div>
+
+                <!-- Live Workspace Tags -->
+                <div class="w-full pt-md border-t border-outline flex items-center justify-between text-[12px]">
+                  <span class="font-body text-on-surface-muted">Default editor</span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline bg-surface-subtle font-code text-[11px] text-on-surface">
+                    {{ preferredLanguage === 'python' ? 'Python 3' : 'Java 21' }}
+                  </span>
+                </div>
+              </section>
+
+              <!-- Quick Appearance Card -->
+              <section caSpotlight aria-label="Appearance preference" class="ca-card ca-spotlight p-lg flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-[14px] font-semibold text-on-surface">Interface Theme</span>
+                  <span class="font-body text-[12.5px] text-on-surface-muted">
+                    {{ theme.isDark() ? 'Dark carbon mode active' : 'Light studio mode active' }}
+                  </span>
+                </div>
+                <app-theme-toggle />
+              </section>
+            </aside>
+
+            <!-- RIGHT COLUMN: Identity Form + Security Form -->
+            <div class="lg:col-span-8 flex flex-col gap-xl">
+              <!-- Card 1: Profile & Preferences Form -->
+              <section caSpotlight class="ca-card ca-spotlight p-xl">
+                <div class="pb-lg mb-lg border-b border-outline flex flex-wrap items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · Identity & Workspace</span>
+                    <h2 id="profile-identity-heading" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                      Personal details
+                    </h2>
+                  </div>
+                  @if (hasUnsavedProfileChanges()) {
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10.5px] text-on-surface">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                      Unsaved changes
+                    </span>
+                  }
+                </div>
+
+                <form
+                  aria-labelledby="profile-identity-heading"
+                  (ngSubmit)="saveProfile()"
+                  novalidate
+                  class="flex flex-col gap-lg"
+                >
+                  <!-- Username -->
+                  <div class="flex flex-col gap-1.5">
+                    <label for="profile-username" class="font-label text-[13.5px] font-medium text-on-surface">
+                      Username <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                    </label>
+                    <span id="profile-username-hint" class="font-body text-[12.5px] text-on-surface-muted">
+                      3–30 characters using letters, digits, dots (.), underscores (_), or hyphens (-).
+                    </span>
+                    <input
+                      id="profile-username"
+                      name="username"
+                      type="text"
+                      [(ngModel)]="username"
+                      (blur)="onUsernameBlur()"
+                      (input)="onUsernameInput()"
+                      required
+                      minlength="3"
+                      maxlength="30"
+                      pattern="[A-Za-z0-9._-]{3,30}"
+                      autocomplete="username"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      [attr.aria-invalid]="usernameError() ? 'true' : 'false'"
+                      [attr.aria-describedby]="usernameError() ? 'profile-username-hint profile-username-error' : 'profile-username-hint'"
+                      class="w-full h-11 px-3.5 rounded border bg-surface font-code text-[14px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors"
+                      [ngClass]="usernameError() ? 'border-verdict-wa' : 'border-outline'"
+                    />
+                    @if (usernameError()) {
+                      <p id="profile-username-error" role="alert" class="font-body text-[12.5px] text-on-verdict-wa-bg">
+                        {{ usernameError() }}
+                      </p>
+                    }
+                  </div>
+
+                  <!-- Read-only Email -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <label for="profile-email" class="font-label text-[13.5px] font-medium text-on-surface">
+                        Institutional email
+                      </label>
+                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted">Read-only</span>
+                    </div>
+                    <input
+                      id="profile-email"
+                      name="email"
+                      type="email"
+                      [value]="email()"
+                      readonly
+                      aria-readonly="true"
+                      class="w-full h-11 px-3.5 rounded border border-outline bg-surface-subtle font-code text-[13.5px] text-on-surface-muted cursor-not-allowed"
+                    />
+                  </div>
+
+                  <!-- Bio / Headline -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <label for="profile-bio" class="font-label text-[13.5px] font-medium text-on-surface">
+                        Bio / Headline
+                      </label>
+                      <span
+                        class="font-code text-[11px] tabular-nums"
+                        [ngClass]="bio.length > 180 ? 'text-on-surface font-medium' : 'text-on-surface-muted'"
+                      >
+                        {{ bio.length }}/200
+                      </span>
+                    </div>
+                    <span id="profile-bio-hint" class="font-body text-[12.5px] text-on-surface-muted">
+                      Optional short tagline shown on your profile card (e.g. major, specialization, or favorite topic).
+                    </span>
+                    <textarea
+                      id="profile-bio"
+                      name="bio"
+                      rows="3"
+                      maxlength="200"
+                      [(ngModel)]="bio"
+                      (input)="clearProfileFeedback()"
+                      aria-describedby="profile-bio-hint"
+                      placeholder="Software Engineering student · Dynamic programming & Java"
+                      class="w-full px-3.5 py-2.5 rounded border border-outline bg-surface font-body text-[14px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors resize-y min-h-[84px]"
+                    ></textarea>
+                  </div>
+
+                  <!-- Default Language Selection (Native Accessible Radio Group) -->
+                  <fieldset class="flex flex-col gap-2.5 border-0 p-0 m-0">
+                    <legend class="font-label text-[13.5px] font-medium text-on-surface mb-1">
+                      Default editor language
+                    </legend>
+                    <p class="font-body text-[12.5px] text-on-surface-muted -mt-1.5 mb-1">
+                      Automatically pre-selected whenever you open a problem in the code workspace.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                      <label
+                        for="lang-java"
+                        class="relative flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-on-surface"
+                        [ngClass]="preferredLanguage === 'java'
+                          ? 'border-on-surface bg-primary-tint shadow-sm'
+                          : 'border-outline bg-surface hover:border-outline-strong'"
+                      >
+                        <input
+                          id="lang-java"
+                          type="radio"
+                          name="preferredLanguage"
+                          value="java"
+                          [(ngModel)]="preferredLanguage"
+                          (ngModelChange)="clearProfileFeedback()"
+                          class="sr-only"
+                        />
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface shrink-0" aria-hidden="true">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9.5 3.5c0 1.4-1.5 1.8-1.5 3.2M13.5 3.5c0 1.4-1.5 1.8-1.5 3.2"/>
+                            <path d="M5 10h10v5a5 5 0 0 1-10 0v-5Z"/>
+                            <path d="M15 11.5h2a2 2 0 0 1 0 4h-2"/>
+                          </svg>
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-title text-[14px] font-semibold text-on-surface">Java 21</span>
+                          <span class="font-code text-[11px] text-on-surface-muted">Main.java · JVM sandbox</span>
+                        </div>
+                        <span
+                          class="ml-auto w-4 h-4 rounded-full border flex items-center justify-center shrink-0"
+                          [ngClass]="preferredLanguage === 'java' ? 'border-on-surface bg-primary' : 'border-outline-strong'"
+                          aria-hidden="true"
+                        >
+                          @if (preferredLanguage === 'java') {
+                            <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+                          }
+                        </span>
+                      </label>
+
+                      <label
+                        for="lang-python"
+                        class="relative flex items-center gap-3 p-3.5 rounded-md border cursor-pointer transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-on-surface"
+                        [ngClass]="preferredLanguage === 'python'
+                          ? 'border-on-surface bg-primary-tint shadow-sm'
+                          : 'border-outline bg-surface hover:border-outline-strong'"
+                      >
+                        <input
+                          id="lang-python"
+                          type="radio"
+                          name="preferredLanguage"
+                          value="python"
+                          [(ngModel)]="preferredLanguage"
+                          (ngModelChange)="clearProfileFeedback()"
+                          class="sr-only"
+                        />
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface shrink-0" aria-hidden="true">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3H8.5A2.5 2.5 0 0 0 6 5.5V9h6v1.5H5.5A2.5 2.5 0 0 0 3 13v2.5A2.5 2.5 0 0 0 5.5 18H8"/>
+                            <path d="M12 21h3.5a2.5 2.5 0 0 0 2.5-2.5V15h-6v-1.5h6.5A2.5 2.5 0 0 0 21 11V8.5A2.5 2.5 0 0 0 18.5 6H16"/>
+                          </svg>
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-title text-[14px] font-semibold text-on-surface">Python 3</span>
+                          <span class="font-code text-[11px] text-on-surface-muted">solution.py · CPython 3</span>
+                        </div>
+                        <span
+                          class="ml-auto w-4 h-4 rounded-full border flex items-center justify-center shrink-0"
+                          [ngClass]="preferredLanguage === 'python' ? 'border-on-surface bg-primary' : 'border-outline-strong'"
+                          aria-hidden="true"
+                        >
+                          @if (preferredLanguage === 'python') {
+                            <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+                          }
+                        </span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <!-- Feedback Banner -->
+                  @if (profileError()) {
+                    <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-md py-sm font-body text-[13px] text-on-verdict-wa-bg">
+                      {{ profileError() }}
+                    </div>
+                  }
+                  @if (profileSaved()) {
+                    <div role="status" aria-live="polite" class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-md py-sm font-body text-[13px] text-on-verdict-accepted-bg flex items-center gap-2">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      <span>Profile changes saved successfully.</span>
+                    </div>
+                  }
+
+                  <!-- Action Footer -->
+                  <div class="pt-md border-t border-outline flex flex-wrap items-center justify-end gap-sm">
+                    <button
+                      type="button"
+                      (click)="resetProfileForm()"
+                      [disabled]="savingProfile() || !hasUnsavedProfileChanges()"
+                      class="ca-action-btn !h-10 !px-4"
+                    >
+                      Discard changes
+                    </button>
+                    <button
+                      type="submit"
+                      [disabled]="savingProfile()"
+                      class="ca-action-btn-primary !h-10 !px-5"
+                    >
+                      {{ savingProfile() ? 'Saving…' : 'Save changes' }}
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- Card 2: Password Security Form -->
+              <section caSpotlight class="ca-card ca-spotlight p-xl">
+                <div class="pb-lg mb-lg border-b border-outline flex flex-col gap-0.5">
+                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">02 · Account Security</span>
+                  <h2 id="profile-security-heading" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                    Change password
+                  </h2>
+                </div>
+
+                <form
+                  aria-labelledby="profile-security-heading"
+                  (ngSubmit)="changePassword()"
+                  novalidate
+                  class="flex flex-col gap-lg"
+                >
+                  <!-- Current Password -->
+                  <div class="flex flex-col gap-1.5">
+                    <label for="current-password" class="font-label text-[13.5px] font-medium text-on-surface">
+                      Current password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                    </label>
+                    <div class="relative">
+                      <input
+                        id="current-password"
+                        name="currentPassword"
+                        [type]="showCurrentPassword() ? 'text' : 'password'"
+                        [(ngModel)]="currentPassword"
+                        (input)="clearPasswordFeedback()"
+                        required
+                        autocomplete="current-password"
+                        enterkeyhint="next"
+                        class="w-full h-11 pl-3.5 pr-12 rounded border border-outline bg-surface font-body text-[14px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
+                      />
+                      <button
+                        type="button"
+                        (click)="showCurrentPassword.set(!showCurrentPassword())"
+                        [attr.aria-pressed]="showCurrentPassword()"
+                        [attr.aria-label]="showCurrentPassword() ? 'Hide current password' : 'Show current password'"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-2 rounded text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors"
+                      >
+                        {{ showCurrentPassword() ? 'Hide' : 'Show' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+                    <!-- New Password -->
+                    <div class="flex flex-col gap-1.5">
+                      <label for="new-password" class="font-label text-[13.5px] font-medium text-on-surface">
+                        New password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                      </label>
+                      <span id="new-password-hint" class="font-body text-[12px] text-on-surface-muted">
+                        Minimum 8 characters.
+                      </span>
+                      <div class="relative">
+                        <input
+                          id="new-password"
+                          name="newPassword"
+                          [type]="showNewPassword() ? 'text' : 'password'"
+                          [(ngModel)]="newPassword"
+                          (input)="clearPasswordFeedback()"
+                          required
+                          minlength="8"
+                          maxlength="128"
+                          autocomplete="new-password"
+                          aria-describedby="new-password-hint"
+                          enterkeyhint="next"
+                          class="w-full h-11 pl-3.5 pr-12 rounded border border-outline bg-surface font-body text-[14px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
+                        />
+                        <button
+                          type="button"
+                          (click)="showNewPassword.set(!showNewPassword())"
+                          [attr.aria-pressed]="showNewPassword()"
+                          [attr.aria-label]="showNewPassword() ? 'Hide new password' : 'Show new password'"
+                          class="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-2 rounded text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors"
+                        >
+                          {{ showNewPassword() ? 'Hide' : 'Show' }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Confirm New Password -->
+                    <div class="flex flex-col gap-1.5">
+                      <label for="confirm-password" class="font-label text-[13.5px] font-medium text-on-surface">
+                        Confirm new password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                      </label>
+                      <span class="font-body text-[12px] text-on-surface-muted">
+                        Re-enter your new password to confirm.
+                      </span>
+                      <input
+                        id="confirm-password"
+                        name="confirmPassword"
+                        [type]="showNewPassword() ? 'text' : 'password'"
+                        [(ngModel)]="confirmPassword"
+                        (input)="clearPasswordFeedback()"
+                        required
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        enterkeyhint="done"
+                        class="w-full h-11 px-3.5 rounded border border-outline bg-surface font-body text-[14px] text-on-surface focus:border-on-surface focus:outline-none transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  @if (passwordError()) {
+                    <div role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg px-md py-sm font-body text-[13px] text-on-verdict-wa-bg">
+                      {{ passwordError() }}
+                    </div>
+                  }
+                  @if (passwordSaved()) {
+                    <div role="status" aria-live="polite" class="rounded border border-verdict-accepted bg-verdict-accepted-bg px-md py-sm font-body text-[13px] text-on-verdict-accepted-bg flex items-center gap-2">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      <span>Password updated successfully.</span>
+                    </div>
+                  }
+
+                  <div class="pt-md border-t border-outline flex justify-end">
+                    <button
+                      type="submit"
+                      [disabled]="savingPassword()"
+                      class="ca-action-btn-primary !h-10 !px-5"
+                    >
+                      {{ savingPassword() ? 'Updating…' : 'Update password' }}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  `
+})
+export class ProfileComponent implements OnInit {
+  readonly auth = inject(AuthService);
+  readonly theme = inject(ThemeService);
+  private readonly api = inject(ApiService);
+
+  readonly loading = signal(true);
+  readonly email = signal('');
+  readonly avatarUrl = signal<string | null>(null);
+  readonly isDraggingPhoto = signal(false);
+
+  // Editable form model
+  username = '';
+  bio = '';
+  preferredLanguage: 'java' | 'python' = 'java';
+
+  // Saved snapshot for dirty-checking & discard
+  private initialUsername = '';
+  private initialBio = '';
+  private initialAvatarUrl: string | null = null;
+  private initialPreferredLanguage: 'java' | 'python' = 'java';
+
+  // Profile form state
+  readonly savingProfile = signal(false);
+  readonly profileSaved = signal(false);
+  readonly profileError = signal('');
+  readonly usernameError = signal('');
+  readonly photoError = signal('');
+  private usernameBlurred = false;
+
+  // Password form state
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  readonly showCurrentPassword = signal(false);
+  readonly showNewPassword = signal(false);
+  readonly savingPassword = signal(false);
+  readonly passwordSaved = signal(false);
+  readonly passwordError = signal('');
+
+  readonly workspacePath = computed(() =>
+    this.auth.role() === 'TEACHER' ? '/dashboard' : '/problems'
+  );
+
+  ngOnInit() {
+    this.api.getMyProfile().subscribe({
+      next: (profile) => {
+        this.applySnapshot(profile);
+        this.auth.updateCurrentUser(profile);
+        this.loading.set(false);
+      },
+      error: () => {
+        const fallback = this.auth.user();
+        if (fallback) {
+          this.applySnapshot(fallback);
+        }
+        this.loading.set(false);
+      }
+    });
+  }
+
+  hasUnsavedProfileChanges(): boolean {
+    return (
+      this.username.trim() !== this.initialUsername ||
+      this.bio.trim() !== this.initialBio ||
+      this.avatarUrl() !== this.initialAvatarUrl ||
+      this.preferredLanguage !== this.initialPreferredLanguage
+    );
+  }
+
+  onUsernameBlur() {
+    this.usernameBlurred = true;
+    this.validateUsernameField();
+  }
+
+  onUsernameInput() {
+    this.clearProfileFeedback();
+    if (this.usernameBlurred && this.usernameError()) {
+      this.validateUsernameField();
+    }
+  }
+
+  clearProfileFeedback() {
+    this.profileSaved.set(false);
+    this.profileError.set('');
+  }
+
+  clearPasswordFeedback() {
+    this.passwordSaved.set(false);
+    this.passwordError.set('');
+  }
+
+  resetProfileForm() {
+    this.username = this.initialUsername;
+    this.bio = this.initialBio;
+    this.avatarUrl.set(this.initialAvatarUrl);
+    this.preferredLanguage = this.initialPreferredLanguage;
+    this.usernameError.set('');
+    this.photoError.set('');
+    this.clearProfileFeedback();
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingPhoto.set(true);
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingPhoto.set(false);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingPhoto.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.processPhotoFile(file);
+    }
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      this.processPhotoFile(file);
+    }
+    input.value = '';
+  }
+
+  removePhoto() {
+    this.avatarUrl.set(null);
+    this.photoError.set('');
+    this.clearProfileFeedback();
+  }
+
+  saveProfile() {
+    this.usernameBlurred = true;
+    this.clearProfileFeedback();
+    if (!this.validateUsernameField()) {
+      return;
+    }
+
+    const trimmedBio = this.bio.trim();
+    if (trimmedBio.length > 200) {
+      this.profileError.set('Bio must be at most 200 characters.');
+      return;
+    }
+
+    this.savingProfile.set(true);
+    this.api
+      .updateMyProfile({
+        username: this.username.trim(),
+        bio: trimmedBio.length > 0 ? trimmedBio : null,
+        avatarUrl: this.avatarUrl(),
+        preferredLanguage: this.preferredLanguage
+      })
+      .subscribe({
+        next: (updated) => {
+          this.applySnapshot(updated);
+          this.auth.updateCurrentUser(updated);
+          this.savingProfile.set(false);
+          this.profileSaved.set(true);
+        },
+        error: (err) => {
+          this.savingProfile.set(false);
+          this.profileError.set(
+            err?.error?.error || err?.error?.message || 'Unable to save profile changes.'
+          );
+        }
+      });
+  }
+
+  changePassword() {
+    this.clearPasswordFeedback();
+    if (!this.currentPassword) {
+      this.passwordError.set('Please enter your current password.');
+      return;
+    }
+    if (this.newPassword.length < 8 || this.newPassword.length > 128) {
+      this.passwordError.set('New password must be between 8 and 128 characters.');
+      return;
+    }
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordError.set('New password and confirmation do not match.');
+      return;
+    }
+    if (this.newPassword === this.currentPassword) {
+      this.passwordError.set('New password must be different from your current password.');
+      return;
+    }
+
+    this.savingPassword.set(true);
+    this.api
+      .changeMyPassword({
+        currentPassword: this.currentPassword,
+        newPassword: this.newPassword
+      })
+      .subscribe({
+        next: () => {
+          this.currentPassword = '';
+          this.newPassword = '';
+          this.confirmPassword = '';
+          this.savingPassword.set(false);
+          this.passwordSaved.set(true);
+        },
+        error: (err) => {
+          this.savingPassword.set(false);
+          this.passwordError.set(
+            err?.error?.error || err?.error?.message || 'Unable to update password.'
+          );
+        }
+      });
+  }
+
+  private validateUsernameField(): boolean {
+    const value = this.username.trim();
+    if (!USERNAME_REGEX.test(value)) {
+      this.usernameError.set('Enter 3–30 characters using only letters, digits, ., _, or -.');
+      return false;
+    }
+    this.usernameError.set('');
+    return true;
+  }
+
+  private applySnapshot(user: {
+    username: string;
+    email?: string;
+    bio?: string | null;
+    avatarUrl?: string | null;
+    preferredLanguage?: 'java' | 'python' | null;
+  }) {
+    this.username = user.username ?? '';
+    this.email.set(user.email ?? '');
+    this.bio = user.bio ?? '';
+    this.avatarUrl.set(user.avatarUrl ?? null);
+    this.preferredLanguage = user.preferredLanguage === 'python' ? 'python' : 'java';
+
+    this.initialUsername = this.username.trim();
+    this.initialBio = this.bio.trim();
+    this.initialAvatarUrl = this.avatarUrl();
+    this.initialPreferredLanguage = this.preferredLanguage;
+  }
+
+  private processPhotoFile(file: File) {
+    this.photoError.set('');
+    this.clearProfileFeedback();
+
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      this.photoError.set('Unsupported format. Please choose a PNG, JPEG, or WebP image.');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      this.photoError.set('Image exceeds 5 MB. Please choose a smaller photo.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+      if (!dataUrl) {
+        this.photoError.set('Could not read the selected image.');
+        return;
+      }
+      this.resizeSquareAvatar(dataUrl);
+    };
+    reader.onerror = () => {
+      this.photoError.set('Could not read the selected image.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  private resizeSquareAvatar(sourceDataUrl: string) {
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        this.photoError.set('Browser image processing is unavailable.');
+        return;
+      }
+
+      // Center-crop to square before drawing to 256x256
+      const minSide = Math.min(img.width, img.height);
+      const sx = Math.floor((img.width - minSide) / 2);
+      const sy = Math.floor((img.height - minSide) / 2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      const compressed = canvas.toDataURL('image/jpeg', 0.86);
+      if (compressed.length > 350_000) {
+        this.photoError.set('Compressed image is still too large. Please try another photo.');
+        return;
+      }
+      this.avatarUrl.set(compressed);
+    };
+    img.onerror = () => {
+      this.photoError.set('Invalid image file.');
+    };
+    img.src = sourceDataUrl;
+  }
+}

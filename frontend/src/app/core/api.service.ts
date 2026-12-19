@@ -32,7 +32,10 @@ import {
   ClassProblem,
   ClassActivity,
   MemberAddResult,
-  AdminStudentSearchResult
+  AdminStudentSearchResult,
+  UserSummary,
+  ProfileUpdatePayload,
+  PasswordChangePayload
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -42,6 +45,19 @@ export class ApiService {
   getTeacherDashboard(): Observable<TeacherDashboard> { return this.http.get<TeacherDashboard>('/api/dashboard/teacher'); }
   getAdminDashboard(): Observable<AdminDashboard> { return this.http.get<AdminDashboard>('/api/dashboard/admin'); }
   getStudentDashboard(): Observable<StudentDashboard> { return this.http.get<StudentDashboard>('/api/dashboard/student'); }
+
+  // Profile Personalization (STUDENT & TEACHER only)
+  getMyProfile(): Observable<UserSummary> {
+    return this.http.get<UserSummary>('/api/me/profile');
+  }
+
+  updateMyProfile(payload: ProfileUpdatePayload): Observable<UserSummary> {
+    return this.http.patch<UserSummary>('/api/me/profile', payload);
+  }
+
+  changeMyPassword(payload: PasswordChangePayload): Observable<void> {
+    return this.http.post<void>('/api/me/profile/password', payload);
+  }
 
   // Problems & Tags (B4)
   getProblems(filters: {
