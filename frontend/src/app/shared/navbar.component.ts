@@ -106,20 +106,20 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
         </div>
 
         <div class="flex shrink-0 items-center gap-sm">
-          <!-- Command Palette Trigger -->
+          <!-- Command Palette Trigger (Unified Pill) -->
           <button
             type="button"
             (click)="palette.open()"
             aria-label="Open command palette"
             title="Command palette (Ctrl+K)"
-            class="inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+            class="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
           >
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/>
               <path d="m21 21-4.3-4.3"/>
             </svg>
-            <span class="hidden md:inline font-body text-[12.5px]">Jump to…</span>
-            <kbd class="hidden sm:inline-flex ca-kbd">{{ shortcutHint }}</kbd>
+            <span class="hidden md:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
+            <kbd class="hidden sm:inline-flex ca-kbd !rounded-full !px-2">{{ shortcutHint }}</kbd>
           </button>
 
           <!-- Animated Sun/Moon Monochrome Theme Switch -->
@@ -139,7 +139,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                   <app-role-icon [role]="u.role" size="sm" />
                   <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-surface" aria-hidden="true"></span>
                 </span>
-                <span class="hidden sm:inline font-title text-[13.5px] font-medium tracking-[-0.01em] text-on-surface max-w-[110px] truncate">
+                <span class="hidden sm:inline font-body text-[13px] font-medium tracking-[-0.01em] text-on-surface max-w-[110px] truncate">
                   {{ u.username }}
                 </span>
                 <svg

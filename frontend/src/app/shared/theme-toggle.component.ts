@@ -13,7 +13,7 @@ import { ThemeService } from '../core/theme.service';
       [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.aria-pressed]="theme.isDark()"
       [title]="theme.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-      class="ca-theme-toggle group inline-flex items-center gap-2 h-9 px-3 rounded border border-outline bg-surface text-on-surface hover:border-on-surface transition-colors font-code text-[11px] uppercase tracking-wider"
+      class="ca-theme-toggle group inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface text-on-surface hover:border-on-surface transition-colors font-body text-[13px] font-medium tracking-[-0.01em]"
       [class.is-dark]="theme.isDark()"
     >
       <!-- Morphing Sun <-> Moon SVG Icon -->
@@ -50,10 +50,10 @@ import { ThemeService } from '../core/theme.service';
       </svg>
 
       @if (showLabel) {
-        <span class="ca-theme-label-clip relative overflow-hidden h-3.5 leading-[14px]" [class.hidden]="compactLabelOnMobile" [class.sm:inline-block]="compactLabelOnMobile">
+        <span class="ca-theme-label-clip relative overflow-hidden h-[18px] leading-[18px]" [class.hidden]="compactLabelOnMobile" [class.sm:inline-block]="compactLabelOnMobile">
           <span class="ca-theme-label-track flex flex-col">
-            <span class="h-3.5 leading-[14px]">Dark</span>
-            <span class="h-3.5 leading-[14px]">Light</span>
+            <span class="h-[18px] leading-[18px]">Dark</span>
+            <span class="h-[18px] leading-[18px]">Light</span>
           </span>
         </span>
       }

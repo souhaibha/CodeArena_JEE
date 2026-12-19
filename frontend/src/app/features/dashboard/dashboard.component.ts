@@ -57,42 +57,82 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           @if (auth.role() === 'TEACHER') {
             <!-- Teacher KPI Row -->
             <section aria-label="Teacher statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
-              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-                <div class="flex items-center justify-between">
-                  <h2 class="font-label text-label-md text-on-surface-muted">Active Classes</h2>
-                  <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+              <a routerLink="/classes" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active Classes</h2>
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface-muted group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                  </span>
                 </div>
-                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.classes }}</p>
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-[11px] w-fit">Your managed groups</span>
+                <p class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ d.stats.classes }}</p>
+                <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
+                  <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-on-surface-muted">
+                    <span class="w-1.5 h-1.5 rounded-full bg-on-surface" aria-hidden="true"></span>
+                    Managed groups
+                  </span>
+                  <span class="font-code text-[11px] text-on-surface-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+                </div>
+              </a>
+
+              <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Enrolled Students</h2>
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface-muted group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 10L12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c2.2 1.8 4.4 2.5 6 2.5s3.8-.7 6-2.5v-5"/>
+                    </svg>
+                  </span>
+                </div>
+                <p class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ d.stats.students }}</p>
+                <div class="flex items-center gap-2 pt-xs border-t border-outline/60">
+                  <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-on-surface-muted">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    Across active classes
+                  </span>
+                </div>
               </article>
 
-              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-                <div class="flex items-center justify-between">
-                  <h2 class="font-label text-label-md text-on-surface-muted">Enrolled Students</h2>
-                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500" aria-hidden="true"></span>
+              <a routerLink="/creator/problems" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Published Problems</h2>
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
                 </div>
-                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.students }}</p>
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-subtle border border-outline text-on-surface-muted font-label text-[11px] w-fit">Across active classes</span>
-              </article>
+                <p class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">{{ d.stats.publishedProblems }}</p>
+                <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
+                  <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-on-verdict-accepted-bg">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    Live in catalog
+                  </span>
+                  <span class="font-code text-[11px] text-on-surface-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+                </div>
+              </a>
 
-              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-                <div class="flex items-center justify-between">
-                  <h2 class="font-label text-label-md text-on-surface-muted">Published Problems</h2>
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+              <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">7-Day Acceptance</h2>
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                    </svg>
+                  </span>
                 </div>
-                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.publishedProblems }}</p>
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-[11px] w-fit">Live in catalog</span>
-              </article>
-
-              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-                <div class="flex items-center justify-between">
-                  <h2 class="font-label text-label-md text-on-surface-muted">7-Day Acceptance</h2>
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true"></span>
-                </div>
-                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">
+                <p class="font-title font-semibold text-[34px] leading-none text-on-surface tabular-nums">
                   {{ d.stats.acceptanceRate7d == null ? '—' : (d.stats.acceptanceRate7d | number:'1.0-1') + '%' }}
                 </p>
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-verdict-tle-bg text-on-verdict-tle-bg font-label text-[11px] w-fit">Last 7 days</span>
+                <div class="flex items-center gap-2 pt-xs border-t border-outline/60">
+                  <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-on-surface-muted">
+                    <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                    Last 7 days
+                  </span>
+                </div>
               </article>
             </section>
 
@@ -246,40 +286,104 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
 
         @if (adminData(); as a) {
           <section aria-label="Administration statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
-            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-              <div class="flex items-center justify-between">
-                <h2 class="font-label text-label-md text-on-surface-muted">Pending review</h2>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <!-- Pending Review Card -->
+            <a routerLink="/admin/problems" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Pending review</h2>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                  </svg>
+                </span>
               </div>
-              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.pendingReviews }}</p>
-              <p class="font-body text-label-sm text-on-surface-muted">Oldest waiting: {{ a.stats.oldestWaitingMinutes }} min</p>
-            </article>
+              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.pendingReviews }}</p>
+              <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
+                @if (a.stats.pendingReviews > 0) {
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-body text-[11.5px] font-medium tabular-nums">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                    Wait: {{ a.stats.oldestWaitingMinutes }} min
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-body text-[11.5px] font-medium">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Queue clear
+                  </span>
+                }
+                <span class="font-code text-[11px] text-on-surface-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+              </div>
+            </a>
 
-            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-              <div class="flex items-center justify-between">
-                <h2 class="font-label text-label-md text-on-surface-muted">Users</h2>
-                <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+            <!-- Users & Banned Card -->
+            <a routerLink="/admin/users" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Users</h2>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
               </div>
-              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.users }}</p>
-              <p class="font-body text-label-sm text-on-surface-muted">{{ a.stats.bannedUsers }} banned</p>
-            </article>
+              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.users }}</p>
+              <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border font-body text-[11.5px] font-medium tabular-nums"
+                  [ngClass]="a.stats.bannedUsers > 0
+                    ? 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg'
+                    : 'border-outline bg-surface-subtle text-on-surface-muted'"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                  </svg>
+                  {{ a.stats.bannedUsers }} banned
+                </span>
+                <span class="font-code text-[11px] text-on-surface-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+              </div>
+            </a>
 
-            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-              <div class="flex items-center justify-between">
-                <h2 class="font-label text-label-md text-on-surface-muted">Active classes</h2>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <!-- Active & Archived Classes Card -->
+            <a routerLink="/admin/classes" class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active classes</h2>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform group-hover:scale-105" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  </svg>
+                </span>
               </div>
-              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.activeClasses }}</p>
-              <p class="font-body text-label-sm text-on-surface-muted">{{ a.stats.archivedClasses }} archived</p>
-            </article>
+              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.activeClasses }}</p>
+              <div class="flex items-center justify-between gap-2 pt-xs border-t border-outline/60">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium tabular-nums">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/>
+                  </svg>
+                  {{ a.stats.archivedClasses }} archived
+                </span>
+                <span class="font-code text-[11px] text-on-surface-muted group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">↗</span>
+              </div>
+            </a>
 
-            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
-              <div class="flex items-center justify-between">
-                <h2 class="font-label text-label-md text-on-surface-muted">Submissions (24h)</h2>
-                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <!-- Submissions (24h) Card -->
+            <article class="group ca-card ca-card-interactive p-xl flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Submissions (24h)</h2>
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                  </svg>
+                </span>
               </div>
-              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.submissions24h }}</p>
-              <p class="font-body text-label-sm text-on-surface-muted">Isolated Docker runs</p>
+              <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ a.stats.submissions24h }}</p>
+              <div class="flex items-center gap-2 pt-xs border-t border-outline/60">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ca-breathe-dot" aria-hidden="true"></span>
+                  Live evaluation
+                </span>
+              </div>
             </article>
           </section>
 
