@@ -8,22 +8,29 @@ import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { RoleIconComponent } from '../../shared/role-icon.component';
+import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 
 @Component({
   selector: 'app-problem-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent, RoleIconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent, RoleIconComponent, SpotlightCardDirective],
   template: `
-    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
-      <!-- Editorial Page Header + Live Page Progress -->
-      <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
+    <div class="relative w-full">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-48 ca-swiss-grid opacity-25 [mask-image:radial-gradient(ellipse_75%_90%_at_50%_0%,#000_20%,transparent_100%)]" aria-hidden="true"></div>
+    <div class="relative z-10 w-full max-w-[1360px] mx-auto px-page-x py-xl flex flex-col gap-xl ca-animate-in">
+      <!-- Editorial Page Header + Animated Progress Ring + Sweeping Beam -->
+      <header class="relative flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
-            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+          <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted">
+            <app-role-icon role="STUDENT" size="xs" [framed]="false" />
             <span>Student · Exercise Workspace</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            Problem <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Catalog.</span>
+            <span class="ca-mask">
+              <span class="ca-mask-line ca-mask-delay-1">
+                Problem <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Catalog.</span>
+              </span>
+            </span>
           </h1>
           @if (loading) {
             <span class="inline-block h-4 w-40 rounded-sm ca-skeleton mt-1" aria-hidden="true"></span>
@@ -36,22 +43,33 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         </div>
 
         @if (!loading && problems.length > 0 && auth.role() === 'STUDENT') {
-          <div class="flex items-center gap-md px-md py-sm rounded-md border border-outline bg-surface">
-            <div class="flex flex-col gap-1 min-w-[140px]">
-              <div class="flex items-center justify-between gap-md font-code text-[11px]">
-                <span class="text-on-surface-muted uppercase tracking-wider">Page progress</span>
-                <span class="font-semibold text-on-surface tabular-nums">{{ solvedOnPageCount }}/{{ problems.length }}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
-                <div
-                  class="h-full rounded-full bg-on-surface transition-all duration-500 ease-out"
-                  [style.width.%]="problems.length > 0 ? (solvedOnPageCount * 100 / problems.length) : 0"
-                ></div>
-              </div>
+          <div caSpotlight class="flex items-center gap-3 px-4 py-2 rounded-md border border-outline bg-surface">
+            <svg class="w-10 h-10 shrink-0 -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="15" fill="none" stroke="var(--color-outline)" stroke-width="3.5" />
+              <circle
+                cx="20" cy="20" r="15"
+                fill="none"
+                stroke="var(--color-on-surface)"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                pathLength="100"
+                [attr.stroke-dasharray]="(problems.length > 0 ? (solvedOnPageCount * 100 / problems.length) : 0) + ' 100'"
+                class="transition-all duration-500 ease-out"
+              />
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-body text-[11px] font-medium text-on-surface-muted">Page progress</span>
+              <span class="font-title font-semibold text-[15px] text-on-surface tabular-nums">
+                {{ solvedOnPageCount }} / {{ problems.length }} <span class="font-body text-[12px] font-normal text-on-surface-muted">solved</span>
+              </span>
             </div>
           </div>
         }
-      </div>
+
+        <div class="ca-header-beam-track" aria-hidden="true">
+          <span class="ca-header-beam"></span>
+        </div>
+      </header>
 
       <!-- Content + 300px Right Sidebar -->
       <div class="flex flex-col lg:flex-row items-start gap-2xl">
@@ -486,7 +504,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             }
 
             <!-- Your Classes Card -->
-            <section aria-labelledby="classes-progress-heading" class="ca-card ca-card-interactive p-xl flex flex-col gap-md">
+            <section caSpotlight aria-labelledby="classes-progress-heading" class="ca-card ca-card-interactive p-xl flex flex-col gap-md">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -553,7 +571,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 <span class="sr-only">Loading your latest submission</span>
               </section>
             } @else if (continueSubmission) {
-              <section aria-labelledby="continue-heading" class="ca-card ca-card-interactive p-xl flex flex-col justify-center gap-md">
+              <section caSpotlight aria-labelledby="continue-heading" class="ca-card ca-card-interactive p-xl flex flex-col justify-center gap-md">
                 <div class="flex items-center gap-2">
                   <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
@@ -585,6 +603,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           </aside>
         }
       </div>
+    </div>
     </div>
   `
 })

@@ -88,6 +88,7 @@
   --donut-role-student: #0A0A0A;
   --donut-role-teacher: #71717A;
   --donut-role-admin: #B4B4BC;
+  --spotlight-glow: rgba(10, 10, 10, 0.055);
 }
 
 :root:has(> head > meta[name='color-scheme'][content='light']) {
@@ -150,6 +151,7 @@
   --donut-role-student: #FAFAFA;
   --donut-role-teacher: #A1A1AA;
   --donut-role-admin: #52525B;
+  --spotlight-glow: rgba(255, 255, 255, 0.075);
 }
 
 @layer base {
@@ -338,6 +340,38 @@
     transform-box: fill-box;
     transform-origin: center;
     animation: caLogoOrbit 36s linear infinite;
+  }
+
+  /* Cursor-Tracking Monochrome Spotlight Surface (Linear/Vercel signature) */
+  .ca-spotlight {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ca-spotlight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      var(--spotlight-glow),
+      transparent 72%
+    );
+    transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ca-spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* Subtle Animated ECG Activity Sparkline */
+  .ca-ecg-trace {
+    stroke-dasharray: 28 120;
+    stroke-dashoffset: 148;
+    animation: caEcgPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
   /* Subtle Navbar link animated underline */
@@ -1050,6 +1084,13 @@
 @keyframes caDonutSweep {
   from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
+}
+
+@keyframes caEcgPulse {
+  0% { stroke-dashoffset: 148; opacity: 0.2; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.2; }
 }
 
 /* Split-Pane Layout placed outside @layer components so Tailwind utilities never override it */

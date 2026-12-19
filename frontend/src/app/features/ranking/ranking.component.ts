@@ -6,22 +6,29 @@ import { ApiService } from '../../core/api.service';
 import { RankingResponse, ClassDto } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { RoleIconComponent } from '../../shared/role-icon.component';
+import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, SpotlightCardDirective],
   template: `
-    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
-      <!-- Editorial Header + Class Picker -->
-      <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
+    <div class="relative w-full">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-48 ca-swiss-grid opacity-25 [mask-image:radial-gradient(ellipse_75%_90%_at_50%_0%,#000_20%,transparent_100%)]" aria-hidden="true"></div>
+    <main class="relative z-10 w-full max-w-[1360px] mx-auto px-page-x py-xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
+      <!-- Editorial Header + Class Picker + Sweeping Beam -->
+      <header class="relative flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
-            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+          <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted">
+            <app-role-icon role="STUDENT" size="xs" [framed]="false" />
             <span>Student · Standings</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            Class <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Leaderboard.</span>
+            <span class="ca-mask">
+              <span class="ca-mask-line ca-mask-delay-1">
+                Class <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Leaderboard.</span>
+              </span>
+            </span>
           </h1>
           <p class="font-body text-body-sm text-on-surface-muted">
             Points: Easy 1 · Medium 2 · Hard 3, awarded once per problem on first Accepted submission.
@@ -36,7 +43,11 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </select>
           </label>
         }
-      </div>
+
+        <div class="ca-header-beam-track" aria-hidden="true">
+          <span class="ca-header-beam"></span>
+        </div>
+      </header>
 
       @if (student && !classLoading && classes.length===0) {
         <section class="ca-card p-2xl flex flex-col items-center text-center gap-md">
@@ -88,7 +99,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         } @else if (ranking) {
           @let data = ranking;
         @if (data.myRank !== null) {
-          <section aria-label="Your rank" class="ca-rank-card p-xl sm:p-2xl flex flex-wrap items-center justify-between gap-xl ca-animate-scale">
+          <section caSpotlight aria-label="Your rank" class="ca-rank-card p-xl sm:p-2xl flex flex-wrap items-center justify-between gap-xl ca-animate-scale">
             <div class="flex flex-col gap-xs">
               <span class="font-code text-[11px] font-semibold uppercase tracking-wider opacity-70">Your Standing</span>
               <span class="font-title font-semibold text-[30px] leading-[36px] tabular-nums">
@@ -169,6 +180,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         }
       }
     </main>
+    </div>
   `
 })
 export class RankingComponent implements OnInit {

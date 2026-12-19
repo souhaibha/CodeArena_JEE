@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { AdminStudentSearchResult, ClassDto, ClassMemberDto, Role } from '../../core/models';
 import { ApiService } from '../../core/api.service';
 import { RoleIconComponent } from '../../shared/role-icon.component';
+import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 import { forkJoin, Observable } from 'rxjs';
 
 export interface AdminUserRow {
@@ -21,7 +22,7 @@ export interface AdminUserRow {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, RoleIconComponent],
+  imports: [CommonModule, FormsModule, RoleIconComponent, SpotlightCardDirective],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Editorial Header -->
@@ -50,7 +51,7 @@ export interface AdminUserRow {
 
       <!-- 4-Column Architectural Summary Strip -->
       <section aria-label="Account summary" class="grid grid-cols-2 lg:grid-cols-4 gap-md ca-stagger">
-        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
+        <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-code text-[11px] uppercase tracking-wider">Total accounts</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -61,7 +62,7 @@ export interface AdminUserRow {
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ users.length }}</span>
         </div>
 
-        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
+        <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-label text-[12px] text-on-surface-muted">Students</span>
             <app-role-icon role="STUDENT" size="sm" [framed]="false" />
@@ -69,7 +70,7 @@ export interface AdminUserRow {
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ countByRole('STUDENT') }}</span>
         </div>
 
-        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
+        <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-label text-[12px] text-on-surface-muted">Teachers &amp; Admins</span>
             <span class="inline-flex items-center gap-1">
@@ -85,7 +86,7 @@ export interface AdminUserRow {
           </span>
         </div>
 
-        <div class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
+        <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
             <span class="font-code text-[11px] uppercase tracking-wider">Active / Banned</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
