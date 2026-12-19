@@ -48,7 +48,7 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
                 <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Students</th>
                 <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Join code</th>
                 <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Created</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Actions</th>
+                <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline">
@@ -65,16 +65,36 @@ import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
                   <td class="px-lg py-md">
                     <div class="flex items-center gap-sm">
                       <span class="font-code text-code-sm tabular-nums">{{ item.joinCode || '—' }}</span>
-                      <button type="button" [disabled]="!item.joinCode" (click)="copyCode(item.joinCode)"
+                      <button
+                        type="button"
+                        [disabled]="!item.joinCode"
+                        (click)="copyCode(item.joinCode)"
                         [attr.aria-label]="'Copy join code for ' + item.name"
-                        class="rounded border border-outline px-sm py-xs font-label text-label-sm hover:bg-surface-subtle disabled:opacity-50">Copy</button>
+                        class="ca-action-btn !h-7 !px-2.5"
+                      >
+                        <svg class="w-3 h-3 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        <span>Copy</span>
+                      </button>
                     </div>
                   </td>
                   <td class="px-lg py-md font-body text-body-sm">{{ item.createdAt | date:'mediumDate' }}</td>
-                  <td class="px-lg py-md">
-                    <div class="flex items-center gap-md whitespace-nowrap">
-                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'ranking' }" class="text-primary underline underline-offset-2 font-label text-label-sm">Ranking</a>
-                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'students' }" class="text-primary underline underline-offset-2 font-label text-label-sm">Manage</a>
+                  <td class="px-lg py-md text-right">
+                    <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'ranking' }" class="ca-action-btn">
+                        <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                          <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                        </svg>
+                        <span>Ranking</span>
+                      </a>
+                      <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'students' }" class="ca-action-btn-primary">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                        <span>Manage</span>
+                      </a>
                     </div>
                   </td>
                 </tr>

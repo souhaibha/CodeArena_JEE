@@ -477,7 +477,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
                 <p class="font-body text-body-sm opacity-75 tabular-nums">
                   {{ ranking.totalUsers }} students · {{ ranking.myPoints }} points earned
                 </p>
-                <a routerLink="/ranking" class="group self-start pt-xs inline-flex items-center gap-1 font-label text-label-md underline underline-offset-4">
+                <a routerLink="/ranking" class="group self-start mt-xs inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-current/25 hover:border-current/60 font-label text-label-sm transition-colors">
                   <span>View leaderboard</span>
                   <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                 </a>
@@ -542,7 +542,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
                 </div>
               } @else {
                 <p class="text-body-sm text-on-surface-muted">No classes joined yet.</p>
-                <a routerLink="/classes" class="font-label text-label-md text-on-surface underline underline-offset-4">Join a class ↗</a>
+                <a routerLink="/classes" class="ca-action-btn-primary w-fit">Join a class ↗</a>
               }
             </section>
 

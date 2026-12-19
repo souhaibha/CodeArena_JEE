@@ -27,12 +27,13 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
           <div class="flex flex-col gap-xs">
             <h1 class="font-code text-page-title text-on-surface">Submission #{{ sub.id }}</h1>
             <div class="flex flex-wrap items-center gap-sm font-body text-body-sm text-on-surface-muted">
-              <a [routerLink]="['/problems', sub.problemId]" class="font-label text-label-md text-primary hover:underline">
-                {{ sub.problemId }}. {{ sub.problemTitle }}
+              <a [routerLink]="['/problems', sub.problemId]" class="ca-action-btn !h-7">
+                <span>{{ sub.problemId }}. {{ sub.problemTitle }}</span>
+                <span aria-hidden="true">↗</span>
               </a>
-              <span aria-hidden="true">|</span>
+              <span aria-hidden="true">·</span>
               <span class="font-code text-code-sm text-on-surface">{{ sub.languageName }}</span>
-              <span aria-hidden="true">|</span>
+              <span aria-hidden="true">·</span>
               <span>{{ sub.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
             </div>
           </div>
@@ -132,9 +133,9 @@ import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
                           <button
                             type="button"
                             (click)="toggleDetail(t.testNumber)"
-                            class="font-label text-label-sm text-primary hover:underline"
+                            class="ca-action-btn !h-7"
                           >
-                            {{ expandedTests.has(t.testNumber) ? 'Hide' : 'Show' }}
+                            <span>{{ expandedTests.has(t.testNumber) ? 'Hide' : 'Details' }}</span>
                           </button>
                         } @else {
                           <span class="font-code text-code-sm text-on-surface-muted">—</span>

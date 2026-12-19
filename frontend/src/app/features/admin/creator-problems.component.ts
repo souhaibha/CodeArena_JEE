@@ -51,7 +51,7 @@ import { forkJoin, Observable } from 'rxjs';
           <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-rose-400 px-xl py-lg flex flex-col justify-center gap-xs">
             <div class="flex items-center justify-between gap-sm">
               <span class="font-label text-label-sm text-on-surface-muted">Needs changes</span>
-              <button type="button" (click)="activeFilter = 'DRAFT'" class="font-label text-label-sm text-on-verdict-wa-bg hover:underline">View →</button>
+              <button type="button" (click)="activeFilter = 'DRAFT'" class="ca-action-btn !h-7 !px-2.5">View ↗</button>
             </div>
             <span class="font-title font-extrabold text-[30px] text-on-verdict-wa-bg tabular-nums">{{ stats.changesRequested }}</span>
           </div>
@@ -199,7 +199,6 @@ import { forkJoin, Observable } from 'rxjs';
                       —
                     }
                   </td>
-                  <td class="px-lg py-md">@if(p.classes?.length){ {{ assignedNames(p) }} }@else if(p.status==='PUBLISHED'){<span class="text-amber-700">Not assigned</span>}@else{—}</td>
                   <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
                     @if (p.status === 'PUBLISHED' && p.acceptanceRate != null) {
                       {{ p.acceptanceRate | number:'1.0-1' }}%
@@ -207,25 +206,52 @@ import { forkJoin, Observable } from 'rxjs';
                       —
                     }
                   </td>
-                  <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell">
+                  <td class="px-lg py-md">
+                    @if (p.classes?.length) {
+                      <div class="flex flex-wrap gap-1">
+                        @for (c of p.classes ?? []; track c.classId) {
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface whitespace-nowrap">
+                            {{ c.className }}
+                          </span>
+                        }
+                      </div>
+                    } @else if (p.status === 'PUBLISHED') {
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-verdict-tle bg-verdict-tle-bg font-code text-[11px] text-on-verdict-tle-bg whitespace-nowrap">
+                        Not assigned
+                      </span>
+                    } @else {
+                      <span class="font-code text-code-sm text-on-surface-muted">—</span>
+                    }
+                  </td>
+                  <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell whitespace-nowrap">
                     {{ p.createdAt | date:'dd MMM yyyy' }}
                   </td>
                   <td class="px-lg py-md text-right">
-                    <div class="inline-flex items-center gap-sm">
-                      <a
-                        [routerLink]="['/creator/problems', p.id, 'edit']"
-                        class="inline-flex items-center justify-center px-md py-xs rounded border border-outline bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-sm"
-                      >
-                        Edit
+                    <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                      <a [routerLink]="['/creator/problems', p.id, 'edit']" class="ca-action-btn">
+                        <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                        <span>Edit</span>
                       </a>
-                      @if(p.status==='PUBLISHED'){<a [routerLink]="['/creator/problems',p.id,'preview']" class="text-primary underline">Preview</a><button type="button" (click)="openAssignment(p)" class="rounded border border-outline px-md py-xs">Assign to classes</button>}
+                      @if (p.status === 'PUBLISHED') {
+                        <a [routerLink]="['/creator/problems', p.id, 'preview']" class="ca-action-btn">
+                          <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                          </svg>
+                          <span>Preview</span>
+                        </a>
+                        <button type="button" (click)="openAssignment(p)" class="ca-action-btn-primary">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                          </svg>
+                          <span>Assign</span>
+                        </button>
+                      }
                       @if (p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED' || p.status === 'RETIRED') {
-                        <button
-                          type="button"
-                          (click)="submitForReview(p)"
-                          class="inline-flex items-center justify-center px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm"
-                        >
-                          Submit
+                        <button type="button" (click)="submitForReview(p)" class="ca-action-btn-primary">
+                          <span>Submit</span>
+                          <span aria-hidden="true">↗</span>
                         </button>
                       }
                     </div>
@@ -236,7 +262,52 @@ import { forkJoin, Observable } from 'rxjs';
           </table>
         </div>
       }
-      @if(assignmentProblem){<div class="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-lg"><section role="dialog" aria-modal="true" aria-labelledby="assign-problem-title" class="flex w-full max-w-lg flex-col gap-lg rounded border border-outline bg-surface p-xl"><h2 id="assign-problem-title">Assign {{assignmentProblem.title}} to classes</h2>@if(classesLoading){<p aria-busy="true">Loading classes…</p>}@else if(teacherClasses.length===0){<p>You have no classes to assign this problem to.</p>}@else{<fieldset class="flex flex-col gap-sm"><legend class="sr-only">Choose classes</legend>@for(c of teacherClasses;track c.id){<label class="flex items-center gap-sm"><input type="checkbox" [checked]="selectedClassIds.has(c.id)" (change)="toggleClass(c.id,$any($event.target).checked)" />{{c.name}}</label>}</fieldset>}@if(assignmentError){<p role="alert">{{assignmentError}}</p>}<div class="flex justify-end gap-sm"><button type="button" (click)="assignmentProblem=null" class="rounded border border-outline px-md py-sm">Cancel</button><button type="button" (click)="saveAssignments()" [disabled]="classesLoading" class="rounded bg-primary px-md py-sm text-on-primary">Save assignments</button></div></section></div>}
+      @if (assignmentProblem; as ap) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm p-lg" (click)="assignmentProblem = null">
+          <section role="dialog" aria-modal="true" aria-labelledby="assign-problem-title" (click)="$event.stopPropagation()" class="w-full max-w-lg rounded-md border border-outline-strong bg-surface shadow-2xl overflow-hidden ca-animate-scale">
+            <div class="px-xl py-lg border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Class Assignment</span>
+                <h2 id="assign-problem-title" class="font-title font-semibold text-[18px] text-on-surface truncate">Assign {{ ap.title }}</h2>
+              </div>
+              <button type="button" (click)="assignmentProblem = null" aria-label="Close" class="ca-action-btn !px-2.5">✕</button>
+            </div>
+            <div class="p-xl">
+              @if (classesLoading) {
+                <div aria-busy="true" class="flex flex-col gap-sm">
+                  <span class="block h-10 w-full rounded ca-skeleton"></span>
+                  <span class="block h-10 w-full rounded ca-skeleton"></span>
+                </div>
+              } @else if (teacherClasses.length === 0) {
+                <p class="font-body text-body-sm text-on-surface-muted">You have no active classes to assign this problem to.</p>
+              } @else {
+                <fieldset class="flex flex-col gap-sm max-h-72 overflow-y-auto">
+                  <legend class="sr-only">Choose classes</legend>
+                  @for (c of teacherClasses; track c.id) {
+                    <label
+                      class="flex items-center justify-between gap-md px-md py-sm rounded border cursor-pointer transition-colors"
+                      [ngClass]="selectedClassIds.has(c.id) ? 'border-on-surface bg-surface-subtle' : 'border-outline bg-surface hover:border-outline-strong'"
+                    >
+                      <span class="flex items-center gap-3">
+                        <input type="checkbox" [checked]="selectedClassIds.has(c.id)" (change)="toggleClass(c.id, $any($event.target).checked)" class="w-4 h-4 accent-current rounded" />
+                        <span class="font-title font-medium text-[14px] text-on-surface">{{ c.name }}</span>
+                      </span>
+                      <span class="font-code text-[11px] text-on-surface-muted">{{ c.subjectName }}</span>
+                    </label>
+                  }
+                </fieldset>
+              }
+              @if (assignmentError) {
+                <p role="alert" class="mt-md font-body text-body-sm text-on-verdict-wa-bg">{{ assignmentError }}</p>
+              }
+            </div>
+            <div class="px-xl py-md border-t border-outline bg-surface-subtle flex justify-end gap-sm">
+              <button type="button" (click)="assignmentProblem = null" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">Cancel</button>
+              <button type="button" (click)="saveAssignments()" [disabled]="classesLoading" class="px-lg py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md">Save assignments</button>
+            </div>
+          </section>
+        </div>
+      }
     </main>
   `
 })
@@ -318,14 +389,36 @@ export class CreatorProblemsComponent implements OnInit {
     this.loadErrorMessage = '';
     this.api.getCreatorProblems().subscribe({
       next: (list) => this.api.getClasses().subscribe({
-        next: classes => forkJoin(classes.map(c => this.api.getClassProblems(c.id))).subscribe({
-          next: assigned => {
-            const byProblem = new Map<number, {classId:number;className:string}[]>();
-            assigned.forEach((rows,index)=>rows.forEach(row=>byProblem.set(row.problemId,[...(byProblem.get(row.problemId)??[]),{classId:classes[index].id,className:classes[index].name}])));
-            this.problems = list.map(problem=>({...problem,classes:byProblem.get(problem.id)??[]}));
+        next: (classes) => {
+          if (classes.length === 0) {
+            this.problems = list.map((problem) => ({ ...problem, classes: [] }));
             this.loading = false;
-          }, error: () => { this.problems=list; this.loading=false; }
-        }), error: () => { this.problems=list; this.loading=false; }
+            return;
+          }
+          forkJoin(classes.map((c) => this.api.getClassProblems(c.id))).subscribe({
+            next: (assigned) => {
+              const byProblem = new Map<number, { classId: number; className: string }[]>();
+              assigned.forEach((rows, index) =>
+                rows.forEach((row) =>
+                  byProblem.set(row.problemId, [
+                    ...(byProblem.get(row.problemId) ?? []),
+                    { classId: classes[index].id, className: classes[index].name }
+                  ])
+                )
+              );
+              this.problems = list.map((problem) => ({ ...problem, classes: byProblem.get(problem.id) ?? [] }));
+              this.loading = false;
+            },
+            error: () => {
+              this.problems = list;
+              this.loading = false;
+            }
+          });
+        },
+        error: () => {
+          this.problems = list;
+          this.loading = false;
+        }
       }),
       error: (err) => {
         this.loading = false;

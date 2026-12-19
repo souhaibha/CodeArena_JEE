@@ -190,9 +190,10 @@ const EDITOR_DARK_THEME = [
             @if (activeSubmission) {
               <a
                 [routerLink]="['/submissions', activeSubmission.id]"
-                class="font-label text-label-sm text-on-surface underline underline-offset-4"
+                class="ca-action-btn !h-7"
               >
-                Submission #{{ activeSubmission.id }} ↗
+                <span>Submission #{{ activeSubmission.id }}</span>
+                <span aria-hidden="true">↗</span>
               </a>
             }
           </div>

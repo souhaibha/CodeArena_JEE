@@ -272,6 +272,105 @@
     border-color: var(--color-on-surface);
   }
 
+  /* Unified Portal Action Buttons (Tables, Cards, Toolbars — never raw underlined URLs) */
+  .ca-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-default);
+    border: 1px solid var(--color-outline-strong);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 180ms var(--ease-state-change),
+                border-color 180ms var(--ease-state-change),
+                color 180ms var(--ease-state-change),
+                transform 180ms var(--ease-state-change);
+  }
+
+  .ca-action-btn:hover:not(:disabled) {
+    background-color: var(--color-primary-tint);
+    border-color: var(--color-on-surface);
+    transform: translateY(-1px);
+  }
+
+  .ca-action-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .ca-action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ca-action-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-default);
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 180ms var(--ease-state-change),
+                transform 180ms var(--ease-state-change),
+                opacity 180ms var(--ease-state-change);
+  }
+
+  .ca-action-btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .ca-action-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ca-action-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-default);
+    border: 1px solid var(--color-verdict-wa);
+    background-color: var(--color-surface);
+    color: var(--color-on-verdict-wa-bg);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 180ms var(--ease-state-change),
+                transform 180ms var(--ease-state-change);
+  }
+
+  .ca-action-btn-danger:hover:not(:disabled) {
+    background-color: var(--color-verdict-wa-bg);
+    transform: translateY(-1px);
+  }
+
+  .ca-action-btn-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   /* Monochrome Standing Card (replaces neon blue-purple gradient) */
   .ca-rank-card {
     background-color: var(--color-primary);

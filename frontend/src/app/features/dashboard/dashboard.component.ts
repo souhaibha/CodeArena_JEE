@@ -66,7 +66,7 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                   <span class="w-2.5 h-2.5 rounded-full bg-indigo-500" aria-hidden="true"></span>
                 </div>
                 <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.students }}</p>
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-label text-[11px] w-fit">Across active classes</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-subtle border border-outline text-on-surface-muted font-label text-[11px] w-fit">Across active classes</span>
               </article>
 
               <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
@@ -102,30 +102,40 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                   @for (p of d.needsAttention.changesRequested; track p.problemId) {
                     <li class="px-lg py-md rounded border border-verdict-tle bg-verdict-tle-bg/60 flex flex-wrap items-center justify-between gap-sm">
                       <div class="font-body text-body-sm text-on-surface">
-                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-primary hover:underline">{{ p.title }}</a>
+                        <span class="font-title font-semibold text-on-surface">{{ p.title }}</span>
                         <span class="text-on-verdict-tle-bg font-medium ml-xs">· Changes requested</span>
                         @if (p.reviewComment) {
                           <span class="text-on-surface-muted"> — {{ p.reviewComment }}</span>
                         }
                       </div>
-                      <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-label-sm text-primary hover:underline">Revise →</a>
+                      <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="ca-action-btn-primary">
+                        <span>Revise</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
                     </li>
                   }
                   @for (p of d.needsAttention.unassignedPublished; track p.problemId) {
                     <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
                       <div class="font-body text-body-sm text-on-surface">
-                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-primary hover:underline">{{ p.title }}</a>
+                        <span class="font-title font-semibold text-on-surface">{{ p.title }}</span>
                         <span class="text-on-surface-muted ml-xs">· Published, not yet assigned to a class</span>
                       </div>
+                      <a routerLink="/creator/problems" class="ca-action-btn">
+                        <span>Assign</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
                     </li>
                   }
                   @for (c of d.needsAttention.emptyClasses; track c.classId) {
                     <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
                       <div class="font-body text-body-sm text-on-surface">
-                        <a [routerLink]="['/classes', c.classId]" class="font-label text-primary hover:underline">{{ c.name }}</a>
+                        <span class="font-title font-semibold text-on-surface">{{ c.name }}</span>
                         <span class="text-on-surface-muted ml-xs">· No students enrolled yet</span>
                       </div>
-                      <a [routerLink]="['/classes', c.classId]" class="font-label text-label-sm text-primary hover:underline">Manage →</a>
+                      <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
+                        <span>Manage</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
                     </li>
                   }
                 </ul>
@@ -168,7 +178,10 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                           </td>
                           <td class="px-md py-md font-code text-code-sm text-on-surface">{{ c.topStudent || '—' }}</td>
                           <td class="px-xl py-md text-right">
-                            <a [routerLink]="['/classes', c.classId]" class="inline-flex items-center px-md py-xs rounded ca-btn-secondary font-label text-label-sm">Open</a>
+                            <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
+                              <span>Open</span>
+                              <span aria-hidden="true">↗</span>
+                            </a>
                           </td>
                         </tr>
                       }
@@ -184,11 +197,17 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                   <h2 class="font-section text-section-heading text-on-surface">Lowest acceptance (5+ submissions)</h2>
                   <ul class="divide-y divide-outline/70">
                     @for (p of d.lowestAcceptanceProblems; track p.problemId) {
-                      <li class="py-md flex items-center justify-between gap-md">
-                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-body-md text-primary hover:underline">{{ p.title }}</a>
-                        <span class="font-code text-code-sm text-on-verdict-wa-bg tabular-nums">
-                          {{ p.acceptanceRate | number:'1.0-1' }}% ({{ p.submissions }} subs)
-                        </span>
+                      <li class="py-md flex flex-wrap items-center justify-between gap-md">
+                        <div class="flex flex-col gap-0.5">
+                          <span class="font-title font-medium text-body-md text-on-surface">{{ p.title }}</span>
+                          <span class="font-code text-code-sm text-on-verdict-wa-bg tabular-nums">
+                            {{ p.acceptanceRate | number:'1.0-1' }}% ({{ p.submissions }} subs)
+                          </span>
+                        </div>
+                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="ca-action-btn">
+                          <span>Edit</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
                       </li>
                     }
                   </ul>
@@ -278,10 +297,16 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                 <ul class="divide-y divide-outline/70">
                   @for (c of a.classesNeedingAttention; track c.classId) {
                     <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
-                      <a [routerLink]="['/classes', c.classId]" class="font-label text-primary hover:underline">{{ c.name }}</a>
-                      <span class="text-on-surface-muted">
-                        {{ c.teacherUsername }}@if (c.noStudents) { · no students }@if (c.noProblems) { · no problems }@if (c.inactiveTeacher) { · inactive teacher }
-                      </span>
+                      <div class="flex flex-col gap-0.5">
+                        <span class="font-title font-medium text-on-surface">{{ c.name }}</span>
+                        <span class="font-code text-[11.5px] text-on-surface-muted">
+                          {{ c.teacherUsername }}@if (c.noStudents) { · no students }@if (c.noProblems) { · no problems }@if (c.inactiveTeacher) { · inactive teacher }
+                        </span>
+                      </div>
+                      <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
+                        <span>Manage</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
                     </li>
                   }
                 </ul>
@@ -290,7 +315,13 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
 
             @if (a.newestRegistrations.length) {
               <section class="ca-card p-xl flex flex-col gap-md">
-                <h2 class="font-section text-section-heading text-on-surface">Newest registrations</h2>
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 class="font-section text-section-heading text-on-surface">Newest registrations</h2>
+                  <a routerLink="/admin/users" class="ca-action-btn">
+                    <span>All users</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
                 <ul class="divide-y divide-outline/70">
                   @for (u of a.newestRegistrations; track u.userId) {
                     <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">

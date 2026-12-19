@@ -37,10 +37,13 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
           <!-- Problem Header -->
           <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
             @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">Preview, submissions are disabled</p>}
-            <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-sm text-on-surface-muted">
-              <a [routerLink]="previewMode ? '/creator/problems' : '/problems'" class="text-primary hover:underline">{{previewMode ? 'My problems' : 'Problems'}}</a>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-sm font-body text-body-sm text-on-surface-muted">
+              <a [routerLink]="previewMode ? '/creator/problems' : '/problems'" class="ca-action-btn !h-7">
+                <span aria-hidden="true">←</span>
+                <span>{{ previewMode ? 'My problems' : 'Problems' }}</span>
+              </a>
               <span aria-hidden="true">/</span>
-              <span class="text-on-surface">{{ p.id }}. {{ p.title }}</span>
+              <span class="text-on-surface truncate">{{ p.id }}. {{ p.title }}</span>
             </nav>
 
             <div class="flex flex-wrap items-center justify-between gap-sm">
@@ -218,8 +221,9 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
                       @for (sub of problemSubmissions; track sub.id) {
                         <tr class="hover:bg-surface-subtle transition-colors">
                           <td class="px-md py-sm">
-                            <a [routerLink]="['/submissions', sub.id]" class="font-code text-code-sm text-primary hover:underline">
-                              #{{ sub.id }}
+                            <a [routerLink]="['/submissions', sub.id]" class="ca-action-btn !h-7 font-code">
+                              <span>#{{ sub.id }}</span>
+                              <span aria-hidden="true">↗</span>
                             </a>
                           </td>
                           <td class="px-md py-sm">

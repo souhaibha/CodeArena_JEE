@@ -151,18 +151,17 @@ import { PaginationComponent } from '../../shared/pagination.component';
                 <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden md:table-cell">Runtime</th>
                 <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Language</th>
                 <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden lg:table-cell">Submitted</th>
+                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Action</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline/70">
               @for (s of filteredItems; track s.id) {
                 <tr class="ca-row-hover">
                   <td class="px-lg py-md">
-                    <a [routerLink]="['/submissions', s.id]" class="font-code text-code-sm text-primary hover:underline">
-                      #{{ s.id }}
-                    </a>
+                    <span class="font-code text-code-sm text-on-surface-muted tabular-nums">#{{ s.id }}</span>
                   </td>
                   <td class="px-lg py-md">
-                    <a [routerLink]="['/problems', s.problemId]" class="font-label text-label-md text-primary hover:underline">
+                    <a [routerLink]="['/problems', s.problemId]" class="font-title font-medium text-body-md text-on-surface hover:opacity-80 transition-opacity">
                       {{ s.problemTitle }}
                     </a>
                   </td>
@@ -180,6 +179,12 @@ import { PaginationComponent } from '../../shared/pagination.component';
                   </td>
                   <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden lg:table-cell">
                     {{ s.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td class="px-lg py-md text-right">
+                    <a [routerLink]="['/submissions', s.id]" class="ca-action-btn">
+                      <span>Inspect</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   </td>
                 </tr>
               }

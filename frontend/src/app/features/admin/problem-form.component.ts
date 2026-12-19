@@ -20,8 +20,11 @@ import {
       <!-- Breadcrumb + Status Badge -->
       <div class="flex flex-wrap items-center justify-between gap-md pb-lg border-b border-outline">
         <div class="flex items-center gap-md">
-          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-md text-on-surface-muted">
-            <a routerLink="/creator/problems" class="text-primary hover:underline">My problems</a>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-sm font-body text-body-md text-on-surface-muted">
+            <a routerLink="/creator/problems" class="ca-action-btn !h-7">
+              <span aria-hidden="true">←</span>
+              <span>My problems</span>
+            </a>
             <span aria-hidden="true">/</span>
             <span class="font-title text-section-heading text-on-surface">
               {{ editId ? 'Edit: ' + (title || 'Problem #' + editId) : 'New problem' }}
@@ -232,7 +235,7 @@ import {
                       <button
                         type="button"
                         (click)="removeTestCaseRow($index)"
-                        class="font-label text-label-sm text-on-verdict-wa-bg hover:underline"
+                        class="ca-action-btn-danger !h-7"
                       >
                         Remove
                       </button>
