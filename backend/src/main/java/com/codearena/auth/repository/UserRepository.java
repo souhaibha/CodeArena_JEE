@@ -1,5 +1,6 @@
 package com.codearena.auth.repository;
 
+import com.codearena.auth.model.ActivityDayDto;
 import com.codearena.auth.model.AdminUserDto;
 import com.codearena.auth.model.AuthException;
 import com.codearena.auth.model.AuthUser;
@@ -279,6 +280,84 @@ public class UserRepository {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new AuthException(500, "Database error while updating password");
+        }
+    }
+
+    public List<ActivityDayDto> listDailySubmissionActivity(long userId, int lookbackDays) {
+        String sql = """
+                SELECT TO_CHAR(created_at::date, 'YYYY-MM-DD') AS day,
+                       COUNT(*)::int AS total_count,
+                       COUNT(*) FILTER (WHERE verdict = 'AC')::int AS accepted_count
+                FROM submissions
+                WHERE user_id = ?
+                  AND created_at >= (CURRENT_DATE - (? * INTERVAL '1 day'))
+                GROUP BY created_at::date
+                ORDER BY created_at::date ASC
+                """;
+        List<ActivityDayDto> days = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.setInt(2, lookbackDays);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    days.add(new ActivityDayDto(
+                            rs.getString("day"),
+                            rs.getInt("total_count"),
+                            rs.getInt("accepted_count")
+                    ));
+                }
+            }
+            return days;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while loading activity graph");
+        }
+    }
+
+    public List<ActivityDayDto> listDailyTeacherActivity(long userId, int lookbackDays) {
+        String sql = """
+                SELECT TO_CHAR(day, 'YYYY-MM-DD') AS day,
+                       SUM(total_count)::int AS total_count,
+                       SUM(accepted_count)::int AS accepted_count
+                FROM (
+                    SELECT created_at::date AS day,
+                           COUNT(*)::int AS total_count,
+                           COUNT(*) FILTER (WHERE status = 'PUBLISHED')::int AS accepted_count
+                    FROM problems
+                    WHERE author_id = ?
+                      AND created_at >= (CURRENT_DATE - (? * INTERVAL '1 day'))
+                    GROUP BY created_at::date
+                    UNION ALL
+                    SELECT created_at::date AS day,
+                           COUNT(*)::int AS total_count,
+                           COUNT(*) FILTER (WHERE verdict = 'AC')::int AS accepted_count
+                    FROM submissions
+                    WHERE user_id = ?
+                      AND created_at >= (CURRENT_DATE - (? * INTERVAL '1 day'))
+                    GROUP BY created_at::date
+                ) combined
+                GROUP BY day
+                ORDER BY day ASC
+                """;
+        List<ActivityDayDto> days = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.setInt(2, lookbackDays);
+            ps.setLong(3, userId);
+            ps.setInt(4, lookbackDays);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    days.add(new ActivityDayDto(
+                            rs.getString("day"),
+                            rs.getInt("total_count"),
+                            rs.getInt("accepted_count")
+                    ));
+                }
+            }
+            return days;
+        } catch (SQLException e) {
+            throw new AuthException(500, "Database error while loading teacher activity graph");
         }
     }
 

@@ -1,9 +1,11 @@
 package com.codearena.auth.rest;
 
+import com.codearena.auth.model.ActivityDayDto;
 import com.codearena.auth.model.AuthException;
 import com.codearena.auth.model.AuthUser;
 import com.codearena.auth.model.MeResponse;
 import com.codearena.auth.model.PasswordChangeRequest;
+import com.codearena.auth.model.ProfileActivityResponse;
 import com.codearena.auth.model.ProfileUpdateRequest;
 import com.codearena.auth.repository.UserRepository;
 import com.codearena.auth.security.InputValidator;
@@ -23,6 +25,9 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -55,6 +60,66 @@ public class MeProfileResource {
     public Response getProfile(@Context HttpServletRequest request) {
         AuthUser user = requireAuthorizedUser(request);
         return Response.ok(toMeResponse(user)).build();
+    }
+
+    @GET
+    @Path("/activity")
+    @RolesAllowed({"STUDENT", "TEACHER"})
+    public Response getActivity(@Context HttpServletRequest request) {
+        AuthUser user = requireAuthorizedUser(request);
+        List<ActivityDayDto> days = "TEACHER".equals(user.role())
+                ? userRepository.listDailyTeacherActivity(user.id(), 364)
+                : userRepository.listDailySubmissionActivity(user.id(), 364);
+        return Response.ok(buildActivityResponse(days, LocalDate.now())).build();
+    }
+
+    public static ProfileActivityResponse buildActivityResponse(List<ActivityDayDto> days, LocalDate today) {
+        int totalCount = 0;
+        int acceptedCount = 0;
+        Set<LocalDate> activeDates = new HashSet<>();
+
+        for (ActivityDayDto d : days) {
+            if (d.count() > 0) {
+                totalCount += d.count();
+                acceptedCount += d.acceptedCount();
+                try {
+                    activeDates.add(LocalDate.parse(d.date()));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        // Current streak: consecutive days ending today (or yesterday if not yet active today)
+        int currentStreak = 0;
+        LocalDate cursor = activeDates.contains(today) ? today : today.minusDays(1);
+        while (activeDates.contains(cursor)) {
+            currentStreak++;
+            cursor = cursor.minusDays(1);
+        }
+
+        // Longest streak across the 365-day window
+        int longestStreak = 0;
+        int running = 0;
+        LocalDate start = today.minusDays(364);
+        for (LocalDate d = start; !d.isAfter(today); d = d.plusDays(1)) {
+            if (activeDates.contains(d)) {
+                running++;
+                if (running > longestStreak) {
+                    longestStreak = running;
+                }
+            } else {
+                running = 0;
+            }
+        }
+
+        return new ProfileActivityResponse(
+                totalCount,
+                acceptedCount,
+                activeDates.size(),
+                currentStreak,
+                longestStreak,
+                days
+        );
     }
 
     @PATCH

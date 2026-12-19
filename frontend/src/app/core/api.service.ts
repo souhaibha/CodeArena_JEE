@@ -35,7 +35,8 @@ import {
   AdminStudentSearchResult,
   UserSummary,
   ProfileUpdatePayload,
-  PasswordChangePayload
+  PasswordChangePayload,
+  ProfileActivityResponse
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -57,6 +58,10 @@ export class ApiService {
 
   changeMyPassword(payload: PasswordChangePayload): Observable<void> {
     return this.http.post<void>('/api/me/profile/password', payload);
+  }
+
+  getMyProfileActivity(): Observable<ProfileActivityResponse> {
+    return this.http.get<ProfileActivityResponse>('/api/me/profile/activity');
   }
 
   // Problems & Tags (B4)

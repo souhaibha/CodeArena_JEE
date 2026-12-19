@@ -137,6 +137,21 @@ export interface PasswordChangePayload {
   newPassword: string;
 }
 
+export interface ActivityDayDto {
+  date: string;
+  count: number;
+  acceptedCount: number;
+}
+
+export interface ProfileActivityResponse {
+  totalCount: number;
+  acceptedCount: number;
+  activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  days: ActivityDayDto[];
+}
+
 export interface ProblemSummary {
   id: number;
   title: string;

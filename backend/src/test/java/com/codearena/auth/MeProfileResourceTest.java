@@ -1,9 +1,11 @@
 package com.codearena.auth;
 
+import com.codearena.auth.model.ActivityDayDto;
 import com.codearena.auth.model.AuthException;
 import com.codearena.auth.model.AuthUser;
 import com.codearena.auth.model.MeResponse;
 import com.codearena.auth.model.PasswordChangeRequest;
+import com.codearena.auth.model.ProfileActivityResponse;
 import com.codearena.auth.model.ProfileUpdateRequest;
 import com.codearena.auth.repository.UserRepository;
 import com.codearena.auth.rest.MeProfileResource;
@@ -16,6 +18,8 @@ import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -46,7 +50,7 @@ class MeProfileResourceTest {
         assertEquals(Set.of("STUDENT", "TEACHER"), allowed);
         assertFalse(allowed.contains("ADMIN"));
 
-        for (String methodName : new String[]{"getProfile", "updateProfile", "changePassword"}) {
+        for (String methodName : new String[]{"getProfile", "getActivity", "updateProfile", "changePassword"}) {
             Method found = null;
             for (Method m : MeProfileResource.class.getDeclaredMethods()) {
                 if (m.getName().equals(methodName)) {
@@ -198,6 +202,37 @@ class MeProfileResourceTest {
         );
         assertEquals(204, ok.getStatus());
         verify(repo).updatePasswordHash(10L, "next-pbkdf2-hash");
+    }
+
+    @Test
+    void activityGraphComputesTotalsAndStreaksAccurately() {
+        LocalDate today = LocalDate.of(2026, 12, 19);
+        List<ActivityDayDto> days = List.of(
+                new ActivityDayDto("2026-12-10", 2, 1),
+                new ActivityDayDto("2026-12-11", 1, 1),
+                new ActivityDayDto("2026-12-12", 4, 2),
+                new ActivityDayDto("2026-12-13", 1, 0),
+                new ActivityDayDto("2026-12-18", 3, 2),
+                new ActivityDayDto("2026-12-19", 2, 1)
+        );
+
+        ProfileActivityResponse stats = MeProfileResource.buildActivityResponse(days, today);
+        assertEquals(13, stats.totalCount());
+        assertEquals(7, stats.acceptedCount());
+        assertEquals(6, stats.activeDays());
+        assertEquals(2, stats.currentStreak());
+        assertEquals(4, stats.longestStreak());
+
+        UserRepository repo = mock(UserRepository.class);
+        AuthUser student = new AuthUser(10L, "student", "student@codearena.edu", "hash", "STUDENT", true, null, null, "java");
+        when(repo.findById(10L)).thenReturn(Optional.of(student));
+        when(repo.listDailySubmissionActivity(10L, 364)).thenReturn(days);
+
+        MeProfileResource resource = new MeProfileResource(repo, mock(PasswordHasher.class));
+        Response resp = resource.getActivity(mockSessionRequest(10L));
+        assertEquals(200, resp.getStatus());
+        ProfileActivityResponse body = (ProfileActivityResponse) resp.getEntity();
+        assertEquals(13, body.totalCount());
     }
 
     private static HttpServletRequest mockSessionRequest(long userId) {

@@ -5,9 +5,11 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { ProfileActivityResponse } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
+import { ActivityHeatmapComponent } from '../../shared/activity-heatmap.component';
 
 const USERNAME_REGEX = /^[A-Za-z0-9._-]{3,30}$/;
 const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -16,7 +18,7 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, ThemeToggleComponent, SpotlightCardDirective],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, ThemeToggleComponent, SpotlightCardDirective, ActivityHeatmapComponent],
   template: `
     <div class="relative min-h-[calc(100vh-4rem)]">
       <!-- Subtle Architectural Grid Backdrop -->
@@ -71,11 +73,19 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB source limit before client res
         </header>
 
         @if (loading()) {
+          <div class="h-44 rounded-md ca-skeleton"></div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
             <div class="lg:col-span-4 h-96 rounded-md ca-skeleton"></div>
             <div class="lg:col-span-8 h-96 rounded-md ca-skeleton"></div>
           </div>
         } @else {
+          <!-- GitHub-Style Exercise Contribution Heatmap -->
+          <app-activity-heatmap
+            [data]="activity()"
+            [loading]="activityLoading()"
+            [role]="auth.role()"
+          />
+
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
             <!-- LEFT COLUMN: Live Identity Preview & Avatar Studio -->
             <aside class="lg:col-span-4 flex flex-col gap-lg">
@@ -483,6 +493,8 @@ export class ProfileComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   readonly loading = signal(true);
+  readonly activityLoading = signal(true);
+  readonly activity = signal<ProfileActivityResponse | null>(null);
   readonly email = signal('');
   readonly avatarUrl = signal<string | null>(null);
   readonly isDraggingPhoto = signal(false);
@@ -533,6 +545,24 @@ export class ProfileComponent implements OnInit {
           this.applySnapshot(fallback);
         }
         this.loading.set(false);
+      }
+    });
+
+    this.api.getMyProfileActivity().subscribe({
+      next: (res) => {
+        this.activity.set(res);
+        this.activityLoading.set(false);
+      },
+      error: () => {
+        this.activity.set({
+          totalCount: 0,
+          acceptedCount: 0,
+          activeDays: 0,
+          currentStreak: 0,
+          longestStreak: 0,
+          days: []
+        });
+        this.activityLoading.set(false);
       }
     });
   }

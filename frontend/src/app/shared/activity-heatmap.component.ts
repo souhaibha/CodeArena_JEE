@@ -1,0 +1,293 @@
+import { Component, Input, OnChanges, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivityDayDto, ProfileActivityResponse, Role } from '../core/models';
+import { SpotlightCardDirective } from './spotlight-card.directive';
+
+interface HeatmapCell {
+  isoDate: string;
+  labelDate: string;
+  count: number;
+  acceptedCount: number;
+  level: 0 | 1 | 2 | 3 | 4;
+  isFuture: boolean;
+}
+
+interface HeatmapWeek {
+  index: number;
+  days: HeatmapCell[];
+}
+
+interface MonthMarker {
+  label: string;
+  weekIndex: number;
+}
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+@Component({
+  selector: 'app-activity-heatmap',
+  standalone: true,
+  imports: [CommonModule, SpotlightCardDirective],
+  template: `
+    <section caSpotlight aria-labelledby="activity-heatmap-heading" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+      <!-- Top Header: Headline + Streak / Active Days Stats -->
+      <div class="flex flex-wrap items-end justify-between gap-md pb-md border-b border-outline">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+            {{ role === 'TEACHER' ? 'Authoring & Practice Graph' : 'Exercise Activity Graph' }}
+          </span>
+          <h2 id="activity-heatmap-heading" class="font-title text-[19px] font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
+            @if (loading) {
+              <span class="inline-block h-5 w-56 rounded-sm ca-skeleton align-middle"></span>
+            } @else {
+              {{ data?.totalCount ?? 0 }}
+              {{ role === 'TEACHER'
+                ? ((data?.totalCount ?? 0) === 1 ? 'contribution' : 'contributions')
+                : ((data?.totalCount ?? 0) === 1 ? 'exercise submission' : 'exercise submissions') }}
+              <span class="font-body font-normal text-[14px] text-on-surface-muted">in the last year</span>
+            }
+          </h2>
+        </div>
+
+        @if (!loading && data) {
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface tabular-nums">
+              <span class="w-1.5 h-1.5 rounded-full" [ngClass]="data.currentStreak > 0 ? 'bg-emerald-500' : 'bg-outline-strong'" aria-hidden="true"></span>
+              <span class="text-on-surface-muted">Streak</span>
+              <strong class="font-semibold">{{ data.currentStreak }}d</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface tabular-nums">
+              <span class="text-on-surface-muted">Best</span>
+              <strong class="font-semibold">{{ data.longestStreak }}d</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface tabular-nums">
+              <span class="text-on-surface-muted">Active days</span>
+              <strong class="font-semibold">{{ data.activeDays }}</strong>
+            </span>
+            @if (role !== 'TEACHER') {
+              <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg font-code text-[11px] text-on-verdict-accepted-bg tabular-nums">
+                <span>Accepted</span>
+                <strong class="font-semibold">{{ data.acceptedCount }}</strong>
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Scrollable 53-Week × 7-Day Grid -->
+      @if (loading) {
+        <div class="h-32 w-full rounded ca-skeleton" aria-busy="true" aria-label="Loading activity graph"></div>
+      } @else {
+        <div class="w-full overflow-x-auto pb-1">
+          <div class="inline-flex flex-col gap-1.5 min-w-max">
+            <!-- Month Labels Row -->
+            <div class="flex items-end pl-9 h-4 relative">
+              @for (m of monthMarkers; track m.weekIndex) {
+                <span
+                  class="absolute font-code text-[10.5px] text-on-surface-muted select-none"
+                  [style.left.px]="36 + m.weekIndex * 16"
+                >
+                  {{ m.label }}
+                </span>
+              }
+            </div>
+
+            <!-- Weekday Axis + Weeks Matrix -->
+            <div class="flex items-start gap-2">
+              <!-- Weekday labels aligned with rows 1 (Mon), 3 (Wed), 5 (Fri) -->
+              <div class="grid grid-rows-7 gap-[3.5px] w-7 shrink-0 text-right pr-1 font-code text-[10px] text-on-surface-muted select-none">
+                <span class="h-[12.5px] leading-[12.5px]"></span>
+                <span class="h-[12.5px] leading-[12.5px]">Mon</span>
+                <span class="h-[12.5px] leading-[12.5px]"></span>
+                <span class="h-[12.5px] leading-[12.5px]">Wed</span>
+                <span class="h-[12.5px] leading-[12.5px]"></span>
+                <span class="h-[12.5px] leading-[12.5px]">Fri</span>
+                <span class="h-[12.5px] leading-[12.5px]"></span>
+              </div>
+
+              <!-- 53 Week Columns -->
+              <div
+                class="flex items-start gap-[3.5px]"
+                role="grid"
+                aria-label="Daily exercise activity over the past year"
+                (mouseleave)="hoveredCell.set(null)"
+              >
+                @for (week of weeks; track week.index) {
+                  <div class="grid grid-rows-7 gap-[3.5px]" role="row">
+                    @for (cell of week.days; track cell.isoDate) {
+                      @if (cell.isFuture) {
+                        <span class="w-[12.5px] h-[12.5px] block" aria-hidden="true"></span>
+                      } @else {
+                        <button
+                          type="button"
+                          role="gridcell"
+                          (mouseenter)="hoveredCell.set(cell)"
+                          (focus)="hoveredCell.set(cell)"
+                          (blur)="hoveredCell.set(null)"
+                          [title]="tooltipFor(cell)"
+                          [attr.aria-label]="tooltipFor(cell)"
+                          class="ca-heat-cell relative w-[12.5px] h-[12.5px] block cursor-pointer p-0"
+                          [ngClass]="'ca-heat-' + cell.level"
+                        ></button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar: Live Hover Readout + GitHub Less/More Legend -->
+        <div class="pt-sm border-t border-outline/60 flex flex-wrap items-center justify-between gap-sm">
+          <div class="font-body text-[12.5px] text-on-surface-muted min-h-[18px]" aria-live="polite">
+            @if (hoveredCell(); as c) {
+              <span class="text-on-surface font-medium">{{ summaryCount(c) }}</span>
+              <span> · {{ c.labelDate }}</span>
+            } @else {
+              <span>Hover any square to inspect daily exercise activity.</span>
+            }
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted select-none">
+            <span>Less</span>
+            <span class="ca-heat-cell ca-heat-0 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
+            <span class="ca-heat-cell ca-heat-1 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
+            <span class="ca-heat-cell ca-heat-2 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
+            <span class="ca-heat-cell ca-heat-3 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
+            <span class="ca-heat-cell ca-heat-4 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
+            <span>More</span>
+          </div>
+        </div>
+      }
+    </section>
+  `
+})
+export class ActivityHeatmapComponent implements OnChanges {
+  @Input() data: ProfileActivityResponse | null = null;
+  @Input() loading = false;
+  @Input() role: Role | null = 'STUDENT';
+
+  readonly hoveredCell = signal<HeatmapCell | null>(null);
+
+  weeks: HeatmapWeek[] = [];
+  monthMarkers: MonthMarker[] = [];
+
+  ngOnChanges() {
+    this.buildGrid();
+  }
+
+  tooltipFor(cell: HeatmapCell): string {
+    return `${this.summaryCount(cell)} on ${cell.labelDate}`;
+  }
+
+  summaryCount(cell: HeatmapCell): string {
+    if (cell.count === 0) {
+      return this.role === 'TEACHER' ? 'No activity' : 'No submissions';
+    }
+    if (this.role === 'TEACHER') {
+      const unit = cell.count === 1 ? 'contribution' : 'contributions';
+      return `${cell.count} ${unit}`;
+    }
+    const unit = cell.count === 1 ? 'submission' : 'submissions';
+    return cell.acceptedCount > 0
+      ? `${cell.count} ${unit} (${cell.acceptedCount} accepted)`
+      : `${cell.count} ${unit}`;
+  }
+
+  private buildGrid() {
+    const byDate = new Map<string, ActivityDayDto>();
+    for (const d of this.data?.days ?? []) {
+      byDate.set(d.date, d);
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Start 52 weeks ago, aligned back to Sunday so every column is Sun..Sat
+    const start = new Date(today);
+    start.setDate(start.getDate() - 364);
+    start.setDate(start.getDate() - start.getDay());
+
+    const weeks: HeatmapWeek[] = [];
+    const markers: MonthMarker[] = [];
+    let lastMonth = -1;
+    let lastMarkerWeek = -10;
+
+    const cursor = new Date(start);
+    let weekIndex = 0;
+
+    while (cursor <= today || cursor.getDay() !== 0) {
+      const days: HeatmapCell[] = [];
+      let monthForWeek: number | null = null;
+
+      for (let dow = 0; dow < 7; dow++) {
+        const d = new Date(cursor);
+        const iso = this.toIsoLocal(d);
+        const isFuture = d > today;
+        const entry = byDate.get(iso);
+        const count = isFuture ? 0 : (entry?.count ?? 0);
+        const acceptedCount = isFuture ? 0 : (entry?.acceptedCount ?? 0);
+
+        if (!isFuture && d.getDate() === 1) {
+          monthForWeek = d.getMonth();
+        }
+        if (weekIndex === 0 && dow === 0) {
+          monthForWeek = d.getMonth();
+        }
+
+        days.push({
+          isoDate: iso,
+          labelDate: this.formatHumanDate(d),
+          count,
+          acceptedCount,
+          level: this.computeLevel(count),
+          isFuture
+        });
+
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      if (monthForWeek !== null && monthForWeek !== lastMonth && weekIndex - lastMarkerWeek >= 3) {
+        markers.push({ label: SHORT_MONTHS[monthForWeek], weekIndex });
+        lastMonth = monthForWeek;
+        lastMarkerWeek = weekIndex;
+      }
+
+      weeks.push({ index: weekIndex, days });
+      weekIndex++;
+      if (weekIndex > 54) break;
+    }
+
+    this.weeks = weeks;
+    this.monthMarkers = markers;
+  }
+
+  private computeLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+    if (count <= 0) return 0;
+    if (count === 1) return 1;
+    if (count <= 3) return 2;
+    if (count <= 6) return 3;
+    return 4;
+  }
+
+  private toIsoLocal(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  private formatHumanDate(date: Date): string {
+    try {
+      return new Intl.DateTimeFormat('en-GB', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(date);
+    } catch {
+      return this.toIsoLocal(date);
+    }
+  }
+}
