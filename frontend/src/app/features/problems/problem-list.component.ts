@@ -114,7 +114,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
             <div class="flex flex-wrap items-center justify-between gap-sm pt-sm border-t border-outline/70">
               <div class="flex flex-wrap items-center gap-sm">
                 <!-- Status Segmented Control -->
-                <div role="group" aria-label="Filter by completion status" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle">
+                <div role="group" aria-label="Filter by completion status" class="inline-flex items-center p-0.5 rounded border border-outline bg-surface-subtle overflow-x-auto">
                   @for (st of statusOptions; track st.value) {
                     <button
                       type="button"
@@ -172,6 +172,28 @@ import { PaginationComponent } from '../../shared/pagination.component';
                 </button>
               }
             </div>
+
+            <!-- Clear 3-State Status Legend -->
+            @if (auth.role() === 'STUDENT') {
+              <div class="flex flex-wrap items-center gap-4 pt-xs font-code text-[11px] text-on-surface-muted">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg" aria-hidden="true">
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span>Solved</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg" aria-hidden="true">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  </span>
+                  <span>Attempted</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-outline bg-surface-subtle text-on-surface-muted text-[10px] leading-none" aria-hidden="true">—</span>
+                  <span>Untouched</span>
+                </span>
+              </div>
+            }
           </div>
 
           @if (errorMessage) {
@@ -242,9 +264,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
-                    <th scope="col" class="pl-lg pr-sm py-3 w-11 text-on-surface-muted">
-                      <span class="sr-only">Status</span>
-                    </th>
+                    <th scope="col" class="pl-lg pr-sm py-3 w-20 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Status</th>
                     <th scope="col" class="px-sm py-3 w-12 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">#</th>
                     <th scope="col" class="px-md py-3 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Exercise</th>
                     <th scope="col" class="px-md py-3 hidden md:table-cell font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Topics</th>
@@ -258,14 +278,33 @@ import { PaginationComponent } from '../../shared/pagination.component';
                     <tr class="group ca-row-hover transition-colors">
                       <td class="pl-lg pr-sm py-3.5 align-middle">
                         @if (p.solved) {
-                          <span title="Solved" aria-label="Solved" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg">
-                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <span
+                            title="Solved (Accepted)"
+                            aria-label="Solved"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-[10.5px]"
+                          >
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <polyline points="20 6 9 17 4 12"/>
                             </svg>
+                            <span class="hidden xl:inline">Done</span>
+                          </span>
+                        } @else if (isAttempted(p.id)) {
+                          <span
+                            title="Attempted — submitted at least once, not yet accepted"
+                            aria-label="Attempted"
+                            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-code text-[10.5px]"
+                          >
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true"></span>
+                            <span class="hidden xl:inline">Tried</span>
                           </span>
                         } @else {
-                          <span title="Not solved yet" aria-label="Not solved" class="inline-flex items-center justify-center w-5 h-5 rounded-full border border-outline-strong/70 text-transparent group-hover:border-on-surface transition-colors">
-                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                          <span
+                            title="Untouched — no submission yet"
+                            aria-label="Untouched"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-code text-[10.5px]"
+                          >
+                            <span aria-hidden="true">—</span>
+                            <span class="hidden xl:inline">New</span>
                           </span>
                         }
                       </td>
@@ -566,15 +605,17 @@ export class ProblemListComponent implements OnInit, OnDestroy {
     { label: 'Hard', value: 'HARD' }
   ];
 
-  readonly statusOptions: readonly { label: string; value: 'all' | 'solved' | 'unsolved' }[] = [
+  readonly statusOptions: readonly { label: string; value: 'all' | 'solved' | 'attempted' | 'unsolved' }[] = [
     { label: 'All', value: 'all' },
     { label: 'Solved', value: 'solved' },
-    { label: 'Unsolved', value: 'unsolved' }
+    { label: 'Attempted', value: 'attempted' },
+    { label: 'Untouched', value: 'unsolved' }
   ];
 
   problems: ProblemSummary[] = [];
   tags: TagDto[] = [];
   classes: ClassDto[] = [];
+  attemptedProblemIds = new Set<number>();
   selectedClassId: number | null = null;
   studentDashboard: StudentDashboard | null = null;
   studentDashboardLoading = true;
@@ -582,7 +623,7 @@ export class ProblemListComponent implements OnInit, OnDestroy {
 
   selectedDifficulty: Difficulty | '' = '';
   selectedTag = '';
-  selectedStatus: 'all' | 'solved' | 'unsolved' = 'all';
+  selectedStatus: 'all' | 'solved' | 'attempted' | 'unsolved' = 'all';
   searchQuery = '';
 
   page = 0;
@@ -619,12 +660,19 @@ export class ProblemListComponent implements OnInit, OnDestroy {
     );
   }
 
+  isAttempted(problemId: number): boolean {
+    return this.attemptedProblemIds.has(problemId);
+  }
+
   get filteredProblems(): ProblemSummary[] {
     if (this.selectedStatus === 'solved') {
       return this.problems.filter((p) => p.solved);
     }
+    if (this.selectedStatus === 'attempted') {
+      return this.problems.filter((p) => !p.solved && this.attemptedProblemIds.has(p.id));
+    }
     if (this.selectedStatus === 'unsolved') {
-      return this.problems.filter((p) => !p.solved);
+      return this.problems.filter((p) => !p.solved && !this.attemptedProblemIds.has(p.id));
     }
     return this.problems;
   }
@@ -634,7 +682,9 @@ export class ProblemListComponent implements OnInit, OnDestroy {
     this.selectedDifficulty = (q.get('difficulty') as Difficulty) || '';
     this.selectedTag = q.get('tag') || '';
     this.searchQuery = q.get('q') || '';
-    this.selectedStatus = (q.get('status') as 'all' | 'solved' | 'unsolved') || 'all';
+    const st = q.get('status');
+    this.selectedStatus =
+      st === 'solved' || st === 'attempted' || st === 'unsolved' ? st : 'all';
     this.page = Number(q.get('page') || 0);
 
     this.api.getTags().subscribe({
@@ -694,7 +744,7 @@ export class ProblemListComponent implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
-  setStatus(status: 'all' | 'solved' | 'unsolved') {
+  setStatus(status: 'all' | 'solved' | 'attempted' | 'unsolved') {
     this.selectedStatus = status;
     this.syncQuery();
   }
@@ -758,9 +808,11 @@ export class ProblemListComponent implements OnInit, OnDestroy {
   }
 
   private loadContinueSubmission() {
-    this.api.getMySubmissions(null, 0, 1).subscribe({
+    this.api.getMySubmissions(null, 0, 100).subscribe({
       next: (response) => {
-        this.continueSubmission = response.items[0] ?? null;
+        const items = response.items ?? [];
+        this.continueSubmission = items[0] ?? null;
+        this.attemptedProblemIds = new Set(items.map((item) => item.problemId));
         this.continueLoading = false;
       },
       error: (err) => {
