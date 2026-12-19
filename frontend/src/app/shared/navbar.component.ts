@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -29,12 +29,21 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
-    <header class="sticky top-0 z-30 w-full bg-surface/90 backdrop-blur-md border-b border-outline/90">
+    <header
+      class="sticky top-0 z-30 w-full backdrop-blur-xl border-b transition-colors duration-200"
+      [ngClass]="dark ? 'bg-[#06080F]/80 border-white/10' : 'bg-surface/90 border-outline/90'"
+    >
       <nav aria-label="Primary navigation" class="max-w-[1360px] mx-auto px-page-x min-h-16 flex items-center justify-between gap-lg">
         <div class="flex items-center gap-2xl min-w-0">
-          <a routerLink="/" class="flex shrink-0 items-center gap-sm text-on-surface rounded-sm group">
-            <span class="inline-flex items-center justify-center px-2 py-1 rounded ca-brand-icon font-code text-code-sm font-bold tracking-tight transition-transform duration-state-change group-hover:scale-105">{{ '{ }' }}</span>
-            <span class="font-title font-bold text-[18px] tracking-tight text-on-surface">CodeArena</span>
+          <a routerLink="/" class="flex shrink-0 items-center gap-2.5 rounded-sm group">
+            <span
+              class="inline-flex items-center justify-center px-2 py-1 rounded font-code text-code-sm font-bold tracking-tight transition-transform duration-200 group-hover:scale-105"
+              [ngClass]="dark ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 shadow-[0_0_16px_rgba(16,185,129,0.25)]' : 'ca-brand-icon'"
+            >{{ '{ }' }}</span>
+            <span
+              class="font-title font-bold text-[19px] tracking-[-0.03em]"
+              [ngClass]="dark ? 'text-white' : 'text-on-surface'"
+            >CodeArena</span>
           </a>
 
           @if (auth.isLoggedIn()) {
@@ -42,10 +51,11 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               @for (item of navigationItems(); track item.path) {
                 <a
                   [routerLink]="item.path"
-                  routerLinkActive="bg-primary-tint text-on-primary-tint"
+                  [routerLinkActive]="dark ? 'bg-white/10 text-white' : 'bg-primary-tint text-on-primary-tint'"
                   [routerLinkActiveOptions]="{ exact: false }"
                   ariaCurrentWhenActive="page"
-                  class="inline-flex items-center px-md py-sm rounded whitespace-nowrap font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change"
+                  class="inline-flex items-center px-md py-sm rounded whitespace-nowrap font-label text-label-md transition-colors duration-state-change ease-state-change"
+                  [ngClass]="dark ? 'text-slate-400 hover:text-white hover:bg-white/5' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle'"
                 >
                   {{ item.label }}
                 </a>
@@ -56,14 +66,21 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 
         <div class="flex shrink-0 items-center gap-md">
           @if (auth.user(); as u) {
-            <div class="flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border border-outline bg-surface-subtle/80">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-tint text-on-primary-tint font-title text-[11px] font-bold uppercase">
+            <div
+              class="flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border"
+              [ngClass]="dark ? 'border-white/10 bg-white/5' : 'border-outline bg-surface-subtle/80'"
+            >
+              <span
+                class="inline-flex items-center justify-center w-7 h-7 rounded-full font-title text-[11px] font-bold uppercase"
+                [ngClass]="dark ? 'bg-emerald-500/20 text-emerald-300' : 'bg-primary-tint text-on-primary-tint'"
+              >
                 {{ initials(u.username) }}
               </span>
-              <span class="font-code text-code-sm font-medium text-on-surface hidden xl:inline">{{ u.username }}</span>
+              <span class="font-code text-code-sm font-medium hidden xl:inline" [ngClass]="dark ? 'text-slate-100' : 'text-on-surface'">{{ u.username }}</span>
               <span
                 role="status"
-                class="inline-flex items-center px-sm py-0.5 rounded-full bg-surface border border-outline font-label text-[11px] text-on-surface-muted"
+                class="inline-flex items-center px-sm py-0.5 rounded-full border font-label text-[11px]"
+                [ngClass]="dark ? 'bg-white/5 border-white/10 text-slate-300' : 'bg-surface border-outline text-on-surface-muted'"
               >
                 {{ displayRole(u.role) }}
               </span>
@@ -73,7 +90,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               (click)="logout()"
               aria-label="Log out"
               title="Log out"
-              class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface-muted hover:bg-verdict-wa-bg hover:text-on-verdict-wa-bg hover:border-verdict-wa focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change"
+              class="inline-flex items-center justify-center w-9 h-9 rounded border transition-colors duration-state-change ease-state-change"
+              [ngClass]="dark ? 'border-white/15 bg-white/5 text-slate-300 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/40' : 'border-outline bg-surface text-on-surface-muted hover:bg-verdict-wa-bg hover:text-on-verdict-wa-bg hover:border-verdict-wa'"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -84,28 +102,34 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
           } @else {
             <a
               routerLink="/login"
-              class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
+              class="inline-flex items-center justify-center px-lg py-sm rounded font-label text-label-md"
+              [ngClass]="dark ? 'ca-btn-ghost-dark' : 'ca-btn-secondary'"
             >
-              Log in
+              Sign in
             </a>
             <a
               routerLink="/register"
-              class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-primary font-label text-label-md"
+              class="inline-flex items-center justify-center px-lg py-sm rounded font-label text-label-md"
+              [ngClass]="dark ? 'ca-btn-emerald' : 'ca-btn-primary'"
             >
-              Get started
+              Start coding →
             </a>
           }
         </div>
       </nav>
 
       @if (auth.isLoggedIn()) {
-        <div class="lg:hidden border-t border-outline bg-surface px-page-x py-xs flex items-center gap-xs overflow-x-auto">
+        <div
+          class="lg:hidden border-t px-page-x py-xs flex items-center gap-xs overflow-x-auto"
+          [ngClass]="dark ? 'border-white/10 bg-[#06080F]' : 'border-outline bg-surface'"
+        >
           @for (item of navigationItems(); track item.path) {
             <a
               [routerLink]="item.path"
-              routerLinkActive="bg-primary-tint text-on-primary-tint"
+              [routerLinkActive]="dark ? 'bg-white/10 text-white' : 'bg-primary-tint text-on-primary-tint'"
               [routerLinkActiveOptions]="{ exact: false }"
-              class="inline-flex items-center px-md py-xs rounded whitespace-nowrap font-label text-label-sm text-on-surface-muted hover:text-on-surface"
+              class="inline-flex items-center px-md py-xs rounded whitespace-nowrap font-label text-label-sm"
+              [ngClass]="dark ? 'text-slate-400 hover:text-white' : 'text-on-surface-muted hover:text-on-surface'"
             >
               {{ item.label }}
             </a>
@@ -116,6 +140,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   `
 })
 export class NavbarComponent {
+  @Input() dark = false;
+
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
