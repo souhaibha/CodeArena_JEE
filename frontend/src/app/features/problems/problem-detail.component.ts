@@ -52,34 +52,29 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
 
             <!-- Metadata Row -->
             <div class="flex flex-wrap items-center gap-sm">
-              <app-difficulty-badge [difficulty]="p.difficulty" />
-              <span class="font-body text-body-sm text-on-surface tabular-nums">
-                {{ p.points }} point{{ p.points > 1 ? 's' : '' }}
+              <app-difficulty-badge [difficulty]="p.difficulty" [showPoints]="true" [points]="p.points" />
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline font-code text-[11px] text-on-surface-muted tabular-nums">
+                {{ p.timeLimitMs }} ms · {{ p.memoryLimitMb }} MB
               </span>
               @if (p.tags.length > 0) {
-                <span class="text-outline-strong" aria-hidden="true">·</span>
                 @for (tag of p.tags; track tag) {
-                  <span class="inline-flex items-center px-sm py-xs rounded-sm border border-outline bg-surface font-label text-label-sm text-on-surface-muted">
+                  <span class="inline-flex items-center px-sm py-0.5 rounded bg-surface-subtle border border-outline font-label text-[11px] text-on-surface-muted">
                     {{ tag }}
                   </span>
                 }
               }
             </div>
-
-            <p class="font-code text-code-sm text-on-surface-muted tabular-nums">
-              Time limit {{ p.timeLimitMs }} ms | Memory {{ p.memoryLimitMb }} MB
-            </p>
           </div>
 
-          <!-- Left Pane Tabs: Statement | Submissions -->
-          <div role="tablist" aria-label="Problem sections" class="px-xl border-b border-outline bg-surface-subtle flex items-center gap-xl">
+          <!-- Left Pane Pill Tabs: Statement | Submissions -->
+          <div role="tablist" aria-label="Problem sections" class="px-xl py-sm border-b border-outline bg-surface-subtle/60 flex items-center gap-sm">
             <button
               type="button"
               role="tab"
               (click)="activeTab = 'statement'"
               [attr.aria-selected]="activeTab === 'statement'"
-              [ngClass]="activeTab === 'statement' ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
-              class="py-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+              [ngClass]="activeTab === 'statement' ? 'bg-primary-tint text-on-primary-tint shadow-sm' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface'"
+              class="px-md py-1.5 rounded font-label text-label-md transition-all duration-state-change"
             >
               Statement
             </button>
@@ -88,8 +83,8 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               role="tab"
               (click)="openSubmissionsTab()"
               [attr.aria-selected]="activeTab === 'submissions'"
-              [ngClass]="activeTab === 'submissions' ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
-              class="py-md border-b-2 font-label text-label-md transition-colors duration-state-change"
+              [ngClass]="activeTab === 'submissions' ? 'bg-primary-tint text-on-primary-tint shadow-sm' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface'"
+              class="px-md py-1.5 rounded font-label text-label-md transition-all duration-state-change"
             >
               Submissions
             </button>}

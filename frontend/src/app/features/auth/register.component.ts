@@ -10,16 +10,19 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
+    <div class="min-h-screen ca-auth-backdrop text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
       <main class="w-full max-w-md">
-        <section aria-labelledby="register-title" class="w-full bg-surface border border-outline rounded-md p-xl sm:p-2xl flex flex-col gap-xl">
+        <section aria-labelledby="register-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl">
           <!-- Wordmark + Title -->
-          <div class="flex flex-col gap-lg">
+          <div class="flex flex-col gap-md">
             <a routerLink="/" class="inline-flex items-center gap-sm text-on-surface w-fit rounded-sm">
-              <span class="font-code text-code-md text-primary px-xs py-xs rounded-sm bg-surface-subtle border border-outline">{{ '{ }' }}</span>
-              <span class="font-code text-card-title text-on-surface">CodeArena</span>
+              <span class="inline-flex items-center justify-center px-2 py-1 rounded ca-brand-icon font-code text-code-sm font-bold">{{ '{ }' }}</span>
+              <span class="font-title font-bold text-[18px] text-on-surface">CodeArena</span>
             </a>
-            <h1 id="register-title" class="font-title text-section-heading text-on-surface">Create an account</h1>
+            <div class="flex flex-col gap-xs pt-xs">
+              <h1 id="register-title" class="font-title text-[24px] leading-[32px] font-bold text-on-surface">Create an account</h1>
+              <p class="font-body text-body-sm text-on-surface-muted">Join your engineering classes and start solving problems.</p>
+            </div>
           </div>
 
           <!-- Form -->
@@ -33,8 +36,8 @@ import { AuthService } from '../../core/auth.service';
                 autocomplete="username"
                 placeholder="yassine.bennani"
                 [attr.aria-invalid]="usernameError ? 'true' : null"
-                [ngClass]="usernameError ? 'border-verdict-wa bg-verdict-wa-bg focus:border-verdict-wa focus:ring-verdict-wa' : 'border-outline bg-surface focus:border-primary focus:ring-primary'"
-                class="w-full px-md py-sm rounded border text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-1 focus:outline-none transition-colors duration-state-change ease-state-change"
+                [ngClass]="usernameError ? 'border-verdict-wa bg-verdict-wa-bg focus:border-verdict-wa focus:ring-rose-500/20' : 'border-outline bg-surface focus:border-primary focus:ring-primary/20'"
+                class="w-full px-md py-2.5 rounded border text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none transition-all duration-state-change ease-state-change"
               />
               @if (usernameError) {
                 <span role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ usernameError }}</span>
@@ -49,7 +52,7 @@ import { AuthService } from '../../core/auth.service';
                 [(ngModel)]="email"
                 autocomplete="email"
                 placeholder="y.bennani@ensiasd.ac.ma"
-                class="w-full px-md py-sm rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+                class="w-full px-md py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
               />
             </label>
 
@@ -63,7 +66,7 @@ import { AuthService } from '../../core/auth.service';
                   [(ngModel)]="password"
                   autocomplete="new-password"
                   aria-describedby="password-hint"
-                  class="w-full pl-md pr-2xl py-sm rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+                  class="w-full pl-md pr-2xl py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
                 />
                 <button
                   type="button"
@@ -89,7 +92,7 @@ import { AuthService } from '../../core/auth.service';
                   name="confirmPassword"
                   [(ngModel)]="confirmPassword"
                   autocomplete="new-password"
-                  class="w-full pl-md pr-2xl py-sm rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change ease-state-change"
+                  class="w-full pl-md pr-2xl py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
                 />
                 <button
                   type="button"
@@ -116,14 +119,14 @@ import { AuthService } from '../../core/auth.service';
             <button
               type="submit"
               [disabled]="submitting"
-              class="w-full inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
+              class="w-full inline-flex items-center justify-center px-lg py-2.5 rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
             >
               {{ submitting ? 'Creating account...' : 'Create account' }}
             </button>
           </form>
 
           <!-- Footer link -->
-          <div class="pt-md border-t border-outline">
+          <div class="pt-md border-t border-outline text-center">
             <p class="font-body text-body-sm text-on-surface-muted">
               Already have an account?
               <a routerLink="/login" class="font-label text-label-md text-primary hover:underline ml-xs">Log in</a>

@@ -6,62 +6,343 @@ import { AuthService } from '../../core/auth.service';
 import { AdminDashboard, TeacherDashboard } from '../../core/models';
 
 @Component({
-  selector: 'app-dashboard', standalone: true,
+  selector: 'app-dashboard',
+  standalone: true,
   imports: [CommonModule, DatePipe, DecimalPipe, RouterLink],
   template: `
-  <main class="mx-auto flex w-full max-w-[1360px] flex-col gap-xl px-page-x py-2xl">
-    <header class="flex flex-wrap items-center justify-between gap-md"><div><h1 class="font-title text-page-title">Dashboard</h1><p class="text-on-surface-muted">Your classes and problem activity.</p></div>
-      @if(auth.role()==='ADMIN'){<a routerLink="/admin/problems" class="rounded bg-primary px-lg py-sm text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Review queue</a>}
-    </header>
-    @if(loading()){<section aria-busy="true" class="rounded border border-outline bg-surface p-xl"><span class="sr-only">Loading dashboard…</span><div class="h-8 w-48 animate-pulse bg-surface-subtle"></div></section>}
-    @else if(error()){<p role="alert" class="rounded border border-verdict-wa bg-verdict-wa-bg p-lg">{{error()}}</p>}
-    @else {
-    @if(data(); as d){
-      @if(auth.role()==='TEACHER'){
-        <section aria-label="Teacher statistics" class="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
-          <article class="rounded border border-outline bg-surface p-lg"><h2>Classes</h2><p class="font-code text-page-title">{{d.stats.classes}}</p></article>
-          <article class="rounded border border-outline bg-surface p-lg"><h2>Students</h2><p class="font-code text-page-title">{{d.stats.students}}</p></article>
-          <article class="rounded border border-outline bg-surface p-lg"><h2>Published problems</h2><p class="font-code text-page-title">{{d.stats.publishedProblems}}</p></article>
-          <article class="rounded border border-outline bg-surface p-lg"><h2>Acceptance, last 7 days</h2><p class="font-code text-page-title">{{d.stats.acceptanceRate7d == null ? '—' : (d.stats.acceptanceRate7d | number:'1.0-1') + '%'}}</p></article>
+    <main class="mx-auto flex w-full max-w-[1360px] flex-col gap-2xl px-page-x py-2xl">
+      <!-- Header -->
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-title text-page-title text-on-surface">
+            {{ auth.role() === 'ADMIN' ? 'Administration Dashboard' : 'Teaching Dashboard' }}
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Monitor class performance, acceptance trends, and problem review status.
+          </p>
+        </div>
+        @if (auth.role() === 'ADMIN') {
+          <a routerLink="/admin/problems" class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">
+            Open review queue
+          </a>
+        } @else {
+          <a routerLink="/creator/problems/new" class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">
+            + New Problem
+          </a>
+        }
+      </header>
+
+      @if (loading()) {
+        <section aria-busy="true" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+          <span class="sr-only">Loading dashboard…</span>
+          @for (s of [1, 2, 3, 4]; track s) {
+            <div class="ca-card p-xl flex flex-col gap-md">
+              <div class="h-4 w-24 rounded bg-surface-subtle animate-pulse"></div>
+              <div class="h-9 w-20 rounded bg-surface-subtle animate-pulse"></div>
+            </div>
+          }
         </section>
-        <section aria-labelledby="attention-heading" class="rounded border border-outline bg-surface p-lg"><h2 id="attention-heading" class="font-section text-section-heading">Needs attention</h2>
-          @if(d.needsAttention.changesRequested.length+d.needsAttention.unassignedPublished.length+d.needsAttention.emptyClasses.length===0){<p class="mt-md text-on-surface-muted">Nothing needs attention.</p>}
-          <ul class="mt-md flex flex-col gap-sm">
-            @for(p of d.needsAttention.changesRequested;track p.problemId){<li><a [routerLink]="['/creator/problems',p.problemId,'edit']" class="text-primary underline">{{p.title}}</a> — changes requested@if(p.reviewComment){<span>: {{p.reviewComment}}</span>}</li>}
-            @for(p of d.needsAttention.unassignedPublished;track p.problemId){<li><a [routerLink]="['/creator/problems',p.problemId,'edit']" class="text-primary underline">{{p.title}}</a> — published, not assigned</li>}
-            @for(c of d.needsAttention.emptyClasses;track c.classId){<li><a [routerLink]="['/classes',c.classId]" class="text-primary underline">{{c.name}}</a> — no students</li>}
-          </ul>
-        </section>
-        <section aria-labelledby="classes-heading" class="rounded border border-outline bg-surface p-lg"><h2 id="classes-heading" class="font-section text-section-heading">Classes</h2>
-          @if(d.classes.length===0){<p class="mt-md text-on-surface-muted">Create a class to get started.</p>}
-          @else {<div class="mt-md overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-surface-subtle"><th class="p-md">Class</th><th class="p-md">Subject</th><th class="p-md">Students</th><th class="p-md">Problems</th><th class="p-md">Submissions, 7 days</th><th class="p-md">Acceptance</th><th class="p-md">Top student</th><th class="p-md">Action</th></tr></thead><tbody>@for(c of d.classes;track c.classId){<tr class="border-t border-outline"><td class="p-md">{{c.name}}</td><td class="p-md">{{c.subject}}</td><td class="p-md">{{c.students}}</td><td class="p-md">{{c.problemsAssigned}}</td><td class="p-md">{{c.submissions7d}}</td><td class="p-md">{{c.acceptanceRate==null?'—':(c.acceptanceRate|number:'1.0-1')+'%'}}</td><td class="p-md">{{c.topStudent||'—'}}</td><td class="p-md"><a [routerLink]="['/classes',c.classId]" class="text-primary underline">Open</a></td></tr>}</tbody></table></div>}
-        </section>
-        @if(d.lowestAcceptanceProblems.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Lowest acceptance (5+ submissions)</h2><ul class="mt-md list-disc pl-xl">@for(p of d.lowestAcceptanceProblems;track p.problemId){<li><a [routerLink]="['/creator/problems',p.problemId,'edit']" class="text-primary underline">{{p.title}}</a> — {{p.acceptanceRate|number:'1.0-1'}}% from {{p.submissions}} submissions</li>}</ul></section>}
-        @if(d.recentSubmissions.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Recent submissions</h2><ul class="mt-md divide-y divide-outline">@for(s of d.recentSubmissions;track s.submittedAt+s.studentUsername){<li class="py-sm">{{s.studentUsername}} · {{s.problemTitle}} · {{s.language}} · {{s.verdict||'Pending'}} · {{s.passedCount}}/{{s.totalCount}} · {{s.submittedAt|date:'medium'}}</li>}</ul></section>}
+      } @else if (error()) {
+        <p role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg p-lg font-body text-body-sm text-on-verdict-wa-bg">
+          {{ error() }}
+        </p>
+      } @else {
+        @if (data(); as d) {
+          @if (auth.role() === 'TEACHER') {
+            <!-- Teacher KPI Row -->
+            <section aria-label="Teacher statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-label text-label-md text-on-surface-muted">Active Classes</h2>
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                </div>
+                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.classes }}</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-[11px] w-fit">Your managed groups</span>
+              </article>
+
+              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-label text-label-md text-on-surface-muted">Enrolled Students</h2>
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500" aria-hidden="true"></span>
+                </div>
+                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.students }}</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-label text-[11px] w-fit">Across active classes</span>
+              </article>
+
+              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-label text-label-md text-on-surface-muted">Published Problems</h2>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                </div>
+                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ d.stats.publishedProblems }}</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-[11px] w-fit">Live in catalog</span>
+              </article>
+
+              <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-label text-label-md text-on-surface-muted">7-Day Acceptance</h2>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                </div>
+                <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">
+                  {{ d.stats.acceptanceRate7d == null ? '—' : (d.stats.acceptanceRate7d | number:'1.0-1') + '%' }}
+                </p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-verdict-tle-bg text-on-verdict-tle-bg font-label text-[11px] w-fit">Last 7 days</span>
+              </article>
+            </section>
+
+            <!-- Needs Attention -->
+            <section aria-labelledby="attention-heading" class="ca-card p-xl flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 id="attention-heading" class="font-section text-section-heading text-on-surface">Needs attention</h2>
+              </div>
+              @if (d.needsAttention.changesRequested.length + d.needsAttention.unassignedPublished.length + d.needsAttention.emptyClasses.length === 0) {
+                <p class="font-body text-body-sm text-on-surface-muted">Everything looks great — nothing needs attention right now.</p>
+              } @else {
+                <ul class="flex flex-col gap-sm">
+                  @for (p of d.needsAttention.changesRequested; track p.problemId) {
+                    <li class="px-lg py-md rounded border border-verdict-tle bg-verdict-tle-bg/60 flex flex-wrap items-center justify-between gap-sm">
+                      <div class="font-body text-body-sm text-on-surface">
+                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-primary hover:underline">{{ p.title }}</a>
+                        <span class="text-on-verdict-tle-bg font-medium ml-xs">· Changes requested</span>
+                        @if (p.reviewComment) {
+                          <span class="text-on-surface-muted"> — {{ p.reviewComment }}</span>
+                        }
+                      </div>
+                      <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-label-sm text-primary hover:underline">Revise →</a>
+                    </li>
+                  }
+                  @for (p of d.needsAttention.unassignedPublished; track p.problemId) {
+                    <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
+                      <div class="font-body text-body-sm text-on-surface">
+                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-primary hover:underline">{{ p.title }}</a>
+                        <span class="text-on-surface-muted ml-xs">· Published, not yet assigned to a class</span>
+                      </div>
+                    </li>
+                  }
+                  @for (c of d.needsAttention.emptyClasses; track c.classId) {
+                    <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
+                      <div class="font-body text-body-sm text-on-surface">
+                        <a [routerLink]="['/classes', c.classId]" class="font-label text-primary hover:underline">{{ c.name }}</a>
+                        <span class="text-on-surface-muted ml-xs">· No students enrolled yet</span>
+                      </div>
+                      <a [routerLink]="['/classes', c.classId]" class="font-label text-label-sm text-primary hover:underline">Manage →</a>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+
+            <!-- Classes Overview Table -->
+            <section aria-labelledby="classes-heading" class="ca-card overflow-hidden">
+              <div class="px-xl py-lg border-b border-outline flex items-center justify-between">
+                <h2 id="classes-heading" class="font-section text-section-heading text-on-surface">Classes Overview</h2>
+                <span class="font-code text-code-sm text-on-surface-muted">{{ d.classes.length }} active</span>
+              </div>
+              @if (d.classes.length === 0) {
+                <p class="p-xl font-body text-body-sm text-on-surface-muted">Create a class to get started.</p>
+              } @else {
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-surface-subtle border-b border-outline">
+                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Class</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Subject</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Students</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Problems</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">7d Subs</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Acceptance</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Top student</th>
+                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline/70">
+                      @for (c of d.classes; track c.classId) {
+                        <tr class="hover:bg-surface-subtle/60 transition-colors">
+                          <td class="px-xl py-md font-label text-body-md text-primary">{{ c.name }}</td>
+                          <td class="px-md py-md font-body text-body-sm text-on-surface-muted">{{ c.subject }}</td>
+                          <td class="px-md py-md font-code text-code-sm text-on-surface tabular-nums">{{ c.students }}</td>
+                          <td class="px-md py-md font-code text-code-sm text-on-surface tabular-nums">{{ c.problemsAssigned }}</td>
+                          <td class="px-md py-md font-code text-code-sm text-on-surface tabular-nums">{{ c.submissions7d }}</td>
+                          <td class="px-md py-md font-code font-semibold text-code-sm text-on-verdict-accepted-bg tabular-nums">
+                            {{ c.acceptanceRate == null ? '—' : (c.acceptanceRate | number:'1.0-1') + '%' }}
+                          </td>
+                          <td class="px-md py-md font-code text-code-sm text-on-surface">{{ c.topStudent || '—' }}</td>
+                          <td class="px-xl py-md text-right">
+                            <a [routerLink]="['/classes', c.classId]" class="inline-flex items-center px-md py-xs rounded ca-btn-secondary font-label text-label-sm">Open</a>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+              @if (d.lowestAcceptanceProblems.length) {
+                <section class="ca-card p-xl flex flex-col gap-md">
+                  <h2 class="font-section text-section-heading text-on-surface">Lowest acceptance (5+ submissions)</h2>
+                  <ul class="divide-y divide-outline/70">
+                    @for (p of d.lowestAcceptanceProblems; track p.problemId) {
+                      <li class="py-md flex items-center justify-between gap-md">
+                        <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="font-label text-body-md text-primary hover:underline">{{ p.title }}</a>
+                        <span class="font-code text-code-sm text-on-verdict-wa-bg tabular-nums">
+                          {{ p.acceptanceRate | number:'1.0-1' }}% ({{ p.submissions }} subs)
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (d.recentSubmissions.length) {
+                <section class="ca-card p-xl flex flex-col gap-md">
+                  <h2 class="font-section text-section-heading text-on-surface">Recent submissions</h2>
+                  <ul class="divide-y divide-outline/70">
+                    @for (s of d.recentSubmissions; track s.submittedAt + s.studentUsername) {
+                      <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
+                        <div class="flex flex-col">
+                          <span class="font-label text-on-surface">{{ s.problemTitle }}</span>
+                          <span class="font-code text-code-sm text-on-surface-muted">{{ s.studentUsername }} · {{ s.language }}</span>
+                        </div>
+                        <div class="flex items-center gap-sm font-code text-code-sm">
+                          <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline">{{ s.verdict || 'Pending' }}</span>
+                          <span class="text-on-surface-muted tabular-nums">{{ s.passedCount }}/{{ s.totalCount }}</span>
+                          <span class="text-on-surface-muted hidden sm:inline">{{ s.submittedAt | date:'short' }}</span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+            </div>
+          }
+        }
+
+        @if (adminData(); as a) {
+          <section aria-label="Administration statistics" class="grid gap-lg sm:grid-cols-2 xl:grid-cols-4">
+            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-md text-on-surface-muted">Pending review</h2>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              </div>
+              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.pendingReviews }}</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Oldest waiting: {{ a.stats.oldestWaitingMinutes }} min</p>
+            </article>
+
+            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-md text-on-surface-muted">Users</h2>
+                <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              </div>
+              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.users }}</p>
+              <p class="font-body text-label-sm text-on-surface-muted">{{ a.stats.bannedUsers }} banned</p>
+            </article>
+
+            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-md text-on-surface-muted">Active classes</h2>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.activeClasses }}</p>
+              <p class="font-body text-label-sm text-on-surface-muted">{{ a.stats.archivedClasses }} archived</p>
+            </article>
+
+            <article class="ca-card ca-card-interactive p-xl flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-md text-on-surface-muted">Submissions (24h)</h2>
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              </div>
+              <p class="font-title font-extrabold text-[32px] leading-[38px] text-on-surface tabular-nums">{{ a.stats.submissions24h }}</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Isolated Docker runs</p>
+            </article>
+          </section>
+
+          @if (a.verdictCounts24h.length) {
+            <section class="ca-card p-xl flex flex-col gap-md">
+              <h2 class="font-section text-section-heading text-on-surface">Verdicts, last 24 hours</h2>
+              <ul class="flex flex-wrap gap-md">
+                @for (v of a.verdictCounts24h; track v.verdict) {
+                  <li class="px-lg py-sm rounded-full bg-surface-subtle border border-outline font-code text-code-sm text-on-surface">
+                    <span class="font-bold">{{ v.verdict }}</span>: {{ v.count }}
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+            @if (a.classesNeedingAttention.length) {
+              <section class="ca-card p-xl flex flex-col gap-md">
+                <h2 class="font-section text-section-heading text-on-surface">Classes needing attention</h2>
+                <ul class="divide-y divide-outline/70">
+                  @for (c of a.classesNeedingAttention; track c.classId) {
+                    <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
+                      <a [routerLink]="['/classes', c.classId]" class="font-label text-primary hover:underline">{{ c.name }}</a>
+                      <span class="text-on-surface-muted">
+                        {{ c.teacherUsername }}@if (c.noStudents) { · no students }@if (c.noProblems) { · no problems }@if (c.inactiveTeacher) { · inactive teacher }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (a.newestRegistrations.length) {
+              <section class="ca-card p-xl flex flex-col gap-md">
+                <h2 class="font-section text-section-heading text-on-surface">Newest registrations</h2>
+                <ul class="divide-y divide-outline/70">
+                  @for (u of a.newestRegistrations; track u.userId) {
+                    <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
+                      <div class="flex items-center gap-sm">
+                        <span class="font-code font-medium text-on-surface">{{ u.username }}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline text-[11px] font-label text-on-surface-muted">{{ u.role }}</span>
+                      </div>
+                      <span class="text-on-surface-muted font-code text-code-sm">
+                        {{ u.createdAt | date:'mediumDate' }} · {{ u.active ? 'Active' : 'Banned' }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+        }
       }
-    }
-    @if(adminData(); as a){
-      <section aria-label="Administration statistics" class="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
-        <article class="rounded border border-outline bg-surface p-lg"><h2>Pending review</h2><p class="font-code text-page-title">{{a.stats.pendingReviews}}</p><p class="text-on-surface-muted">Oldest waiting: {{a.stats.oldestWaitingMinutes}} minutes</p></article>
-        <article class="rounded border border-outline bg-surface p-lg"><h2>Users</h2><p class="font-code text-page-title">{{a.stats.users}}</p><p class="text-on-surface-muted">{{a.stats.bannedUsers}} banned</p></article>
-        <article class="rounded border border-outline bg-surface p-lg"><h2>Active classes</h2><p class="font-code text-page-title">{{a.stats.activeClasses}}</p><p class="text-on-surface-muted">{{a.stats.archivedClasses}} archived</p></article>
-        <article class="rounded border border-outline bg-surface p-lg"><h2>Submissions, 24 hours</h2><p class="font-code text-page-title">{{a.stats.submissions24h}}</p></article>
-      </section>
-      @if(a.verdictCounts24h.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Verdicts, last 24 hours</h2><ul class="mt-md flex flex-wrap gap-lg">@for(v of a.verdictCounts24h;track v.verdict){<li>{{v.verdict}}: {{v.count}}</li>}</ul></section>}
-      @if(a.classesNeedingAttention.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Classes needing attention</h2><ul class="mt-md divide-y divide-outline">@for(c of a.classesNeedingAttention;track c.classId){<li class="py-sm"><a [routerLink]="['/classes',c.classId]" class="text-primary underline">{{c.name}}</a> · {{c.teacherUsername}}@if(c.noStudents){ · no students}@if(c.noProblems){ · no problems}@if(c.inactiveTeacher){ · inactive teacher}</li>}</ul></section>}
-      @if(a.newestRegistrations.length){<section class="rounded border border-outline bg-surface p-lg"><h2 class="font-section text-section-heading">Newest registrations</h2><ul class="mt-md divide-y divide-outline">@for(u of a.newestRegistrations;track u.userId){<li class="py-sm">{{u.username}} · {{u.role}} · {{u.createdAt|date:'mediumDate'}} · {{u.active?'Active':'Banned'}}</li>}</ul></section>}
-    }
-    }
-  </main>`
+    </main>
+  `
 })
 export class DashboardComponent implements OnInit {
-  readonly auth=inject(AuthService); private readonly api=inject(ApiService);
-  data=signal<TeacherDashboard|null>(null); adminData=signal<AdminDashboard|null>(null); loading=signal(true); error=signal('');
-  ngOnInit(){
-    if(this.auth.role()==='ADMIN'){
-      this.api.getAdminDashboard().subscribe({next:d=>{this.adminData.set(d);this.loading.set(false);},error:()=>{this.error.set('Unable to load dashboard data.');this.loading.set(false);}});
+  readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
+  data = signal<TeacherDashboard | null>(null);
+  adminData = signal<AdminDashboard | null>(null);
+  loading = signal(true);
+  error = signal('');
+
+  ngOnInit() {
+    if (this.auth.role() === 'ADMIN') {
+      this.api.getAdminDashboard().subscribe({
+        next: (d) => {
+          this.adminData.set(d);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Unable to load dashboard data.');
+          this.loading.set(false);
+        }
+      });
     } else {
-      this.api.getTeacherDashboard().subscribe({next:d=>{this.data.set(d);this.loading.set(false);},error:()=>{this.error.set('Unable to load dashboard data.');this.loading.set(false);}});
+      this.api.getTeacherDashboard().subscribe({
+        next: (d) => {
+          this.data.set(d);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Unable to load dashboard data.');
+          this.loading.set(false);
+        }
+      });
     }
   }
 }
