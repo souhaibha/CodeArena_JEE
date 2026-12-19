@@ -3,9 +3,11 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnChanges,
   OnDestroy,
+  OnInit,
   Output,
   SimpleChanges,
   ViewChild,
@@ -158,6 +160,19 @@ const EDITOR_DARK_THEME = [
             </span>
             <span>Syntax · {{ selectedLanguage === 'python' ? 'PY' : 'JAVA' }}</span>
           </span>
+          @if (!previewMode && saveState !== 'idle') {
+            <span
+              class="hidden sm:inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted"
+              aria-live="polite"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full"
+                [ngClass]="saveState === 'saving' ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'"
+                aria-hidden="true"
+              ></span>
+              <span>{{ saveState === 'saving' ? 'Saving…' : 'Saved' }}</span>
+            </span>
+          }
           <span class="hidden sm:inline font-code text-[11px] text-on-surface-muted tabular-nums">
             Ln {{ cursorLine }}, Col {{ cursorCol }}
           </span>
@@ -311,7 +326,7 @@ const EDITOR_DARK_THEME = [
     </div>
   `
 })
-export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly themeService = inject(ThemeService);
@@ -323,8 +338,9 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() languages: LanguageDto[] = [];
   @Output() solvedChange = new EventEmitter<void>();
 
-  selectedLanguage = this.auth.user()?.preferredLanguage === 'python' ? 'python' : 'java';
-  sourceCode = STARTER_TEMPLATES[this.selectedLanguage];
+  selectedLanguage = 'java';
+  sourceCode = STARTER_TEMPLATES['java'];
+  saveState: 'idle' | 'saving' | 'saved' = 'idle';
   cursorLine = 1;
   cursorCol = 1;
   readonly modKey =
@@ -339,7 +355,13 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   runResult: RunResultDto | null = null;
   activeSubmission: SubmissionDetail | null = null;
 
+  private activeLanguage = 'java';
   private pollSub?: Subscription;
+  private restoreSub?: Subscription;
+  private saveTimerId?: number;
+  private suppressDraftSave = false;
+  private userEdited = false;
+  private hasPendingDraftWrite = false;
   private editorView?: EditorView;
   private readonly languageCompartment = new Compartment();
   private readonly themeCompartment = new Compartment();
@@ -366,6 +388,10 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   get busy(): boolean {
     return this.running || this.submitting;
+  }
+
+  ngOnInit() {
+    this.loadProblemDraft(this.problemId, false);
   }
 
   ngAfterViewInit() {
@@ -402,6 +428,10 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             this.sourceCode = update.state.doc.toString();
+            if (!this.suppressDraftSave) {
+              this.userEdited = true;
+              this.scheduleDraftSave();
+            }
           }
           if (update.selectionSet || update.docChanged) {
             const head = update.state.selection.main.head;
@@ -421,30 +451,208 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['problemId'] && !changes['problemId'].firstChange) {
+      const prevProblemId = changes['problemId'].previousValue as number | undefined;
+      if (prevProblemId != null) {
+        this.flushDraftSave(prevProblemId, this.activeLanguage);
+      }
       this.stopPolling();
+      this.restoreSub?.unsubscribe();
       this.runResult = null;
       this.activeSubmission = null;
       this.errorBanner = '';
+      this.loadProblemDraft(this.problemId, true);
     }
   }
 
+  @HostListener('window:beforeunload')
+  onBeforeUnload() {
+    this.flushDraftSave(this.problemId, this.activeLanguage);
+  }
+
   onLanguageChange(code: string) {
-    const template = STARTER_TEMPLATES[code] ?? '';
-    this.setEditorContent(template, code);
+    this.flushDraftSave(this.problemId, this.activeLanguage);
+    this.activeLanguage = code;
+    this.selectedLanguage = code;
+    this.writeSavedLanguage(this.problemId, code);
+
+    const saved = this.readDraft(this.problemId, code);
+    const nextDoc = saved !== null ? saved : (STARTER_TEMPLATES[code] ?? '');
+    this.saveState = saved !== null ? 'saved' : 'idle';
+    this.setEditorContent(nextDoc, code);
   }
 
   resetTemplate() {
-    const template = STARTER_TEMPLATES[this.selectedLanguage] ?? '';
-    this.setEditorContent(template, this.selectedLanguage);
+    this.clearSaveTimer();
+    this.hasPendingDraftWrite = false;
+    this.userEdited = true;
+    this.removeDraft(this.problemId, this.activeLanguage);
+    this.saveState = 'idle';
+    const template = STARTER_TEMPLATES[this.activeLanguage] ?? '';
+    this.setEditorContent(template, this.activeLanguage);
   }
 
   private setEditorContent(doc: string, languageCode: string) {
     this.sourceCode = doc;
     if (!this.editorView) return;
-    this.editorView.dispatch({
-      changes: { from: 0, to: this.editorView.state.doc.length, insert: doc },
-      effects: this.languageCompartment.reconfigure(this.languageExtension(languageCode))
-    });
+    this.suppressDraftSave = true;
+    try {
+      this.editorView.dispatch({
+        changes: { from: 0, to: this.editorView.state.doc.length, insert: doc },
+        effects: this.languageCompartment.reconfigure(this.languageExtension(languageCode))
+      });
+    } finally {
+      this.suppressDraftSave = false;
+    }
+  }
+
+  private loadProblemDraft(problemId: number, updateView: boolean) {
+    this.clearSaveTimer();
+    this.restoreSub?.unsubscribe();
+    this.userEdited = false;
+
+    const savedLang = this.readSavedLanguage(problemId);
+    const preferredLang = this.auth.user()?.preferredLanguage === 'python' ? 'python' : 'java';
+    const lang = savedLang ?? preferredLang;
+
+    this.selectedLanguage = lang;
+    this.activeLanguage = lang;
+
+    const draft = this.readDraft(problemId, lang);
+    if (draft !== null) {
+      this.saveState = 'saved';
+      if (updateView) {
+        this.setEditorContent(draft, lang);
+      } else {
+        this.sourceCode = draft;
+      }
+      return;
+    }
+
+    const starter = STARTER_TEMPLATES[lang] ?? '';
+    this.saveState = 'idle';
+    if (updateView) {
+      this.setEditorContent(starter, lang);
+    } else {
+      this.sourceCode = starter;
+    }
+
+    // Fallback: if this browser has no local draft yet, restore the student's latest submission for this problem
+    if (!this.previewMode && this.auth.isLoggedIn()) {
+      this.restoreSub = this.api.getMySubmissions(problemId, 0, 1).subscribe({
+        next: (page) => {
+          const latest = page.items?.[0];
+          if (!latest || this.userEdited || this.problemId !== problemId) return;
+          this.restoreSub = this.api.getSubmission(latest.id).subscribe({
+            next: (detail) => {
+              if (!detail?.sourceCode || this.userEdited || this.problemId !== problemId) return;
+              const subLang = detail.languageCode === 'python' ? 'python' : 'java';
+              this.selectedLanguage = subLang;
+              this.activeLanguage = subLang;
+              this.writeSavedLanguage(problemId, subLang);
+              this.writeDraft(problemId, subLang, detail.sourceCode);
+              this.saveState = 'saved';
+              this.setEditorContent(detail.sourceCode, subLang);
+            },
+            error: () => {}
+          });
+        },
+        error: () => {}
+      });
+    }
+  }
+
+  private scheduleDraftSave() {
+    if (this.previewMode || this.problemId == null) return;
+    this.hasPendingDraftWrite = true;
+    this.saveState = 'saving';
+    this.clearSaveTimer();
+    const targetProblemId = this.problemId;
+    const targetLang = this.activeLanguage;
+    this.saveTimerId = window.setTimeout(() => {
+      this.saveTimerId = undefined;
+      this.hasPendingDraftWrite = false;
+      this.writeSavedLanguage(targetProblemId, targetLang);
+      this.writeDraft(targetProblemId, targetLang, this.sourceCode);
+      this.saveState = 'saved';
+    }, 300);
+  }
+
+  private flushDraftSave(problemId: number | undefined, languageCode: string) {
+    if (this.previewMode || problemId == null) return;
+    const needsWrite = this.saveTimerId !== undefined || this.hasPendingDraftWrite;
+    this.clearSaveTimer();
+    this.hasPendingDraftWrite = false;
+    if (needsWrite) {
+      this.writeSavedLanguage(problemId, languageCode);
+      this.writeDraft(problemId, languageCode, this.sourceCode);
+      this.saveState = 'saved';
+    }
+  }
+
+  private clearSaveTimer() {
+    if (this.saveTimerId !== undefined) {
+      window.clearTimeout(this.saveTimerId);
+      this.saveTimerId = undefined;
+    }
+  }
+
+  private draftUserKey(): string {
+    const id = this.auth.user()?.id;
+    return id != null ? String(id) : 'guest';
+  }
+
+  private draftCodeKey(problemId: number, languageCode: string): string {
+    return `codearena.draft.v1:${this.draftUserKey()}:${problemId}:${languageCode}`;
+  }
+
+  private draftLangKey(problemId: number): string {
+    return `codearena.draftLang.v1:${this.draftUserKey()}:${problemId}`;
+  }
+
+  private readDraft(problemId: number, languageCode: string): string | null {
+    if (this.previewMode) return null;
+    try {
+      return localStorage.getItem(this.draftCodeKey(problemId, languageCode));
+    } catch {
+      return null;
+    }
+  }
+
+  private writeDraft(problemId: number, languageCode: string, code: string) {
+    if (this.previewMode) return;
+    try {
+      localStorage.setItem(this.draftCodeKey(problemId, languageCode), code);
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }
+
+  private removeDraft(problemId: number, languageCode: string) {
+    if (this.previewMode) return;
+    try {
+      localStorage.removeItem(this.draftCodeKey(problemId, languageCode));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private readSavedLanguage(problemId: number): 'java' | 'python' | null {
+    if (this.previewMode) return null;
+    try {
+      const value = localStorage.getItem(this.draftLangKey(problemId));
+      return value === 'java' || value === 'python' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeSavedLanguage(problemId: number, languageCode: string) {
+    if (this.previewMode) return;
+    try {
+      localStorage.setItem(this.draftLangKey(problemId), languageCode);
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   private languageExtension(code: string) {
@@ -521,6 +729,9 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   ngOnDestroy() {
+    this.flushDraftSave(this.problemId, this.activeLanguage);
+    this.clearSaveTimer();
+    this.restoreSub?.unsubscribe();
     this.stopPolling();
     this.editorView?.destroy();
   }
