@@ -4,20 +4,26 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { AdminDashboard, TeacherDashboard } from '../../core/models';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe, RouterLink],
+  imports: [CommonModule, DatePipe, DecimalPipe, RouterLink, RoleIconComponent],
   template: `
     <main class="mx-auto flex w-full max-w-[1360px] flex-col gap-2xl px-page-x py-2xl ca-animate-in">
-      <!-- Header -->
-      <header class="flex flex-wrap items-center justify-between gap-md">
+      <!-- Editorial Header with Role Icon -->
+      <header class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <h1 class="font-title text-page-title text-on-surface">
-            {{ auth.role() === 'ADMIN' ? 'Administration Dashboard' : 'Teaching Dashboard' }}
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon [role]="auth.role()" size="sm" [framed]="false" />
+            <span>{{ auth.role() === 'ADMIN' ? 'Administration Portal' : 'Instructor Portal' }}</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            {{ auth.role() === 'ADMIN' ? 'Administration' : 'Teaching' }}
+            <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Dashboard.</span>
           </h1>
-          <p class="font-body text-body-md text-on-surface-muted">
+          <p class="font-body text-body-sm text-on-surface-muted">
             Monitor class performance, acceptance trends, and problem review status.
           </p>
         </div>
@@ -325,11 +331,12 @@ import { AdminDashboard, TeacherDashboard } from '../../core/models';
                 <ul class="divide-y divide-outline/70">
                   @for (u of a.newestRegistrations; track u.userId) {
                     <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
-                      <div class="flex items-center gap-sm">
-                        <span class="font-code font-medium text-on-surface">{{ u.username }}</span>
+                      <div class="flex items-center gap-2.5">
+                        <app-role-icon [role]="u.role" size="sm" />
+                        <span class="font-title font-medium text-[14px] text-on-surface">{{ u.username }}</span>
                         <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline text-[11px] font-label text-on-surface-muted">{{ u.role }}</span>
                       </div>
-                      <span class="text-on-surface-muted font-code text-code-sm">
+                      <span class="text-on-surface-muted font-body text-[12.5px]">
                         {{ u.createdAt | date:'mediumDate' }} · {{ u.active ? 'Active' : 'Banned' }}
                       </span>
                     </li>

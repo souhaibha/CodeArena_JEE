@@ -4,19 +4,25 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ClassDto } from '../../core/models';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-student-join',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent],
   template: `
     <main class="w-full max-w-4xl mx-auto px-page-x py-2xl flex flex-col gap-2xl min-h-[calc(100vh-7rem)] ca-animate-in">
       <!-- Join Class Card -->
       <section class="mx-auto w-full max-w-xl ca-card p-xl sm:p-2xl flex flex-col gap-lg">
         <div class="flex flex-col gap-xs">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-code text-[11px] font-bold w-fit">ENROLLMENT</span>
-          <h1 class="font-title text-page-title text-on-surface">Join a class</h1>
-          <p class="font-body text-body-md text-on-surface-muted">Enter the join code shared by your instructor to access course exercises and rankings.</p>
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+            <span>Student · Enrollment</span>
+          </div>
+          <h1 class="font-title font-semibold text-[30px] sm:text-[34px] leading-[1.1] tracking-[-0.03em] text-on-surface">
+            Join a <span class="font-editorial font-normal text-[36px] sm:text-[40px]">Class.</span>
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Enter the join code shared by your instructor to access course exercises and rankings.</p>
         </div>
 
         <form (ngSubmit)="join()" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-md">

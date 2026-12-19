@@ -5,6 +5,7 @@ import { AuthService } from '../core/auth.service';
 import { CommandPaletteService } from './command-palette.service';
 import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
+import { RoleIconComponent } from './role-icon.component';
 import { Role } from '../core/models';
 
 type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users';
@@ -38,7 +39,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, RoleIconComponent],
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline ca-vt-header">
       <nav aria-label="Primary navigation" class="max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
@@ -134,11 +135,11 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 aria-haspopup="menu"
                 class="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-full border border-outline bg-surface hover:border-on-surface transition-colors"
               >
-                <span class="relative inline-flex items-center justify-center w-6 h-6 rounded-full ca-brand-icon font-code text-[10px] font-semibold uppercase">
-                  {{ initials(u.username) }}
+                <span class="relative inline-flex items-center justify-center">
+                  <app-role-icon [role]="u.role" size="sm" />
                   <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-surface" aria-hidden="true"></span>
                 </span>
-                <span class="hidden sm:inline font-body text-[13px] font-medium text-on-surface max-w-[110px] truncate">
+                <span class="hidden sm:inline font-title text-[13.5px] font-medium tracking-[-0.01em] text-on-surface max-w-[110px] truncate">
                   {{ u.username }}
                 </span>
                 <svg
@@ -164,12 +165,10 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 >
                   <!-- Account Identity Header -->
                   <div class="px-4 py-3.5 border-b border-outline bg-surface-subtle flex items-center gap-3">
-                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-full ca-brand-icon font-code text-[12px] font-semibold uppercase shrink-0">
-                      {{ initials(u.username) }}
-                    </span>
+                    <app-role-icon [role]="u.role" size="lg" />
                     <div class="flex flex-col min-w-0">
-                      <span class="font-title font-semibold text-[14px] text-on-surface truncate">{{ u.username }}</span>
-                      <span class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">
+                      <span class="font-title font-semibold text-[14.5px] tracking-[-0.01em] text-on-surface truncate">{{ u.username }}</span>
+                      <span class="font-body text-[12px] text-on-surface-muted">
                         {{ displayRole(u.role) }} account
                       </span>
                     </div>

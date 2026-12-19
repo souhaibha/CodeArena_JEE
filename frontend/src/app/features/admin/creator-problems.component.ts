@@ -4,19 +4,26 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ClassDto, CreatorStats, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 import { forkJoin, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-creator-problems',
   standalone: true,
-  imports: [CommonModule, RouterLink, DifficultyBadgeComponent],
+  imports: [CommonModule, RouterLink, DifficultyBadgeComponent, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
-      <!-- Page Header -->
-      <div class="flex flex-wrap items-center justify-between gap-lg">
+      <!-- Editorial Header -->
+      <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <h1 class="font-title text-page-title text-on-surface">My problems</h1>
-          <p class="font-body text-body-md text-on-surface-muted">Author exercises, manage test suites, and track publication status.</p>
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="TEACHER" size="sm" [framed]="false" />
+            <span>Instructor · Authoring</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            My <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Problems.</span>
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Author exercises, manage test suites, and track publication status.</p>
         </div>
         <a
           routerLink="/creator/problems/new"

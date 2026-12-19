@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AdminStudentSearchResult, ClassDto, ClassMemberDto, Role } from '../../core/models';
 import { ApiService } from '../../core/api.service';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 import { forkJoin, Observable } from 'rxjs';
 
 export interface AdminUserRow {
@@ -20,7 +21,7 @@ export interface AdminUserRow {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Editorial Header -->
@@ -62,25 +63,24 @@ export interface AdminUserRow {
 
         <div class="ca-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-code text-[11px] uppercase tracking-wider">Students</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-            </svg>
+            <span class="font-label text-[12px] text-on-surface-muted">Students</span>
+            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
           </div>
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ countByRole('STUDENT') }}</span>
         </div>
 
         <div class="ca-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-code text-[11px] uppercase tracking-wider">Staff</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
+            <span class="font-label text-[12px] text-on-surface-muted">Teachers &amp; Admins</span>
+            <span class="inline-flex items-center gap-1">
+              <app-role-icon role="TEACHER" size="sm" [framed]="false" />
+              <app-role-icon role="ADMIN" size="sm" [framed]="false" />
+            </span>
           </div>
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">
             {{ countByRole('TEACHER') + countByRole('ADMIN') }}
-            <span class="font-code text-[11px] font-normal text-on-surface-muted ml-1">
-              ({{ countByRole('TEACHER') }}T · {{ countByRole('ADMIN') }}A)
+            <span class="font-body text-[12px] font-normal text-on-surface-muted ml-1">
+              ({{ countByRole('TEACHER') }} profs · {{ countByRole('ADMIN') }} admins)
             </span>
           </span>
         </div>
@@ -233,62 +233,53 @@ export interface AdminUserRow {
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="px-lg py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">User</th>
-                <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Classes</th>
-                <th scope="col" class="px-md py-3 w-36 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Role</th>
-                <th scope="col" class="px-md py-3 w-28 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Status</th>
-                <th scope="col" class="px-md py-3 w-20 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted hidden sm:table-cell">Subs</th>
-                <th scope="col" class="px-md py-3 w-32 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted hidden lg:table-cell">Joined</th>
-                <th scope="col" class="px-lg py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Actions</th>
+                <th scope="col" class="pl-lg pr-sm py-3 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">User</th>
+                <th scope="col" class="px-sm py-3 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Classes</th>
+                <th scope="col" class="px-sm py-3 w-32 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Role</th>
+                <th scope="col" class="px-sm py-3 w-24 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Status</th>
+                <th scope="col" class="px-sm py-3 w-16 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted hidden md:table-cell">Subs</th>
+                <th scope="col" class="px-sm py-3 w-28 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted hidden xl:table-cell">Joined</th>
+                <th scope="col" class="pl-sm pr-lg py-3 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline/70 ca-stagger">
               @for (u of filteredUsers; track u.id) {
                 <tr class="group ca-row-hover transition-colors">
-                  <!-- Merged Avatar + Username + Email -->
-                  <td class="px-lg py-3.5 align-middle">
-                    <div class="flex items-center gap-3 min-w-[200px]">
-                      <span
-                        class="inline-flex items-center justify-center w-8 h-8 rounded-full font-code text-[11px] font-semibold uppercase shrink-0 border transition-colors"
-                        [ngClass]="u.role === 'ADMIN'
-                          ? 'ca-brand-icon border-transparent'
-                          : u.role === 'TEACHER'
-                            ? 'bg-surface-subtle text-on-surface border-outline-strong'
-                            : 'bg-surface-subtle text-on-surface-muted border-outline'"
-                      >
-                        {{ initials(u.username) }}
-                      </span>
+                  <!-- Role Icon Avatar + Username + Email (Clean Geist Typography) -->
+                  <td class="pl-lg pr-sm py-3 align-middle">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <app-role-icon [role]="u.role" size="md" class="group-hover:scale-105 transition-transform" />
                       <div class="flex flex-col min-w-0">
-                        <span class="font-title font-medium text-[14.5px] truncate" [ngClass]="u.active ? 'text-on-surface' : 'text-on-surface-muted line-through'">
+                        <span class="font-title font-medium text-[14.5px] tracking-[-0.01em] truncate" [ngClass]="u.active ? 'text-on-surface' : 'text-on-surface-muted line-through'">
                           {{ u.username }}
                         </span>
-                        <span class="font-code text-[11.5px] text-on-surface-muted truncate">{{ u.email }}</span>
+                        <span class="font-body text-[12px] text-on-surface-muted truncate">{{ u.email }}</span>
                       </div>
                     </div>
                   </td>
 
                   <!-- Classes Chips -->
-                  <td class="px-md py-3.5 align-middle">
+                  <td class="px-sm py-3 align-middle">
                     @if (u.role === 'STUDENT' && (u.classes?.length ?? 0) > 0) {
-                      <div class="flex flex-wrap items-center gap-1.5">
+                      <div class="flex flex-wrap items-center gap-1">
                         @for (c of u.classes ?? []; track c.classId) {
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface whitespace-nowrap">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-outline bg-surface-subtle font-body text-[11.5px] font-medium text-on-surface whitespace-nowrap">
                             {{ c.className }}
                           </span>
                         }
                       </div>
                     } @else {
-                      <span class="font-code text-code-sm text-on-surface-muted">—</span>
+                      <span class="font-body text-body-sm text-on-surface-muted">—</span>
                     }
                   </td>
 
                   <!-- Role Selector -->
-                  <td class="px-md py-3.5 align-middle">
+                  <td class="px-sm py-3 align-middle">
                     <select
                       [ngModel]="u.role"
                       (ngModelChange)="changeRole(u, $event)"
                       [attr.aria-label]="'Role for ' + u.username"
-                      class="h-8 px-2.5 rounded border border-outline bg-surface font-code text-[12px] text-on-surface hover:border-outline-strong focus:border-on-surface focus:outline-none transition-colors"
+                      class="h-8 px-2.5 rounded border border-outline bg-surface font-body text-[12.5px] font-medium text-on-surface hover:border-outline-strong focus:border-on-surface focus:outline-none transition-colors"
                     >
                       <option value="STUDENT">Student</option>
                       <option value="TEACHER">Teacher</option>
@@ -297,14 +288,14 @@ export interface AdminUserRow {
                   </td>
 
                   <!-- Status Pill with Indicator Dot -->
-                  <td class="px-md py-3.5 align-middle">
+                  <td class="px-sm py-3 align-middle">
                     @if (u.active) {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-[11px] whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-[11.5px] whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                         Active
                       </span>
                     } @else {
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-code text-[11px] whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-label text-[11.5px] whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true"></span>
                         Banned
                       </span>
@@ -312,23 +303,23 @@ export interface AdminUserRow {
                   </td>
 
                   <!-- Submissions Count -->
-                  <td class="px-md py-3.5 align-middle text-right font-code text-code-sm tabular-nums hidden sm:table-cell" [ngClass]="u.submissionsCount > 0 ? 'text-on-surface font-semibold' : 'text-on-surface-muted'">
+                  <td class="px-sm py-3 align-middle text-right font-code text-[12.5px] tabular-nums hidden md:table-cell" [ngClass]="u.submissionsCount > 0 ? 'text-on-surface font-semibold' : 'text-on-surface-muted'">
                     {{ u.submissionsCount }}
                   </td>
 
                   <!-- Joined Date -->
-                  <td class="px-md py-3.5 align-middle text-right font-code text-[11.5px] text-on-surface-muted whitespace-nowrap hidden lg:table-cell">
+                  <td class="px-sm py-3 align-middle text-right font-body text-[12px] text-on-surface-muted whitespace-nowrap hidden xl:table-cell">
                     {{ u.createdAt ? (u.createdAt | date:'dd MMM yyyy') : '—' }}
                   </td>
 
-                  <!-- Clean Single-Line Action Buttons (zero wrapping!) -->
-                  <td class="px-lg py-3.5 align-middle text-right">
-                    <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                  <!-- Clean Single-Line Action Buttons (fits cleanly without horizontal overflow!) -->
+                  <td class="pl-sm pr-lg py-3 align-middle text-right">
+                    <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                       @if (u.role === 'STUDENT') {
                         <button
                           type="button"
                           (click)="openManageClasses(u)"
-                          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded border border-outline bg-surface text-on-surface hover:border-on-surface hover:bg-surface-subtle font-label text-[12px] transition-colors"
+                          class="ca-action-btn"
                           [attr.aria-label]="'Manage classes for ' + u.username"
                         >
                           <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -341,7 +332,7 @@ export interface AdminUserRow {
                         <button
                           type="button"
                           (click)="userToBan = u"
-                          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded border border-verdict-wa bg-surface text-on-verdict-wa-bg hover:bg-verdict-wa-bg font-label text-[12px] transition-colors"
+                          class="ca-action-btn-danger"
                         >
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
@@ -352,7 +343,7 @@ export interface AdminUserRow {
                         <button
                           type="button"
                           (click)="unbanUser(u)"
-                          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded border border-outline-strong bg-surface text-on-surface hover:bg-surface-subtle font-label text-[12px] transition-colors"
+                          class="ca-action-btn"
                         >
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="20 6 9 17 4 12"/>

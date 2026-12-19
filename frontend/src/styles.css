@@ -163,6 +163,10 @@
     font-family: var(--font-sans);
     background-color: var(--color-surface-subtle);
     color: var(--color-on-surface);
+    font-feature-settings: "ss01" 1, "cv01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     transition: background-color 260ms var(--ease-state-change), color 260ms var(--ease-state-change);
   }
 
@@ -170,6 +174,7 @@
   h2,
   h3 {
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
 
   p {

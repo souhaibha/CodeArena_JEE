@@ -4,17 +4,24 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ClassCreatePayload, ClassDto, SubjectDto } from '../../core/models';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-teacher-classes',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
-      <header class="flex flex-wrap items-center justify-between gap-lg">
+      <header class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <h1 class="font-title text-page-title text-on-surface">My classes</h1>
-          <p class="font-body text-body-md text-on-surface-muted">Manage your classes, join codes, and student access.</p>
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="TEACHER" size="sm" [framed]="false" />
+            <span>Instructor · Classes</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            My <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Classes.</span>
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Manage your classes, join codes, and student access.</p>
         </div>
         <button #newClassTrigger type="button" (click)="openCreate()"
           class="inline-flex items-center justify-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">

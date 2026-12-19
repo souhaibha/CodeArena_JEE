@@ -36,8 +36,8 @@ interface VerdictIndexRow {
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <!-- GPU-Composited Scroll Progress Hairline -->
-    <div class="fixed top-16 left-0 right-0 z-30 h-[1.5px] bg-transparent pointer-events-none" aria-hidden="true">
+    <!-- GPU-Composited Scroll Progress Hairline (pinned flush to viewport top edge) -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none" aria-hidden="true">
       <div
         class="h-full w-full bg-on-surface ca-scroll-progress-bar"
         [style.--scroll-progress]="supportsScrollTimeline ? null : scrollProgressRatio()"

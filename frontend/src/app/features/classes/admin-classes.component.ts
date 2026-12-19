@@ -4,20 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AdminUserDto, ClassDto, SubjectDto } from '../../core/models';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-admin-classes',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
       <!-- Editorial Header -->
       <header class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-            </svg>
+            <app-role-icon role="ADMIN" size="sm" [framed]="false" />
             <span>Administration · Curriculum</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
@@ -118,7 +117,12 @@ import { AdminUserDto, ClassDto, SubjectDto } from '../../core/models';
                         {{ c.subjectName }}
                       </span>
                     </td>
-                    <td class="px-md py-3.5 font-code text-code-sm text-on-surface">{{ c.teacherUsername }}</td>
+                    <td class="px-md py-3.5">
+                      <span class="inline-flex items-center gap-2 font-body text-[13.5px] font-medium text-on-surface">
+                        <app-role-icon role="TEACHER" size="xs" />
+                        <span>{{ c.teacherUsername }}</span>
+                      </span>
+                    </td>
                     <td class="px-md py-3.5 text-right font-code text-code-sm font-semibold text-on-surface tabular-nums">{{ c.studentCount }}</td>
                     <td class="px-md py-3.5">
                       @if (!c.archived) {

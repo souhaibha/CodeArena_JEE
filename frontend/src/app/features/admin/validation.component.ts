@@ -5,16 +5,25 @@ import { ApiService } from '../../core/api.service';
 import { AdminStats, CreatorProblemDetail, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { MarkdownViewComponent } from '../../shared/markdown-view.component';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-admin-problem-validation',
   standalone: true,
-  imports: [CommonModule, FormsModule, DifficultyBadgeComponent, MarkdownViewComponent],
+  imports: [CommonModule, FormsModule, DifficultyBadgeComponent, MarkdownViewComponent, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
-      <!-- Page Title -->
-      <div class="flex flex-wrap items-baseline justify-between gap-md">
-        <h1 class="font-title text-page-title text-on-surface">Problems pending review</h1>
+      <!-- Editorial Header -->
+      <div class="flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="ADMIN" size="sm" [framed]="false" />
+            <span>Administration · Quality Gate</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            Review <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Queue.</span>
+          </h1>
+        </div>
         <span class="font-body text-body-sm text-on-surface-muted">
           Problems are never deleted. Published problems can only be retired.
         </span>

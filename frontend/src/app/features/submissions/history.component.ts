@@ -6,23 +6,30 @@ import { ApiService } from '../../core/api.service';
 import { SubmissionHistoryItem } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-submission-history',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent, RoleIconComponent],
   template: `
     <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
-      <!-- Page Title -->
-      <div class="flex flex-wrap items-baseline justify-between gap-md">
-        <div class="flex items-baseline gap-md">
-          <h1 class="font-title text-page-title text-on-surface">My submissions</h1>
+      <!-- Editorial Header -->
+      <div class="flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+            <span>Student · History</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            My <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Submissions.</span>
+          </h1>
           @if (loading) {
-            <span class="inline-block h-4 w-28 rounded-sm bg-surface-subtle" aria-hidden="true"></span>
+            <span class="inline-block h-4 w-28 rounded-sm ca-skeleton" aria-hidden="true"></span>
             <span class="sr-only">Loading submission count</span>
           } @else {
             <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-              {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }}
+              {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }} recorded
             </span>
           }
         </div>

@@ -5,18 +5,25 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RankingResponse, ClassDto } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent],
   template: `
     <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl min-h-[calc(100vh-7rem)] ca-animate-in">
-      <!-- Page Title + Subtitle -->
-      <div class="flex flex-wrap items-end justify-between gap-lg">
+      <!-- Editorial Header + Class Picker -->
+      <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
-          <h1 class="font-title text-page-title text-on-surface">Class Leaderboard</h1>
-          <p class="font-body text-body-md text-on-surface-muted">
+          <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
+            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+            <span>Student · Standings</span>
+          </div>
+          <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
+            Class <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Leaderboard.</span>
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-muted">
             Points: Easy 1 · Medium 2 · Hard 3, awarded once per problem on first Accepted submission.
           </p>
         </div>
@@ -135,8 +142,9 @@ import { AuthService } from '../../core/auth.service';
                         }
                       </td>
                       <td class="px-lg py-md">
-                        <div class="flex items-center gap-sm">
-                          <span class="font-code text-code-md text-on-surface">{{ row.username }}</span>
+                        <div class="flex items-center gap-2.5">
+                          <app-role-icon role="STUDENT" size="sm" />
+                          <span class="font-title font-medium text-[14.5px] text-on-surface">{{ row.username }}</span>
                           @if (student && row.username === username) {
                             <span class="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-code text-[10px] uppercase tracking-wider">You</span>
                           }

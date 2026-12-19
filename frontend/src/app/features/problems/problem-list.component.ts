@@ -7,21 +7,20 @@ import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, Stu
 import { AuthService } from '../../core/auth.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
+import { RoleIconComponent } from '../../shared/role-icon.component';
 
 @Component({
   selector: 'app-problem-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DifficultyBadgeComponent, PaginationComponent, RoleIconComponent],
   template: `
     <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Editorial Page Header + Live Page Progress -->
       <div class="flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-            </svg>
-            <span>Exercise Workspace</span>
+            <app-role-icon role="STUDENT" size="sm" [framed]="false" />
+            <span>Student · Exercise Workspace</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
             Problem <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Catalog.</span>
