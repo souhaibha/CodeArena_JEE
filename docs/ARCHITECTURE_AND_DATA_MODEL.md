@@ -6,7 +6,7 @@ This document describes the Jakarta EE backend architecture, relational/JPA data
 
 ## 1. Layered Jakarta EE 10 Architecture
 
-CodeArena runs as a single WAR (`backend.war`) on WildFly 41 (Jakarta EE 10, JDK 21) behind an `nginx` reverse proxy serving the Angular 19 SPA on the same origin (avoiding CORS complexity).
+CodeArena runs as a single WAR (`backend.war`) on WildFly 34 (Jakarta EE 10, JDK 21) behind an `nginx` reverse proxy serving the Angular 19 SPA on the same origin (avoiding CORS complexity).
 
 ```
 Browser (Angular 19 SPA + Tailwind CSS + CodeMirror 6)
@@ -54,6 +54,8 @@ Incremental migrations in `db/migrations/` extend this schema without rewriting 
 - `001_changes_requested.sql`: Adds `CHANGES_REQUESTED` status and review feedback columns (`review_comment`, `reviewed_at`).
 - `002_submission_timestamp.sql`: Tracks teacher submission timestamp (`submitted_at`).
 - `003_classes_and_subjects.sql` & `004_class_problems.sql`: Adds `subjects`, `classes`, `class_members`, and `class_problems` for class-scoped catalog access and rankings.
+- `005_user_profile.sql`: Adds user personalization fields (`avatar_url`, `bio`, `preferred_language`).
+- `006_post_mvp_teacher.sql`: Adds per-problem starter code, focus/proctoring settings (`focus_threshold_seconds`, `strict_lock_mode`), submission `review_status`, and the `attempt_signals` table (14 tables total).
 
 ### Key Modeling Decisions
 - **Database First + `@Stateless` DAOs**: Each repository (`ProblemRepository`, `SubmissionRepository`, `TestCaseRepository`, `TestResultRepository`, `TagRepository`) is a stateless EJB injecting `@PersistenceContext EntityManager em` with parameterized JPQL queries (`setParameter`) to prevent SQL injection.

@@ -43,8 +43,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Post-MVP Teacher Tooling (Section 9):
- * - Level 3 reliable test case generation: runs a teacher's reference solution
+ * Teacher problem authoring utilities:
+ * - Reliable test case output generation: runs a teacher's reference solution
  *   through the Docker judge sandbox to produce exact expected outputs.
  * - AI-assisted problem drafting verified by execution: the AI NEVER writes expected
  *   outputs; the Docker judge always computes and verifies every expected output.
@@ -78,7 +78,7 @@ public class ProblemGenerationService {
 
     /**
      * Runs the teacher's reference solution on each input inside the isolated Docker judge
-     * and records exact stdout as expected_output (Section 9.1 Level 3).
+     * and records exact stdout as expected_output.
      */
     public ComputeOutputsResponse computeOutputs(ComputeOutputsRequest req) {
         if (req == null) {
@@ -152,7 +152,7 @@ public class ProblemGenerationService {
 
     /**
      * Extracts clean text from a teacher's uploaded course document (PDF, Markdown, TXT, Java/Python)
-     * for NotebookLM-style source-grounded problem drafting.
+     * for source-grounded problem drafting.
      */
     public ExtractedSourceDto extractCourseSource(ExtractSourceRequest req) {
         if (req == null || req.fileName() == null || req.fileName().isBlank()) {
@@ -255,8 +255,8 @@ public class ProblemGenerationService {
     }
 
     /**
-     * AI-assisted problem generation verified by Docker execution (Section 9.2).
-     * Supports NotebookLM-style attached course sources (PDF, Markdown, notes).
+     * AI-assisted problem generation verified by Docker execution.
+     * Supports attached course sources (PDF, Markdown, notes).
      * Calls Gemini/Groq/Anthropic API when configured via environment variable, or falls back
      * to a course-aligned built-in synthesizer for offline classroom demos.
      * In ALL cases, expected outputs are exclusively computed by the Docker judge.
@@ -314,7 +314,7 @@ public class ProblemGenerationService {
             source = sanitizedSources.isEmpty() ? "built-in-verified" : "built-in-sources-verified";
         }
 
-        // Golden rule (Section 9.2): NEVER trust AI-written outputs — always execute referenceSolution in Docker!
+        // Never trust generated expected outputs — always execute referenceSolution in Docker.
         ComputeOutputsResponse computed;
         try {
             List<String> rawInputs = draft.inputs().stream().map(DraftInput::input).toList();
@@ -593,7 +593,7 @@ public class ProblemGenerationService {
     ) {
         StringBuilder sourcesBlock = new StringBuilder();
         if (sources != null && !sources.isEmpty()) {
-            sourcesBlock.append("\nAttached Course Sources (NotebookLM grounding — base the exercise directly on concepts, notation, and algorithms from these sources):\n");
+            sourcesBlock.append("\nAttached Course Sources (grounding — base the exercise directly on concepts, notation, and algorithms from these sources):\n");
             for (int i = 0; i < sources.size(); i++) {
                 CourseSourceDto s = sources.get(i);
                 sourcesBlock.append("--- SOURCE ").append(i + 1)

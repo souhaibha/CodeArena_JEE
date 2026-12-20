@@ -74,7 +74,7 @@ export class ApiService {
     return this.http.get<ProfileActivityResponse>('/api/me/profile/activity');
   }
 
-  // Problems & Tags (B4)
+  // Problems & Tags
   getProblems(filters: {
     difficulty?: Difficulty | '';
     tag?: string;
@@ -195,7 +195,7 @@ export class ApiService {
     return this.http.get<LanguageDto[]>('/api/problems/languages');
   }
 
-  // Run & Submissions (B7)
+  // Run & Submissions
   runSampleTests(problemId: number, languageCode: string, sourceCode: string): Observable<RunResultDto> {
     return this.http.post<RunResultDto>(`/api/problems/${problemId}/run`, {
       languageCode,
@@ -214,7 +214,7 @@ export class ApiService {
     return this.http.get<SubmissionDetail>(`/api/submissions/${id}`);
   }
 
-  // Submission History (B10)
+  // Submission History
   getMySubmissions(problemId?: number | null, page = 0, size = 15): Observable<PageResponse<SubmissionHistoryItem>> {
     let params = new HttpParams()
       .set('page', String(page))
@@ -225,7 +225,7 @@ export class ApiService {
     return this.http.get<PageResponse<SubmissionHistoryItem>>('/api/me/submissions', { params });
   }
 
-  // Teacher / Creator Workflow (B11)
+  // Teacher / Creator Workflow
   getCreatorProblems(): Observable<ProblemSummary[]> {
     return this.http.get<ProblemSummary[]>('/api/creator/problems');
   }
@@ -262,7 +262,7 @@ export class ApiService {
     return this.http.post<CreatorProblemDetail>(`/api/creator/problems/${problemId}/submit-for-validation`, {});
   }
 
-  // Post-MVP Teacher Tools: Reference-solution judge execution & AI drafting (Section 9)
+  // Teacher Tools: Reference-solution judge execution & AI drafting
   computeExpectedOutputs(payload: ComputeOutputsPayload): Observable<ComputeOutputsResponse> {
     return this.http.post<ComputeOutputsResponse>('/api/creator/problems/compute-outputs', payload);
   }
@@ -275,7 +275,7 @@ export class ApiService {
     return this.http.post<GeneratedProblemDto>('/api/creator/problems/generate', payload);
   }
 
-  // Post-MVP Integrity Signals & Flagged Attempts Review (Section 10)
+  // Integrity Signals & Flagged Attempts Review
   recordProblemSignals(problemId: number, payload: AttemptSignalPayload): Observable<AttemptSignalDto> {
     return this.http.post<AttemptSignalDto>(`/api/problems/${problemId}/signals`, payload);
   }
@@ -292,7 +292,7 @@ export class ApiService {
     return this.http.post<void>(`/api/creator/submissions/${submissionId}/review`, { action });
   }
 
-  // Post-MVP Teacher Chapter Progress Matrix (Section 4.1 & 11.4)
+  // Teacher Chapter Progress Matrix
   getTeacherProgress(classId?: number | null, chapter?: string | null): Observable<TeacherProgressResponse> {
     let params = new HttpParams();
     if (classId != null) params = params.set('classId', String(classId));
@@ -300,7 +300,7 @@ export class ApiService {
     return this.http.get<TeacherProgressResponse>('/api/creator/progress', { params });
   }
 
-  // Admin Validation (B11)
+  // Admin Validation
   getAdminProblems(status = 'PENDING'): Observable<ProblemSummary[]> {
     const params = new HttpParams().set('status', status);
     return this.http.get<ProblemSummary[]>('/api/admin/problems', { params });

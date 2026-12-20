@@ -192,7 +192,7 @@ const EDITOR_DARK_THEME = [
         </div>
       </div>
 
-      <!-- Post-MVP Integrity Focus Notice / Strict Lock Banner (Section 10) -->
+      <!-- Integrity Focus Notice / Strict Lock Banner -->
       @if (!previewMode && (attemptLocked || focusWarningBanner)) {
         <div
           role="status"

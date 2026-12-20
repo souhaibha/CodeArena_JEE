@@ -100,7 +100,7 @@ public class SubmissionWorker {
             LOG.log(Level.WARNING, "SubmissionWorker interrupted while judging submission " + submissionId, e);
             txHelper.completeInternalError(submissionId);
         } catch (Exception e) {
-            // Section 3.4: Internal errors of the judge are reported as "judge unavailable", without stack traces
+            // Internal errors of the judge are reported as "Judge unavailable", without stack traces
             LOG.log(Level.SEVERE, "Internal judge failure on submission " + submissionId, e);
             txHelper.completeInternalError(submissionId);
         }

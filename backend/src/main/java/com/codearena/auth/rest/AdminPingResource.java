@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.Response;
 import java.util.Map;
 
 /**
- * TODO: Remove this temporary endpoint once admin role verification is complete.
+ * Admin role verification health check endpoint.
  */
 @Path("/admin/ping")
 @Produces(MediaType.APPLICATION_JSON)

@@ -278,7 +278,7 @@ public class Main {
                 </section>
               }
 
-              <!-- STAGE 1: True Full-Screen NotebookLM-Style Course Sources & Interactive AI Studio -->
+              <!-- STAGE 1: Full-Screen Course Sources & Interactive AI Studio -->
               @if (authoringMode === 'ai') {
               <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-5 sm:p-7 min-h-[calc(100vh-5.5rem)] flex flex-col gap-5">
                 <div class="flex flex-wrap items-center justify-between gap-md">
@@ -330,7 +330,7 @@ public class Main {
                 </div>
 
                 <div id="ai-drafter-panel" class="flex-1 pt-5 border-t border-outline grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    <!-- LEFT PANE: Compact Full-Height NotebookLM-style Sources Manager -->
+                    <!-- LEFT PANE: Compact Full-Height Course Sources Manager -->
                     <div class="lg:col-span-4 xl:col-span-3 rounded-2xl border border-outline bg-surface-subtle p-5 flex flex-col gap-4">
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
@@ -352,7 +352,7 @@ public class Main {
                         }
                       </div>
 
-                      <!-- NotebookLM-style Dual Pill Buttons -->
+                      <!-- Dual Source Action Buttons -->
                       <div class="grid grid-cols-2 gap-2">
                         <label class="ca-action-btn !h-9 !px-3 !rounded-full justify-center cursor-pointer">
                           <input
@@ -418,7 +418,7 @@ public class Main {
                         </div>
                       }
 
-                      <!-- Source List OR Empty NotebookLM Dropzone -->
+                      <!-- Source List OR Empty Upload Dropzone -->
                       @if (courseSources.length === 0) {
                         <div
                           (dragover)="onSourceDragOver($event)"
@@ -663,7 +663,7 @@ public class Main {
                               </div>
                             </div>
 
-                            <!-- NotebookLM-style Full-Height Studio Instructions Box -->
+                            <!-- Full-Height Studio Instructions Box -->
                             <div class="flex-1 flex flex-col gap-2">
                               <label for="ai-idea" class="font-label text-[13.5px] font-medium text-on-surface">
                                 Studio prompt <span class="text-on-surface-muted font-normal">(optional instructions)</span>
@@ -1708,7 +1708,7 @@ export class ProblemFormComponent implements OnInit {
     { input: '', expectedOutput: '', visible: false }
   ];
 
-  // Post-MVP Tooling state (NotebookLM-style Course Sources Studio & Live Draft Preview)
+  // Course Sources Studio & Live Draft Preview state
   aiChapter = '';
   aiDifficulty: Difficulty = 'EASY';
   aiIdea = '';

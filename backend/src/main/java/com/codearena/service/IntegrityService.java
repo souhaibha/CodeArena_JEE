@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Integrity signals & teacher review service (Section 10 of project design document).
+ * Integrity signals and teacher review service.
  * Records transparent browser focus/paste signals, flags combinations, and leaves
  * final Clear/Invalidate judgment strictly to the teacher.
  */
@@ -52,7 +52,7 @@ public class IntegrityService {
     }
 
     /**
-     * Section 10.2 flagging rule:
+     * Integrity flagging rule:
      * - Cumulative time away >= problem threshold (default 60s) -> FLAG
      * - Large paste ratio (>= 80 pasted chars AND pasted > 2x typed) TOGETHER with >= 15s away -> FLAG
      * - Fast solves or large paste alone without time away are NEVER flagged automatically.

@@ -23,7 +23,7 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Module autonome du juge Docker (Person A) -->
+        <!-- Module autonome du juge Docker -->
         <dependency>
             <groupId>com.codearena</groupId>
             <artifactId>judge</artifactId>
@@ -37,7 +37,7 @@
             <version>42.7.4</version>
         </dependency>
 
-        <!-- Extraction de texte PDF pour les supports de cours (NotebookLM-style Sources) -->
+        <!-- Extraction de texte PDF pour les supports de cours -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>

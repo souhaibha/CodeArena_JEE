@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.logging.Logger;
 
 /**
- * CDI bridge to Person A's standalone com.codearena.judge.JudgeService.
+ * CDI bridge to the standalone com.codearena.judge.JudgeService module.
  * Uses DockerJudgeService by default, and supports FakeJudge mode (CODEARENA_JUDGE_MODE=fake)
  * for environments without Docker runner images.
  */

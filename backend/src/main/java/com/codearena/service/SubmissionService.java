@@ -81,7 +81,7 @@ public class SubmissionService {
     }
 
     /**
-     * Run visible sample tests only; nothing stored in DB, uses same bounded pool (Section 3.2).
+     * Run visible sample tests only; nothing stored in DB, uses same bounded pool.
      */
     public RunResultDto runVisibleSamples(Long problemId, CodeExecutionRequest req, User currentUser) {
         validateSourceCodeSize(req.getSourceCode());
@@ -156,7 +156,7 @@ public class SubmissionService {
     }
 
     /**
-     * Save submission as PENDING before judging and enqueue async job after commit (Section 1.4 & 3.2).
+     * Save submission as PENDING before judging and enqueue async job after commit.
      */
     @Transactional
     public SubmissionCreateResponseDto submit(Long problemId, CodeExecutionRequest req, User currentUser) {

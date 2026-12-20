@@ -189,7 +189,7 @@ public class ProblemWorkflowService {
     @Transactional
     public void deleteDraftProblem(Long problemId, User actor) {
         Problem problem = requireOwnerOrAdmin(problemId, actor);
-        // Business rule Section 1.4: A problem that has submissions cannot be deleted, only retired
+        // A problem that already has submissions cannot be deleted, only retired
         if (problemRepository.hasSubmissions(problemId)) {
             throw ServiceException.conflict("A problem that has submissions cannot be deleted, only retired");
         }
@@ -306,7 +306,7 @@ public class ProblemWorkflowService {
     }
 
     private void validateTestCasesBeforePublication(Long problemId) {
-        // Section 9.1: a problem needs at least one visible and one hidden test before validation/publication
+        // A problem needs at least one visible and one hidden test before validation/publication
         List<TestCase> tests = testCaseRepository.findByProblemId(problemId);
         long visibleCount = tests.stream().filter(TestCase::isVisible).count();
         long hiddenCount = tests.size() - visibleCount;

@@ -4,7 +4,7 @@
 
 /* ==========================================================================
    CodeArena Architectural Monochrome System — White Mode (Default)
-   Inspired by Awwwards Swiss Editorial & Minimalist Developer Studios
+   Swiss Editorial & Minimalist Developer Studio Design Tokens
    Zero neon · Pure contrast · Precision hairline geometry
    ========================================================================== */
 :root {
@@ -69,7 +69,7 @@
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Motion — Awwwards expo-out deceleration */
+  /* Motion — smooth expo-out deceleration */
   --duration-state-change: 180ms;
   --duration-panel-toggle: 260ms;
   --ease-state-change: cubic-bezier(0.16, 1, 0.3, 1);
@@ -581,7 +581,7 @@
     white-space: nowrap;
   }
 
-  /* Awwwards Masked Editorial Line Reveal */
+  /* Masked Editorial Line Reveal */
   .ca-mask {
     overflow: hidden;
     display: block;
@@ -626,7 +626,7 @@
     transform: translateY(0);
   }
 
-  /* Editorial Inverted Curtain Sweep Row (Awwwards signature) */
+  /* Editorial Inverted Curtain Sweep Row */
   .ca-editorial-row {
     position: relative;
     overflow: hidden;

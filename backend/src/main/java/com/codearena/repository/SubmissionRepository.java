@@ -174,7 +174,7 @@ public class SubmissionRepository {
         return merged;
     }
 
-    // Helpers for Language and User lookups without colliding with Person A's UserRepository/LanguageRepository
+    // Helpers for Language and User lookups scoped to submission operations
     public Optional<Language> findLanguageByCode(String code) {
         if (code == null || code.isBlank()) {
             return Optional.empty();

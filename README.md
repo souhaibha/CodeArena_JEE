@@ -6,12 +6,12 @@ CodeArena is a teacher-curated academic online programming judge built with **Ja
 
 ## Architecture Overview
 
-- **`judge/`** *(Person A)* — Standalone Java 21 execution engine (`JudgeService`, `DockerJudgeService`, `OutputComparator`, `VerdictMapper`) that runs submitted code inside hardened, short-lived Docker containers (`--network none`, `--read-only`, `--memory`, `--pids-limit 64`, `--cap-drop ALL`, non-root user `1000:1000`).
-- **`backend/`** *(Person B + Person A)* — Jakarta EE 10 WAR on WildFly:
-  - `model/` & `repository/`: 9-table PostgreSQL schema (`db/init.sql`), JPA/Hibernate entities, and `@Stateless` repositories.
-  - `service/` & `rest/`: Problem catalog (filters, search, pagination, strict DTO-layer hidden test filtering), async bounded `SubmissionWorker` (`ManagedExecutorService`), sample `Run` endpoint, submission history, teacher problem workflow (`DRAFT -> PENDING -> PUBLISHED -> RETIRED`), and admin validation gate.
+- **`judge/`** — Standalone Java 21 execution engine (`JudgeService`, `DockerJudgeService`, `OutputComparator`, `VerdictMapper`) that runs submitted code inside hardened, short-lived Docker containers (`--network none`, `--read-only`, `--memory`, `--pids-limit 64`, `--cap-drop ALL`, non-root user `1000:1000`).
+- **`backend/`** — Jakarta EE 10 WAR on WildFly 34:
+  - `model/` & `repository/`: 14-table PostgreSQL schema (`db/init.sql` + `db/migrations/001..006`), JPA/Hibernate entities, and `@Stateless` repositories.
+  - `service/` & `rest/`: Problem catalog (filters, search, pagination, strict DTO-layer hidden test filtering), async bounded `SubmissionWorker` (`ManagedExecutorService`), sample `Run` endpoint, submission history, class management & rankings, teacher problem authoring (including Docker expected-output computation, course-source PDF drafting & chapter progress matrix), academic integrity signals, and admin validation gate.
   - `startup/`: `StartupBean` & `SeedProblems` (seeds Java & Python runner languages; seeds demo accounts and 12 course-aligned problems only when `CODEARENA_SEED_DEMO=true`, cleans up orphan judge containers, and resumes unfinished `PENDING`/`RUNNING` submissions).
-- **`frontend/`** *(Person B + Person A)* — Angular 19 standalone SPA with Tailwind CSS dark minimal theme, `proxy.conf.json` for zero-CORS development, role guards, problem catalog, split-pane problem detail + `<app-code-editor>`, submission history, teacher problem creator, and admin validation studio.
+- **`frontend/`** — Angular 19 standalone SPA with Tailwind CSS Light/Dark editorial theme, `proxy.conf.json` for zero-CORS development, role guards, problem catalog, split-pane problem detail + `<app-code-editor>`, submission history, student profile & activity heatmap, teacher authoring studio, and admin validation workspace.
 
 ---
 
@@ -36,7 +36,7 @@ mvn -DskipTests install
 ```
 Deploy `backend/target/backend.war` (or `backend:war exploded` in IntelliJ IDEA) to WildFly (`http://localhost:8080`) with context root `/`.
 - The PostgreSQL datasource (`java:app/jdbc/CodeArenaDS`) and driver are bundled portably inside `backend/src/main/webapp/WEB-INF/web.xml` and `backend/pom.xml` — **no manual `standalone.xml` edit is required**.
-- Health check: `GET http://localhost:8080/api/hello` → `{"status":"UP","tablesInDb":9,"message":"Hello from CodeArena!"}`
+- Health check: `GET http://localhost:8080/api/hello` → `{"status":"UP","tablesInDb":14,"message":"Hello from CodeArena!"}`
 - *(Optional)* To test without Docker runner images, set environment variable `CODEARENA_JUDGE_MODE=fake` (always returns `AC`).
 
 ### Step 3 — Start Angular Frontend
@@ -49,7 +49,7 @@ Open **`http://localhost:4200`** (`/api` is automatically proxied to `http://127
 
 ---
 
-## 2. Full-Stack Docker Compose Deployment (`B12`)
+## 2. Full-Stack Docker Compose Deployment
 
 To package and launch the entire stack (`db` + `runner-java` + `runner-python` + `app` WildFly + `web` nginx/Angular) in one command:
 
@@ -58,14 +58,20 @@ docker compose --profile fullstack up --build -d
 ```
 
 Then open **`http://localhost:8088`** in your browser.
-*(Known limitation documented per Section 3.3: `app` mounts `/var/run/docker.sock` to spawn sibling runner containers. In a production multi-tenant deployment, isolate container spawning behind a dedicated runner daemon).*
+*(Known limitation: `app` mounts `/var/run/docker.sock` to spawn sibling runner containers. In a production multi-tenant deployment, isolate container spawning behind a dedicated least-privilege runner daemon).*
 
 ### Existing database migration
 
-Before deploying this version to a database initialized before the changes-requested workflow, apply the migration once:
+Before deploying this version to an existing database, apply all incremental migrations once:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_changes_requested.sql -f db/migrations/002_submission_timestamp.sql -f db/migrations/003_classes_and_subjects.sql -f db/migrations/004_class_problems.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f db/migrations/001_changes_requested.sql \
+  -f db/migrations/002_submission_timestamp.sql \
+  -f db/migrations/003_classes_and_subjects.sql \
+  -f db/migrations/004_class_problems.sql \
+  -f db/migrations/005_user_profile.sql \
+  -f db/migrations/006_post_mvp_teacher.sql
 ```
 
 For the local Compose database, run this from the repository root:
@@ -75,6 +81,8 @@ docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/002_submission_timestamp.sql
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/003_classes_and_subjects.sql
 docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/004_class_problems.sql
+docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/005_user_profile.sql
+docker compose exec -T db psql -U codearena -d codearena -v ON_ERROR_STOP=1 < db/migrations/006_post_mvp_teacher.sql
 ```
 
 All migrations are safe to rerun.

@@ -1,4 +1,4 @@
-# CodeArena Ranking (`A9`)
+# CodeArena Ranking
 
 ## Points System
 - **Difficulty-weighted points**: `EASY = 1`, `MEDIUM = 2`, `HARD = 3` (stored on `problems.points`, matching `Difficulty.getDefaultPoints()`).

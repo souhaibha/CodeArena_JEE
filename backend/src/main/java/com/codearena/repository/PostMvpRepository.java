@@ -26,9 +26,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * JDBC repository supporting Post-MVP teacher features:
- * - Integrity signals & flagged attempts review (Section 10)
- * - Teacher chapter progress matrix (Section 4.1 & 11.4)
+ * JDBC repository supporting teacher analytics and integrity features:
+ * - Integrity signals & flagged attempts review
+ * - Teacher chapter progress matrix
  */
 @ApplicationScoped
 public class PostMvpRepository {
@@ -225,7 +225,7 @@ public class PostMvpRepository {
 
     /**
      * Updates submission review_status and keeps user_problem_progress synchronized
-     * so INVALIDATED submissions are excluded from class leaderboards (Section 5.5 & 10.3).
+     * so INVALIDATED submissions are excluded from class leaderboards.
      */
     public void applyReviewDecision(long submissionId, long studentId, long problemId, String nextReviewStatus) {
         try (Connection conn = dataSource.getConnection()) {
