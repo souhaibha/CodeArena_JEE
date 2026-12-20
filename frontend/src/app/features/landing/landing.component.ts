@@ -45,14 +45,14 @@ interface VerdictIndexRow {
     </div>
 
     <div class="w-full bg-surface text-on-surface">
-      <!-- ==================== EDITORIAL MONUMENTAL HERO ==================== -->
+      <!-- ==================== EDITORIAL MONUMENTAL HERO (WITH GIANT ARENA TERMINAL BACKGROUND) ==================== -->
       <section aria-labelledby="hero-title" class="relative w-full border-b border-outline overflow-hidden">
-        <!-- Ultra-subtle architectural grid (fades out cleanly) -->
-        <div class="pointer-events-none absolute inset-0 ca-swiss-grid opacity-35 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_20%,#000_30%,transparent_100%)]" aria-hidden="true"></div>
+        <!-- Giant 3D Perspective Arena + Gliding Live Code Terminal Background -->
+        <app-arena-terminal-showcase />
 
         <div class="relative z-10 max-w-[1440px] mx-auto px-page-x">
           <!-- Monumental Headline -->
-          <div class="pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+          <div class="pt-20 sm:pt-28 lg:pt-32 pb-20 sm:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
             <div class="lg:col-span-8 flex flex-col gap-5">
               <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface-subtle font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
                 <span class="w-1.5 h-1.5 rounded-full bg-on-surface ca-breathe-dot" aria-hidden="true"></span>
@@ -107,11 +107,6 @@ interface VerdictIndexRow {
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Interactive 3D Arena + Gliding Live Code Terminal -->
-          <div class="pb-12 sm:pb-14 ca-animate-in">
-            <app-arena-terminal-showcase />
           </div>
 
           <!-- 4-Column Product Highlights Strip -->
