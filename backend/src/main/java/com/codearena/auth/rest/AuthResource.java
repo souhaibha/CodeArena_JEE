@@ -62,7 +62,11 @@ public class AuthResource {
     @Path("/register")
     @Consumes(MediaType.APPLICATION_JSON)
     @PermitAll
-    public Response register(RegisterRequest body) {
+    public Response register(
+            RegisterRequest body,
+            @Context HttpServletRequest request,
+            @Context HttpServletResponse response
+    ) {
         if (body == null) {
             throw new AuthException(400, "Request body is required");
         }
@@ -87,6 +91,14 @@ public class AuthResource {
                 hash,
                 "STUDENT"
         );
+
+        // Auto-authenticate newly registered student (prevent session fixation + rotate CSRF token)
+        if (request != null && response != null) {
+            HttpSession session = request.getSession(true);
+            request.changeSessionId();
+            session.setAttribute(SessionAuthMechanism.SESSION_USER_ID, created.id());
+            csrfTokenService.rotateToken(request, response);
+        }
 
         return Response.status(Response.Status.CREATED)
                 .entity(new AuthUserResponse(created.id(), created.username(), created.role()))
