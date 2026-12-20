@@ -8,6 +8,8 @@ public record GenerateProblemRequest(
         String chapter,
         Difficulty difficulty,
         String idea,
-        List<CourseSourceDto> sources
+        List<CourseSourceDto> sources,
+        String feedback,
+        String previousDraftSummary
 ) {
 }

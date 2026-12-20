@@ -277,8 +277,11 @@ public class ProblemGenerationService {
                 throw ServiceException.badRequest("Provide a chapter/topic or attach at least one course source");
             }
         }
-        Difficulty difficulty = req.difficulty() != null ? req.difficulty() : Difficulty.EASY;
+        Difficulty baseDifficulty = req.difficulty() != null ? req.difficulty() : Difficulty.EASY;
         String idea = req.idea() != null ? req.idea().trim() : "";
+        String feedback = capText(req.feedback(), 2000);
+        String previousDraftSummary = capText(req.previousDraftSummary(), 2500);
+        Difficulty difficulty = resolveDifficultyAdjustment(baseDifficulty, feedback);
 
         ProblemDraft draft = null;
         String source = "built-in-verified";
@@ -288,26 +291,26 @@ public class ProblemGenerationService {
         String anthropicKey = System.getenv("ANTHROPIC_API_KEY");
 
         if (geminiKey != null && !geminiKey.isBlank()) {
-            draft = tryDraftWithGemini(geminiKey.trim(), chapter, difficulty, idea, sanitizedSources);
+            draft = tryDraftWithGemini(geminiKey.trim(), chapter, difficulty, idea, sanitizedSources, feedback, previousDraftSummary);
             if (draft != null) {
                 source = "gemini-api";
             }
         }
         if (draft == null && groqKey != null && !groqKey.isBlank()) {
-            draft = tryDraftWithGroq(groqKey.trim(), chapter, difficulty, idea, sanitizedSources);
+            draft = tryDraftWithGroq(groqKey.trim(), chapter, difficulty, idea, sanitizedSources, feedback, previousDraftSummary);
             if (draft != null) {
                 source = "groq-api";
             }
         }
         if (draft == null && anthropicKey != null && !anthropicKey.isBlank()) {
-            draft = tryDraftWithAnthropic(anthropicKey.trim(), chapter, difficulty, idea, sanitizedSources);
+            draft = tryDraftWithAnthropic(anthropicKey.trim(), chapter, difficulty, idea, sanitizedSources, feedback, previousDraftSummary);
             if (draft != null) {
                 source = "anthropic-api";
             }
         }
 
         if (draft == null) {
-            draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources);
+            draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources, feedback, previousDraftSummary);
             source = sanitizedSources.isEmpty() ? "built-in-verified" : "built-in-sources-verified";
         }
 
@@ -325,7 +328,7 @@ public class ProblemGenerationService {
         } catch (ServiceException ex) {
             if (!source.startsWith("built-in")) {
                 LOG.log(Level.WARNING, "External AI draft (" + source + ") failed Docker judge verification; falling back to built-in synthesizer", ex);
-                draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources);
+                draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources, feedback, previousDraftSummary);
                 source = sanitizedSources.isEmpty() ? "built-in-verified" : "built-in-sources-verified";
                 List<String> fallbackInputs = draft.inputs().stream().map(DraftInput::input).toList();
                 computed = computeOutputs(new ComputeOutputsRequest(
@@ -386,9 +389,17 @@ public class ProblemGenerationService {
     ) {
     }
 
-    private ProblemDraft tryDraftWithGemini(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+    private ProblemDraft tryDraftWithGemini(
+            String apiKey,
+            String chapter,
+            Difficulty difficulty,
+            String idea,
+            List<CourseSourceDto> sources,
+            String feedback,
+            String previousDraftSummary
+    ) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources, feedback, previousDraftSummary);
             JsonObject payload = Json.createObjectBuilder()
                     .add("contents", Json.createArrayBuilder()
                             .add(Json.createObjectBuilder()
@@ -425,9 +436,17 @@ public class ProblemGenerationService {
         }
     }
 
-    private ProblemDraft tryDraftWithGroq(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+    private ProblemDraft tryDraftWithGroq(
+            String apiKey,
+            String chapter,
+            Difficulty difficulty,
+            String idea,
+            List<CourseSourceDto> sources,
+            String feedback,
+            String previousDraftSummary
+    ) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources, feedback, previousDraftSummary);
             JsonObject payload = Json.createObjectBuilder()
                     .add("model", "llama-3.3-70b-versatile")
                     .add("temperature", 0.4)
@@ -467,9 +486,17 @@ public class ProblemGenerationService {
         }
     }
 
-    private ProblemDraft tryDraftWithAnthropic(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+    private ProblemDraft tryDraftWithAnthropic(
+            String apiKey,
+            String chapter,
+            Difficulty difficulty,
+            String idea,
+            List<CourseSourceDto> sources,
+            String feedback,
+            String previousDraftSummary
+    ) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources, feedback, previousDraftSummary);
             JsonObject payload = Json.createObjectBuilder()
                     .add("model", "claude-3-5-haiku-latest")
                     .add("max_tokens", 2048)
@@ -533,7 +560,37 @@ public class ProblemGenerationService {
         return base.replace('_', ' ').replace('-', ' ').trim();
     }
 
-    private static String buildAiPrompt(String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+    private static String capText(String raw, int maxLen) {
+        if (raw == null) return "";
+        String trimmed = raw.trim();
+        return trimmed.length() > maxLen ? trimmed.substring(0, maxLen) : trimmed;
+    }
+
+    private static Difficulty resolveDifficultyAdjustment(Difficulty current, String feedback) {
+        if (feedback == null || feedback.isBlank()) return current;
+        String lower = feedback.toLowerCase(Locale.ROOT);
+        if (lower.contains("plus simple") || lower.contains("simpler") || lower.contains("easier")
+                || lower.contains("facile") || lower.contains("easy")) {
+            return current == Difficulty.HARD ? Difficulty.MEDIUM : Difficulty.EASY;
+        }
+        if (lower.contains("plus difficile") || lower.contains("harder") || lower.contains("plus dur")
+                || lower.contains("difficile") || lower.contains("hard") || lower.contains("avanc")) {
+            return current == Difficulty.EASY ? Difficulty.MEDIUM : Difficulty.HARD;
+        }
+        if (lower.contains("moyen") || lower.contains("medium") || lower.contains("interm")) {
+            return Difficulty.MEDIUM;
+        }
+        return current;
+    }
+
+    private static String buildAiPrompt(
+            String chapter,
+            Difficulty difficulty,
+            String idea,
+            List<CourseSourceDto> sources,
+            String feedback,
+            String previousDraftSummary
+    ) {
         StringBuilder sourcesBlock = new StringBuilder();
         if (sources != null && !sources.isEmpty()) {
             sourcesBlock.append("\nAttached Course Sources (NotebookLM grounding — base the exercise directly on concepts, notation, and algorithms from these sources):\n");
@@ -544,12 +601,25 @@ public class ProblemGenerationService {
                         .append(s.content()).append("\n");
             }
         }
+        StringBuilder refinementBlock = new StringBuilder();
+        if ((previousDraftSummary != null && !previousDraftSummary.isEmpty())
+                || (feedback != null && !feedback.isEmpty())) {
+            refinementBlock.append("\nTEACHER REFINEMENT / CLARIFICATION REQUEST:\n");
+            if (previousDraftSummary != null && !previousDraftSummary.isEmpty()) {
+                refinementBlock.append("Previous draft(s) already shown to the teacher:\n")
+                        .append(previousDraftSummary).append("\n");
+            }
+            if (feedback != null && !feedback.isEmpty()) {
+                refinementBlock.append("Teacher feedback: ").append(feedback).append("\n");
+            }
+            refinementBlock.append("IMPORTANT: Carefully follow the teacher's feedback. If they rejected the previous draft or asked for a different problem, design a COMPLETELY DIFFERENT exercise (new title and algorithm, never repeat a previous draft). If they asked for clarifications, language change (e.g. French), constraints, or difficulty adjustments, apply them directly.\n");
+        }
         return """
                 You are designing a university programming exercise for CodeArena (Java 21, stdin/stdout).
                 Chapter/Topic: %s
                 Difficulty: %s
                 Teacher instructions (optional): %s
-                %s
+                %s%s
                 Return ONLY valid JSON with this exact schema (DO NOT include expected outputs — the judge computes them):
                 {
                   "title": "Short clear title (3-80 chars)",
@@ -565,7 +635,14 @@ public class ProblemGenerationService {
                     { "input": "hidden test 2 stdin", "visible": false }
                   ]
                 }
-                """.formatted(chapter, difficulty.name(), idea.isEmpty() ? "none" : idea, sourcesBlock.toString(), chapter);
+                """.formatted(
+                chapter,
+                difficulty.name(),
+                idea.isEmpty() ? "none" : idea,
+                sourcesBlock.toString(),
+                refinementBlock.toString(),
+                chapter
+        );
     }
 
     private static ProblemDraft parseAiDraftJson(String rawText, String fallbackChapter) {
@@ -612,92 +689,230 @@ public class ProblemGenerationService {
      * Built-in course-aligned draft synthesizer for offline/keyless classroom operation.
      * Produces real compilable Java 21 reference solutions whose outputs are still
      * computed and verified by the Docker judge sandbox.
+     * Honors teacher refinement feedback, difficulty shifts, French localization, and
+     * rotates cleanly away from previously rejected drafts.
      */
-    private static ProblemDraft synthesizeCourseAlignedDraft(String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+    private static ProblemDraft synthesizeCourseAlignedDraft(
+            String chapter,
+            Difficulty difficulty,
+            String idea,
+            List<CourseSourceDto> sources,
+            String feedback,
+            String previousDraftSummary
+    ) {
         StringBuilder corpus = new StringBuilder(chapter).append(' ').append(idea);
         if (sources != null) {
             for (CourseSourceDto s : sources) {
                 corpus.append(' ').append(s.title()).append(' ').append(s.content());
             }
         }
-        String lower = corpus.toString().toLowerCase(Locale.ROOT);
+        String feedbackLower = feedback != null ? feedback.toLowerCase(Locale.ROOT) : "";
+        String lower = (feedbackLower + " " + corpus.toString().toLowerCase(Locale.ROOT)).trim();
+        String prevLower = previousDraftSummary != null ? previousDraftSummary.toLowerCase(Locale.ROOT) : "";
+        boolean preferFrench = feedbackLower.contains("français") || feedbackLower.contains("francais")
+                || feedbackLower.contains("french") || feedbackLower.contains("traduire")
+                || feedbackLower.contains("traduis") || feedbackLower.contains("en fr");
+
         StringBuilder notes = new StringBuilder();
         if (sources != null && !sources.isEmpty()) {
             String sourceList = sources.stream().map(CourseSourceDto::title).reduce((a, b) -> a + ", " + b).orElse("");
-            notes.append("\n\n> **Course sources:** ").append(sourceList);
+            notes.append(preferFrench ? "\n\n> **Sources du cours :** " : "\n\n> **Course sources:** ").append(sourceList);
         }
         if (!idea.isEmpty()) {
-            notes.append("\n\n> **Instructor focus:** ").append(idea);
+            notes.append(preferFrench ? "\n\n> **Consigne :** " : "\n\n> **Instructor focus:** ").append(idea);
+        }
+        if (feedback != null && !feedback.isBlank() && !feedbackLower.startsWith("reject_and_try_another")) {
+            notes.append(preferFrench ? "\n\n> **Ajustement demandé :** " : "\n\n> **Refinement applied:** ").append(feedback.trim());
         }
         String ideaLine = notes.toString();
 
-        if (lower.contains("string") || lower.contains("chaîne") || lower.contains("chaine") || lower.contains("vowel") || lower.contains("voyelle") || lower.contains("palindrom")) {
-            String title = difficulty == Difficulty.EASY ? "Vowel & Consonant Counter"
-                    : difficulty == Difficulty.MEDIUM ? "Run-Length String Compression"
-                    : "Longest Unique Substring Length";
-            if (difficulty == Difficulty.EASY) {
-                return new ProblemDraft(
-                        title,
-                        "Given a single line of text, count the number of ASCII vowels (`a, e, i, o, u`, case-insensitive) and ASCII consonants." + ideaLine + """
+        // Build ordered pool of 8 verified Java 21 templates
+        List<ProblemDraft> candidates = new ArrayList<>();
+        String primaryKey = detectTopicKey(feedbackLower, lower, difficulty);
+        List<String> order = buildTopicOrder(primaryKey, difficulty);
+        for (String key : order) {
+            candidates.add(buildTemplateDraft(key, chapter, ideaLine, preferFrench));
+        }
 
-                        ### Input Format
-                        A single line containing a string `S` (`1 <= |S| <= 10^4`).
+        // If teacher rejected or wants something different, never repeat a draft already in previousDraftSummary
+        boolean wantsDifferent = !prevLower.isEmpty() && (
+                feedbackLower.contains("reject")
+                || feedbackLower.contains("autre")
+                || feedbackLower.contains("different")
+                || feedbackLower.contains("différent")
+                || feedbackLower.contains("pas ça")
+                || feedbackLower.contains("pas ca")
+                || feedbackLower.contains("change")
+                || feedbackLower.contains("non")
+                || feedbackLower.contains("not this")
+                || feedbackLower.contains("another")
+                || !feedbackLower.isEmpty()
+        );
 
-                        ### Output Format
-                        Print two integers separated by a single space: `<vowels> <consonants>`.
-
-                        ### Constraints
-                        - Ignore digits, spaces, and punctuation marks.
-                        """,
-                        List.of(chapter, "Strings"),
-                        """
-                        import java.util.*;
-
-                        public class Main {
-                            public static void main(String[] args) {
-                                Scanner sc = new Scanner(System.in);
-                                String line = sc.hasNextLine() ? sc.nextLine() : "";
-                                // Compute vowels and consonants count
-                            }
-                        }
-                        """,
-                        """
-                        import java.util.*;
-
-                        public class Main {
-                            public static void main(String[] args) {
-                                Scanner sc = new Scanner(System.in);
-                                String line = sc.hasNextLine() ? sc.nextLine() : "";
-                                int vowels = 0, consonants = 0;
-                                for (char c : line.toLowerCase().toCharArray()) {
-                                    if (c >= 'a' && c <= 'z') {
-                                        if ("aeiou".indexOf(c) >= 0) vowels++;
-                                        else consonants++;
-                                    }
-                                }
-                                System.out.println(vowels + " " + consonants);
-                            }
-                        }
-                        """,
-                        List.of(
-                                new DraftInput("CodeArena", true),
-                                new DraftInput("ENSIASD Taroudant 2026!", true),
-                                new DraftInput("aeiouAEIOU", false),
-                                new DraftInput("12345 !!!", false),
-                                new DraftInput("Algorithms and Data Structures", false)
-                        )
-                );
+        if (wantsDifferent && !preferFrench) {
+            for (ProblemDraft candidate : candidates) {
+                if (!prevLower.contains(candidate.title().toLowerCase(Locale.ROOT))) {
+                    return candidate;
+                }
             }
-            return new ProblemDraft(
-                    title,
-                    "Given a string `S`, compute the length of the longest substring without repeating characters." + ideaLine + """
+        } else if (wantsDifferent && preferFrench) {
+            // Allow translating the current exercise to French if user specifically asked to translate it,
+            // otherwise still pick an unseen exercise when rejecting.
+            boolean translateOnly = (feedbackLower.contains("traduire") || feedbackLower.contains("traduis") || feedbackLower.contains("french") || feedbackLower.contains("français") || feedbackLower.contains("francais"))
+                    && !feedbackLower.contains("autre") && !feedbackLower.contains("different") && !feedbackLower.contains("reject");
+            if (!translateOnly) {
+                for (ProblemDraft candidate : candidates) {
+                    if (!prevLower.contains(candidate.title().toLowerCase(Locale.ROOT))) {
+                        return candidate;
+                    }
+                }
+            }
+        }
 
-                    ### Input Format
-                    A single line string `S` (`0 <= |S| <= 10^5`).
+        return candidates.get(0);
+    }
 
-                    ### Output Format
-                    Print a single integer: the maximum length of a substring with all distinct characters.
+    private static String detectTopicKey(String feedbackLower, String fullLower, Difficulty difficulty) {
+        // Explicit topic request in teacher feedback always takes highest priority
+        String fbKey = matchExplicitTopic(feedbackLower, difficulty);
+        if (fbKey != null) return fbKey;
+
+        String corpusKey = matchExplicitTopic(fullLower, difficulty);
+        if (corpusKey != null) return corpusKey;
+
+        if (difficulty == Difficulty.HARD) return "dp_non_adjacent";
+        if (difficulty == Difficulty.MEDIUM) return "array_kadane";
+        return "loop_even_max";
+    }
+
+    private static String matchExplicitTopic(String text, Difficulty difficulty) {
+        if (text == null || text.isBlank()) return null;
+        if (text.contains("graph") || text.contains("graphe") || text.contains("bfs") || text.contains("parcours") || text.contains("chemin")) {
+            return "graph_bfs";
+        }
+        if (text.contains("stack") || text.contains("pile") || text.contains("paren") || text.contains("bracket") || text.contains("file")) {
+            return "stack_brackets";
+        }
+        if (text.contains("prime") || text.contains("premier") || text.contains("crible") || text.contains("sieve")) {
+            return "math_primes";
+        }
+        if (text.contains("string") || text.contains("chaîne") || text.contains("chaine") || text.contains("vowel") || text.contains("voyelle") || text.contains("palindrom")) {
+            return difficulty == Difficulty.EASY ? "string_vowels" : "string_sliding_window";
+        }
+        if (text.contains("dp") || text.contains("dynam") || text.contains("récurs") || text.contains("recurs")) {
+            return "dp_non_adjacent";
+        }
+        if (text.contains("array") || text.contains("tableau") || text.contains("sorting") || text.contains("trier") || text.contains("tri ") || text.contains("kadane") || text.contains("sous-tableau")) {
+            return "array_kadane";
+        }
+        if (text.contains("loop") || text.contains("boucle") || text.contains("pair") || text.contains("even") || text.contains("entrée") || text.contains("entree") || text.contains("sortie")) {
+            return "loop_even_max";
+        }
+        return null;
+    }
+
+    private static List<String> buildTopicOrder(String primary, Difficulty difficulty) {
+        List<String> all = difficulty == Difficulty.EASY
+                ? List.of("loop_even_max", "string_vowels", "math_primes", "stack_brackets", "array_kadane", "string_sliding_window", "graph_bfs", "dp_non_adjacent")
+                : difficulty == Difficulty.MEDIUM
+                ? List.of("array_kadane", "stack_brackets", "string_sliding_window", "graph_bfs", "math_primes", "dp_non_adjacent", "string_vowels", "loop_even_max")
+                : List.of("dp_non_adjacent", "graph_bfs", "string_sliding_window", "array_kadane", "stack_brackets", "math_primes", "string_vowels", "loop_even_max");
+        List<String> ordered = new ArrayList<>();
+        ordered.add(primary);
+        for (String key : all) {
+            if (!ordered.contains(key)) ordered.add(key);
+        }
+        return ordered;
+    }
+
+    private static ProblemDraft buildTemplateDraft(String key, String chapter, String ideaLine, boolean fr) {
+        return switch (key) {
+            case "string_vowels" -> new ProblemDraft(
+                    fr ? "Compteur de voyelles et consonnes" : "Vowel & Consonant Counter",
+                    (fr
+                            ? "Étant donnée une ligne de texte, comptez le nombre de voyelles ASCII (`a, e, i, o, u`, insensible à la casse) et de consonnes ASCII."
+                            : "Given a single line of text, count the number of ASCII vowels (`a, e, i, o, u`, case-insensitive) and ASCII consonants.")
+                            + ideaLine
+                            + (fr ? """
+
+                            ### Format d'entrée
+                            Une seule ligne contenant une chaîne `S` (`1 <= |S| <= 10^4`).
+
+                            ### Format de sortie
+                            Affichez deux entiers séparés par un espace : `<voyelles> <consonnes>`.
+
+                            ### Contraintes
+                            - Ignorez les chiffres, espaces et signes de ponctuation.
+                            """ : """
+
+                            ### Input Format
+                            A single line containing a string `S` (`1 <= |S| <= 10^4`).
+
+                            ### Output Format
+                            Print two integers separated by a single space: `<vowels> <consonants>`.
+
+                            ### Constraints
+                            - Ignore digits, spaces, and punctuation marks.
+                            """),
+                    List.of(chapter, "Strings"),
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            String line = sc.hasNextLine() ? sc.nextLine() : "";
+                            // Compute vowels and consonants count
+                        }
+                    }
                     """,
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            String line = sc.hasNextLine() ? sc.nextLine() : "";
+                            int vowels = 0, consonants = 0;
+                            for (char c : line.toLowerCase().toCharArray()) {
+                                if (c >= 'a' && c <= 'z') {
+                                    if ("aeiou".indexOf(c) >= 0) vowels++;
+                                    else consonants++;
+                                }
+                            }
+                            System.out.println(vowels + " " + consonants);
+                        }
+                    }
+                    """,
+                    List.of(
+                            new DraftInput("CodeArena", true),
+                            new DraftInput("ENSIASD Taroudant 2026!", true),
+                            new DraftInput("aeiouAEIOU", false),
+                            new DraftInput("12345 !!!", false),
+                            new DraftInput("Algorithms and Data Structures", false)
+                    )
+            );
+            case "string_sliding_window" -> new ProblemDraft(
+                    fr ? "Plus longue sous-chaîne sans répétition" : "Longest Unique Substring Length",
+                    (fr
+                            ? "Étant donnée une chaîne `S`, calculez la longueur de la plus longue sous-chaîne contiguë ne contenant aucun caractère répété."
+                            : "Given a string `S`, compute the length of the longest substring without repeating characters.")
+                            + ideaLine
+                            + (fr ? """
+
+                            ### Format d'entrée
+                            Une ligne contenant la chaîne `S` (`0 <= |S| <= 10^5`).
+
+                            ### Format de sortie
+                            Affichez un seul entier : la longueur maximale d'une sous-chaîne à caractères tous distincts.
+                            """ : """
+
+                            ### Input Format
+                            A single line string `S` (`0 <= |S| <= 10^5`).
+
+                            ### Output Format
+                            Print a single integer: the maximum length of a substring with all distinct characters.
+                            """),
                     List.of(chapter, "Strings", "Sliding Window"),
                     """
                     import java.util.*;
@@ -739,20 +954,245 @@ public class ProblemGenerationService {
                             new DraftInput("abcdefg1234567abcdefg", false)
                     )
             );
-        }
+            case "stack_brackets" -> new ProblemDraft(
+                    fr ? "Validation de parenthèses équilibrées (Pile)" : "Balanced Brackets Validator",
+                    (fr
+                            ? "Étant donnée une chaîne contenant des délimiteurs `(`, `)`, `[`, `]`, `{`, `}`, vérifiez à l'aide d'une **pile (Stack)** si chaque ouvrant est fermé dans le bon ordre."
+                            : "Given a string of brackets `(`, `)`, `[`, `]`, `{`, `}`, use a **stack** to determine whether all brackets are properly balanced and nested.")
+                            + ideaLine
+                            + (fr ? """
 
-        if (lower.contains("dp") || lower.contains("dynam") || lower.contains("hard") || difficulty == Difficulty.HARD) {
-            return new ProblemDraft(
-                    "Maximum Non-Adjacent Sum",
-                    "Given an array of `N` integers representing points on a row of cells, choose a subset of cells with maximum total sum such that **no two chosen cells are adjacent**." + ideaLine + """
+                            ### Format d'entrée
+                            Une ligne contenant la chaîne `S` (`1 <= |S| <= 10^5`). Les caractères autres que les délimiteurs doivent être ignorés.
 
-                    ### Input Format
-                    - First line: integer `N` (`1 <= N <= 10^5`).
-                    - Second line: `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^4 <= a_i <= 10^4`).
+                            ### Format de sortie
+                            Affichez `YES` si la chaîne est équilibrée, sinon `NO`.
+                            """ : """
 
-                    ### Output Format
-                    Print a single integer: the maximum possible sum (you may choose zero cells, yielding `0`).
+                            ### Input Format
+                            A single line containing string `S` (`1 <= |S| <= 10^5`). Ignore non-bracket characters if any.
+
+                            ### Output Format
+                            Print `YES` if the brackets are balanced, otherwise `NO`.
+                            """),
+                    List.of(chapter, "Stacks"),
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            String s = sc.hasNextLine() ? sc.nextLine() : "";
+                            // Use ArrayDeque<Character> as a stack and print YES or NO
+                        }
+                    }
                     """,
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            String s = sc.hasNextLine() ? sc.nextLine() : "";
+                            Deque<Character> stack = new ArrayDeque<>();
+                            boolean ok = true;
+                            for (char c : s.toCharArray()) {
+                                if (c == '(' || c == '[' || c == '{') {
+                                    stack.push(c);
+                                } else if (c == ')' || c == ']' || c == '}') {
+                                    if (stack.isEmpty()) { ok = false; break; }
+                                    char top = stack.pop();
+                                    if ((c == ')' && top != '(') || (c == ']' && top != '[') || (c == '}' && top != '{')) {
+                                        ok = false; break;
+                                    }
+                                }
+                            }
+                            System.out.println(ok && stack.isEmpty() ? "YES" : "NO");
+                        }
+                    }
+                    """,
+                    List.of(
+                            new DraftInput("({[]})", true),
+                            new DraftInput("([)]", true),
+                            new DraftInput("(((())))[]{}", false),
+                            new DraftInput("((()", false),
+                            new DraftInput("if (a[0] == {1})", false)
+                    )
+            );
+            case "graph_bfs" -> new ProblemDraft(
+                    fr ? "Plus court chemin dans un graphe (BFS)" : "Shortest Path in Unweighted Graph (BFS)",
+                    (fr
+                            ? "Étant donné un graphe non orienté et non pondéré à `N` sommets (numérotés de `1` à `N`) et `M` arêtes, calculez le nombre minimal d'arêtes pour aller du sommet `1` au sommet `N` à l'aide d'un **parcours en largeur (BFS)**."
+                            : "Given an unweighted undirected graph with `N` vertices (numbered `1..N`) and `M` edges, compute the minimum number of edges to reach vertex `N` from vertex `1` using **Breadth-First Search (BFS)**.")
+                            + ideaLine
+                            + (fr ? """
+
+                            ### Format d'entrée
+                            - Première ligne : deux entiers `N` et `M` (`1 <= N <= 10^5`, `0 <= M <= 2*10^5`).
+                            - Les `M` lignes suivantes : deux entiers `u v` représentant une arête entre `u` et `v`.
+
+                            ### Format de sortie
+                            Affichez la distance minimale de `1` à `N`, ou `-1` si `N` est inatteignable.
+                            """ : """
+
+                            ### Input Format
+                            - First line: two integers `N` and `M` (`1 <= N <= 10^5`, `0 <= M <= 2*10^5`).
+                            - Next `M` lines: two integers `u v` denoting an undirected edge between `u` and `v`.
+
+                            ### Output Format
+                            Print the shortest edge distance from vertex `1` to vertex `N`, or `-1` if unreachable.
+                            """),
+                    List.of(chapter, "Graphs", "BFS"),
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            int n = sc.nextInt();
+                            int m = sc.nextInt();
+                            // Build adjacency list and run BFS from 1 to n
+                        }
+                    }
+                    """,
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            if (!sc.hasNextInt()) return;
+                            int n = sc.nextInt();
+                            int m = sc.nextInt();
+                            List<List<Integer>> adj = new ArrayList<>();
+                            for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());
+                            for (int i = 0; i < m; i++) {
+                                int u = sc.nextInt();
+                                int v = sc.nextInt();
+                                adj.get(u).add(v);
+                                adj.get(v).add(u);
+                            }
+                            int[] dist = new int[n + 1];
+                            Arrays.fill(dist, -1);
+                            Queue<Integer> q = new ArrayDeque<>();
+                            dist[1] = 0;
+                            q.add(1);
+                            while (!q.isEmpty()) {
+                                int cur = q.poll();
+                                if (cur == n) break;
+                                for (int nxt : adj.get(cur)) {
+                                    if (dist[nxt] == -1) {
+                                        dist[nxt] = dist[cur] + 1;
+                                        q.add(nxt);
+                                    }
+                                }
+                            }
+                            System.out.println(dist[n]);
+                        }
+                    }
+                    """,
+                    List.of(
+                            new DraftInput("4 4\n1 2\n2 3\n3 4\n1 3", true),
+                            new DraftInput("4 2\n1 2\n3 4", true),
+                            new DraftInput("1 0", false),
+                            new DraftInput("6 6\n1 2\n2 3\n3 4\n4 6\n1 5\n5 6", false),
+                            new DraftInput("5 4\n1 2\n2 3\n3 4\n4 5", false)
+                    )
+            );
+            case "math_primes" -> new ProblemDraft(
+                    fr ? "Comptage et somme des nombres premiers" : "Prime Numbers Counter & Sum",
+                    (fr
+                            ? "Étant donné un entier `N`, déterminez combien de **nombres premiers** sont inférieurs ou égaux à `N` ainsi que leur somme totale."
+                            : "Given an integer `N`, compute how many **prime numbers** exist in the range `[2, N]` and print their total sum.")
+                            + ideaLine
+                            + (fr ? """
+
+                            ### Format d'entrée
+                            Un entier `N` (`0 <= N <= 10^5`).
+
+                            ### Format de sortie
+                            Affichez deux entiers séparés par un espace : `<nombre_premiers> <somme_premiers>`.
+                            """ : """
+
+                            ### Input Format
+                            A single integer `N` (`0 <= N <= 10^5`).
+
+                            ### Output Format
+                            Print two space-separated integers: `<prime_count> <prime_sum>`.
+                            """),
+                    List.of(chapter, "Math", "Loops"),
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            int n = sc.nextInt();
+                            // Count primes <= n and compute their sum
+                        }
+                    }
+                    """,
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            if (!sc.hasNextInt()) return;
+                            int n = sc.nextInt();
+                            if (n < 2) {
+                                System.out.println("0 0");
+                                return;
+                            }
+                            boolean[] composite = new boolean[n + 1];
+                            for (int i = 2; i * i <= n; i++) {
+                                if (!composite[i]) {
+                                    for (int j = i * i; j <= n; j += i) composite[j] = true;
+                                }
+                            }
+                            int count = 0;
+                            long sum = 0;
+                            for (int i = 2; i <= n; i++) {
+                                if (!composite[i]) {
+                                    count++;
+                                    sum += i;
+                                }
+                            }
+                            System.out.println(count + " " + sum);
+                        }
+                    }
+                    """,
+                    List.of(
+                            new DraftInput("10", true),
+                            new DraftInput("1", true),
+                            new DraftInput("2", false),
+                            new DraftInput("30", false),
+                            new DraftInput("100", false)
+                    )
+            );
+            case "dp_non_adjacent" -> new ProblemDraft(
+                    fr ? "Somme maximale sans éléments adjacents (DP)" : "Maximum Non-Adjacent Sum",
+                    (fr
+                            ? "Étant donné un tableau de `N` entiers représentant des points sur une rangée, choisissez un sous-ensemble de somme maximale tel qu'**aucune paire d'éléments choisis ne soit adjacente**."
+                            : "Given an array of `N` integers representing points on a row of cells, choose a subset of cells with maximum total sum such that **no two chosen cells are adjacent**.")
+                            + ideaLine
+                            + (fr ? """
+
+                            ### Format d'entrée
+                            - Première ligne : entier `N` (`1 <= N <= 10^5`).
+                            - Deuxième ligne : `N` entiers séparés par des espaces `a_1, ..., a_N`.
+
+                            ### Format de sortie
+                            Affichez un seul entier : la somme maximale possible (choisir aucun élément donne `0`).
+                            """ : """
+
+                            ### Input Format
+                            - First line: integer `N` (`1 <= N <= 10^5`).
+                            - Second line: `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^4 <= a_i <= 10^4`).
+
+                            ### Output Format
+                            Print a single integer: the maximum possible sum (you may choose zero cells, yielding `0`).
+                            """),
                     List.of(chapter, "Dynamic Programming"),
                     """
                     import java.util.*;
@@ -794,20 +1234,29 @@ public class ProblemGenerationService {
                             new DraftInput("8\n5 1 1 5 2 9 3 4", false)
                     )
             );
-        }
+            case "array_kadane" -> new ProblemDraft(
+                    fr ? "Sous-tableau de somme maximale (Kadane)" : "Maximum Subarray Sum (Kadane)",
+                    (fr
+                            ? "Étant donné un tableau de `N` entiers (positifs, nuls ou négatifs), trouvez le **sous-tableau contigu non vide** ayant la plus grande somme possible."
+                            : "Given an array of `N` integers (positive, zero, or negative), find the **contiguous non-empty subarray** with the largest possible sum.")
+                            + ideaLine
+                            + (fr ? """
 
-        if (difficulty == Difficulty.MEDIUM || lower.contains("array") || lower.contains("tab") || lower.contains("sort") || lower.contains("tri")) {
-            return new ProblemDraft(
-                    "Maximum Subarray Sum (Kadane)",
-                    "Given an array of `N` integers (positive, zero, or negative), find the **contiguous non-empty subarray** with the largest possible sum." + ideaLine + """
+                            ### Format d'entrée
+                            - Première ligne : entier `N` (`1 <= N <= 10^5`).
+                            - Deuxième ligne : `N` entiers `a_1, ..., a_N`.
 
-                    ### Input Format
-                    - First line: integer `N` (`1 <= N <= 10^5`).
-                    - Second line: `N` space-separated integers `a_1, ..., a_N` (`-10^6 <= a_i <= 10^6`).
+                            ### Format de sortie
+                            Affichez un seul entier : la somme maximale d'un sous-tableau contigu.
+                            """ : """
 
-                    ### Output Format
-                    Print a single integer: the maximum contiguous subarray sum.
-                    """,
+                            ### Input Format
+                            - First line: integer `N` (`1 <= N <= 10^5`).
+                            - Second line: `N` space-separated integers `a_1, ..., a_N` (`-10^6 <= a_i <= 10^6`).
+
+                            ### Output Format
+                            Print a single integer: the maximum contiguous subarray sum.
+                            """),
                     List.of(chapter, "Arrays"),
                     """
                     import java.util.*;
@@ -849,58 +1298,68 @@ public class ProblemGenerationService {
                             new DraftInput("7\n5 -9 6 -2 3 -1 4", false)
                     )
             );
-        }
+            default -> new ProblemDraft(
+                    fr ? "Somme des pairs et maximum" : "Even Sum & Maximum Filter",
+                    (fr
+                            ? "Étant donnés `N` entiers, calculez la **somme de tous les entiers pairs** et déterminez la **valeur maximale** de toute la séquence."
+                            : "Given `N` integers, compute the **sum of all even integers** and find the **maximum value** across the entire sequence.")
+                            + ideaLine
+                            + (fr ? """
 
-        // Default EASY course-aligned exercise (Loops, Conditions, Basic Math)
-        return new ProblemDraft(
-                "Even Sum & Maximum Filter",
-                "Given `N` integers, compute the **sum of all even integers** and find the **maximum value** across the entire sequence." + ideaLine + """
+                            ### Format d'entrée
+                            - Première ligne : entier `N` (`1 <= N <= 10^5`).
+                            - Deuxième ligne : `N` entiers `a_1, ..., a_N`.
 
-                ### Input Format
-                - First line: integer `N` (`1 <= N <= 10^5`).
-                - Second line: `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^6 <= a_i <= 10^6`).
+                            ### Format de sortie
+                            Affichez deux entiers séparés par un espace : `<somme_pairs> <valeur_max>`.
+                            """ : """
 
-                ### Output Format
-                Print two space-separated integers: `<even_sum> <max_value>`.
-                """,
-                List.of(chapter, "Loops"),
-                """
-                import java.util.*;
+                            ### Input Format
+                            - First line: integer `N` (`1 <= N <= 10^5`).
+                            - Second line: `N` space-separated integers `a_1, a_2, ..., a_N` (`-10^6 <= a_i <= 10^6`).
 
-                public class Main {
-                    public static void main(String[] args) {
-                        Scanner sc = new Scanner(System.in);
-                        int n = sc.nextInt();
-                        // Read N integers and print: <evenSum> <maxValue>
-                    }
-                }
-                """,
-                """
-                import java.util.*;
+                            ### Output Format
+                            Print two space-separated integers: `<even_sum> <max_value>`.
+                            """),
+                    List.of(chapter, "Loops"),
+                    """
+                    import java.util.*;
 
-                public class Main {
-                    public static void main(String[] args) {
-                        Scanner sc = new Scanner(System.in);
-                        if (!sc.hasNextInt()) return;
-                        int n = sc.nextInt();
-                        long evenSum = 0;
-                        long maxVal = Long.MIN_VALUE;
-                        for (int i = 0; i < n; i++) {
-                            long x = sc.nextLong();
-                            if (x % 2 == 0) evenSum += x;
-                            if (x > maxVal) maxVal = x;
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            int n = sc.nextInt();
+                            // Read N integers and print: <evenSum> <maxValue>
                         }
-                        System.out.println(evenSum + " " + maxVal);
                     }
-                }
-                """,
-                List.of(
-                        new DraftInput("5\n4 7 2 9 6", true),
-                        new DraftInput("3\n1 3 5", true),
-                        new DraftInput("4\n-10 -3 -4 -1", false),
-                        new DraftInput("1\n0", false),
-                        new DraftInput("6\n100 -50 25 40 -12 99", false)
-                )
-        );
+                    """,
+                    """
+                    import java.util.*;
+
+                    public class Main {
+                        public static void main(String[] args) {
+                            Scanner sc = new Scanner(System.in);
+                            if (!sc.hasNextInt()) return;
+                            int n = sc.nextInt();
+                            long evenSum = 0;
+                            long maxVal = Long.MIN_VALUE;
+                            for (int i = 0; i < n; i++) {
+                                long x = sc.nextLong();
+                                if (x % 2 == 0) evenSum += x;
+                                if (x > maxVal) maxVal = x;
+                            }
+                            System.out.println(evenSum + " " + maxVal);
+                        }
+                    }
+                    """,
+                    List.of(
+                            new DraftInput("5\n4 7 2 9 6", true),
+                            new DraftInput("3\n1 3 5", true),
+                            new DraftInput("4\n-10 -3 -4 -1", false),
+                            new DraftInput("1\n0", false),
+                            new DraftInput("6\n100 -50 25 40 -12 99", false)
+                    )
+            );
+        };
     }
 }

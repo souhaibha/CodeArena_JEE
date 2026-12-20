@@ -9,10 +9,17 @@ import {
   CourseSourcePayload,
   CreatorProblemDetail,
   Difficulty,
+  GeneratedProblemDto,
   ProblemStatus,
   ProblemSummary,
   TestCaseDto
 } from '../../core/models';
+
+interface DraftHistoryEntry {
+  version: number;
+  draft: GeneratedProblemDto;
+  note: string;
+}
 
 interface AttachedCourseSource {
   id: string;
@@ -59,10 +66,11 @@ public class Main {
       ></div>
 
       <main
-        class="relative w-full mx-auto flex flex-col gap-xl ca-animate-in transition-all duration-300"
-        [ngClass]="authoringMode === 'ai' ? 'max-w-[1720px] px-4 sm:px-6 lg:px-8 py-lg' : 'max-w-[1360px] px-page-x py-section gap-2xl'"
+        class="relative w-full mx-auto flex flex-col ca-animate-in transition-all duration-300"
+        [ngClass]="authoringMode === 'ai' ? 'max-w-none px-4 sm:px-6 lg:px-8 py-4 gap-md' : 'max-w-[1360px] px-page-x py-section gap-2xl'"
       >
-        <!-- Editorial Studio Header -->
+        <!-- Editorial Studio Header (hidden in AI Studio so the studio fills the entire screen) -->
+        @if (authoringMode !== 'ai') {
         <header class="relative pb-xl border-b border-outline flex flex-wrap items-end justify-between gap-lg">
           <div class="flex flex-col gap-sm max-w-2xl">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -133,6 +141,7 @@ public class Main {
           </div>
 
         </header>
+        }
 
         <!-- Status Feedback Banners -->
         @if (successMessage) {
@@ -269,48 +278,60 @@ public class Main {
                 </section>
               }
 
-              <!-- STAGE 1: Full-Viewport NotebookLM-Style Course Sources & AI Studio -->
+              <!-- STAGE 1: True Full-Screen NotebookLM-Style Course Sources & Interactive AI Studio -->
               @if (authoringMode === 'ai') {
-              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-2xl sm:p-10 min-h-[calc(100vh-14.5rem)] flex flex-col gap-2xl">
-                <div class="flex items-center justify-between gap-lg">
-                  <div class="flex items-center gap-4 min-w-0">
-                    <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border border-outline-strong bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
+              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-5 sm:p-7 min-h-[calc(100vh-5.5rem)] flex flex-col gap-5">
+                <div class="flex flex-wrap items-center justify-between gap-md">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-outline-strong bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
                       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
                       </svg>
                     </span>
                     <div class="flex flex-col gap-0.5 min-w-0">
-                      <div class="flex flex-wrap items-center gap-2.5">
-                        <h2 id="section-ai-gen" class="font-title text-[24px] font-semibold tracking-[-0.025em] text-on-surface">
-                          AI Course <span class="font-editorial font-normal text-[29px]">Studio.</span>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="section-ai-gen" class="font-title text-[22px] sm:text-[24px] font-semibold tracking-[-0.025em] text-on-surface leading-tight">
+                          AI Course <span class="font-editorial font-normal text-[27px] sm:text-[29px]">Studio.</span>
                         </h2>
                         @if (selectedSources().length > 0) {
                           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-outline-strong bg-surface-subtle font-code text-[11px] text-on-surface tabular-nums">
                             {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} active
                           </span>
                         }
+                        @if (draftHistory.length > 0) {
+                          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 font-code text-[11px] text-emerald-500 tabular-nums">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            <span>{{ draftHistory.length }} draft{{ draftHistory.length === 1 ? '' : 's' }} ready</span>
+                          </span>
+                        }
                       </div>
-                      <p class="font-body text-[14.5px] text-on-surface-muted">
-                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus.
+                      <p class="font-body text-[13.5px] text-on-surface-muted">
+                        Drop your course PDFs or notes, preview the generated exercise, clarify or reject until it fits your class.
                       </p>
                     </div>
                   </div>
 
-                  @if (!editId) {
-                    <button
-                      type="button"
-                      (click)="switchAuthoringMode('choose')"
-                      class="ca-action-btn !h-10 !px-4 shrink-0"
-                    >
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    @if (!editId) {
+                      <button
+                        type="button"
+                        (click)="switchAuthoringMode('choose')"
+                        class="ca-action-btn !h-9 !px-3.5"
+                      >
+                        <span aria-hidden="true">←</span>
+                        <span>Change mode</span>
+                      </button>
+                    }
+                    <a routerLink="/creator/problems" class="ca-action-btn !h-9 !px-3.5">
                       <span aria-hidden="true">←</span>
-                      <span>Change mode</span>
-                    </button>
-                  }
+                      <span>My problems</span>
+                    </a>
+                  </div>
                 </div>
 
-                <div id="ai-drafter-panel" class="flex-1 pt-xl border-t border-outline grid grid-cols-1 lg:grid-cols-12 gap-2xl items-stretch">
-                    <!-- LEFT PANE: Full-Height NotebookLM-style Sources Manager -->
-                    <div class="lg:col-span-5 rounded-2xl border border-outline bg-surface-subtle p-xl sm:p-2xl flex flex-col gap-lg">
+                <div id="ai-drafter-panel" class="flex-1 pt-5 border-t border-outline grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- LEFT PANE: Compact Full-Height NotebookLM-style Sources Manager -->
+                    <div class="lg:col-span-4 xl:col-span-3 rounded-2xl border border-outline bg-surface-subtle p-5 flex flex-col gap-4">
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                           <span class="font-title text-[15px] font-semibold text-on-surface">Sources</span>
@@ -497,180 +518,459 @@ public class Main {
                       }
                     </div>
 
-                    <!-- RIGHT PANE: Full-Height Spacious Studio Workspace -->
-                    <div class="lg:col-span-7 flex flex-col justify-between gap-2xl">
-                      <div class="flex-1 flex flex-col gap-xl">
-                        <!-- Lightened Topic Presets (shows 3 clean pills + expand toggle + Add preset) -->
-                        <div class="flex flex-col gap-2">
-                          <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topics:</span>
-                            @for (preset of visibleTopicPresets(); track preset) {
-                              <span
-                                class="inline-flex items-center rounded-full border transition-all duration-200 active:scale-95"
-                                [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                              >
-                                <button
-                                  type="button"
-                                  (click)="aiChapter = preset"
-                                  class="px-3 py-1 font-code text-[11px]"
-                                >
-                                  {{ preset }}
-                                </button>
-                                @if (isCustomPreset(preset)) {
+                    <!-- RIGHT PANE: Massive Full-Height Studio Prompt OR Interactive Draft Preview & Refinement Chat -->
+                    <div class="lg:col-span-8 xl:col-span-9 flex flex-col justify-between gap-5 min-w-0">
+                      @if (studioView === 'prompt' || !activeDraft()) {
+                        <div class="flex-1 flex flex-col justify-between gap-5 ca-mode-stage">
+                          <div class="flex-1 flex flex-col gap-5">
+                            <!-- Topic Presets + Return to Preview pill if a draft already exists -->
+                            <div class="flex flex-col gap-2">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topics:</span>
+                                  @for (preset of visibleTopicPresets(); track preset) {
+                                    <span
+                                      class="inline-flex items-center rounded-full border transition-all duration-200 active:scale-95"
+                                      [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                                    >
+                                      <button
+                                        type="button"
+                                        (click)="aiChapter = preset"
+                                        class="px-3 py-1 font-code text-[11px]"
+                                      >
+                                        {{ preset }}
+                                      </button>
+                                      @if (isCustomPreset(preset)) {
+                                        <button
+                                          type="button"
+                                          (click)="removeCustomPreset(preset)"
+                                          [attr.aria-label]="'Remove preset ' + preset"
+                                          class="pr-2 py-1 text-[10px] opacity-65 hover:opacity-100"
+                                        >
+                                          ✕
+                                        </button>
+                                      }
+                                    </span>
+                                  }
+                                  @if (hiddenPresetCount() > 0 || showAllPresets) {
+                                    <button
+                                      type="button"
+                                      (click)="showAllPresets = !showAllPresets"
+                                      class="px-2.5 py-1 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-outline-strong font-code text-[11px] transition-colors active:scale-95"
+                                    >
+                                      {{ showAllPresets ? 'Show less' : '+' + hiddenPresetCount() + ' more' }}
+                                    </button>
+                                  }
                                   <button
                                     type="button"
-                                    (click)="removeCustomPreset(preset)"
-                                    [attr.aria-label]="'Remove preset ' + preset"
-                                    class="pr-2 py-1 text-[10px] opacity-65 hover:opacity-100"
+                                    (click)="showAddPreset = !showAddPreset"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-outline-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] transition-colors active:scale-95"
                                   >
-                                    ✕
+                                    <span>{{ showAddPreset ? 'Close' : '+ Add' }}</span>
+                                  </button>
+                                </div>
+
+                                @if (activeDraftEntry(); as currentEntry) {
+                                  <button
+                                    type="button"
+                                    (click)="studioView = 'preview'"
+                                    class="ca-action-btn !h-8 !px-3.5 !text-[12px] shrink-0"
+                                  >
+                                    <span>View draft v{{ currentEntry.version }}</span>
+                                    <span aria-hidden="true">→</span>
                                   </button>
                                 }
-                              </span>
-                            }
-                            @if (hiddenPresetCount() > 0 || showAllPresets) {
-                              <button
-                                type="button"
-                                (click)="showAllPresets = !showAllPresets"
-                                class="px-2.5 py-1 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-outline-strong font-code text-[11px] transition-colors active:scale-95"
-                              >
-                                {{ showAllPresets ? 'Show less' : '+' + hiddenPresetCount() + ' more' }}
-                              </button>
-                            }
+                              </div>
+
+                              @if (showAddPreset) {
+                                <div class="flex items-center gap-2 ca-animate-scale">
+                                  <input
+                                    type="text"
+                                    [(ngModel)]="newPresetName"
+                                    (keydown.enter)="addCustomPreset(); $event.preventDefault()"
+                                    placeholder="e.g. Chapitre 6 : Dynamic Programming"
+                                    class="flex-1 h-9 px-3.5 rounded-full border border-outline bg-surface font-code text-[12px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    (click)="addCustomPreset()"
+                                    class="ca-action-btn-primary !h-9 !px-4 !rounded-full !text-[11.5px]"
+                                  >
+                                    Save preset
+                                  </button>
+                                </div>
+                              }
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-end">
+                              <div class="sm:col-span-7 flex flex-col gap-2">
+                                <label for="ai-chapter" class="font-label text-[13.5px] font-medium text-on-surface">
+                                  Chapter / Topic
+                                </label>
+                                <input
+                                  id="ai-chapter"
+                                  name="aiChapter"
+                                  type="text"
+                                  [(ngModel)]="aiChapter"
+                                  placeholder="Auto-filled from source or enter chapter…"
+                                  class="w-full h-12 px-4 rounded-xl border border-outline bg-surface-subtle font-body text-[14.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                                />
+                              </div>
+
+                              <!-- Smooth GPU Sliding Difficulty Switch -->
+                              <div class="sm:col-span-5 flex flex-col gap-2">
+                                <span class="font-label text-[13.5px] font-medium text-on-surface">Target difficulty</span>
+                                <div role="radiogroup" aria-label="Generated problem difficulty" class="relative grid grid-cols-3 h-12 rounded-xl border border-outline bg-surface-subtle p-1 select-none">
+                                  <span
+                                    aria-hidden="true"
+                                    class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg border border-outline-strong bg-surface shadow-sm"
+                                    [style.transform]="'translateX(' + (difficultyIndex(aiDifficulty) * 100) + '%)'"
+                                  ></span>
+                                  <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="aiDifficulty === 'EASY'"
+                                    (click)="aiDifficulty = 'EASY'"
+                                    [ngClass]="aiDifficulty === 'EASY' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                    class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
+                                  >
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'EASY' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                    <span>Easy</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
+                                    (click)="aiDifficulty = 'MEDIUM'"
+                                    [ngClass]="aiDifficulty === 'MEDIUM' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                    class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
+                                  >
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'MEDIUM' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                    <span>Med</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="aiDifficulty === 'HARD'"
+                                    (click)="aiDifficulty = 'HARD'"
+                                    [ngClass]="aiDifficulty === 'HARD' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                    class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
+                                  >
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'HARD' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                    <span>Hard</span>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- NotebookLM-style Full-Height Studio Instructions Box -->
+                            <div class="flex-1 flex flex-col gap-2">
+                              <label for="ai-idea" class="font-label text-[13.5px] font-medium text-on-surface">
+                                Studio prompt <span class="text-on-surface-muted font-normal">(optional instructions)</span>
+                              </label>
+                              <textarea
+                                id="ai-idea"
+                                name="aiIdea"
+                                rows="10"
+                                [(ngModel)]="aiIdea"
+                                placeholder="Describe the exercise you want to build from your sources — e.g. 'Create a medium exercise testing BFS shortest path using an adjacency list from Chapter 5 PDF'…"
+                                class="flex-1 min-h-[260px] w-full p-5 rounded-2xl border border-outline bg-surface-subtle font-body text-[14.5px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors resize-y"
+                              ></textarea>
+                            </div>
+                          </div>
+
+                          <!-- Grounding Status & Generate CTA -->
+                          <div class="pt-4 border-t border-outline flex flex-wrap items-center justify-between gap-sm">
+                            <span class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted">
+                              <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                              </svg>
+                              @if (selectedSources().length > 0) {
+                                <span>Grounded in {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} · Live preview before accepting.</span>
+                              } @else {
+                                <span>Live preview &amp; Docker verification — accept only when it matches what you want.</span>
+                              }
+                            </span>
                             <button
                               type="button"
-                              (click)="showAddPreset = !showAddPreset"
-                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-outline-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] transition-colors active:scale-95"
+                              (click)="generateWithAi()"
+                              [disabled]="generatingAi || extractingSources"
+                              class="ca-action-btn-primary !h-11 !px-6 !text-[13.5px]"
                             >
-                              <span>{{ showAddPreset ? 'Close' : '+ Add' }}</span>
+                              <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="generatingAi ? 'animate-spin' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                @if (generatingAi) {
+                                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                } @else {
+                                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                }
+                              </svg>
+                              <span>{{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & preview draft' }}</span>
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        @if (activeDraft(); as draft) {
+                        <!-- LIVE INTERACTIVE DRAFT PREVIEW & CONVERSATIONAL REFINEMENT -->
+                        <div class="flex-1 flex flex-col gap-4 min-h-0 ca-mode-stage">
+                          <!-- Top Bar: Version History Switcher + Accept CTA -->
+                          <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                (click)="studioView = 'prompt'"
+                                class="ca-action-btn !h-9 !px-3.5 !text-[12px]"
+                              >
+                                <span aria-hidden="true">←</span>
+                                <span>Edit prompt</span>
+                              </button>
+
+                              <div class="inline-flex items-center gap-1 p-1 rounded-full border border-outline bg-surface-subtle">
+                                @for (entry of draftHistory; track entry.version; let idx = $index) {
+                                  <button
+                                    type="button"
+                                    (click)="selectDraftVersion(idx)"
+                                    [ngClass]="idx === activeDraftIndex ? 'bg-on-surface text-surface font-semibold shadow-sm' : 'text-on-surface-muted hover:text-on-surface'"
+                                    class="h-7 px-3 rounded-full font-code text-[11px] transition-all duration-200 active:scale-95 tabular-nums"
+                                    [attr.title]="entry.draft.title"
+                                  >
+                                    v{{ entry.version }}
+                                  </button>
+                                }
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              (click)="acceptActiveDraft()"
+                              [disabled]="generatingAi"
+                              class="ca-action-btn-primary !h-10 !px-5 !text-[13px]"
+                            >
+                              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                              </svg>
+                              <span>Accept &amp; open in editor</span>
+                              <span aria-hidden="true">↗</span>
                             </button>
                           </div>
 
-                          @if (showAddPreset) {
-                            <div class="flex items-center gap-2 ca-animate-scale">
+                          <!-- Draft Identity Header + Preview Tabs -->
+                          <div class="rounded-2xl border border-outline bg-surface-subtle p-5 flex flex-col gap-4 flex-1 min-h-0">
+                            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-outline">
+                              <div class="flex flex-col gap-1.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-outline bg-surface font-code text-[11px] text-on-surface">
+                                    <span class="w-1.5 h-1.5 rounded-full" [ngClass]="difficultyDotClass(draft.difficulty)" aria-hidden="true"></span>
+                                    <span>{{ draft.difficulty }}</span>
+                                  </span>
+                                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 font-code text-[11px] text-emerald-500">
+                                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                      <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>{{ draft.testCases.length }} tests verified by Docker</span>
+                                  </span>
+                                  <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
+                                    {{ draft.timeLimitMs }} ms · {{ draft.memoryLimitMb }} MB
+                                  </span>
+                                </div>
+
+                                <h3 class="font-title text-[22px] sm:text-[25px] font-semibold tracking-[-0.025em] text-on-surface leading-snug">
+                                  {{ draft.title }}
+                                </h3>
+
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  @for (tag of draft.tags; track tag) {
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface font-code text-[10.5px] text-on-surface-muted">
+                                      #{{ tag }}
+                                    </span>
+                                  }
+                                  @if (activeDraftEntry(); as entry) {
+                                    @if (entry.version > 1 && entry.note) {
+                                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-outline-strong bg-surface font-body text-[11.5px] text-on-surface-muted">
+                                        Refined: {{ entry.note }}
+                                      </span>
+                                    }
+                                  }
+                                </div>
+                              </div>
+
+                              <!-- Smooth GPU Sliding 4-Tab Preview Switcher -->
+                              <div role="tablist" aria-label="Draft preview sections" class="relative grid grid-cols-4 h-10 w-full sm:w-[440px] rounded-xl border border-outline bg-surface p-1 select-none shrink-0">
+                                <span
+                                  aria-hidden="true"
+                                  class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg border border-outline-strong bg-surface-subtle shadow-sm"
+                                  [style.transform]="'translateX(' + (previewTabIndex() * 100) + '%)'"
+                                ></span>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  [attr.aria-selected]="previewTab === 'statement'"
+                                  (click)="previewTab = 'statement'"
+                                  [ngClass]="previewTab === 'statement' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                  class="relative z-10 font-code text-[11.5px] transition-colors"
+                                >
+                                  Statement
+                                </button>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  [attr.aria-selected]="previewTab === 'starter'"
+                                  (click)="previewTab = 'starter'"
+                                  [ngClass]="previewTab === 'starter' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                  class="relative z-10 font-code text-[11.5px] transition-colors"
+                                >
+                                  Starter
+                                </button>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  [attr.aria-selected]="previewTab === 'reference'"
+                                  (click)="previewTab = 'reference'"
+                                  [ngClass]="previewTab === 'reference' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                  class="relative z-10 font-code text-[11.5px] transition-colors"
+                                >
+                                  Solution
+                                </button>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  [attr.aria-selected]="previewTab === 'tests'"
+                                  (click)="previewTab = 'tests'"
+                                  [ngClass]="previewTab === 'tests' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                  class="relative z-10 font-code text-[11.5px] transition-colors tabular-nums"
+                                >
+                                  Tests ({{ draft.testCases.length }})
+                                </button>
+                              </div>
+                            </div>
+
+                            <!-- Preview Content Area -->
+                            <div class="relative flex-1 min-h-[260px] max-h-[46vh] overflow-y-auto pr-1">
+                              @if (generatingAi) {
+                                <div
+                                  style="background: color-mix(in srgb, var(--color-surface) 88%, transparent)"
+                                  class="absolute inset-0 z-20 rounded-xl backdrop-blur-sm flex flex-col items-center justify-center gap-3 ca-animate-scale"
+                                >
+                                  <svg class="w-6 h-6 animate-spin text-on-surface" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                  </svg>
+                                  <p class="font-title text-[15px] font-semibold text-on-surface">
+                                    Generating v{{ draftHistory.length + 1 }} &amp; verifying outputs in Docker…
+                                  </p>
+                                  <p class="font-code text-[11.5px] text-on-surface-muted">
+                                    Compiling Java 21 reference solution and running all test cases
+                                  </p>
+                                </div>
+                              }
+
+                              @if (previewTab === 'statement') {
+                                <div class="rounded-xl border border-outline bg-surface p-5 font-body text-[14.5px] leading-relaxed text-on-surface whitespace-pre-line">
+                                  {{ draft.statement }}
+                                </div>
+                              } @else if (previewTab === 'starter') {
+                                <div class="rounded-xl border border-outline bg-surface overflow-hidden">
+                                  <div class="px-4 py-2 border-b border-outline bg-surface-subtle flex items-center justify-between">
+                                    <span class="font-code text-[11px] text-on-surface-muted">Main.java · Student starter template</span>
+                                    <span class="font-code text-[10.5px] text-on-surface-muted">Java 21</span>
+                                  </div>
+                                  <pre class="p-4 font-code text-[13px] leading-relaxed text-on-surface overflow-x-auto whitespace-pre">{{ draft.starterCode }}</pre>
+                                </div>
+                              } @else if (previewTab === 'reference') {
+                                <div class="rounded-xl border border-outline bg-surface overflow-hidden">
+                                  <div class="px-4 py-2 border-b border-outline bg-surface-subtle flex items-center justify-between">
+                                    <span class="font-code text-[11px] text-on-surface-muted">Main.java · Reference solution</span>
+                                    <span class="font-code text-[10.5px] text-emerald-500">Compiled &amp; verified in Docker</span>
+                                  </div>
+                                  <pre class="p-4 font-code text-[13px] leading-relaxed text-on-surface overflow-x-auto whitespace-pre">{{ draft.referenceSolution }}</pre>
+                                </div>
+                              } @else {
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  @for (tc of draft.testCases; track $index) {
+                                    <div class="rounded-xl border border-outline bg-surface p-3.5 flex flex-col gap-2.5">
+                                      <div class="flex items-center justify-between gap-2">
+                                        <span class="font-code text-[11px] font-semibold text-on-surface tabular-nums">
+                                          Test #{{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}
+                                        </span>
+                                        <span
+                                          class="inline-flex items-center px-2 py-0.5 rounded-full border font-code text-[10px]"
+                                          [ngClass]="tc.visible ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-500' : 'border-outline bg-surface-subtle text-on-surface-muted'"
+                                        >
+                                          {{ tc.visible ? 'Visible sample' : 'Hidden test' }}
+                                        </span>
+                                      </div>
+                                      <div class="grid grid-cols-2 gap-2">
+                                        <div class="flex flex-col gap-1 min-w-0">
+                                          <span class="font-code text-[10px] uppercase tracking-[0.08em] text-on-surface-muted">Input</span>
+                                          <pre class="p-2.5 rounded-lg border border-outline bg-surface-subtle font-code text-[12px] text-on-surface overflow-x-auto whitespace-pre-wrap break-words">{{ tc.input }}</pre>
+                                        </div>
+                                        <div class="flex flex-col gap-1 min-w-0">
+                                          <span class="font-code text-[10px] uppercase tracking-[0.08em] text-emerald-500">Expected (Docker)</span>
+                                          <pre class="p-2.5 rounded-lg border border-outline bg-surface-subtle font-code text-[12px] text-on-surface overflow-x-auto whitespace-pre-wrap break-words">{{ tc.expectedOutput }}</pre>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Conversational Refinement & Rejection Bar -->
+                          <div class="rounded-2xl border border-outline-strong bg-surface p-4 flex flex-col gap-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <span class="font-label text-[13px] font-medium text-on-surface">
+                                Not quite right? Clarify what you want or ask for a different exercise
+                              </span>
+                              <div class="flex flex-wrap items-center gap-1.5">
+                                @for (chip of quickRefinements; track chip.label) {
+                                  <button
+                                    type="button"
+                                    (click)="refineActiveDraft(chip.prompt, chip.label)"
+                                    [disabled]="generatingAi"
+                                    class="px-2.5 py-1 rounded-full border border-outline bg-surface-subtle hover:border-on-surface hover:text-on-surface text-on-surface-muted font-code text-[11px] transition-all active:scale-95 disabled:opacity-50"
+                                  >
+                                    {{ chip.label }}
+                                  </button>
+                                }
+                              </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                               <input
                                 type="text"
-                                [(ngModel)]="newPresetName"
-                                (keydown.enter)="addCustomPreset(); $event.preventDefault()"
-                                placeholder="e.g. Chapitre 6 : Dynamic Programming"
-                                class="flex-1 h-9 px-3.5 rounded-full border border-outline bg-surface font-code text-[12px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none"
+                                [(ngModel)]="refinementInput"
+                                (keydown.enter)="refineActiveDraft(); $event.preventDefault()"
+                                [disabled]="generatingAi"
+                                placeholder="Ex: Non c'est pas ça, fais un exercice plus simple sur les piles en français…"
+                                class="flex-1 h-11 px-4 rounded-xl border border-outline bg-surface-subtle font-body text-[14px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
                               />
-                              <button
-                                type="button"
-                                (click)="addCustomPreset()"
-                                class="ca-action-btn-primary !h-9 !px-4 !rounded-full !text-[11.5px]"
-                              >
-                                Save preset
-                              </button>
-                            </div>
-                          }
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-lg items-end">
-                          <div class="sm:col-span-7 flex flex-col gap-2">
-                            <label for="ai-chapter" class="font-label text-[13.5px] font-medium text-on-surface">
-                              Chapter / Topic
-                            </label>
-                            <input
-                              id="ai-chapter"
-                              name="aiChapter"
-                              type="text"
-                              [(ngModel)]="aiChapter"
-                              placeholder="Auto-filled from source or enter chapter…"
-                              class="w-full h-12 px-4 rounded-xl border border-outline bg-surface-subtle font-body text-[14.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
-                            />
-                          </div>
-
-                          <!-- Smooth GPU Sliding Difficulty Switch -->
-                          <div class="sm:col-span-5 flex flex-col gap-2">
-                            <span class="font-label text-[13.5px] font-medium text-on-surface">Target difficulty</span>
-                            <div role="radiogroup" aria-label="Generated problem difficulty" class="relative grid grid-cols-3 h-12 rounded-xl border border-outline bg-surface-subtle p-1 select-none">
-                              <span
-                                aria-hidden="true"
-                                class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg border border-outline-strong bg-surface shadow-sm"
-                                [style.transform]="'translateX(' + (difficultyIndex(aiDifficulty) * 100) + '%)'"
-                              ></span>
-                              <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="aiDifficulty === 'EASY'"
-                                (click)="aiDifficulty = 'EASY'"
-                                [ngClass]="aiDifficulty === 'EASY' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
-                              >
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'EASY' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
-                                <span>Easy</span>
-                              </button>
-                              <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
-                                (click)="aiDifficulty = 'MEDIUM'"
-                                [ngClass]="aiDifficulty === 'MEDIUM' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
-                              >
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'MEDIUM' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
-                                <span>Med</span>
-                              </button>
-                              <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="aiDifficulty === 'HARD'"
-                                (click)="aiDifficulty = 'HARD'"
-                                [ngClass]="aiDifficulty === 'HARD' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[12px] transition-colors duration-200 active:scale-95"
-                              >
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'HARD' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
-                                <span>Hard</span>
-                              </button>
+                              <div class="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  (click)="rejectAndRegenerate()"
+                                  [disabled]="generatingAi"
+                                  class="ca-action-btn-danger !h-11 !px-4 !text-[12.5px]"
+                                  title="Reject this draft and generate a completely different exercise"
+                                >
+                                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                  </svg>
+                                  <span>Non, autre exo</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  (click)="refineActiveDraft()"
+                                  [disabled]="generatingAi || !refinementInput.trim()"
+                                  class="ca-action-btn-primary !h-11 !px-5 !text-[12.5px] disabled:opacity-45"
+                                >
+                                  <span>Clarifier &amp; régénérer</span>
+                                  <span aria-hidden="true">↻</span>
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </div>
-
-                        <!-- NotebookLM-style Full-Height Studio Instructions Box -->
-                        <div class="flex-1 flex flex-col gap-2">
-                          <label for="ai-idea" class="font-label text-[13.5px] font-medium text-on-surface">
-                            Studio prompt <span class="text-on-surface-muted font-normal">(optional instructions)</span>
-                          </label>
-                          <textarea
-                            id="ai-idea"
-                            name="aiIdea"
-                            rows="9"
-                            [(ngModel)]="aiIdea"
-                            placeholder="Describe the exercise you want to build from your sources — e.g. 'Create a medium exercise testing BFS shortest path using an adjacency list from Chapter 5 PDF'…"
-                            class="flex-1 min-h-[240px] w-full p-5 rounded-2xl border border-outline bg-surface-subtle font-body text-[14.5px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors resize-y"
-                          ></textarea>
-                        </div>
-                      </div>
-
-                      <!-- Grounding Status & Generate CTA -->
-                      <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
-                        <span class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted">
-                          <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                          </svg>
-                          @if (selectedSources().length > 0) {
-                            <span>Grounded in {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} · Docker computes outputs.</span>
-                          } @else {
-                            <span>Expected outputs are never hallucinated — always computed by Docker.</span>
-                          }
-                        </span>
-                        <button
-                          type="button"
-                          (click)="generateWithAi()"
-                          [disabled]="generatingAi || extractingSources"
-                          class="ca-action-btn-primary !h-11 !px-6 !text-[13.5px]"
-                        >
-                          <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="generatingAi ? 'animate-spin' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            @if (generatingAi) {
-                              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                            } @else {
-                              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                            }
-                          </svg>
-                          <span>{{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & verify draft' }}</span>
-                        </button>
-                      </div>
+                        }
+                      }
                     </div>
                   </div>
               </section>
@@ -1408,11 +1708,23 @@ export class ProblemFormComponent implements OnInit {
     { input: '', expectedOutput: '', visible: false }
   ];
 
-  // Post-MVP Tooling state (NotebookLM-style Course Sources Studio)
+  // Post-MVP Tooling state (NotebookLM-style Course Sources Studio & Live Draft Preview)
   aiChapter = '';
   aiDifficulty: Difficulty = 'EASY';
   aiIdea = '';
   generatingAi = false;
+  studioView: 'prompt' | 'preview' = 'prompt';
+  previewTab: 'statement' | 'starter' | 'reference' | 'tests' = 'statement';
+  draftHistory: DraftHistoryEntry[] = [];
+  activeDraftIndex = -1;
+  refinementInput = '';
+  readonly quickRefinements = [
+    { label: 'Plus simple', prompt: 'Rends cet exercice plus simple pour les étudiants débutants' },
+    { label: 'Plus difficile', prompt: 'Rends cet exercice plus difficile et plus complet' },
+    { label: 'En français', prompt: 'Traduis entièrement le titre et l\'énoncé en français' },
+    { label: 'Piles (Stack)', prompt: 'Non, propose plutôt un exercice sur les piles (Stack)' },
+    { label: 'Graphes (BFS)', prompt: 'Non, propose plutôt un exercice sur les graphes et BFS' }
+  ];
   courseSources: AttachedCourseSource[] = [];
   isDraggingSource = false;
   extractingSources = false;
@@ -1641,6 +1953,11 @@ export class ProblemFormComponent implements OnInit {
     this.focusThresholdSeconds = 60;
     this.strictLockMode = false;
     this.referenceSolution = '';
+    this.draftHistory = [];
+    this.activeDraftIndex = -1;
+    this.studioView = 'prompt';
+    this.previewTab = 'statement';
+    this.refinementInput = '';
     this.testCases = [
       { input: '', expectedOutput: '', visible: true },
       { input: '', expectedOutput: '', visible: false }
@@ -1884,7 +2201,63 @@ export class ProblemFormComponent implements OnInit {
     }
   }
 
+  activeDraftEntry(): DraftHistoryEntry | null {
+    if (this.activeDraftIndex < 0 || this.activeDraftIndex >= this.draftHistory.length) {
+      return null;
+    }
+    return this.draftHistory[this.activeDraftIndex];
+  }
+
+  activeDraft(): GeneratedProblemDto | null {
+    return this.activeDraftEntry()?.draft ?? null;
+  }
+
+  selectDraftVersion(index: number) {
+    if (index >= 0 && index < this.draftHistory.length) {
+      this.activeDraftIndex = index;
+    }
+  }
+
+  previewTabIndex(): number {
+    switch (this.previewTab) {
+      case 'statement': return 0;
+      case 'starter': return 1;
+      case 'reference': return 2;
+      case 'tests': return 3;
+    }
+  }
+
   generateWithAi() {
+    this.runAiGeneration(undefined, undefined, this.aiIdea.trim() || this.aiChapter.trim() || 'Initial draft');
+  }
+
+  refineActiveDraft(customFeedback?: string, displayLabel?: string) {
+    const feedback = (customFeedback ?? this.refinementInput).trim();
+    if (!feedback) return;
+    const summary = this.buildPreviousDraftsSummary();
+    if (!customFeedback) {
+      this.refinementInput = '';
+    }
+    this.runAiGeneration(feedback, summary, displayLabel || feedback);
+  }
+
+  rejectAndRegenerate() {
+    const summary = this.buildPreviousDraftsSummary();
+    this.refinementInput = '';
+    this.runAiGeneration(
+      'REJECT_AND_TRY_ANOTHER — Non, ce n\'est pas ce que je veux. Propose un exercice complètement différent.',
+      summary,
+      'Autre exercice demandé'
+    );
+  }
+
+  private buildPreviousDraftsSummary(): string {
+    return this.draftHistory
+      .map((entry) => `v${entry.version}: ${entry.draft.title} (${entry.draft.difficulty})`)
+      .join(' | ');
+  }
+
+  private runAiGeneration(feedback?: string, previousDraftSummary?: string, historyNote?: string) {
     this.errorMessage = '';
     this.successMessage = '';
     const activeSources: CourseSourcePayload[] = this.selectedSources().map((s) => ({
@@ -1902,35 +2275,53 @@ export class ProblemFormComponent implements OnInit {
         chapter: this.aiChapter.trim(),
         difficulty: this.aiDifficulty,
         idea: this.aiIdea.trim() || undefined,
-        sources: activeSources.length > 0 ? activeSources : undefined
+        sources: activeSources.length > 0 ? activeSources : undefined,
+        feedback: feedback || undefined,
+        previousDraftSummary: previousDraftSummary || undefined
       })
       .subscribe({
         next: (draft) => {
-          this.title = draft.title;
-          this.statement = draft.statement;
-          this.difficulty = draft.difficulty;
-          this.timeLimitMs = draft.timeLimitMs;
-          this.memoryLimitMb = draft.memoryLimitMb;
-          this.tagsInput = draft.tags.join(', ');
-          this.starterCode = draft.starterCode ?? '';
-          this.referenceSolution = draft.referenceSolution ?? '';
-          this.testCases = draft.testCases.map((tc) => ({
-            input: tc.input,
-            expectedOutput: tc.expectedOutput,
-            visible: tc.visible
-          }));
+          const nextVersion = this.draftHistory.length + 1;
+          this.draftHistory = [
+            ...this.draftHistory,
+            {
+              version: nextVersion,
+              draft,
+              note: historyNote || 'Generated draft'
+            }
+          ];
+          this.activeDraftIndex = this.draftHistory.length - 1;
+          this.studioView = 'preview';
+          this.previewTab = 'statement';
           this.generatingAi = false;
-          this.authoringMode = 'manual';
-          const groundedLabel = activeSources.length > 0
-            ? ` grounded in ${activeSources.length} source${activeSources.length === 1 ? '' : 's'}`
-            : '';
-          this.successMessage = `Generated "${draft.title}"${groundedLabel} (${draft.source}) with ${draft.testCases.length} test cases verified by Docker Judge. Review and save when ready.`;
         },
         error: (err) => {
           this.generatingAi = false;
           this.errorMessage = err?.error?.message || 'Unable to generate problem draft.';
         }
       });
+  }
+
+  acceptActiveDraft() {
+    const draft = this.activeDraft();
+    if (!draft) return;
+    this.title = draft.title;
+    this.statement = draft.statement;
+    this.difficulty = draft.difficulty;
+    this.timeLimitMs = draft.timeLimitMs;
+    this.memoryLimitMb = draft.memoryLimitMb;
+    this.tagsInput = draft.tags.join(', ');
+    this.starterCode = draft.starterCode ?? '';
+    this.referenceSolution = draft.referenceSolution ?? '';
+    this.testCases = draft.testCases.map((tc) => ({
+      input: tc.input,
+      expectedOutput: tc.expectedOutput,
+      visible: tc.visible
+    }));
+    this.authoringMode = 'manual';
+    const entry = this.activeDraftEntry();
+    const versionLabel = entry ? ` (v${entry.version})` : '';
+    this.successMessage = `Accepted "${draft.title}"${versionLabel} with ${draft.testCases.length} Docker-verified test cases. Fine-tune or save when ready.`;
   }
 
   saveProblem(submitForValidationAfter: boolean) {

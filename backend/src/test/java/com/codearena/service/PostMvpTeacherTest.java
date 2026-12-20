@@ -34,6 +34,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -107,7 +108,7 @@ class PostMvpTeacherTest {
         );
         ProblemGenerationService svc = new ProblemGenerationService(mockJudge);
         GeneratedProblemDto generated = svc.generateProblem(
-                new GenerateProblemRequest("Chapitre 3: Strings", Difficulty.EASY, "Count vowels", List.of())
+                new GenerateProblemRequest("Chapitre 3: Strings", Difficulty.EASY, "Count vowels", List.of(), null, null)
         );
 
         assertTrue(generated.verifiedByJudge());
@@ -228,11 +229,64 @@ class PostMvpTeacherTest {
                 "",
                 Difficulty.EASY,
                 "focus on strings from lecture",
-                List.of(new CourseSourceDto("Lecture_03_Strings.pdf", "Counting vowels and consonants in ASCII strings.", "PDF"))
+                List.of(new CourseSourceDto("Lecture_03_Strings.pdf", "Counting vowels and consonants in ASCII strings.", "PDF")),
+                null,
+                null
         ));
 
         assertTrue(generated.verifiedByJudge());
         assertTrue(generated.statement().contains("Lecture_03_Strings.pdf"));
         assertEquals("VERIFIED-1", generated.testCases().get(0).expectedOutput());
+    }
+
+    @Test
+    void generateProblemSupportsIterativeRefinementAndRejection() {
+        JudgeService mockJudge = req -> new JudgeResult(
+                Verdict.WA,
+                0,
+                req.tests().size(),
+                15,
+                "",
+                req.tests().stream()
+                        .map(tc -> new TestOutcome(tc.id(), Verdict.WA, 10, "OK-" + tc.position()))
+                        .toList()
+        );
+        ProblemGenerationService svc = new ProblemGenerationService(mockJudge);
+
+        GeneratedProblemDto v1 = svc.generateProblem(new GenerateProblemRequest(
+                "Chapitre 1 : Entrées-Sorties",
+                Difficulty.EASY,
+                "",
+                List.of(),
+                null,
+                null
+        ));
+        assertTrue(v1.verifiedByJudge());
+
+        // Teacher rejects v1 and asks for another exercise -> must not repeat v1 title
+        GeneratedProblemDto v2 = svc.generateProblem(new GenerateProblemRequest(
+                "Chapitre 1 : Entrées-Sorties",
+                Difficulty.EASY,
+                "",
+                List.of(),
+                "Non, pas ça — propose un autre exercice",
+                v1.title()
+        ));
+        assertTrue(v2.verifiedByJudge());
+        assertNotEquals(v1.title(), v2.title());
+
+        // Teacher asks specifically for a BFS graph problem in French and harder
+        GeneratedProblemDto v3 = svc.generateProblem(new GenerateProblemRequest(
+                "Chapitre 5 : Graphes",
+                Difficulty.EASY,
+                "",
+                List.of(),
+                "Plus difficile, fais un exercice sur les graphes BFS en français",
+                v1.title() + " | " + v2.title()
+        ));
+        assertTrue(v3.verifiedByJudge());
+        assertEquals(Difficulty.MEDIUM, v3.difficulty());
+        assertTrue(v3.title().contains("BFS"));
+        assertTrue(v3.statement().contains("Format d'entrée"));
     }
 }

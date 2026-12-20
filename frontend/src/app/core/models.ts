@@ -289,6 +289,8 @@ export interface GenerateProblemPayload {
   difficulty: Difficulty;
   idea?: string;
   sources?: CourseSourcePayload[];
+  feedback?: string;
+  previousDraftSummary?: string;
 }
 
 export interface GeneratedProblemDto {
