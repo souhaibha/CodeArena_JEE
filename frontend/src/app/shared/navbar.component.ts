@@ -406,7 +406,7 @@ export class NavbarComponent {
     const uname = this.auth.user()?.username ?? '';
     this.profileOpen.set(false);
     this.auth.logoutWithAnimation(uname, () => {
-      void this.router.navigate(['/login']);
+      void this.router.navigate(['/']);
     });
   }
 
