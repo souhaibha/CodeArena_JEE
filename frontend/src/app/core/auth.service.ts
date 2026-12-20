@@ -77,16 +77,21 @@ export class AuthService {
     this.logoutUsername.set(username);
     this.logoutState.set('closing');
 
-    forkJoin([this.logout(), timer(520)]).subscribe(() => {
+    const logoutReq$ = this.http.post('/api/auth/logout', {}).pipe(catchError(() => of(null)));
+
+    forkJoin([logoutReq$, timer(780)]).subscribe(() => {
       this.logoutState.set('done');
       window.setTimeout(() => {
+        this.sessionLoaded = true;
+        this.currentUserSig.set(null);
+        this.initCsrf();
         onNavigate();
         this.logoutState.set('fading');
         window.setTimeout(() => {
           this.logoutState.set('idle');
           this.logoutUsername.set('');
-        }, 280);
-      }, 360);
+        }, 340);
+      }, 540);
     });
   }
 

@@ -202,16 +202,19 @@ public class Main {
             <!-- Left Main Authoring Column -->
             <div class="flex-1 min-w-0 w-full flex flex-col gap-xl">
 
-              <!-- STAGE 0: Animated 2-Choice Mode Selector on New Problem -->
+              <!-- STAGE 0: Animated 2-Choice Mode Selector on New Problem (Centered & Popped) -->
               @if (authoringMode === 'choose') {
-                <section aria-label="Choose how to create this problem" class="ca-mode-stage flex flex-col gap-lg">
-                  <div class="flex flex-col gap-1">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
+                <section aria-label="Choose how to create this problem" class="ca-mode-stage w-full max-w-[980px] mx-auto py-lg flex flex-col gap-2xl">
+                  <div class="flex flex-col items-center text-center gap-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full border border-outline bg-surface font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
                       Choose your workflow
                     </span>
-                    <h2 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
-                      How would you like to <span class="font-editorial font-normal text-[26px]">create this exercise?</span>
+                    <h2 class="font-title text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-on-surface leading-tight">
+                      How would you like to <span class="font-editorial font-normal text-[34px] sm:text-[42px]">create this exercise?</span>
                     </h2>
+                    <p class="font-body text-[14px] text-on-surface-muted max-w-lg">
+                      Start with a clean manual workspace or upload your course PDFs into the AI Course Studio.
+                    </p>
                   </div>
 
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
@@ -220,36 +223,36 @@ public class Main {
                       type="button"
                       caSpotlight
                       (click)="switchAuthoringMode('manual')"
-                      class="ca-choice-card ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[260px] hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                      class="ca-choice-card ca-pop-card-1 ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[300px] border-outline-strong/70 hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
                     >
-                      <div class="flex flex-col gap-lg">
+                      <div class="flex flex-col gap-xl">
                         <div class="flex items-center justify-between gap-md">
-                          <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border border-outline bg-surface-subtle text-on-surface transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-outline-strong bg-surface-subtle text-on-surface shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-on-surface group-hover:text-surface" aria-hidden="true">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                               <path d="M12 20h9"/>
                               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                             </svg>
                           </span>
-                          <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                          <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
                             01 · Manual
                           </span>
                         </div>
 
-                        <div class="flex flex-col gap-2">
-                          <h3 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
-                            Create <span class="font-editorial font-normal text-[26px]">Manually.</span>
+                        <div class="flex flex-col gap-2.5">
+                          <h3 class="font-title text-[25px] font-semibold tracking-[-0.025em] text-on-surface">
+                            Create <span class="font-editorial font-normal text-[30px]">Manually.</span>
                           </h3>
-                          <p class="font-body text-[13.5px] leading-relaxed text-on-surface-muted">
+                          <p class="font-body text-[14px] leading-relaxed text-on-surface-muted">
                             Author the statement, Java 21 starter code, proctoring rules, and test suite from scratch with full control.
                           </p>
                         </div>
                       </div>
 
-                      <div class="pt-md border-t border-outline flex items-center justify-between">
+                      <div class="pt-lg border-t border-outline flex items-center justify-between gap-md">
                         <span class="font-code text-[11px] text-on-surface-muted">Markdown · Starter Code · JSON / Docker</span>
-                        <span class="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-on-surface">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-outline-strong bg-surface-subtle group-hover:bg-on-surface group-hover:text-surface group-hover:border-on-surface font-label text-[12.5px] font-semibold text-on-surface transition-all duration-200">
                           <span>Start</span>
-                          <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                          <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
                         </span>
                       </div>
                     </button>
@@ -259,35 +262,35 @@ public class Main {
                       type="button"
                       caSpotlight
                       (click)="switchAuthoringMode('ai')"
-                      class="ca-choice-card ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[260px] hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                      class="ca-choice-card ca-pop-card-2 ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[300px] border-outline-strong/70 hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
                     >
-                      <div class="flex flex-col gap-lg">
+                      <div class="flex flex-col gap-xl">
                         <div class="flex items-center justify-between gap-md">
-                          <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border border-outline bg-surface-subtle text-on-surface transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6" aria-hidden="true">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-outline-strong bg-surface-subtle text-on-surface shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-on-surface group-hover:text-surface" aria-hidden="true">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                               <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
                             </svg>
                           </span>
-                          <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                          <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
                             02 · AI Studio
                           </span>
                         </div>
 
-                        <div class="flex flex-col gap-2">
-                          <h3 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
-                            AI Course <span class="font-editorial font-normal text-[26px]">Studio.</span>
+                        <div class="flex flex-col gap-2.5">
+                          <h3 class="font-title text-[25px] font-semibold tracking-[-0.025em] text-on-surface">
+                            AI Course <span class="font-editorial font-normal text-[30px]">Studio.</span>
                           </h3>
-                          <p class="font-body text-[13.5px] leading-relaxed text-on-surface-muted">
+                          <p class="font-body text-[14px] leading-relaxed text-on-surface-muted">
                             Drop your lecture PDFs or course notes, pick a topic and difficulty, and generate a complete draft verified by Docker.
                           </p>
                         </div>
                       </div>
 
-                      <div class="pt-md border-t border-outline flex items-center justify-between">
+                      <div class="pt-lg border-t border-outline flex items-center justify-between gap-md">
                         <span class="font-code text-[11px] text-on-surface-muted">Course Sources · Auto Tests · Editable</span>
-                        <span class="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-on-surface">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-outline-strong bg-surface-subtle group-hover:bg-on-surface group-hover:text-surface group-hover:border-on-surface font-label text-[12.5px] font-semibold text-on-surface transition-all duration-200">
                           <span>Open studio</span>
-                          <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                          <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
                         </span>
                       </div>
                     </button>
@@ -295,29 +298,29 @@ public class Main {
                 </section>
               }
 
-              <!-- STAGE 1: NotebookLM-Style Course Sources & AI Exercise Studio -->
+              <!-- STAGE 1: Full-Width Airy NotebookLM-Style Course Sources & AI Studio -->
               @if (authoringMode === 'ai') {
-              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-xl flex flex-col gap-lg">
-                <div class="flex flex-wrap items-center justify-between gap-md">
-                  <div class="flex items-start gap-3.5">
-                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
-                      <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-2xl flex flex-col gap-2xl">
+                <div class="flex items-center justify-between gap-lg">
+                  <div class="flex items-center gap-4 min-w-0">
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-outline-strong bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
                       </svg>
                     </span>
-                    <div class="flex flex-col gap-1">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="section-ai-gen" class="font-title text-[16px] font-semibold tracking-[-0.015em] text-on-surface">
-                          AI Course Studio
+                    <div class="flex flex-col gap-0.5 min-w-0">
+                      <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 id="section-ai-gen" class="font-title text-[20px] font-semibold tracking-[-0.02em] text-on-surface">
+                          AI Course <span class="font-editorial font-normal text-[24px]">Studio.</span>
                         </h2>
                         @if (selectedSources().length > 0) {
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10px] text-on-surface tabular-nums">
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10.5px] text-on-surface tabular-nums">
                             {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} active
                           </span>
                         }
                       </div>
-                      <p class="font-body text-[13px] text-on-surface-muted leading-relaxed">
-                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus — every expected output is computed by Docker.
+                      <p class="font-body text-[13.5px] text-on-surface-muted">
+                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus.
                       </p>
                     </div>
                   </div>
@@ -326,7 +329,7 @@ public class Main {
                     <button
                       type="button"
                       (click)="switchAuthoringMode('choose')"
-                      class="ca-action-btn !h-9 !px-3.5 shrink-0"
+                      class="ca-action-btn !h-9 !px-4 shrink-0"
                     >
                       <span aria-hidden="true">←</span>
                       <span>Change mode</span>
@@ -334,9 +337,9 @@ public class Main {
                   }
                 </div>
 
-                <div id="ai-drafter-panel" class="pt-lg border-t border-outline grid grid-cols-1 xl:grid-cols-12 gap-lg">
-                    <!-- LEFT PANE: NotebookLM-style Sources Manager -->
-                    <div class="xl:col-span-5 rounded-xl border border-outline bg-surface-subtle p-lg flex flex-col gap-md">
+                <div id="ai-drafter-panel" class="pt-xl border-t border-outline grid grid-cols-1 lg:grid-cols-12 gap-2xl items-stretch">
+                    <!-- LEFT PANE: Spacious NotebookLM-style Sources Manager -->
+                    <div class="lg:col-span-5 rounded-xl border border-outline bg-surface-subtle p-xl flex flex-col gap-lg">
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                           <span class="font-title text-[15px] font-semibold text-on-surface">Sources</span>
@@ -430,7 +433,7 @@ public class Main {
                           (dragleave)="onSourceDragLeave($event)"
                           (drop)="onSourceDrop($event)"
                           [ngClass]="isDraggingSource ? 'border-on-surface bg-surface' : 'border-outline bg-surface/60'"
-                          class="flex-1 min-h-[210px] rounded-xl border border-dashed p-xl flex flex-col items-center justify-center text-center gap-2.5 transition-colors"
+                          class="flex-1 min-h-[320px] rounded-xl border border-dashed p-2xl flex flex-col items-center justify-center text-center gap-3 transition-colors"
                         >
                           <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-outline bg-surface text-on-surface-muted" aria-hidden="true">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -523,22 +526,22 @@ public class Main {
                       }
                     </div>
 
-                    <!-- RIGHT PANE: Studio Prompt, Topic & Judge-Verified Generation -->
-                    <div class="xl:col-span-7 flex flex-col justify-between gap-lg">
-                      <div class="flex flex-col gap-md">
-                        <!-- Dynamic & Custom Topic Presets (DB chapters + Teacher's saved presets) -->
+                    <!-- RIGHT PANE: Spacious, Lightened Studio Workspace -->
+                    <div class="lg:col-span-7 flex flex-col justify-between gap-xl">
+                      <div class="flex flex-col gap-lg">
+                        <!-- Lightened Topic Presets (shows 3 clean pills + expand toggle + Add preset) -->
                         <div class="flex flex-col gap-2">
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topic presets:</span>
-                            @for (preset of allTopicPresets(); track preset) {
+                            <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topics:</span>
+                            @for (preset of visibleTopicPresets(); track preset) {
                               <span
-                                class="inline-flex items-center rounded-full border transition-all duration-200"
+                                class="inline-flex items-center rounded-full border transition-all duration-200 active:scale-95"
                                 [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
                               >
                                 <button
                                   type="button"
                                   (click)="aiChapter = preset"
-                                  class="px-2.5 py-1 font-code text-[11px]"
+                                  class="px-3 py-1 font-code text-[11px]"
                                 >
                                   {{ preset }}
                                 </button>
@@ -554,12 +557,21 @@ public class Main {
                                 }
                               </span>
                             }
+                            @if (hiddenPresetCount() > 0 || showAllPresets) {
+                              <button
+                                type="button"
+                                (click)="showAllPresets = !showAllPresets"
+                                class="px-2.5 py-1 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-outline-strong font-code text-[11px] transition-colors active:scale-95"
+                              >
+                                {{ showAllPresets ? 'Show less' : '+' + hiddenPresetCount() + ' more' }}
+                              </button>
+                            }
                             <button
                               type="button"
                               (click)="showAddPreset = !showAddPreset"
-                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-outline-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] transition-colors"
+                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-outline-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] transition-colors active:scale-95"
                             >
-                              <span>{{ showAddPreset ? 'Close' : '+ Add preset' }}</span>
+                              <span>{{ showAddPreset ? 'Close' : '+ Add' }}</span>
                             </button>
                           </div>
 
@@ -570,12 +582,12 @@ public class Main {
                                 [(ngModel)]="newPresetName"
                                 (keydown.enter)="addCustomPreset(); $event.preventDefault()"
                                 placeholder="e.g. Chapitre 6 : Dynamic Programming"
-                                class="flex-1 h-8 px-3 rounded-full border border-outline bg-surface font-code text-[11.5px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none"
+                                class="flex-1 h-9 px-3.5 rounded-full border border-outline bg-surface font-code text-[12px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none"
                               />
                               <button
                                 type="button"
                                 (click)="addCustomPreset()"
-                                class="ca-action-btn-primary !h-8 !px-3.5 !rounded-full !text-[11px]"
+                                class="ca-action-btn-primary !h-9 !px-4 !rounded-full !text-[11.5px]"
                               >
                                 Save preset
                               </button>
@@ -583,9 +595,9 @@ public class Main {
                           }
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-md items-end">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-lg items-end">
                           <div class="sm:col-span-7 flex flex-col gap-1.5">
-                            <label for="ai-chapter" class="font-label text-[12.5px] font-medium text-on-surface">
+                            <label for="ai-chapter" class="font-label text-[13px] font-medium text-on-surface">
                               Chapter / Topic
                             </label>
                             <input
@@ -594,14 +606,14 @@ public class Main {
                               type="text"
                               [(ngModel)]="aiChapter"
                               placeholder="Auto-filled from source or enter chapter…"
-                              class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                              class="w-full h-11 px-4 rounded-lg border border-outline bg-surface-subtle font-body text-[14px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
                             />
                           </div>
 
                           <!-- Smooth GPU Sliding Difficulty Switch -->
                           <div class="sm:col-span-5 flex flex-col gap-1.5">
-                            <span class="font-label text-[12.5px] font-medium text-on-surface">Target difficulty</span>
-                            <div role="radiogroup" aria-label="Generated problem difficulty" class="relative grid grid-cols-3 h-10 rounded-lg border border-outline bg-surface-subtle p-1 select-none">
+                            <span class="font-label text-[13px] font-medium text-on-surface">Target difficulty</span>
+                            <div role="radiogroup" aria-label="Generated problem difficulty" class="relative grid grid-cols-3 h-11 rounded-lg border border-outline bg-surface-subtle p-1 select-none">
                               <span
                                 aria-hidden="true"
                                 class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md border border-outline-strong bg-surface shadow-sm"
@@ -613,7 +625,7 @@ public class Main {
                                 [attr.aria-checked]="aiDifficulty === 'EASY'"
                                 (click)="aiDifficulty = 'EASY'"
                                 [ngClass]="aiDifficulty === 'EASY' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11.5px] transition-colors duration-200 active:scale-95"
                               >
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'EASY' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
                                 <span>Easy</span>
@@ -624,7 +636,7 @@ public class Main {
                                 [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
                                 (click)="aiDifficulty = 'MEDIUM'"
                                 [ngClass]="aiDifficulty === 'MEDIUM' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11.5px] transition-colors duration-200 active:scale-95"
                               >
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'MEDIUM' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
                                 <span>Med</span>
@@ -635,7 +647,7 @@ public class Main {
                                 [attr.aria-checked]="aiDifficulty === 'HARD'"
                                 (click)="aiDifficulty = 'HARD'"
                                 [ngClass]="aiDifficulty === 'HARD' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11.5px] transition-colors duration-200 active:scale-95"
                               >
                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'HARD' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
                                 <span>Hard</span>
@@ -646,16 +658,16 @@ public class Main {
 
                         <!-- NotebookLM-style Studio Instructions Box -->
                         <div class="flex flex-col gap-1.5">
-                          <label for="ai-idea" class="font-label text-[12.5px] font-medium text-on-surface">
+                          <label for="ai-idea" class="font-label text-[13px] font-medium text-on-surface">
                             Studio prompt <span class="text-on-surface-muted font-normal">(optional instructions)</span>
                           </label>
                           <textarea
                             id="ai-idea"
                             name="aiIdea"
-                            rows="4"
+                            rows="6"
                             [(ngModel)]="aiIdea"
-                            placeholder="Describe what exercise you want to build from your sources — e.g. 'Create an exercise testing BFS shortest path using an adjacency list from Chapter 5 PDF'…"
-                            class="w-full p-3.5 rounded-xl border border-outline bg-surface-subtle font-body text-[13.5px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors resize-y"
+                            placeholder="Describe the exercise you want to build from your sources — e.g. 'Create a medium exercise testing BFS shortest path using an adjacency list from Chapter 5 PDF'…"
+                            class="w-full p-4 rounded-xl border border-outline bg-surface-subtle font-body text-[14px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors resize-y"
                           ></textarea>
                         </div>
                       </div>
@@ -1313,8 +1325,9 @@ public class Main {
               }
             </div>
 
-            <!-- Right Sticky Studio Sidebar: My Problems -->
-            <aside class="w-full lg:w-[310px] lg:shrink-0 lg:sticky lg:top-20 flex flex-col gap-lg">
+            <!-- Right Sticky Studio Sidebar: My Problems (shown only in Manual Editor so Chooser & AI Studio stay wide and airy) -->
+            @if (authoringMode === 'manual') {
+            <aside class="w-full lg:w-[310px] lg:shrink-0 lg:sticky lg:top-20 flex flex-col gap-lg ca-mode-stage">
               <div caSpotlight class="ca-card ca-spotlight p-lg flex flex-col gap-md">
                 <div class="flex items-center justify-between gap-2 pb-sm border-b border-outline">
                   <div class="flex flex-col">
@@ -1378,6 +1391,7 @@ public class Main {
                 }
               </div>
             </aside>
+            }
           </div>
         }
       </main>
@@ -1392,6 +1406,7 @@ export class ProblemFormComponent implements OnInit {
   private dbChapterPresets: string[] = [];
   customTopicPresets: string[] = [];
   showAddPreset = false;
+  showAllPresets = false;
   newPresetName = '';
 
   authoringMode: 'choose' | 'manual' | 'ai' = 'choose';
@@ -1490,6 +1505,15 @@ export class ProblemFormComponent implements OnInit {
       ...this.customTopicPresets
     ]);
     return Array.from(merged);
+  }
+
+  visibleTopicPresets(): string[] {
+    const all = this.allTopicPresets();
+    return this.showAllPresets ? all : all.slice(0, 3);
+  }
+
+  hiddenPresetCount(): number {
+    return Math.max(0, this.allTopicPresets().length - 3);
   }
 
   isCustomPreset(name: string): boolean {

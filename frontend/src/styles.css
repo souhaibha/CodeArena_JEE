@@ -1287,8 +1287,11 @@
    Full-Viewport Sign-Out Transition Overlay
    ========================================================================== */
 .ca-logout-overlay {
-  animation: caLogoutFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: opacity 260ms ease;
+  background-color: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: caLogoutFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 320ms ease;
 }
 
 .ca-logout-overlay.is-fading {
@@ -1296,7 +1299,21 @@
 }
 
 .ca-logout-card {
-  animation: caLogoutCardIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: caLogoutCardIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ca-logout-ring {
+  stroke-dashoffset: 100;
+  animation: caLogoutRingDraw 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ca-logout-done-ripple {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1.5px solid #10B981;
+  pointer-events: none;
+  animation: caLogoutDoneRipple 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ca-logout-arrow {
@@ -1304,13 +1321,13 @@
 }
 
 .ca-logout-check {
-  animation: caLogoutCheckPop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: caLogoutCheckPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ca-logout-progress {
   width: 100%;
   transform-origin: left center;
-  animation: caLogoutProgress 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: caLogoutProgress 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes caLogoutFadeIn {
@@ -1319,59 +1336,134 @@
 }
 
 @keyframes caLogoutCardIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(14px) scale(0.94); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes caLogoutRingDraw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 8; }
+}
+
+@keyframes caLogoutDoneRipple {
+  0% { transform: scale(0.88); opacity: 0.7; }
+  100% { transform: scale(1.38); opacity: 0; }
 }
 
 @keyframes caLogoutSlideOut {
   from { transform: translateX(0); }
-  to { transform: translateX(3.5px); }
+  to { transform: translateX(4px); }
 }
 
 @keyframes caLogoutCheckPop {
-  0% { opacity: 0; transform: scale(0.55); }
-  70% { opacity: 1; transform: scale(1.12); }
+  0% { opacity: 0; transform: scale(0.5); }
+  65% { opacity: 1; transform: scale(1.16); }
   100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes caLogoutProgress {
-  0% { transform: scaleX(0.08); }
-  100% { transform: scaleX(0.92); }
+  0% { transform: scaleX(0.05); }
+  100% { transform: scaleX(0.95); }
 }
 
 /* ==========================================================================
-   Smooth Sliding Segmented Switch & Problem Authoring Mode Transitions
+   Smooth Sliding Segmented Switch, Tactile Clicks & Studio Mode Transitions
    ========================================================================== */
+.ca-action-btn,
+.ca-action-btn-primary,
+.ca-action-btn-danger,
+.ca-btn-primary,
+.ca-btn-secondary {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease,
+              box-shadow 180ms ease;
+}
+
+.ca-action-btn:active:not(:disabled),
+.ca-action-btn-primary:active:not(:disabled),
+.ca-action-btn-danger:active:not(:disabled),
+.ca-btn-primary:active:not(:disabled),
+.ca-btn-secondary:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
 .ca-seg-thumb {
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 220ms ease,
               border-color 220ms ease;
   will-change: transform;
 }
 
 .ca-mode-stage {
-  animation: caModeStageIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: caModeStageIn 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes caModeStageIn {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(16px) scale(0.975);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.ca-choice-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease,
+              box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ca-choice-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-on-surface), transparent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ca-choice-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 22px 46px -20px rgba(0, 0, 0, 0.45);
+}
+
+.ca-choice-card:hover::before {
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+
+.ca-choice-card:active {
+  transform: translateY(-2px) scale(0.985);
+}
+
+.ca-pop-card-1 {
+  animation: caCardPopIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.ca-pop-card-2 {
+  animation: caCardPopIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
+}
+
+@keyframes caCardPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-.ca-choice-card {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 220ms ease,
-              box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ca-choice-card:hover {
-  transform: translateY(-4px);
 }
 
 .ca-bar-ledge {
