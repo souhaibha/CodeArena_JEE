@@ -6,18 +6,22 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, BinaryMatrixBgComponent],
   template: `
-    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl">
+    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
+      <!-- Bidirectional Matrix Binary (0/1) Rising & Falling Background -->
+      <app-binary-matrix-bg />
+
       <!-- Top-right Animated Light/Dark switch -->
       <app-theme-toggle class="fixed top-5 right-5 z-20" />
 
-      <main class="w-full max-w-md ca-animate-scale">
-        <section aria-labelledby="login-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl">
+      <main class="relative z-10 w-full max-w-md ca-animate-scale">
+        <section aria-labelledby="login-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl shadow-2xl border-outline-strong/80">
           <!-- Wordmark + Title -->
           <div class="flex flex-col gap-md">
             <a routerLink="/" class="inline-flex items-center text-on-surface w-fit">
