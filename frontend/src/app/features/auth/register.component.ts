@@ -62,7 +62,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
                 name="email"
                 [(ngModel)]="email"
                 autocomplete="email"
-                placeholder="y.bennani@ensiasd.ac.ma"
+                placeholder="student@codearena.edu"
                 class="w-full px-md py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors"
               />
             </label>

@@ -314,7 +314,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                           </svg>
                           <span>Guide ArenaBot</span>
                         </span>
-                        <span class="font-code text-[10px] uppercase tracking-[0.06em] text-emerald-500">Tuto</span>
+                        <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
                       </button>
                     }
                     <button

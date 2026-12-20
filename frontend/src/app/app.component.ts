@@ -26,7 +26,7 @@ import { ThemeService } from './core/theme.service';
           <div class="max-w-[1440px] mx-auto px-page-x py-lg flex flex-wrap items-center justify-between gap-md">
             <app-brand-logo size="sm" />
             <span class="font-body text-body-sm text-on-surface-muted">
-              © 2026 CodeArena · ENSIASD Taroudant
+              © 2026 CodeArena
             </span>
           </div>
         </footer>
