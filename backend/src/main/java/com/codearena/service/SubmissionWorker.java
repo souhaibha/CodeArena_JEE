@@ -18,8 +18,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Bounded async worker pool for both Submit and Run (Sections 3.2, 3.4, 6.4, B8).
- * Caps concurrent Docker judge containers at roughly half the available CPU cores.
+ * Bounded async worker pool for both Submit and Run.
+ * Caps concurrent judge executions at roughly half the available CPU cores
+ * unless overridden via CODEARENA_MAX_CONCURRENT_JUDGES.
  */
 @ApplicationScoped
 public class SubmissionWorker {
@@ -40,8 +41,18 @@ public class SubmissionWorker {
     @PostConstruct
     void init() {
         int maxConcurrent = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
+        String configured = System.getenv("CODEARENA_MAX_CONCURRENT_JUDGES");
+        if (configured != null && !configured.isBlank()) {
+            try {
+                int parsed = Integer.parseInt(configured.trim());
+                if (parsed >= 1) {
+                    maxConcurrent = parsed;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
         this.concurrencyGate = new Semaphore(maxConcurrent, true);
-        LOG.info("SubmissionWorker initialized with max concurrent judge containers = " + maxConcurrent);
+        LOG.info("SubmissionWorker initialized with max concurrent judge workers = " + maxConcurrent);
     }
 
     public void enqueue(Long submissionId) {

@@ -10,7 +10,7 @@ RUN sed -i 's|<server-name>127.0.0.1</server-name>|<server-name>${env.DB_HOST}</
  && sed -i 's|<port-number>5434</port-number>|<port-number>${env.DB_PORT}</port-number>|g' backend/src/main/webapp/WEB-INF/web.xml \
  && sed -i 's|<database-name>codearena</database-name>|<database-name>${env.DB_NAME}</database-name>|g' backend/src/main/webapp/WEB-INF/web.xml \
  && sed -i 's|<user>codearena</user>|<user>${env.DB_USER}</user>|g' backend/src/main/webapp/WEB-INF/web.xml \
- && sed -i 's|<password>codearena</password>|<password>${env.DB_PASS}</password>\n        <property><name>sslMode</name><value>${env.DB_SSL_MODE}</value></property>|g' backend/src/main/webapp/WEB-INF/web.xml \
+ && sed -i 's|<password>codearena</password>|<password>${env.DB_PASS}</password>\n        <property><name>sslMode</name><value>${env.DB_SSL_MODE}</value></property>\n        <property><name>prepareThreshold</name><value>0</value></property>\n        <max-pool-size>10</max-pool-size>\n        <max-idle-time>60</max-idle-time>|g' backend/src/main/webapp/WEB-INF/web.xml \
  && mvn -DskipTests package
 
 # Stage 2: Build Angular 19 production bundle
@@ -50,6 +50,6 @@ RUN sed -i 's/\r$//' /app/cloud/entrypoint.sh /app/cloud/nginx.conf.template \
  && chmod -R a+rwX /opt/jboss/wildfly/standalone
 
 USER 1000
-ENV PORT=7860
-EXPOSE 7860
+ENV PORT=10000
+EXPOSE 10000
 ENTRYPOINT ["/app/cloud/entrypoint.sh"]

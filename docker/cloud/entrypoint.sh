@@ -1,11 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Default port 7860 for Hugging Face Spaces (overridable via $PORT on any cloud host)
-PORT="${PORT:-7860}"
+# Default port 10000 for Render (overridable via $PORT on any cloud host)
+PORT="${PORT:-10000}"
 export CODEARENA_JUDGE_MODE="${CODEARENA_JUDGE_MODE:-local}"
 export CODEARENA_SEED_DEMO="${CODEARENA_SEED_DEMO:-true}"
 export CODEARENA_COOKIE_SECURE="${CODEARENA_COOKIE_SECURE:-true}"
+
+# Auto-detect container memory limit (cgroup v2 or v1) to tune JVM safely on 512 MB free tiers
+CGROUP_MEM_MB=0
+if [ -r /sys/fs/cgroup/memory.max ]; then
+  RAW_LIMIT="$(cat /sys/fs/cgroup/memory.max)"
+  if [ "${RAW_LIMIT}" != "max" ] && [ "${RAW_LIMIT}" -gt 0 ] 2>/dev/null; then
+    CGROUP_MEM_MB="$((RAW_LIMIT / 1024 / 1024))"
+  fi
+elif [ -r /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
+  RAW_LIMIT="$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes)"
+  if [ "${RAW_LIMIT}" -gt 0 ] 2>/dev/null && [ "${RAW_LIMIT}" -lt 9000000000000000 ] 2>/dev/null; then
+    CGROUP_MEM_MB="$((RAW_LIMIT / 1024 / 1024))"
+  fi
+fi
+
+if [ -z "${JAVA_OPTS:-}" ]; then
+  if [ "${CGROUP_MEM_MB}" -gt 0 ] && [ "${CGROUP_MEM_MB}" -le 640 ]; then
+    echo "[codearena] Detected low-memory container (${CGROUP_MEM_MB} MB) — applying 512 MB JVM & judge profile."
+    export JAVA_OPTS="-Xms48m -Xmx112m -XX:MaxMetaspaceSize=168m -XX:ReservedCodeCacheSize=28m -XX:MaxDirectMemorySize=24m -Xss256k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxHeapFreeRatio=20 -XX:MinHeapFreeRatio=10 -Djava.net.preferIPv4Stack=true"
+    export CODEARENA_MAX_CONCURRENT_JUDGES="${CODEARENA_MAX_CONCURRENT_JUDGES:-1}"
+    export CODEARENA_LOCAL_MAX_MEM_MB="${CODEARENA_LOCAL_MAX_MEM_MB:-64}"
+  else
+    export JAVA_OPTS="-Xms192m -Xmx768m -XX:MaxMetaspaceSize=256m -Djava.net.preferIPv4Stack=true"
+  fi
+fi
 
 # Parse DATABASE_URL (Neon, Supabase Session Pooler, or standard PostgreSQL URI)
 if [ -n "${DATABASE_URL:-}" ]; then
@@ -39,7 +64,7 @@ for k, v in [
 PY
 )"
 else
-  echo "[codearena] WARNING: DATABASE_URL is not set. Add DATABASE_URL in your cloud Secrets (e.g. Neon.tech or Supabase Session Pooler)."
+  echo "[codearena] WARNING: DATABASE_URL is not set. Add DATABASE_URL in your cloud Environment settings (e.g. Neon.tech)."
 fi
 
 export DB_HOST="${DB_HOST:-127.0.0.1}"
@@ -49,12 +74,20 @@ export DB_USER="${DB_USER:-codearena}"
 export DB_PASS="${DB_PASS:-codearena}"
 export DB_SSL_MODE="${DB_SSL_MODE:-require}"
 
-# Idempotent database schema initialization & incremental migrations
+# Idempotent database schema initialization & incremental migrations (with retry for Neon cold wake-up)
 echo "[codearena] Connecting to PostgreSQL ${DB_HOST}:${DB_PORT}/${DB_NAME} (sslmode=${DB_SSL_MODE})..."
-PG_CONN="host=${DB_HOST} port=${DB_PORT} dbname=${DB_NAME} user=${DB_USER} sslmode=${DB_SSL_MODE}"
+PG_CONN="host=${DB_HOST} port=${DB_PORT} dbname=${DB_NAME} user=${DB_USER} sslmode=${DB_SSL_MODE} connect_timeout=15"
 export PGPASSWORD="${DB_PASS}"
 
-HAS_USERS="$(psql "${PG_CONN}" -t -A -c "SELECT COALESCE(to_regclass('public.users')::text, '');")"
+HAS_USERS=""
+for attempt in 1 2 3; do
+  if HAS_USERS="$(psql "${PG_CONN}" -t -A -c "SELECT COALESCE(to_regclass('public.users')::text, '');")"; then
+    break
+  fi
+  echo "[codearena] Waiting for PostgreSQL wake-up (attempt ${attempt}/3)..."
+  sleep 2
+done
+
 if [ -z "${HAS_USERS}" ]; then
   echo "[codearena] Empty database detected — initializing schema from /app/db/init.sql..."
   psql "${PG_CONN}" -v ON_ERROR_STOP=1 -f /app/db/init.sql
@@ -76,8 +109,7 @@ echo "[codearena] Starting Nginx on port ${PORT}..."
 nginx -c /tmp/nginx/nginx.conf -g "daemon off;" &
 NGINX_PID=$!
 
-# Start WildFly 34 on loopback 8081 (comfortable defaults for Hugging Face 16 GB free tier)
-export JAVA_OPTS="${JAVA_OPTS:--Xms192m -Xmx768m -XX:MaxMetaspaceSize=256m -Djava.net.preferIPv4Stack=true}"
+# Start WildFly 34 on loopback 8081
 echo "[codearena] Starting WildFly 34 on 127.0.0.1:8081 (judge mode=${CODEARENA_JUDGE_MODE})..."
 /opt/jboss/wildfly/bin/standalone.sh \
   -b 127.0.0.1 \

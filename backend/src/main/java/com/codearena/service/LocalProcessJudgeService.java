@@ -24,14 +24,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Local subprocess judge used in managed cloud containers (such as Heroku) where
+ * Local subprocess judge used in managed cloud containers where
  * spawning sibling Docker containers via docker.sock is unavailable.
  * Runs real Java 21 (javac/java) and Python 3 (python3) inside an isolated temporary
  * workspace with strict compilation and per-test timeouts plus output size caps.
  */
 public class LocalProcessJudgeService implements JudgeService {
 
-    private static final int COMPILE_TIMEOUT_SECONDS = 12;
+    private static final int COMPILE_TIMEOUT_SECONDS = 25;
     private static final int MAX_CAPTURE_BYTES = 64 * 1024;
     private static final int MAX_EXCERPT_CHARS = 1000;
     private static final int MAX_COMPILE_CHARS = 4000;
@@ -56,7 +56,15 @@ public class LocalProcessJudgeService implements JudgeService {
                 Path src = workDir.resolve("Main.java");
                 Files.writeString(src, request.sourceCode(), StandardCharsets.UTF_8);
                 ProcessResult compile = runBounded(
-                        List.of("javac", "-encoding", "UTF-8", src.toString()),
+                        List.of(
+                                "javac",
+                                "-J-Xms16m",
+                                "-J-Xmx96m",
+                                "-J-XX:+UseSerialGC",
+                                "-J-XX:TieredStopAtLevel=1",
+                                "-encoding", "UTF-8",
+                                src.toString()
+                        ),
                         workDir,
                         null,
                         COMPILE_TIMEOUT_SECONDS * 1000L
@@ -86,9 +94,18 @@ public class LocalProcessJudgeService implements JudgeService {
             }
 
             long timeLimitMs = Math.min(Math.max(request.timeLimitMs(), 250), 10_000);
-            int memMb = Math.min(Math.max(request.memoryLimitMb(), 64), 192);
+            int maxMemCap = resolveMaxMemoryMb();
+            int memMb = Math.min(Math.max(request.memoryLimitMb(), 48), maxMemCap);
             List<String> runCmd = "java".equals(lang)
-                    ? List.of("java", "-Xms16m", "-Xmx" + memMb + "m", "-XX:+UseSerialGC", "-cp", workDir.toString(), "Main")
+                    ? List.of(
+                            "java",
+                            "-Xms16m",
+                            "-Xmx" + memMb + "m",
+                            "-XX:+UseSerialGC",
+                            "-XX:TieredStopAtLevel=1",
+                            "-cp", workDir.toString(),
+                            "Main"
+                    )
                     : List.of(resolvePythonBinary(), "-I", "-B", workDir.resolve("solution.py").toString());
 
             List<TestOutcome> outcomes = new ArrayList<>(orderedTests.size());
@@ -134,6 +151,20 @@ public class LocalProcessJudgeService implements JudgeService {
         }
     }
 
+    private static int resolveMaxMemoryMb() {
+        String configured = System.getenv("CODEARENA_LOCAL_MAX_MEM_MB");
+        if (configured != null && !configured.isBlank()) {
+            try {
+                int parsed = Integer.parseInt(configured.trim());
+                if (parsed >= 48 && parsed <= 512) {
+                    return parsed;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 128;
+    }
+
     private static String resolvePythonBinary() {
         String configured = System.getenv("CODEARENA_PYTHON_BIN");
         if (configured != null && !configured.isBlank()) {
@@ -155,6 +186,7 @@ public class LocalProcessJudgeService implements JudgeService {
         pb.environment().keySet().removeIf(key -> {
             String upper = key.toUpperCase(Locale.ROOT);
             return upper.contains("DATABASE") || upper.contains("JDBC")
+                    || upper.startsWith("DB_")
                     || upper.contains("API_KEY") || upper.contains("SECRET")
                     || upper.contains("TOKEN") || upper.contains("PASSWORD")
                     || upper.startsWith("CODEARENA_");
