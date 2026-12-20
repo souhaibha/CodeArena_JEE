@@ -44,7 +44,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, RoleIconComponent, SeasonalAmbienceComponent],
   template: `
-    <header class="sticky top-0 z-40 w-full bg-surface/92 backdrop-blur-md border-b border-outline ca-vt-header">
+    <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
       <nav aria-label="Primary navigation" class="relative z-10 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
         <div class="flex items-center gap-2xl min-w-0">
@@ -343,7 +343,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
       </nav>
 
       @if (auth.isLoggedIn()) {
-        <div class="relative z-10 lg:hidden border-t border-outline bg-surface/90 px-page-x py-xs flex items-center gap-xs overflow-x-auto">
+        <div class="relative z-10 lg:hidden border-t border-outline bg-surface px-page-x py-xs flex items-center gap-xs overflow-x-auto">
           @for (item of navigationItems(); track item.path) {
             <a
               [routerLink]="item.path"

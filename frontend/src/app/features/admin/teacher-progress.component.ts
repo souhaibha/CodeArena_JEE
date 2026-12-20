@@ -227,16 +227,39 @@ interface ChapterGroup {
                         ({{ hp.solvedCount }}/{{ filteredStudents().length }} solved)
                       </span>
                     </div>
-                    <a [routerLink]="['/creator/problems', hp.id, 'flags']" class="ca-action-btn !h-7 !px-2.5 !text-[11px] shrink-0">
-                      Integrity flags ↗
-                    </a>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <a [routerLink]="['/creator/problems', hp.id, 'flags']" class="ca-action-btn !h-7 !px-2.5 !text-[11px]">
+                        Integrity flags ↗
+                      </a>
+                      @if (totalColPages() > 1) {
+                        <div class="inline-flex items-center gap-1 pl-2 border-l border-outline">
+                          <button type="button" (click)="prevColPage()" [disabled]="colPage() === 0" class="ca-action-btn !h-7 !px-2 !text-[11px] disabled:opacity-40" aria-label="Previous exercises">‹</button>
+                          <span class="font-code text-[11px] text-on-surface-muted tabular-nums px-1">
+                            {{ colPageStart() }}–{{ colPageEnd() }} / {{ flatProblems().length }}
+                          </span>
+                          <button type="button" (click)="nextColPage()" [disabled]="colPage() >= totalColPages() - 1" class="ca-action-btn !h-7 !px-2 !text-[11px] disabled:opacity-40" aria-label="Next exercises">›</button>
+                        </div>
+                      }
+                    </div>
                   } @else {
                     <span class="font-code text-[11px] text-on-surface-muted">
-                      Hover any exercise column (E1–E{{ flatProblems().length }}) or cell to inspect its full title &amp; completion rate · Click a header to review flags.
+                      Hover any exercise column (E{{ colPageStart() }}–E{{ colPageEnd() }}) or cell to inspect its full title &amp; completion rate.
                     </span>
-                    <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
-                      {{ flatProblems().length }} exercises · {{ filteredStudents().length }} students
-                    </span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      @if (totalColPages() > 1) {
+                        <div class="inline-flex items-center gap-1">
+                          <button type="button" (click)="prevColPage()" [disabled]="colPage() === 0" class="ca-action-btn !h-7 !px-2 !text-[11px] disabled:opacity-40" aria-label="Previous exercises">‹ Prev</button>
+                          <span class="font-code text-[11px] text-on-surface-muted tabular-nums px-1">
+                            E{{ colPageStart() }}–E{{ colPageEnd() }} of {{ flatProblems().length }}
+                          </span>
+                          <button type="button" (click)="nextColPage()" [disabled]="colPage() >= totalColPages() - 1" class="ca-action-btn !h-7 !px-2 !text-[11px] disabled:opacity-40" aria-label="Next exercises">Next ›</button>
+                        </div>
+                      } @else {
+                        <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
+                          {{ flatProblems().length }} exercises · {{ filteredStudents().length }} students
+                        </span>
+                      }
+                    </div>
                   }
                 </div>
 
@@ -252,7 +275,7 @@ interface ChapterGroup {
                         <th scope="col" rowspan="2" class="w-[120px] px-md py-3 border-r border-outline align-bottom font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">
                           Progress
                         </th>
-                        @for (grp of chapterGroups(); track grp.name) {
+                        @for (grp of pagedChapterGroups(); track grp.name) {
                           <th
                             scope="colgroup"
                             [attr.colspan]="grp.problems.length"
@@ -266,7 +289,7 @@ interface ChapterGroup {
 
                       <!-- Row 2: Compact Exercise Badges (or Full Titles when filtered to <= 4 problems) -->
                       <tr class="bg-surface-subtle border-b border-outline">
-                        @for (p of flatProblems(); track p.id) {
+                        @for (p of pagedProblems(); track p.id) {
                           <th
                             scope="col"
                             (mouseenter)="hoveredProblemId.set(p.id)"
@@ -328,8 +351,8 @@ interface ChapterGroup {
                             </div>
                           </td>
 
-                          <!-- Compact Cells (All 12 fit with zero horizontal scroll!) -->
-                          @for (p of flatProblems(); track p.id) {
+                          <!-- Compact Cells (Paged cleanly at 12 per page so it NEVER needs horizontal scroll!) -->
+                          @for (p of pagedProblems(); track p.id) {
                             <td
                               (mouseenter)="hoveredProblemId.set(p.id)"
                               [ngClass]="(p.groupStart ? 'border-l border-outline/60 ' : '') + (hoveredProblemId() === p.id ? 'bg-surface-subtle/60' : '')"
@@ -431,6 +454,8 @@ export class TeacherProgressComponent implements OnInit {
   readonly error = signal('');
   readonly viewMode = signal<'matrix' | 'students'>('matrix');
   readonly hoveredProblemId = signal<number | null>(null);
+  readonly colPage = signal(0);
+  private readonly colsPerPage = 12;
 
   selectedClassId: number | null = null;
   selectedChapter: string | null = null;
@@ -490,7 +515,46 @@ export class TeacherProgressComponent implements OnInit {
     return out;
   });
 
-  readonly isExpandedTitles = computed(() => this.flatProblems().length <= 4);
+  readonly totalColPages = computed(() =>
+    Math.max(1, Math.ceil(this.flatProblems().length / this.colsPerPage))
+  );
+
+  readonly pagedProblems = computed(() => {
+    const all = this.flatProblems();
+    const page = Math.min(this.colPage(), this.totalColPages() - 1);
+    const start = page * this.colsPerPage;
+    return all.slice(start, start + this.colsPerPage).map((p, idx, arr) => ({
+      ...p,
+      groupStart: idx === 0 || arr[idx - 1].chapter !== p.chapter
+    }));
+  });
+
+  readonly pagedChapterGroups = computed<ChapterGroup[]>(() => {
+    const groups: ChapterGroup[] = [];
+    for (const p of this.pagedProblems()) {
+      const last = groups[groups.length - 1];
+      if (last && last.name === p.chapter) {
+        last.problems.push(p);
+      } else {
+        groups.push({
+          name: p.chapter,
+          shortName: this.shortChapter(p.chapter),
+          problems: [p]
+        });
+      }
+    }
+    return groups;
+  });
+
+  readonly colPageStart = computed(() =>
+    this.flatProblems().length === 0 ? 0 : Math.min(this.colPage(), this.totalColPages() - 1) * this.colsPerPage + 1
+  );
+
+  readonly colPageEnd = computed(() =>
+    Math.min(this.flatProblems().length, (Math.min(this.colPage(), this.totalColPages() - 1) + 1) * this.colsPerPage)
+  );
+
+  readonly isExpandedTitles = computed(() => this.pagedProblems().length <= 4);
 
   readonly inspectedProblem = computed(() => {
     const id = this.hoveredProblemId();
@@ -522,8 +586,17 @@ export class TeacherProgressComponent implements OnInit {
 
   selectChapter(chapter: string | null) {
     this.selectedChapter = chapter;
+    this.colPage.set(0);
     this.hoveredProblemId.set(null);
     this.loadProgress();
+  }
+
+  prevColPage() {
+    this.colPage.update((p) => Math.max(0, p - 1));
+  }
+
+  nextColPage() {
+    this.colPage.update((p) => Math.min(this.totalColPages() - 1, p + 1));
   }
 
   loadProgress() {

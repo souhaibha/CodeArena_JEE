@@ -161,24 +161,28 @@ import { forkJoin, Observable } from 'rxjs';
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Title</th>
-                <th scope="col" class="px-lg py-md w-28 font-label text-label-sm text-on-surface-muted">Difficulty</th>
-                <th scope="col" class="px-lg py-md w-36 font-label text-label-sm text-on-surface-muted">Status</th>
-                <th scope="col" class="px-lg py-md w-40 font-label text-label-sm text-on-surface-muted hidden md:table-cell">Limits</th>
-                <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Submissions</th>
-                <th scope="col" class="px-lg py-md w-32 text-right font-label text-label-sm text-on-surface-muted">Acceptance</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">Assigned to</th>
-                <th scope="col" class="px-lg py-md w-36 text-right font-label text-label-sm text-on-surface-muted hidden sm:table-cell">Created</th>
-                <th scope="col" class="px-lg py-md w-48 text-right font-label text-label-sm text-on-surface-muted">Actions</th>
+                <th scope="col" class="px-lg py-3.5 min-w-[240px] font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Problem</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Difficulty</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Status</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden md:table-cell">Limits</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden sm:table-cell">Activity</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Assigned to</th>
+                <th scope="col" class="px-lg py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-outline">
+            <tbody class="divide-y divide-outline/80">
               @for (p of filteredProblems; track p.id) {
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
-                  <td class="px-lg py-md">
-                    <a [routerLink]="['/creator/problems', p.id, 'edit']" class="font-label text-label-md text-primary hover:underline">
-                      {{ p.title }}
-                    </a>
+                <tr class="ca-row-hover transition-colors duration-state-change">
+                  <!-- Problem Title + Created Date -->
+                  <td class="px-lg py-4 min-w-[240px]">
+                    <div class="flex flex-col gap-1">
+                      <a [routerLink]="['/creator/problems', p.id, 'edit']" class="font-title font-semibold text-[14.5px] leading-snug text-on-surface hover:underline">
+                        {{ p.title }}
+                      </a>
+                      <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
+                        {{ p.createdAt | date:'dd MMM yyyy' }}
+                      </span>
+                    </div>
                     @if (p.status === 'CHANGES_REQUESTED' && p.reviewComment) {
                       <details class="mt-xs max-w-sm font-body text-body-sm text-on-surface-muted">
                         <summary class="cursor-pointer font-label text-label-sm text-primary">Admin feedback</summary>
@@ -186,83 +190,98 @@ import { forkJoin, Observable } from 'rxjs';
                       </details>
                     }
                   </td>
-                  <td class="px-lg py-md">
+
+                  <!-- Difficulty -->
+                  <td class="px-md py-4 whitespace-nowrap">
                     <app-difficulty-badge [difficulty]="p.difficulty" />
                   </td>
-                  <td class="px-lg py-md">
+
+                  <!-- Status -->
+                  <td class="px-md py-4 whitespace-nowrap">
                     <div class="flex flex-wrap items-center gap-xs">
                       <span
-                        class="inline-flex items-center px-sm py-xs rounded-sm border font-label text-label-sm"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-code text-[11px] whitespace-nowrap"
                         [ngClass]="statusClass(p.status)"
                       >
-                        {{ statusLabel(p.status) }}
+                        <span
+                          class="w-1.5 h-1.5 rounded-full"
+                          [ngClass]="p.status === 'PUBLISHED' ? 'bg-emerald-500' : p.status === 'PENDING' ? 'bg-amber-500' : p.status === 'CHANGES_REQUESTED' ? 'bg-rose-500' : 'bg-on-surface-muted'"
+                          aria-hidden="true"
+                        ></span>
+                        <span>{{ statusLabel(p.status) }}</span>
                       </span>
                       @if (p.status === 'CHANGES_REQUESTED') {
-                        <span class="inline-flex items-center px-sm py-xs rounded-sm border border-verdict-wa bg-verdict-wa-bg font-label text-label-sm text-on-verdict-wa-bg">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg font-code text-[10.5px] text-on-verdict-wa-bg whitespace-nowrap">
                           Changes requested
                         </span>
                       }
                     </div>
                   </td>
-                  <td class="px-lg py-md font-code text-code-sm text-on-surface-muted tabular-nums hidden md:table-cell">
-                    {{ p.timeLimitMs }} ms | {{ p.memoryLimitMb }} MB
+
+                  <!-- Crisp Non-Wrapping Stacked Limits -->
+                  <td class="px-md py-4 whitespace-nowrap hidden md:table-cell">
+                    <div class="inline-flex flex-col gap-0.5 font-code text-[11.5px] tabular-nums">
+                      <span class="text-on-surface">{{ p.timeLimitMs }} ms</span>
+                      <span class="text-on-surface-muted">{{ p.memoryLimitMb }} MB</span>
+                    </div>
                   </td>
-                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
+
+                  <!-- Merged Submissions + Acceptance -->
+                  <td class="px-md py-4 text-right whitespace-nowrap hidden sm:table-cell">
                     @if (p.status === 'PUBLISHED' && p.submissionCount != null) {
-                      {{ p.submissionCount }}
+                      <div class="inline-flex flex-col items-end gap-0.5 font-code text-[11.5px] tabular-nums">
+                        <span class="text-on-surface font-medium">{{ p.submissionCount }} run{{ p.submissionCount === 1 ? '' : 's' }}</span>
+                        <span class="text-on-surface-muted">
+                          {{ p.acceptanceRate != null ? (p.acceptanceRate | number:'1.0-1') + '% AC' : '—' }}
+                        </span>
+                      </div>
                     } @else {
-                      —
+                      <span class="font-code text-code-sm text-on-surface-muted">—</span>
                     }
                   </td>
-                  <td class="px-lg py-md text-right font-code text-code-sm text-on-surface-muted tabular-nums">
-                    @if (p.status === 'PUBLISHED' && p.acceptanceRate != null) {
-                      {{ p.acceptanceRate | number:'1.0-1' }}%
-                    } @else {
-                      —
-                    }
-                  </td>
-                  <td class="px-lg py-md">
+
+                  <!-- Assigned Classes -->
+                  <td class="px-md py-4">
                     @if (p.classes?.length) {
-                      <div class="flex flex-wrap gap-1">
+                      <div class="flex flex-wrap gap-1.5 max-w-[200px]">
                         @for (c of p.classes ?? []; track c.classId) {
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface whitespace-nowrap">
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface whitespace-nowrap">
                             {{ c.className }}
                           </span>
                         }
                       </div>
                     } @else if (p.status === 'PUBLISHED') {
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-verdict-tle bg-verdict-tle-bg font-code text-[11px] text-on-verdict-tle-bg whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg font-code text-[11px] text-on-verdict-tle-bg whitespace-nowrap">
                         Not assigned
                       </span>
                     } @else {
                       <span class="font-code text-code-sm text-on-surface-muted">—</span>
                     }
                   </td>
-                  <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-muted hidden sm:table-cell whitespace-nowrap">
-                    {{ p.createdAt | date:'dd MMM yyyy' }}
-                  </td>
-                  <td class="px-lg py-md text-right">
-                    <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
-                      <a [routerLink]="['/creator/problems', p.id, 'edit']" class="ca-action-btn">
+
+                  <!-- Actions -->
+                  <td class="px-lg py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                      <a [routerLink]="['/creator/problems', p.id, 'edit']" class="ca-action-btn !h-8 !px-2.5">
                         <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                         </svg>
                         <span>Edit</span>
                       </a>
                       @if (p.status === 'PUBLISHED') {
-                        <a [routerLink]="['/creator/problems', p.id, 'preview']" class="ca-action-btn">
+                        <a [routerLink]="['/creator/problems', p.id, 'preview']" class="ca-action-btn !h-8 !px-2.5">
                           <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                           </svg>
                           <span>Preview</span>
                         </a>
-                        <a [routerLink]="['/creator/problems', p.id, 'flags']" class="ca-action-btn" title="Review integrity signals and flagged attempts">
+                        <a [routerLink]="['/creator/problems', p.id, 'flags']" class="ca-action-btn !h-8 !px-2.5" title="Review integrity signals and flagged attempts">
                           <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
                           </svg>
                           <span>Flags</span>
                         </a>
-                        <button type="button" (click)="openAssignment(p)" class="ca-action-btn-primary">
+                        <button type="button" (click)="openAssignment(p)" class="ca-action-btn-primary !h-8 !px-3">
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                           </svg>
@@ -270,7 +289,7 @@ import { forkJoin, Observable } from 'rxjs';
                         </button>
                       }
                       @if (p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED' || p.status === 'RETIRED') {
-                        <button type="button" (click)="submitForReview(p)" class="ca-action-btn-primary">
+                        <button type="button" (click)="submitForReview(p)" class="ca-action-btn-primary !h-8 !px-3">
                           <span>Submit</span>
                           <span aria-hidden="true">↗</span>
                         </button>
