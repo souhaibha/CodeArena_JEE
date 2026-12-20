@@ -475,6 +475,21 @@ public class PostMvpRepository {
                         }
                     }
                 }
+                // Include canonical solved progress rows (synchronized on INVALIDATE/CLEAR)
+                try (PreparedStatement ps = conn.prepareStatement("""
+                        SELECT user_id, problem_id
+                        FROM user_problem_progress
+                        WHERE status = 'SOLVED'
+                        """);
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        long uid = rs.getLong("user_id");
+                        if (!studentNames.containsKey(uid)) continue;
+                        long pid = rs.getLong("problem_id");
+                        solvedByStudent.computeIfAbsent(uid, k -> new LinkedHashSet<>()).add(pid);
+                        attemptedByStudent.computeIfAbsent(uid, k -> new LinkedHashSet<>()).add(pid);
+                    }
+                }
             }
 
             // 5. Compute chapter summaries across allProblems before chapter filtering
