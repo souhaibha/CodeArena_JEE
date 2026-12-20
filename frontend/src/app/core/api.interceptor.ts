@@ -13,7 +13,7 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
     const sessionCheck = /\/api\/auth\/me$/.test(req.url);
     if (error.status === 401 && !authEntry && !sessionCheck) {
       void router.navigate(['/login']);
-    } else if (error.status === 403) {
+    } else if (error.status === 403 && !authEntry) {
       void router.navigate(['/forbidden']);
     }
     return throwError(() => error);

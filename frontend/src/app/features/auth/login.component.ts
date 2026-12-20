@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
@@ -130,10 +131,23 @@ export class LoginComponent implements OnInit {
     }
 
     this.submitting = true;
-    this.http.post('/api/auth/login', {
+    const payload = {
       login: this.identifier.trim(),
       password: this.password
-    }).subscribe({
+    };
+    this.http
+      .post('/api/auth/login', payload)
+      .pipe(
+        catchError((err) => {
+          if (err?.status === 403) {
+            return this.http
+              .get('/api/auth/csrf')
+              .pipe(switchMap(() => this.http.post('/api/auth/login', payload)));
+          }
+          return throwError(() => err);
+        })
+      )
+      .subscribe({
       next: () => {
         this.auth.refreshSession().subscribe((user) => {
           this.submitting = false;

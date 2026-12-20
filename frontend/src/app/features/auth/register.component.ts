@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { StudentOnboardingService } from '../../core/student-onboarding.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
@@ -189,11 +190,24 @@ export class RegisterComponent implements OnInit {
     }
 
     this.submitting = true;
-    this.http.post('/api/auth/register', {
+    const payload = {
       username: this.username.trim(),
       email: this.email.trim(),
       password: this.password
-    }).subscribe({
+    };
+    this.http
+      .post('/api/auth/register', payload)
+      .pipe(
+        catchError((err) => {
+          if (err?.status === 403) {
+            return this.http
+              .get('/api/auth/csrf')
+              .pipe(switchMap(() => this.http.post('/api/auth/register', payload)));
+          }
+          return throwError(() => err);
+        })
+      )
+      .subscribe({
       next: () => {
         this.auth.refreshSession().subscribe((user) => {
           this.submitting = false;
