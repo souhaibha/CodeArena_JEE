@@ -196,6 +196,10 @@ export class LoginComponent implements OnInit {
           this.errorMsg = 'Vous êtes banni.';
           return;
         }
+        if (err?.status === 429) {
+          this.errorMsg = 'Trop de tentatives échouées. Veuillez patienter quelques minutes avant de réessayer.';
+          return;
+        }
         this.errorMsg = code || err?.error?.message || 'Invalid username or password.';
       }
     });

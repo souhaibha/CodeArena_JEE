@@ -39,7 +39,7 @@ public class UserRepository {
         String sql = """
                 SELECT id, username, email, password_hash, role, active, avatar_url, bio, preferred_language
                 FROM users
-                WHERE username = ? OR LOWER(email) = LOWER(?)
+                WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)
                 LIMIT 1
                 """;
         try (Connection conn = dataSource.getConnection();

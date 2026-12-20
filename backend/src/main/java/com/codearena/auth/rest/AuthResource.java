@@ -34,6 +34,7 @@ import java.util.Optional;
 public class AuthResource {
 
     private static final String GENERIC_LOGIN_ERROR = "Invalid username or password.";
+    private static final String RATE_LIMIT_ERROR = "Too many failed login attempts. Please wait a few minutes and try again.";
 
     @Inject
     private UserRepository userRepository;
@@ -119,7 +120,7 @@ public class AuthResource {
         String clientIp = resolveClientIp(request);
 
         if (rateLimiter.isBlocked(identifier, clientIp)) {
-            throw new AuthException(429, GENERIC_LOGIN_ERROR);
+            throw new AuthException(429, RATE_LIMIT_ERROR);
         }
 
         if (identifier.isEmpty() || password.isEmpty()) {
