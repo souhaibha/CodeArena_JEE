@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { ArenaTerminalShowcaseComponent } from './arena-terminal-showcase.component';
 
 interface FeatureChapter {
   index: string;
@@ -33,7 +34,7 @@ interface VerdictIndexRow {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ArenaTerminalShowcaseComponent],
   template: `
     <!-- GPU-Composited Scroll Progress Hairline (pinned flush to viewport top edge) -->
     <div class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none" aria-hidden="true">
@@ -51,7 +52,7 @@ interface VerdictIndexRow {
 
         <div class="relative z-10 max-w-[1440px] mx-auto px-page-x">
           <!-- Monumental Headline -->
-          <div class="pt-16 sm:pt-24 lg:pt-28 pb-16 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+          <div class="pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             <div class="lg:col-span-8 flex flex-col gap-5">
               <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface-subtle font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
                 <span class="w-1.5 h-1.5 rounded-full bg-on-surface ca-breathe-dot" aria-hidden="true"></span>
@@ -106,6 +107,11 @@ interface VerdictIndexRow {
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Interactive 3D Arena + Gliding Live Code Terminal -->
+          <div class="pb-12 sm:pb-14 ca-animate-in">
+            <app-arena-terminal-showcase />
           </div>
 
           <!-- 4-Column Product Highlights Strip -->

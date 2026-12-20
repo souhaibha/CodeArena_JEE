@@ -1816,3 +1816,87 @@
     animation: none;
   }
 }
+
+/* ==================== 3D ARENA & MOVING TERMINAL (LANDING PAGE) ==================== */
+.ca-arena-perspective {
+  perspective: 960px;
+  perspective-origin: 50% 42%;
+}
+
+.ca-arena-floor {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ca-arena-orbit-cw {
+  transform-origin: 400px 400px;
+  animation: caArenaOrbitCw 34s linear infinite;
+}
+
+.ca-arena-orbit-ccw {
+  transform-origin: 400px 400px;
+  animation: caArenaOrbitCcw 22s linear infinite;
+}
+
+.ca-arena-radar {
+  transform-origin: 400px 400px;
+  animation: caArenaOrbitCw 11s linear infinite;
+}
+
+.ca-arena-terminal-wrap {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.ca-arena-shockwave {
+  width: 120px;
+  height: 120px;
+  animation: caArenaShockwave 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ca-arena-chip-1 {
+  animation: caArenaChipFloat 5.2s ease-in-out infinite;
+}
+
+.ca-arena-chip-2 {
+  animation: caArenaChipFloat 6.4s ease-in-out 1.4s infinite;
+}
+
+@keyframes caArenaOrbitCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes caArenaOrbitCcw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes caArenaShockwave {
+  0% {
+    width: 110px;
+    height: 110px;
+    opacity: 0.9;
+  }
+  100% {
+    width: 720px;
+    height: 720px;
+    opacity: 0;
+  }
+}
+
+@keyframes caArenaChipFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-arena-orbit-cw,
+  .ca-arena-orbit-ccw,
+  .ca-arena-radar,
+  .ca-arena-shockwave,
+  .ca-arena-chip-1,
+  .ca-arena-chip-2 {
+    animation: none;
+  }
+}
