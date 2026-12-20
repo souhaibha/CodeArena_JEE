@@ -8,6 +8,10 @@ const AMBIENCE_STORAGE_KEY = 'codearena.seasonAmbienceEnabled.v1';
 export class SeasonService {
   readonly now = signal<Date>(new Date());
   readonly ambienceEnabled = signal<boolean>(this.readInitialAmbienceEnabled());
+  readonly justEnabled = signal<boolean>(false);
+  readonly togglePulse = signal<boolean>(false);
+  private burstTimer: number | null = null;
+  private pulseTimer: number | null = null;
 
   /**
    * Local calendar day index (increments automatically at local midnight 00:00:00).
@@ -91,7 +95,21 @@ export class SeasonService {
   }
 
   setAmbienceEnabled(enabled: boolean) {
+    const prev = this.ambienceEnabled();
     this.ambienceEnabled.set(enabled);
+    if (typeof window !== 'undefined' && prev !== enabled) {
+      if (this.pulseTimer !== null) window.clearTimeout(this.pulseTimer);
+      this.togglePulse.set(true);
+      this.pulseTimer = window.setTimeout(() => this.togglePulse.set(false), 480);
+
+      if (this.burstTimer !== null) window.clearTimeout(this.burstTimer);
+      if (enabled) {
+        this.justEnabled.set(true);
+        this.burstTimer = window.setTimeout(() => this.justEnabled.set(false), 720);
+      } else {
+        this.justEnabled.set(false);
+      }
+    }
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(AMBIENCE_STORAGE_KEY, enabled ? '1' : '0');

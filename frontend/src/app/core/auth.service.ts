@@ -1,7 +1,9 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Role, UserSummary } from './models';
-import { Observable, catchError, finalize, of, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, finalize, forkJoin, of, shareReplay, tap, timer } from 'rxjs';
+
+export type LogoutTransitionState = 'idle' | 'closing' | 'done' | 'fading';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -12,6 +14,8 @@ export class AuthService {
   readonly user = computed(() => this.currentUserSig());
   readonly isLoggedIn = computed(() => this.currentUserSig() !== null);
   readonly role = computed<Role | null>(() => this.currentUserSig()?.role ?? null);
+  readonly logoutState = signal<LogoutTransitionState>('idle');
+  readonly logoutUsername = signal<string>('');
 
   constructor(private http: HttpClient) {}
 
@@ -66,6 +70,24 @@ export class AuthService {
         return of(null);
       })
     );
+  }
+
+  logoutWithAnimation(username: string, onNavigate: () => void) {
+    if (this.logoutState() !== 'idle') return;
+    this.logoutUsername.set(username);
+    this.logoutState.set('closing');
+
+    forkJoin([this.logout(), timer(520)]).subscribe(() => {
+      this.logoutState.set('done');
+      window.setTimeout(() => {
+        onNavigate();
+        this.logoutState.set('fading');
+        window.setTimeout(() => {
+          this.logoutState.set('idle');
+          this.logoutUsername.set('');
+        }, 280);
+      }, 360);
+    });
   }
 
   updateCurrentUser(user: UserSummary) {

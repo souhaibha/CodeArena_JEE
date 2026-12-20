@@ -52,13 +52,19 @@ interface BarSparkle {
   standalone: true,
   imports: [CommonModule],
   template: `
-    @if (seasonService.ambienceEnabled()) {
     @if (seasonService.activeSeason(); as season) {
       <div
         class="ca-season-bar pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+        [class.is-enabled]="seasonService.ambienceEnabled()"
+        [class.is-disabled]="!seasonService.ambienceEnabled()"
+        [class.is-bursting]="seasonService.justEnabled()"
         [attr.data-season]="season"
         aria-hidden="true"
       >
+        <!-- Soft one-shot seasonal reveal wave when enabled -->
+        @if (seasonService.justEnabled()) {
+          <span class="ca-season-enable-sweep"></span>
+        }
         <!-- ======================== WINTER: CRISP SNOW DOTS + SCULPTED SNOWBANK ======================== -->
         @if (season === 'winter') {
           @for (dot of snowDots; track dot.id) {
@@ -258,7 +264,6 @@ interface BarSparkle {
           </svg>
         }
       </div>
-    }
     }
   `
 })

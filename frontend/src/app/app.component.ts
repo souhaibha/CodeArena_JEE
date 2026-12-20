@@ -32,10 +32,70 @@ import { ThemeService } from './core/theme.service';
       </div>
     }
     <app-command-palette />
+
+    <!-- Sleek Full-Viewport Sign-Out Transition Overlay -->
+    @if (auth.logoutState() !== 'idle') {
+      <div
+        role="status"
+        aria-live="polite"
+        class="ca-logout-overlay fixed inset-0 z-[100] flex items-center justify-center p-lg bg-surface/80 backdrop-blur-md"
+        [class.is-fading]="auth.logoutState() === 'fading'"
+      >
+        <div class="ca-logout-card ca-card w-full max-w-sm p-2xl flex flex-col items-center text-center gap-lg shadow-2xl">
+          <!-- Animated Icon Ring -->
+          <div
+            class="relative w-14 h-14 rounded-2xl border flex items-center justify-center transition-colors duration-300"
+            [ngClass]="auth.logoutState() === 'done' || auth.logoutState() === 'fading'
+              ? 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg'
+              : 'border-outline-strong bg-surface-subtle text-on-surface'"
+          >
+            @if (auth.logoutState() === 'closing') {
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <g class="ca-logout-arrow">
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </g>
+              </svg>
+            } @else {
+              <svg class="w-6 h-6 ca-logout-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
+              {{ auth.logoutState() === 'closing' ? 'Closing session' : 'Session cleared' }}
+            </span>
+            <h2 class="font-title text-[24px] font-semibold tracking-[-0.025em] text-on-surface">
+              @if (auth.logoutState() === 'closing') {
+                Signing <span class="font-editorial font-normal">out…</span>
+              } @else {
+                See you <span class="font-editorial font-normal">soon.</span>
+              }
+            </h2>
+            @if (auth.logoutUsername()) {
+              <p class="font-body text-[13px] text-on-surface-muted">
+                {{ auth.logoutState() === 'closing' ? 'Saving drafts & revoking session for ' + auth.logoutUsername() : 'Signed out safely from ' + auth.logoutUsername() }}
+              </p>
+            }
+          </div>
+
+          <!-- Smooth Monochrome Progress Line -->
+          <div class="w-full h-1 rounded-full bg-surface-subtle border border-outline overflow-hidden" aria-hidden="true">
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              [ngClass]="auth.logoutState() === 'closing' ? 'ca-logout-progress bg-on-surface' : 'w-full bg-emerald-500'"
+            ></div>
+          </div>
+        </div>
+      </div>
+    }
   `
 })
 export class AppComponent implements OnInit {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   // Instantiate ThemeService eagerly on boot so saved Light/Dark preference applies immediately
   readonly theme = inject(ThemeService);

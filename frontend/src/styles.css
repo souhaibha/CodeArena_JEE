@@ -1200,6 +1200,145 @@
    4-Season Top-Bar Ambience (Confined strictly inside the Navbar header)
    Zero interference with code editor or workspace · Pure GPU transforms
    ========================================================================== */
+.ca-season-bar {
+  opacity: 1;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+              filter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ca-season-bar.is-disabled {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.ca-season-bar.is-disabled * {
+  animation-play-state: paused !important;
+}
+
+.ca-season-bar .ca-bar-ledge,
+.ca-season-bar .ca-bar-spring-grove,
+.ca-season-bar .ca-bar-summer-sun {
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ca-season-bar.is-disabled .ca-bar-ledge,
+.ca-season-bar.is-disabled .ca-bar-spring-grove {
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+}
+
+.ca-season-bar.is-disabled .ca-bar-summer-sun {
+  transform: scale(0.55) translateY(-10px);
+  opacity: 0;
+}
+
+/* One-shot subtle horizontal reveal sweep when Seasonal Ambience is enabled */
+.ca-season-enable-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-on-surface) 14%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: caSeasonSweep 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes caSeasonSweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Tactile icon pop + ripple ring on Navbar seasonal toggle button */
+.ca-season-icon-pop {
+  animation: caSeasonIconPop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes caSeasonIconPop {
+  0% { transform: scale(0.75) rotate(-45deg); }
+  55% { transform: scale(1.22) rotate(14deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.ca-season-btn-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-on-surface);
+  pointer-events: none;
+  animation: caSeasonBtnRipple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes caSeasonBtnRipple {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+/* ==========================================================================
+   Full-Viewport Sign-Out Transition Overlay
+   ========================================================================== */
+.ca-logout-overlay {
+  animation: caLogoutFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: opacity 260ms ease;
+}
+
+.ca-logout-overlay.is-fading {
+  opacity: 0;
+}
+
+.ca-logout-card {
+  animation: caLogoutCardIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ca-logout-arrow {
+  animation: caLogoutSlideOut 520ms cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.ca-logout-check {
+  animation: caLogoutCheckPop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ca-logout-progress {
+  width: 100%;
+  transform-origin: left center;
+  animation: caLogoutProgress 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes caLogoutFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes caLogoutCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes caLogoutSlideOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(3.5px); }
+}
+
+@keyframes caLogoutCheckPop {
+  0% { opacity: 0; transform: scale(0.55); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes caLogoutProgress {
+  0% { transform: scaleX(0.08); }
+  100% { transform: scaleX(0.92); }
+}
+
 .ca-bar-ledge {
   position: absolute;
   inset-inline: 0;
