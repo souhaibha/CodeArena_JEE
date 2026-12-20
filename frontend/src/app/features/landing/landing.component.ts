@@ -12,7 +12,6 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
-import { ArenaTerminalShowcaseComponent } from './arena-terminal-showcase.component';
 
 interface FeatureChapter {
   index: string;
@@ -34,7 +33,7 @@ interface VerdictIndexRow {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink, ArenaTerminalShowcaseComponent],
+  imports: [CommonModule, RouterLink],
   template: `
     <!-- GPU-Composited Scroll Progress Hairline (pinned flush to viewport top edge) -->
     <div class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none" aria-hidden="true">
@@ -45,11 +44,8 @@ interface VerdictIndexRow {
     </div>
 
     <div class="w-full bg-surface text-on-surface">
-      <!-- ==================== EDITORIAL MONUMENTAL HERO (WITH GIANT ARENA TERMINAL BACKGROUND) ==================== -->
+      <!-- ==================== EDITORIAL MONUMENTAL HERO ==================== -->
       <section aria-labelledby="hero-title" class="relative w-full border-b border-outline overflow-hidden">
-        <!-- Giant 3D Perspective Arena + Gliding Live Code Terminal Background -->
-        <app-arena-terminal-showcase />
-
         <div class="relative z-10 max-w-[1440px] mx-auto px-page-x">
           <!-- Monumental Headline -->
           <div class="pt-20 sm:pt-28 lg:pt-32 pb-20 sm:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
