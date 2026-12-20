@@ -42,7 +42,8 @@ public class SessionAuthMechanism implements HttpAuthenticationMechanism {
             Optional<UserStatusRole> current = userRepository.findStatusAndRoleById(userId);
             if (current.isEmpty() || !current.get().active()) {
                 invalidateSession(request, session);
-                return sendUnauthorizedJson(response, context);
+                boolean banned = current.isPresent() && !current.get().active();
+                return sendUnauthorizedJson(response, context, banned ? "ACCOUNT_BANNED" : "Authentication required");
             }
             UserStatusRole user = current.get();
             return context.notifyContainerAboutLogin(
@@ -52,7 +53,7 @@ public class SessionAuthMechanism implements HttpAuthenticationMechanism {
         }
 
         if (context.isProtected()) {
-            return sendUnauthorizedJson(response, context);
+            return sendUnauthorizedJson(response, context, "Authentication required");
         }
         return context.doNothing();
     }
@@ -70,13 +71,14 @@ public class SessionAuthMechanism implements HttpAuthenticationMechanism {
 
     private static AuthenticationStatus sendUnauthorizedJson(
             HttpServletResponse response,
-            HttpMessageContext context
+            HttpMessageContext context,
+            String errorCode
     ) {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         try {
-            response.getWriter().write("{\"error\":\"Authentication required\"}");
+            response.getWriter().write("{\"error\":\"" + errorCode + "\"}");
         } catch (IOException ignored) {
         }
         return AuthenticationStatus.SEND_FAILURE;

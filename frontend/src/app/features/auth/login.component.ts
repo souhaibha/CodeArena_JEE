@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
@@ -82,10 +82,32 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
                   }
                 </button>
               </div>
-              @if (errorMsg) {
+              @if (errorMsg && !bannedAccount) {
                 <span role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ errorMsg }}</span>
               }
             </div>
+
+            @if (bannedAccount) {
+              <div
+                role="alert"
+                class="rounded-xl border border-verdict-wa bg-verdict-wa-bg p-md flex items-start gap-3 ca-animate-scale"
+              >
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-verdict-wa bg-surface text-on-verdict-wa-bg shrink-0 mt-0.5" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+                  </svg>
+                </span>
+                <div class="flex flex-col gap-1 min-w-0">
+                  <span class="font-title text-[14.5px] font-semibold text-on-verdict-wa-bg">
+                    Vous êtes banni
+                  </span>
+                  <p class="font-body text-[12.5px] leading-relaxed text-on-verdict-wa-bg opacity-90">
+                    Votre compte a été suspendu par un administrateur. Vous ne pouvez plus accéder à CodeArena. Contactez l'administration si vous pensez qu'il s'agit d'une erreur.
+                  </p>
+                </div>
+              </div>
+            }
 
             <button
               type="submit"
@@ -111,6 +133,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
 export class LoginComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   identifier = '';
@@ -118,13 +141,18 @@ export class LoginComponent implements OnInit {
   showPassword = false;
   submitting = false;
   errorMsg = '';
+  bannedAccount = false;
 
   ngOnInit() {
     this.auth.initCsrf();
+    if (this.route.snapshot.queryParamMap.get('banned') === '1') {
+      this.bannedAccount = true;
+    }
   }
 
   submit() {
     this.errorMsg = '';
+    this.bannedAccount = false;
     if (!this.identifier.trim() || !this.password) {
       this.errorMsg = 'Invalid username or password.';
       return;
@@ -139,7 +167,8 @@ export class LoginComponent implements OnInit {
       .post('/api/auth/login', payload)
       .pipe(
         catchError((err) => {
-          if (err?.status === 403) {
+          const code = err?.error?.error;
+          if (err?.status === 403 && code !== 'ACCOUNT_BANNED') {
             return this.http
               .get('/api/auth/csrf')
               .pipe(switchMap(() => this.http.post('/api/auth/login', payload)));
@@ -161,7 +190,13 @@ export class LoginComponent implements OnInit {
       },
       error: (err) => {
         this.submitting = false;
-        this.errorMsg = err?.error?.error || err?.error?.message || 'Invalid username or password.';
+        const code = err?.error?.error;
+        if (code === 'ACCOUNT_BANNED') {
+          this.bannedAccount = true;
+          this.errorMsg = 'Vous êtes banni.';
+          return;
+        }
+        this.errorMsg = code || err?.error?.message || 'Invalid username or password.';
       }
     });
   }

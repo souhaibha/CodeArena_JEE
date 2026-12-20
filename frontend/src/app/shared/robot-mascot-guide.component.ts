@@ -1,10 +1,10 @@
-import { Component, HostListener, computed, effect, inject } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { StudentOnboardingService } from '../core/student-onboarding.service';
 
-type BotMood = 'wave' | 'code' | 'classes' | 'trophy' | 'celebrate';
+type BotMood = 'wave' | 'code' | 'classes' | 'trophy' | 'profile' | 'celebrate';
 
 interface GuideStep {
   id: string;
@@ -17,14 +17,16 @@ interface GuideStep {
   mood: BotMood;
 }
 
+const HOLD_TO_SKIP_MS = 1000;
+
 const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
   {
     id: 'welcome',
     badge: 'Bienvenue',
     title: 'Salut, je suis',
     editorialWord: 'ArenaBot.',
-    body: 'Ton guide personnel sur CodeArena. Je peux te faire découvrir ton espace étudiant en 4 étapes rapides (30 sec), ou tu peux passer directement au code.',
-    highlights: ['Exercices Java 21 & Python 3', 'Juge Docker en direct', 'Classes & Classement'],
+    body: 'Ton guide personnel sur CodeArena. Je peux te faire découvrir ton espace étudiant en 5 étapes rapides, ou maintiens le bouton pour passer directement au code.',
+    highlights: ['Exercices Java 21 & Python 3', 'Classes & Classement', 'Profil personnalisable'],
     mood: 'wave'
   },
   {
@@ -49,13 +51,23 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
   },
   {
     id: 'ranking',
-    badge: 'Classement & Profil',
-    title: 'Suis ta',
-    editorialWord: 'progression.',
-    body: 'Gagne des points à chaque exercice validé (Easy 1pt · Med 2pts · Hard 3pts), grimpe dans le classement, et personnalise ton profil (avatar, pseudo, heatmap d’activité façon GitHub et séries).',
-    highlights: ['Leaderboard en temps réel', 'Heatmap GitHub & Streak', 'Profil personnalisable'],
+    badge: 'Classement & Soumissions',
+    title: 'Grimpe dans le',
+    editorialWord: 'classement.',
+    body: 'Chaque exercice validé te rapporte des points selon sa difficulté (Easy 1pt · Med 2pts · Hard 3pts) et met à jour ton rang en temps réel dans le leaderboard.',
+    highlights: ['Leaderboard en temps réel', 'Historique des soumissions', 'Points par difficulté'],
     route: '/ranking',
     mood: 'trophy'
+  },
+  {
+    id: 'profile',
+    badge: 'Personnalisation',
+    title: 'Personnalise ton',
+    editorialWord: 'profil.',
+    body: 'Ajoute ta photo de profil, modifie ton pseudo ou ta bio, choisis ton langage favori et consulte ta heatmap d’activité façon GitHub, tes séries (Streak) et ta citation du jour. Tu peux même réorganiser l’ordre des sections !',
+    highlights: ['Photo, pseudo & bio', 'Heatmap GitHub & Streak', 'Réorganisation des blocs'],
+    route: '/profile',
+    mood: 'profile'
   },
   {
     id: 'ready',
@@ -75,7 +87,7 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
   imports: [CommonModule],
   template: `
     @if (visible()) {
-      <!-- STEP 0: Centered Welcome Modal with Expressive Waving ArenaBot -->
+      <!-- STEP 0: Centered Welcome Modal (clean header without badge + Hold-to-Skip) -->
       @if (stepIndex() === 0) {
         <div
           role="dialog"
@@ -84,21 +96,6 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
           class="ca-bot-backdrop fixed inset-0 z-[90] flex items-center justify-center p-lg"
         >
           <div class="ca-bot-card ca-card w-full max-w-[490px] p-xl sm:p-2xl flex flex-col items-center text-center gap-lg shadow-2xl border-outline-strong">
-            <!-- Top Row: Badge + Skip -->
-            <div class="w-full flex items-center justify-between gap-sm">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 font-code text-[10.5px] uppercase tracking-[0.12em] text-emerald-500">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
-                <span>Guide Étudiant · 1 / {{ steps.length }}</span>
-              </span>
-              <button
-                type="button"
-                (click)="skip()"
-                class="font-code text-[11.5px] text-on-surface-muted hover:text-on-surface transition-colors px-2 py-1 rounded hover:bg-surface-subtle"
-              >
-                Passer (Skip) ✕
-              </button>
-            </div>
-
             <!-- Animated SVG Robot Mascot (Large Hero) -->
             <div class="relative flex flex-col items-center justify-center pt-1 pb-2" aria-hidden="true">
               <div class="ca-bot-float">
@@ -122,7 +119,6 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
                   <g class="ca-bot-eyes">
                     <path d="M43 48 C45.5 42.5, 51.5 42.5, 54 48" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
                     <path d="M66 48 C68.5 42.5, 74.5 42.5, 77 48" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-                    <!-- Tiny friendly smile pixel -->
                     <path d="M55 54 Q60 58 65 54" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.9"/>
                   </g>
 
@@ -172,15 +168,48 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
               }
             </div>
 
-            <!-- Actions: Start Tutorial OR Skip -->
+            <!-- Actions: Hold-to-Skip OR Start Tutorial -->
             <div class="w-full pt-md border-t border-outline flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
               <button
                 type="button"
-                (click)="skip()"
-                class="ca-action-btn !h-10 !px-4 justify-center"
+                (pointerdown)="startHoldSkip($event)"
+                (pointerup)="cancelHoldSkip()"
+                (pointerleave)="cancelHoldSkip()"
+                (pointercancel)="cancelHoldSkip()"
+                (keydown.space)="startHoldSkip($event)"
+                (keydown.enter)="startHoldSkip($event)"
+                (keyup.space)="cancelHoldSkip()"
+                (keyup.enter)="cancelHoldSkip()"
+                class="relative overflow-hidden select-none touch-none ca-action-btn !h-10 !px-4 justify-center"
+                [class.scale-[0.98]]="holdingSkip()"
+                title="Maintenir enfoncé pour passer le tutoriel"
               >
-                Passer le tuto
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 origin-left"
+                  style="background: color-mix(in srgb, var(--color-on-surface) 14%, transparent)"
+                  [style.transform]="'scaleX(' + (skipHoldProgress() / 100) + ')'"
+                ></span>
+                <svg class="relative z-10 w-3.5 h-3.5 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="var(--color-outline-strong)" stroke-width="2.5"/>
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    fill="none"
+                    stroke="var(--color-on-surface)"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    pathLength="100"
+                    stroke-dasharray="100"
+                    [attr.stroke-dashoffset]="100 - skipHoldProgress()"
+                  />
+                </svg>
+                <span class="relative z-10">
+                  {{ holdingSkip() ? 'Maintenir…' : (skipHintActive() ? 'Maintiens 1s pour passer' : 'Maintenir pour passer') }}
+                </span>
               </button>
+
               <button
                 type="button"
                 (click)="next()"
@@ -193,15 +222,15 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
           </div>
         </div>
       } @else {
-        <!-- STEPS 1..4: Sleek Floating Companion Dock (keeps live pages visible while touring!) -->
+        <!-- STEPS 1..5: Sleek Floating Companion Dock (keeps live pages visible while touring!) -->
         <aside
           role="dialog"
           aria-modal="false"
           aria-labelledby="arenabot-dock-title"
-          class="ca-bot-dock ca-card fixed bottom-5 right-5 z-[90] w-[calc(100vw-2.5rem)] max-w-[420px] p-lg flex flex-col gap-md shadow-2xl border-outline-strong"
+          class="ca-bot-dock ca-card fixed bottom-5 right-5 z-[90] w-[calc(100vw-2.5rem)] max-w-[430px] p-lg flex flex-col gap-md shadow-2xl border-outline-strong"
         >
-          <!-- Header with Mini Animated Robot + Step Indicator + Skip -->
-          <div class="flex items-start justify-between gap-md">
+          <!-- Header with Mini Animated Robot + Hold-to-Skip -->
+          <div class="flex items-start justify-between gap-sm">
             <div class="flex items-center gap-3 min-w-0">
               <div class="ca-bot-float shrink-0 w-14 h-14 rounded-2xl border border-outline-strong bg-surface-subtle flex items-center justify-center" aria-hidden="true">
                 <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -212,14 +241,12 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
 
                   @switch (currentStep().mood) {
                     @case ('code') {
-                      <!-- Focused blinking visor eyes -->
                       <g class="ca-bot-blink">
                         <rect x="35" y="40" width="9" height="11" rx="4.5" fill="#10B981"/>
                         <rect x="56" y="40" width="9" height="11" rx="4.5" fill="#10B981"/>
                       </g>
                     }
                     @case ('classes') {
-                      <!-- Curious round eyes looking slightly up -->
                       <g class="ca-bot-blink">
                         <circle cx="40" cy="45" r="5.5" fill="#38BDF8"/>
                         <circle cx="60" cy="45" r="5.5" fill="#38BDF8"/>
@@ -228,14 +255,22 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
                       </g>
                     }
                     @case ('trophy') {
-                      <!-- Starry excited eyes -->
                       <g class="ca-bot-eyes">
                         <path d="M40 39 L42 44 L47 45 L42 47 L40 52 L38 47 L33 45 L38 44 Z" fill="#F59E0B"/>
                         <path d="M60 39 L62 44 L67 45 L62 47 L60 52 L58 47 L53 45 L58 44 Z" fill="#F59E0B"/>
                       </g>
                     }
+                    @case ('profile') {
+                      <!-- Stylish custom visor glasses for Profile Personalization -->
+                      <g class="ca-bot-blink">
+                        <rect x="32" y="40" width="15" height="11" rx="4" stroke="#A78BFA" stroke-width="2.2" fill="#A78BFA" fill-opacity="0.18"/>
+                        <rect x="53" y="40" width="15" height="11" rx="4" stroke="#A78BFA" stroke-width="2.2" fill="#A78BFA" fill-opacity="0.18"/>
+                        <line x1="47" y1="45" x2="53" y2="45" stroke="#A78BFA" stroke-width="2"/>
+                        <circle cx="39.5" cy="45.5" r="2.2" fill="#E9D5FF"/>
+                        <circle cx="60.5" cy="45.5" r="2.2" fill="#E9D5FF"/>
+                      </g>
+                    }
                     @default {
-                      <!-- Celebrate smiling eyes -->
                       <g class="ca-bot-eyes">
                         <path d="M34 47 C36.5 41.5, 42.5 41.5, 45 47" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
                         <path d="M55 47 C57.5 41.5, 63.5 41.5, 66 47" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
@@ -244,33 +279,57 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
                     }
                   }
 
-                  <!-- Mini Shoulders -->
                   <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="var(--color-surface)" stroke="var(--color-on-surface)" stroke-width="2.2"/>
                 </svg>
               </div>
 
               <div class="flex flex-col gap-0.5 min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-emerald-500 font-semibold">
-                    ArenaBot
-                  </span>
-                  <span class="font-code text-[10.5px] text-on-surface-muted tabular-nums">
-                    0{{ stepIndex() + 1 }} / 0{{ steps.length }}
-                  </span>
-                </div>
+                <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-emerald-500 font-semibold">
+                  ArenaBot
+                </span>
                 <span class="font-code text-[11px] text-on-surface-muted truncate">
                   {{ currentStep().badge }}
                 </span>
               </div>
             </div>
 
+            <!-- Compact Hold-to-Skip Pill -->
             <button
               type="button"
-              (click)="skip()"
-              class="font-code text-[11px] text-on-surface-muted hover:text-on-surface transition-colors px-2 py-1 rounded hover:bg-surface-subtle shrink-0"
-              title="Fermer le tutoriel (Échap)"
+              (pointerdown)="startHoldSkip($event)"
+              (pointerup)="cancelHoldSkip()"
+              (pointerleave)="cancelHoldSkip()"
+              (pointercancel)="cancelHoldSkip()"
+              (keydown.space)="startHoldSkip($event)"
+              (keydown.enter)="startHoldSkip($event)"
+              (keyup.space)="cancelHoldSkip()"
+              (keyup.enter)="cancelHoldSkip()"
+              class="relative overflow-hidden select-none touch-none inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle hover:border-outline-strong font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-all shrink-0"
+              [class.scale-95]="holdingSkip()"
+              title="Maintenir enfoncé 1 seconde pour passer le tutoriel"
             >
-              Passer ✕
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 origin-left"
+                style="background: color-mix(in srgb, var(--color-on-surface) 16%, transparent)"
+                [style.transform]="'scaleX(' + (skipHoldProgress() / 100) + ')'"
+              ></span>
+              <svg class="relative z-10 w-3 h-3 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="var(--color-outline-strong)" stroke-width="2.8"/>
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  fill="none"
+                  stroke="var(--color-on-surface)"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                  pathLength="100"
+                  stroke-dasharray="100"
+                  [attr.stroke-dashoffset]="100 - skipHoldProgress()"
+                />
+              </svg>
+              <span class="relative z-10">{{ holdingSkip() ? 'Maintenir…' : 'Maintenir skip' }}</span>
             </button>
           </div>
 
@@ -353,7 +412,7 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
     }
   `
 })
-export class RobotMascotGuideComponent {
+export class RobotMascotGuideComponent implements OnDestroy {
   readonly auth = inject(AuthService);
   readonly onboarding = inject(StudentOnboardingService);
   private readonly router = inject(Router);
@@ -365,8 +424,15 @@ export class RobotMascotGuideComponent {
   readonly username = computed(() => this.auth.user()?.username ?? 'Étudiant');
   readonly visible = computed(() => this.onboarding.active() && this.auth.role() === 'STUDENT');
 
+  // Hold-to-Skip reactive state
+  readonly holdingSkip = signal<boolean>(false);
+  readonly skipHoldProgress = signal<number>(0);
+  readonly skipHintActive = signal<boolean>(false);
+  private holdRafId: number | null = null;
+  private holdStartTs = 0;
+  private hintTimer: number | null = null;
+
   constructor() {
-    // Auto-launch ArenaBot when a newly registered student lands in the app
     effect(() => {
       const user = this.auth.user();
       if (user && user.role === 'STUDENT' && user.username) {
@@ -375,14 +441,58 @@ export class RobotMascotGuideComponent {
     });
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    if (this.visible()) {
-      this.skip();
+  ngOnDestroy() {
+    this.stopHoldLoop();
+    if (this.hintTimer !== null) window.clearTimeout(this.hintTimer);
+  }
+
+  startHoldSkip(event: Event) {
+    event.preventDefault();
+    if (this.holdingSkip()) return;
+    this.holdingSkip.set(true);
+    this.skipHintActive.set(false);
+    this.holdStartTs = performance.now();
+
+    const tick = (now: number) => {
+      if (!this.holdingSkip()) return;
+      const pct = Math.min(100, ((now - this.holdStartTs) / HOLD_TO_SKIP_MS) * 100);
+      this.skipHoldProgress.set(pct);
+      if (pct >= 100) {
+        this.stopHoldLoop();
+        this.holdingSkip.set(false);
+        this.skipHoldProgress.set(0);
+        this.skip();
+        return;
+      }
+      this.holdRafId = window.requestAnimationFrame(tick);
+    };
+    this.holdRafId = window.requestAnimationFrame(tick);
+  }
+
+  cancelHoldSkip() {
+    if (!this.holdingSkip()) return;
+    const progress = this.skipHoldProgress();
+    this.stopHoldLoop();
+    this.holdingSkip.set(false);
+    this.skipHoldProgress.set(0);
+
+    // Gentle hint if user tapped quickly instead of holding
+    if (progress > 0 && progress < 100) {
+      this.skipHintActive.set(true);
+      if (this.hintTimer !== null) window.clearTimeout(this.hintTimer);
+      this.hintTimer = window.setTimeout(() => this.skipHintActive.set(false), 1800);
+    }
+  }
+
+  private stopHoldLoop() {
+    if (this.holdRafId !== null) {
+      window.cancelAnimationFrame(this.holdRafId);
+      this.holdRafId = null;
     }
   }
 
   next() {
+    this.cancelHoldSkip();
     const nextIdx = this.stepIndex() + 1;
     if (nextIdx >= this.steps.length) {
       this.finish();
@@ -392,6 +502,7 @@ export class RobotMascotGuideComponent {
   }
 
   prev() {
+    this.cancelHoldSkip();
     const prevIdx = Math.max(0, this.stepIndex() - 1);
     this.jumpTo(prevIdx);
   }
@@ -406,10 +517,14 @@ export class RobotMascotGuideComponent {
   }
 
   skip() {
+    this.stopHoldLoop();
+    this.holdingSkip.set(false);
+    this.skipHoldProgress.set(0);
     this.onboarding.completeOrSkip(this.auth.user()?.username);
   }
 
   finish() {
+    this.stopHoldLoop();
     this.onboarding.completeOrSkip(this.auth.user()?.username);
     if (this.router.url !== '/problems') {
       this.router.navigateByUrl('/problems');

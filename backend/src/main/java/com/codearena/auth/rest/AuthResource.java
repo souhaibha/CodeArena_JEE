@@ -138,9 +138,13 @@ public class AuthResource {
 
         AuthUser user = found.get();
         boolean passwordMatches = passwordHasher.verify(password.toCharArray(), user.passwordHash());
-        if (!passwordMatches || !user.active()) {
+        if (!passwordMatches) {
             rateLimiter.recordFailure(identifier, clientIp);
             throw new AuthException(401, GENERIC_LOGIN_ERROR);
+        }
+        if (!user.active()) {
+            rateLimiter.reset(identifier, clientIp);
+            throw new AuthException(403, "ACCOUNT_BANNED");
         }
 
         rateLimiter.reset(identifier, clientIp);

@@ -12,7 +12,8 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
     const authEntry = /\/api\/auth\/(?:login|register|csrf)$/.test(req.url);
     const sessionCheck = /\/api\/auth\/me$/.test(req.url);
     if (error.status === 401 && !authEntry && !sessionCheck) {
-      void router.navigate(['/login']);
+      const isBanned = error?.error?.error === 'ACCOUNT_BANNED';
+      void router.navigate(['/login'], isBanned ? { queryParams: { banned: '1' } } : undefined);
     } else if (error.status === 403 && !authEntry) {
       void router.navigate(['/forbidden']);
     }
