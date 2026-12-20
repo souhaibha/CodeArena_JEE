@@ -19,6 +19,6 @@ COPY --from=build /workspace/backend/target/backend.war /opt/jboss/wildfly/stand
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --commands="embed-server --server-config=standalone.xml,/subsystem=undertow/application-security-domain=other:write-attribute(name=integrated-jaspi,value=false),stop-embedded-server" \
  && chown -R jboss:jboss /opt/jboss/wildfly/standalone/
 
-# Note (Section 3.3): WildFly runs with access to the mounted Docker socket to spawn isolated runner containers.
+# WildFly runs with access to the mounted Docker socket to spawn isolated runner containers.
 EXPOSE 8080
 CMD ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0"]

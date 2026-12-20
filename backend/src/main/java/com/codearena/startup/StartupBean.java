@@ -36,7 +36,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Startup initializer (Sections 3.1, 6.4, B5 & B10):
+ * Startup initializer:
  * 1. Optionally seeds admin, teacher, and student demo accounts.
  * 2. Seeds Java and Python runner languages.
  * 3. Optionally seeds the initial 12 course-aligned problems.
