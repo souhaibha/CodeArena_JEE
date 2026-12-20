@@ -26,13 +26,15 @@ interface AttachedCourseSource {
   expanded: boolean;
 }
 
-const QUICK_CHAPTERS = [
+const DEFAULT_CHAPTER_PRESETS = [
   'Chapitre 1 : Entrées-Sorties',
   'Chapitre 2 : Arrays',
   'Chapitre 3 : Strings',
   'Chapitre 4 : Récursivité',
   'Chapitre 5 : Graphes & BFS'
 ];
+
+const CUSTOM_PRESETS_STORAGE_KEY = 'codearena.teacher.topicPresets.v1';
 
 const JAVA_SCANNER_TEMPLATE = `import java.util.*;
 
@@ -98,7 +100,45 @@ public class Main {
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Smooth Sliding Mode Switcher (Manual vs AI Studio) once inside editor -->
+            @if (authoringMode !== 'choose') {
+              <div
+                role="tablist"
+                aria-label="Authoring mode"
+                class="relative grid grid-cols-2 h-9 w-[210px] rounded-full border border-outline bg-surface-subtle p-1 select-none"
+              >
+                <span
+                  aria-hidden="true"
+                  class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/2)] rounded-full border border-outline-strong bg-surface shadow-sm"
+                  [style.transform]="authoringMode === 'ai' ? 'translateX(100%)' : 'translateX(0%)'"
+                ></span>
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="authoringMode === 'manual'"
+                  (click)="switchAuthoringMode('manual')"
+                  [ngClass]="authoringMode === 'manual' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                  class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
+                >
+                  <span>Manual</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="authoringMode === 'ai'"
+                  (click)="switchAuthoringMode('ai')"
+                  [ngClass]="authoringMode === 'ai' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                  class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
+                >
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                  </svg>
+                  <span>AI Studio</span>
+                </button>
+              </div>
+            }
+
             <a routerLink="/creator/problems" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
               <span>My problems</span>
@@ -162,8 +202,102 @@ public class Main {
             <!-- Left Main Authoring Column -->
             <div class="flex-1 min-w-0 w-full flex flex-col gap-xl">
 
-              <!-- NotebookLM-Style Course Sources & AI Exercise Studio (Judge-Verified) -->
-              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
+              <!-- STAGE 0: Animated 2-Choice Mode Selector on New Problem -->
+              @if (authoringMode === 'choose') {
+                <section aria-label="Choose how to create this problem" class="ca-mode-stage flex flex-col gap-lg">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
+                      Choose your workflow
+                    </span>
+                    <h2 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
+                      How would you like to <span class="font-editorial font-normal text-[26px]">create this exercise?</span>
+                    </h2>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+                    <!-- Choice 1: Manual Authoring -->
+                    <button
+                      type="button"
+                      caSpotlight
+                      (click)="switchAuthoringMode('manual')"
+                      class="ca-choice-card ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[260px] hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                    >
+                      <div class="flex flex-col gap-lg">
+                        <div class="flex items-center justify-between gap-md">
+                          <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border border-outline bg-surface-subtle text-on-surface transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M12 20h9"/>
+                              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                            </svg>
+                          </span>
+                          <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                            01 · Manual
+                          </span>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                          <h3 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
+                            Create <span class="font-editorial font-normal text-[26px]">Manually.</span>
+                          </h3>
+                          <p class="font-body text-[13.5px] leading-relaxed text-on-surface-muted">
+                            Author the statement, Java 21 starter code, proctoring rules, and test suite from scratch with full control.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="pt-md border-t border-outline flex items-center justify-between">
+                        <span class="font-code text-[11px] text-on-surface-muted">Markdown · Starter Code · JSON / Docker</span>
+                        <span class="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-on-surface">
+                          <span>Start</span>
+                          <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                        </span>
+                      </div>
+                    </button>
+
+                    <!-- Choice 2: AI-Assisted Course Studio -->
+                    <button
+                      type="button"
+                      caSpotlight
+                      (click)="switchAuthoringMode('ai')"
+                      class="ca-choice-card ca-card ca-spotlight group p-2xl text-left flex flex-col justify-between gap-2xl min-h-[260px] hover:border-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                    >
+                      <div class="flex flex-col gap-lg">
+                        <div class="flex items-center justify-between gap-md">
+                          <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border border-outline bg-surface-subtle text-on-surface transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                            </svg>
+                          </span>
+                          <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
+                            02 · AI Studio
+                          </span>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                          <h3 class="font-title text-[22px] font-semibold tracking-[-0.02em] text-on-surface">
+                            AI Course <span class="font-editorial font-normal text-[26px]">Studio.</span>
+                          </h3>
+                          <p class="font-body text-[13.5px] leading-relaxed text-on-surface-muted">
+                            Drop your lecture PDFs or course notes, pick a topic and difficulty, and generate a complete draft verified by Docker.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="pt-md border-t border-outline flex items-center justify-between">
+                        <span class="font-code text-[11px] text-on-surface-muted">Course Sources · Auto Tests · Editable</span>
+                        <span class="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-on-surface">
+                          <span>Open studio</span>
+                          <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </section>
+              }
+
+              <!-- STAGE 1: NotebookLM-Style Course Sources & AI Exercise Studio -->
+              @if (authoringMode === 'ai') {
+              <section caSpotlight aria-labelledby="section-ai-gen" class="ca-mode-stage ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="flex flex-wrap items-center justify-between gap-md">
                   <div class="flex items-start gap-3.5">
                     <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
@@ -176,44 +310,31 @@ public class Main {
                         <h2 id="section-ai-gen" class="font-title text-[16px] font-semibold tracking-[-0.015em] text-on-surface">
                           AI Course Studio
                         </h2>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg font-code text-[10px] uppercase tracking-[0.08em] text-on-verdict-accepted-bg">
-                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
-                          Judge-Verified
-                        </span>
                         @if (selectedSources().length > 0) {
                           <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10px] text-on-surface tabular-nums">
                             {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} active
                           </span>
-                        } @else {
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] text-on-surface-muted">
-                            PDF · Notes · Gemini · Groq
-                          </span>
                         }
                       </div>
                       <p class="font-body text-[13px] text-on-surface-muted leading-relaxed">
-                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus — Docker computes every expected output.
+                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus — every expected output is computed by Docker.
                       </p>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    (click)="showAiPanel = !showAiPanel"
-                    [attr.aria-expanded]="showAiPanel"
-                    aria-controls="ai-drafter-panel"
-                    class="ca-action-btn !h-9 !px-4 shrink-0"
-                  >
-                    <span>{{ showAiPanel ? 'Collapse' : 'Open studio' }}</span>
-                    <svg class="w-3.5 h-3.5 transition-transform duration-200" [ngClass]="showAiPanel ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="6 9 12 15 18 9"/>
-                    </svg>
-                  </button>
+                  @if (!editId) {
+                    <button
+                      type="button"
+                      (click)="switchAuthoringMode('choose')"
+                      class="ca-action-btn !h-9 !px-3.5 shrink-0"
+                    >
+                      <span aria-hidden="true">←</span>
+                      <span>Change mode</span>
+                    </button>
+                  }
                 </div>
 
-                @if (showAiPanel) {
-                  <div id="ai-drafter-panel" class="pt-lg border-t border-outline grid grid-cols-1 xl:grid-cols-12 gap-lg ca-animate-scale">
+                <div id="ai-drafter-panel" class="pt-lg border-t border-outline grid grid-cols-1 xl:grid-cols-12 gap-lg">
                     <!-- LEFT PANE: NotebookLM-style Sources Manager -->
                     <div class="xl:col-span-5 rounded-xl border border-outline bg-surface-subtle p-lg flex flex-col gap-md">
                       <div class="flex items-center justify-between gap-2">
@@ -405,18 +526,60 @@ public class Main {
                     <!-- RIGHT PANE: Studio Prompt, Topic & Judge-Verified Generation -->
                     <div class="xl:col-span-7 flex flex-col justify-between gap-lg">
                       <div class="flex flex-col gap-md">
-                        <!-- Quick Chapter Presets -->
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topic presets:</span>
-                          @for (preset of quickChapters; track preset) {
+                        <!-- Dynamic & Custom Topic Presets (DB chapters + Teacher's saved presets) -->
+                        <div class="flex flex-col gap-2">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topic presets:</span>
+                            @for (preset of allTopicPresets(); track preset) {
+                              <span
+                                class="inline-flex items-center rounded-full border transition-all duration-200"
+                                [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                              >
+                                <button
+                                  type="button"
+                                  (click)="aiChapter = preset"
+                                  class="px-2.5 py-1 font-code text-[11px]"
+                                >
+                                  {{ preset }}
+                                </button>
+                                @if (isCustomPreset(preset)) {
+                                  <button
+                                    type="button"
+                                    (click)="removeCustomPreset(preset)"
+                                    [attr.aria-label]="'Remove preset ' + preset"
+                                    class="pr-2 py-1 text-[10px] opacity-65 hover:opacity-100"
+                                  >
+                                    ✕
+                                  </button>
+                                }
+                              </span>
+                            }
                             <button
                               type="button"
-                              (click)="aiChapter = preset"
-                              [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                              class="px-2.5 py-1 rounded-full border font-code text-[11px] transition-colors"
+                              (click)="showAddPreset = !showAddPreset"
+                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-outline-strong bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[11px] transition-colors"
                             >
-                              {{ preset }}
+                              <span>{{ showAddPreset ? 'Close' : '+ Add preset' }}</span>
                             </button>
+                          </div>
+
+                          @if (showAddPreset) {
+                            <div class="flex items-center gap-2 ca-animate-scale">
+                              <input
+                                type="text"
+                                [(ngModel)]="newPresetName"
+                                (keydown.enter)="addCustomPreset(); $event.preventDefault()"
+                                placeholder="e.g. Chapitre 6 : Dynamic Programming"
+                                class="flex-1 h-8 px-3 rounded-full border border-outline bg-surface font-code text-[11.5px] text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                (click)="addCustomPreset()"
+                                class="ca-action-btn-primary !h-8 !px-3.5 !rounded-full !text-[11px]"
+                              >
+                                Save preset
+                              </button>
+                            </div>
                           }
                         </div>
 
@@ -435,38 +598,47 @@ public class Main {
                             />
                           </div>
 
+                          <!-- Smooth GPU Sliding Difficulty Switch -->
                           <div class="sm:col-span-5 flex flex-col gap-1.5">
                             <span class="font-label text-[12.5px] font-medium text-on-surface">Target difficulty</span>
-                            <div role="radiogroup" aria-label="Generated problem difficulty" class="grid grid-cols-3 h-10 rounded-md border border-outline bg-surface-subtle p-1 gap-1">
+                            <div role="radiogroup" aria-label="Generated problem difficulty" class="relative grid grid-cols-3 h-10 rounded-lg border border-outline bg-surface-subtle p-1 select-none">
+                              <span
+                                aria-hidden="true"
+                                class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md border border-outline-strong bg-surface shadow-sm"
+                                [style.transform]="'translateX(' + (difficultyIndex(aiDifficulty) * 100) + '%)'"
+                              ></span>
                               <button
                                 type="button"
                                 role="radio"
                                 [attr.aria-checked]="aiDifficulty === 'EASY'"
                                 (click)="aiDifficulty = 'EASY'"
-                                [ngClass]="aiDifficulty === 'EASY' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="rounded font-code text-[11px] font-medium transition-all"
+                                [ngClass]="aiDifficulty === 'EASY' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
                               >
-                                Easy
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'EASY' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                <span>Easy</span>
                               </button>
                               <button
                                 type="button"
                                 role="radio"
                                 [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
                                 (click)="aiDifficulty = 'MEDIUM'"
-                                [ngClass]="aiDifficulty === 'MEDIUM' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="rounded font-code text-[11px] font-medium transition-all"
+                                [ngClass]="aiDifficulty === 'MEDIUM' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
                               >
-                                Med
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'MEDIUM' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                <span>Med</span>
                               </button>
                               <button
                                 type="button"
                                 role="radio"
                                 [attr.aria-checked]="aiDifficulty === 'HARD'"
                                 (click)="aiDifficulty = 'HARD'"
-                                [ngClass]="aiDifficulty === 'HARD' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                                class="rounded font-code text-[11px] font-medium transition-all"
+                                [ngClass]="aiDifficulty === 'HARD' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="relative z-10 inline-flex items-center justify-center gap-1.5 font-code text-[11px] transition-colors duration-200"
                               >
-                                Hard
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="aiDifficulty === 'HARD' ? 'scale-125' : 'opacity-60'" aria-hidden="true"></span>
+                                <span>Hard</span>
                               </button>
                             </div>
                           </div>
@@ -518,9 +690,12 @@ public class Main {
                       </div>
                     </div>
                   </div>
-                }
               </section>
+              }
 
+              <!-- STAGE 2: Manual Authoring Workspace (5 Studio Cards) -->
+              @if (authoringMode === 'manual') {
+              <div class="ca-mode-stage flex flex-col gap-xl">
               <!-- 01 · General Details -->
               <section caSpotlight aria-labelledby="section-general" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="pb-md border-b border-outline flex items-center justify-between gap-sm">
@@ -553,57 +728,56 @@ public class Main {
                   />
                 </div>
 
-                <!-- Difficulty Segmented Picker -->
+                <!-- Difficulty Segmented Picker (Smooth GPU Sliding Indicator) -->
                 <div class="flex flex-col gap-1.5">
                   <span class="font-label text-[13.5px] font-medium text-on-surface">Difficulty tier</span>
-                  <div role="radiogroup" aria-label="Problem difficulty" class="grid grid-cols-3 gap-2.5 max-w-md">
+                  <div role="radiogroup" aria-label="Problem difficulty" class="relative grid grid-cols-3 h-11 max-w-md rounded-lg border border-outline bg-surface-subtle p-1 select-none">
+                    <span
+                      aria-hidden="true"
+                      class="ca-seg-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-md border border-outline-strong bg-surface shadow-sm"
+                      [style.transform]="'translateX(' + (difficultyIndex(difficulty) * 100) + '%)'"
+                    ></span>
                     <button
                       type="button"
                       role="radio"
                       [attr.aria-checked]="difficulty === 'EASY'"
                       (click)="difficulty = 'EASY'"
-                      [ngClass]="difficulty === 'EASY'
-                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
-                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                      [ngClass]="difficulty === 'EASY' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                      class="relative z-10 px-3 flex items-center justify-between transition-colors duration-200"
                     >
-                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                      <span class="inline-flex items-center gap-2 font-label text-[13px]">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="difficulty === 'EASY' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
                         Easy
                       </span>
-                      <span class="font-code text-[11px] opacity-70">1pt</span>
+                      <span class="font-code text-[10.5px] opacity-70">1pt</span>
                     </button>
                     <button
                       type="button"
                       role="radio"
                       [attr.aria-checked]="difficulty === 'MEDIUM'"
                       (click)="difficulty = 'MEDIUM'"
-                      [ngClass]="difficulty === 'MEDIUM'
-                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
-                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                      [ngClass]="difficulty === 'MEDIUM' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                      class="relative z-10 px-3 flex items-center justify-between transition-colors duration-200"
                     >
-                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
-                        <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                      <span class="inline-flex items-center gap-2 font-label text-[13px]">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="difficulty === 'MEDIUM' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
                         Medium
                       </span>
-                      <span class="font-code text-[11px] opacity-70">2pts</span>
+                      <span class="font-code text-[10.5px] opacity-70">2pts</span>
                     </button>
                     <button
                       type="button"
                       role="radio"
                       [attr.aria-checked]="difficulty === 'HARD'"
                       (click)="difficulty = 'HARD'"
-                      [ngClass]="difficulty === 'HARD'
-                        ? 'border-on-surface bg-surface text-on-surface shadow-sm'
-                        : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                      class="h-11 px-3 rounded-md border flex items-center justify-between transition-all"
+                      [ngClass]="difficulty === 'HARD' ? 'text-on-surface font-semibold' : 'text-on-surface-muted hover:text-on-surface'"
+                      class="relative z-10 px-3 flex items-center justify-between transition-colors duration-200"
                     >
-                      <span class="inline-flex items-center gap-2 font-label text-[13px] font-medium">
-                        <span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>
+                      <span class="inline-flex items-center gap-2 font-label text-[13px]">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="difficulty === 'HARD' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
                         Hard
                       </span>
-                      <span class="font-code text-[11px] opacity-70">3pts</span>
+                      <span class="font-code text-[10.5px] opacity-70">3pts</span>
                     </button>
                   </div>
                 </div>
@@ -1135,6 +1309,8 @@ public class Main {
                   }
                 </div>
               </div>
+              </div>
+              }
             </div>
 
             <!-- Right Sticky Studio Sidebar: My Problems -->
@@ -1213,7 +1389,12 @@ export class ProblemFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  readonly quickChapters = QUICK_CHAPTERS;
+  private dbChapterPresets: string[] = [];
+  customTopicPresets: string[] = [];
+  showAddPreset = false;
+  newPresetName = '';
+
+  authoringMode: 'choose' | 'manual' | 'ai' = 'choose';
 
   myProblems: ProblemSummary[] = [];
   myProblemsLoading = true;
@@ -1242,7 +1423,6 @@ export class ProblemFormComponent implements OnInit {
   ];
 
   // Post-MVP Tooling state (NotebookLM-style Course Sources Studio)
-  showAiPanel = true;
   aiChapter = '';
   aiDifficulty: Difficulty = 'EASY';
   aiIdea = '';
@@ -1269,6 +1449,8 @@ export class ProblemFormComponent implements OnInit {
   errorMessage = '';
 
   ngOnInit() {
+    this.loadCustomPresets();
+    this.loadDbChapterPresets();
     this.loadMyProblems();
     this.route.paramMap.subscribe((params) => {
       const idParam = params.get('id');
@@ -1276,18 +1458,96 @@ export class ProblemFormComponent implements OnInit {
       this.errorMessage = '';
       if (idParam && !Number.isNaN(Number(idParam))) {
         this.editId = Number(idParam);
-        this.showAiPanel = false;
+        this.authoringMode = 'manual';
         this.currentStatus = null;
         this.problemLoading = true;
         this.problemLoadFailed = false;
         this.loadProblemForEdit(this.editId);
       } else {
-        this.showAiPanel = true;
+        this.authoringMode = 'choose';
         this.problemLoading = false;
         this.problemLoadFailed = false;
         this.resetForm();
       }
     });
+  }
+
+  switchAuthoringMode(mode: 'choose' | 'manual' | 'ai') {
+    this.authoringMode = mode;
+  }
+
+  difficultyIndex(diff: Difficulty): number {
+    switch (diff) {
+      case 'EASY': return 0;
+      case 'MEDIUM': return 1;
+      case 'HARD': return 2;
+    }
+  }
+
+  allTopicPresets(): string[] {
+    const merged = new Set<string>([
+      ...(this.dbChapterPresets.length > 0 ? this.dbChapterPresets : DEFAULT_CHAPTER_PRESETS),
+      ...this.customTopicPresets
+    ]);
+    return Array.from(merged);
+  }
+
+  isCustomPreset(name: string): boolean {
+    return this.customTopicPresets.includes(name);
+  }
+
+  addCustomPreset() {
+    const clean = this.newPresetName.trim();
+    if (!clean) return;
+    if (!this.allTopicPresets().some((p) => p.toLowerCase() === clean.toLowerCase())) {
+      this.customTopicPresets = [...this.customTopicPresets, clean];
+      this.saveCustomPresets();
+    }
+    this.aiChapter = clean;
+    this.newPresetName = '';
+    this.showAddPreset = false;
+  }
+
+  removeCustomPreset(name: string) {
+    this.customTopicPresets = this.customTopicPresets.filter((p) => p !== name);
+    this.saveCustomPresets();
+  }
+
+  private loadDbChapterPresets() {
+    this.api.getTags().subscribe({
+      next: (tags) => {
+        const chapters = tags
+          .map((t) => t.name.trim())
+          .filter((name) => /^(?:chapitre|chapter)/i.test(name));
+        if (chapters.length > 0) {
+          this.dbChapterPresets = chapters;
+        }
+      },
+      error: () => {
+        // Fallback to default chapter presets silently
+      }
+    });
+  }
+
+  private loadCustomPresets() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_PRESETS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        this.customTopicPresets = parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+      }
+    } catch {
+      this.customTopicPresets = [];
+    }
+  }
+
+  private saveCustomPresets() {
+    try {
+      localStorage.setItem(CUSTOM_PRESETS_STORAGE_KEY, JSON.stringify(this.customTopicPresets));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   parsedTags(): string[] {
@@ -1665,7 +1925,7 @@ export class ProblemFormComponent implements OnInit {
             visible: tc.visible
           }));
           this.generatingAi = false;
-          this.showAiPanel = false;
+          this.authoringMode = 'manual';
           const groundedLabel = activeSources.length > 0
             ? ` grounded in ${activeSources.length} source${activeSources.length === 1 ? '' : 's'}`
             : '';
