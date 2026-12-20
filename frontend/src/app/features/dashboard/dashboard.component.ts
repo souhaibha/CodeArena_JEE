@@ -38,12 +38,6 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         </div>
 
         <div class="flex items-center gap-2.5 ca-animate-in">
-          <span class="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-outline bg-surface font-code text-[11.5px] text-on-surface-muted tabular-nums">
-            <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
-            </svg>
-            <span>{{ now() | date:'dd MMM · HH:mm' }}</span>
-          </span>
           @if (auth.role() === 'ADMIN') {
             <a routerLink="/admin/problems" class="group inline-flex items-center gap-2 h-9 px-4 rounded-full ca-btn-primary font-body text-[13px] font-medium">
               <span>Review queue</span>
@@ -804,12 +798,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   hoveredRole = signal<string | null>(null);
   hoveredVerdict = signal<string | null>(null);
   hoveredTeacherStatus = signal<string | null>(null);
-  now = signal(new Date());
   private rafId?: number;
-  private clockId?: number;
 
   ngOnInit() {
-    this.clockId = window.setInterval(() => this.now.set(new Date()), 30_000);
     if (this.auth.role() === 'ADMIN') {
       this.api.getAdminDashboard().subscribe({
         next: (d) => {
@@ -839,7 +830,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.rafId) cancelAnimationFrame(this.rafId);
-    if (this.clockId) window.clearInterval(this.clockId);
   }
 
   activeRatio(active: number, total: number): number {

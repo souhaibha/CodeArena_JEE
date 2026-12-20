@@ -1698,3 +1698,121 @@
 .ca-heat-2 { background-color: var(--heatmap-2); }
 .ca-heat-3 { background-color: var(--heatmap-3); }
 .ca-heat-4 { background-color: var(--heatmap-4); }
+
+/* ArenaBot Student Onboarding Mascot Animations */
+.ca-bot-backdrop {
+  background-color: color-mix(in srgb, var(--color-surface-subtle) 68%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: caBotFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ca-bot-card {
+  animation: caBotCardPop 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ca-bot-dock {
+  animation: caBotDockSlide 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ca-bot-float {
+  animation: caBotFloat 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ca-bot-shadow {
+  background-color: color-mix(in srgb, var(--color-on-surface) 22%, transparent);
+  animation: caBotShadow 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ca-bot-wave {
+  transform-box: fill-box;
+  transform-origin: 85% 85%;
+  animation: caBotWave 1.6s ease-in-out infinite;
+}
+
+.ca-bot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: caBotBlink 4.2s ease-in-out infinite;
+}
+
+.ca-bot-antenna {
+  animation: caBotAntenna 2s ease-in-out infinite;
+}
+
+@keyframes caBotFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes caBotCardPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes caBotDockSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes caBotFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes caBotShadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleX(0.76);
+    opacity: 0.35;
+  }
+}
+
+@keyframes caBotWave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-16deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-14deg); }
+  80% { transform: rotate(6deg); }
+}
+
+@keyframes caBotBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+@keyframes caBotAntenna {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-bot-float,
+  .ca-bot-shadow,
+  .ca-bot-wave,
+  .ca-bot-blink,
+  .ca-bot-antenna {
+    animation: none;
+  }
+}

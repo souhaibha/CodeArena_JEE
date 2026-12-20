@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { StudentOnboardingService } from '../../core/student-onboarding.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
 import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component';
@@ -149,6 +150,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
 export class RegisterComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly onboarding = inject(StudentOnboardingService);
   private readonly router = inject(Router);
 
   username = '';
@@ -199,6 +201,9 @@ export class RegisterComponent implements OnInit {
           if (!user || !destination) {
             this.formError = 'Your account was created, but your session could not be loaded. Please log in.';
             return;
+          }
+          if (user.role === 'STUDENT' && user.username) {
+            this.onboarding.queueForNewStudent(user.username);
           }
           this.router.navigateByUrl(destination);
         });

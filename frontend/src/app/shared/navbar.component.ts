@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { SeasonService } from '../core/season.service';
+import { StudentOnboardingService } from '../core/student-onboarding.service';
 import { CommandPaletteService } from './command-palette.service';
 import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
@@ -294,6 +295,26 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                         <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
                       </a>
                     }
+                    @if (u.role === 'STUDENT') {
+                      <button
+                        type="button"
+                        role="menuitem"
+                        (click)="replayStudentGuide()"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] font-medium text-on-surface hover:bg-surface-subtle transition-colors"
+                      >
+                        <span class="inline-flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="4" y="8" width="16" height="12" rx="4"/>
+                            <path d="M12 8V4"/>
+                            <circle cx="12" cy="3" r="1"/>
+                            <circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/>
+                            <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/>
+                          </svg>
+                          <span>Guide ArenaBot</span>
+                        </span>
+                        <span class="font-code text-[10px] uppercase tracking-[0.06em] text-emerald-500">Tuto</span>
+                      </button>
+                    }
                     <button
                       type="button"
                       role="menuitem"
@@ -363,6 +384,7 @@ export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly seasonService = inject(SeasonService);
   readonly palette = inject(CommandPaletteService);
+  private readonly onboarding = inject(StudentOnboardingService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
 
@@ -394,6 +416,11 @@ export class NavbarComponent {
   openPaletteFromMenu() {
     this.profileOpen.set(false);
     this.palette.open();
+  }
+
+  replayStudentGuide() {
+    this.profileOpen.set(false);
+    this.onboarding.startManualTour();
   }
 
   navigationItems(): NavigationItem[] {
