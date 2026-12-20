@@ -19,10 +19,10 @@ import { ThemeService } from './core/theme.service';
     } @else {
       <div class="min-h-screen flex flex-col bg-surface-subtle text-on-surface font-body">
         <app-navbar />
-        <div class="flex-1 min-h-0">
+        <div class="ca-vt-main flex-1 min-h-0">
           <router-outlet />
         </div>
-        <footer class="w-full border-t border-outline bg-surface">
+        <footer class="ca-vt-footer w-full border-t border-outline bg-surface">
           <div class="max-w-[1440px] mx-auto px-page-x py-lg flex flex-wrap items-center justify-between gap-md">
             <app-brand-logo size="sm" />
             <span class="font-body text-body-sm text-on-surface-muted">

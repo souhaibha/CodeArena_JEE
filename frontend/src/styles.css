@@ -252,11 +252,61 @@
     outline-offset: 2px;
   }
 
-  /* Same-Document View Transitions (Route & Theme Crossfade) */
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  /* Same-Document View Transitions (Directional Tab Sliding + Pinned Navbar) */
+  ::view-transition-group(root) {
     animation-duration: 240ms;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-group(ca-navbar),
+  ::view-transition-group(ca-footer) {
+    animation: none;
+    z-index: 40;
+  }
+
+  ::view-transition-old(ca-navbar),
+  ::view-transition-old(ca-footer) {
+    display: none;
+  }
+
+  ::view-transition-new(ca-navbar),
+  ::view-transition-new(ca-footer) {
+    animation: none;
+  }
+
+  ::view-transition-group(ca-main) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(ca-main) {
+    animation: caVtFadeOut 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  ::view-transition-new(ca-main) {
+    animation: caVtFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Directional forward slide (e.g. Problems -> Submissions -> Ranking -> My classes) */
+  html:active-view-transition-type(forward)::view-transition-old(ca-main),
+  html[data-nav-dir='forward']::view-transition-old(ca-main) {
+    animation: caSlideOutLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:active-view-transition-type(forward)::view-transition-new(ca-main),
+  html[data-nav-dir='forward']::view-transition-new(ca-main) {
+    animation: caSlideInRight 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Directional backward slide (e.g. My classes -> Ranking -> Submissions -> Problems) */
+  html:active-view-transition-type(backward)::view-transition-old(ca-main),
+  html[data-nav-dir='backward']::view-transition-old(ca-main) {
+    animation: caSlideOutRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-new(ca-main),
+  html[data-nav-dir='backward']::view-transition-new(ca-main) {
+    animation: caSlideInLeft 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -382,28 +432,90 @@
     animation: caEcgPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
-  /* Subtle Navbar link animated underline */
-  .ca-nav-link {
-    position: relative;
+  /* Fluid Gliding Navbar Tab Pill + Underline (CSS Anchor Positioning + Graceful Fallback) */
+  .ca-nav-tabs > li:has(> a.is-active) {
+    anchor-name: --ca-active-nav;
   }
 
-  .ca-nav-link::after {
+  .ca-nav-tabs::before {
     content: '';
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 2px;
-    height: 1.5px;
-    border-radius: 999px;
-    background-color: var(--color-on-surface);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    position-anchor: --ca-active-nav;
+    inset-block-start: anchor(self-start);
+    inset-block-end: anchor(self-end);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    border-radius: 9999px;
+    background: var(--color-primary-tint);
+    border: 1px solid var(--color-outline);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
   }
 
-  .ca-nav-link:hover::after,
-  .ca-nav-link.is-active::after {
-    transform: scaleX(1);
+  .ca-nav-tabs::after {
+    content: '';
+    position: absolute;
+    position-anchor: --ca-active-nav;
+    inset-block-start: calc(anchor(self-end) - 2px);
+    inset-inline-start: calc(anchor(self-start) + 14px);
+    inset-inline-end: calc(anchor(self-end) + 14px);
+    block-size: 2px;
+    border-radius: 9999px;
+    background: var(--color-on-surface);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+  }
+
+  .ca-nav-tabs:has(> li > a.is-active)::before,
+  .ca-nav-tabs:has(> li > a.is-active)::after {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-nav-tabs::before {
+      transition:
+        inset 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease;
+    }
+
+    .ca-nav-tabs::after {
+      transition:
+        inset 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease;
+    }
+
+    .ca-nav-link .ca-nav-icon {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ca-nav-link:hover .ca-nav-icon,
+    .ca-nav-link.is-active .ca-nav-icon {
+      transform: translateY(-1px) scale(1.06);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ca-nav-tabs::after {
+      background: CanvasText;
+    }
+  }
+
+  @supports not (position-anchor: --ca-active-nav) {
+    .ca-nav-tabs::before,
+    .ca-nav-tabs::after {
+      content: none;
+    }
+
+    .ca-nav-tabs > li > a.is-active {
+      background: var(--color-primary-tint);
+      border-block-end: 2px solid var(--color-on-surface);
+    }
+  }
+
+  .ca-nav-link {
+    position: relative;
   }
 
   /* Smooth Left-to-Right Data Bar Growth */
@@ -845,9 +957,17 @@
     animation: caLogoOrbit 12s linear infinite;
   }
 
-  /* Sticky Header View Transition Anchor */
+  /* Sticky Header, Main & Footer View Transition Anchors */
   .ca-vt-header {
     view-transition-name: ca-navbar;
+  }
+
+  .ca-vt-main {
+    view-transition-name: ca-main;
+  }
+
+  .ca-vt-footer {
+    view-transition-name: ca-footer;
   }
 
   /* Scroll-Driven Progress Hairline (GPU compositor when supported, CSS var fallback) */
@@ -1924,5 +2044,60 @@
   .ca-arena-chip-1,
   .ca-arena-chip-2 {
     animation: none;
+  }
+}
+
+/* Directional Route & Tab View Transition Keyframes (GPU-composited transform + opacity) */
+@keyframes caVtFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes caVtFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes caSlideOutLeft {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0);
+  }
+}
+
+@keyframes caSlideInRight {
+  from {
+    opacity: 0;
+    transform: translate3d(52px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes caSlideOutRight {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0);
+  }
+}
+
+@keyframes caSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-52px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }

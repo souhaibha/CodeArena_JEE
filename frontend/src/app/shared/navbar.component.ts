@@ -47,71 +47,73 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
-      <nav aria-label="Primary navigation" class="relative z-10 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-lg">
-        <div class="flex items-center gap-2xl min-w-0">
+      <nav aria-label="Primary navigation" class="relative z-10 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-md">
+        <div class="flex items-center gap-lg xl:gap-xl min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
             <app-brand-logo />
           </a>
 
           @if (auth.isLoggedIn()) {
-            <div class="hidden lg:flex items-center gap-xs">
+            <ul class="ca-nav-tabs hidden lg:flex items-center gap-1 relative list-none m-0 p-0">
               @for (item of navigationItems(); track item.path) {
-                <a
-                  [routerLink]="item.path"
-                  routerLinkActive="is-active text-on-surface font-semibold"
-                  [routerLinkActiveOptions]="{ exact: false }"
-                  ariaCurrentWhenActive="page"
-                  class="ca-nav-link inline-flex items-center gap-2 px-md py-2 rounded whitespace-nowrap font-body text-[13.5px] font-medium text-on-surface-muted hover:text-on-surface transition-colors"
-                >
-                  @switch (item.icon) {
-                    @case ('code') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-                      </svg>
+                <li class="relative z-10">
+                  <a
+                    [routerLink]="item.path"
+                    routerLinkActive="is-active text-on-surface font-semibold"
+                    [routerLinkActiveOptions]="{ exact: false }"
+                    ariaCurrentWhenActive="page"
+                    class="ca-nav-link inline-flex items-center gap-1.5 px-3 py-2 rounded-full whitespace-nowrap font-body text-[13.5px] font-medium text-on-surface-muted hover:text-on-surface transition-colors duration-200"
+                  >
+                    @switch (item.icon) {
+                      @case ('code') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                        </svg>
+                      }
+                      @case ('history') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                        </svg>
+                      }
+                      @case ('trophy') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                          <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                        </svg>
+                      }
+                      @case ('classes') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                        </svg>
+                      }
+                      @case ('dashboard') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+                          <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+                        </svg>
+                      }
+                      @case ('review') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                      }
+                      @case ('users') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                      }
+                      @case ('progress') {
+                        <svg class="ca-nav-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                        </svg>
+                      }
                     }
-                    @case ('history') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
-                      </svg>
-                    }
-                    @case ('trophy') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-                        <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-                      </svg>
-                    }
-                    @case ('classes') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-                      </svg>
-                    }
-                    @case ('dashboard') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
-                        <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
-                      </svg>
-                    }
-                    @case ('review') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                      </svg>
-                    }
-                    @case ('users') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                      </svg>
-                    }
-                    @case ('progress') {
-                      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
-                      </svg>
-                    }
-                  }
-                  <span>{{ item.label }}</span>
-                </a>
+                    <span>{{ item.label }}</span>
+                  </a>
+                </li>
               }
-            </div>
+            </ul>
           }
         </div>
 
@@ -174,8 +176,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               [attr.datetime]="seasonService.isoDateTime()"
               class="inline-flex items-center gap-1.5 font-code text-[11.5px] font-medium tabular-nums whitespace-nowrap"
             >
-              <span class="hidden sm:inline text-on-surface">{{ seasonService.shortDate() }}</span>
-              <span class="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+              <span class="hidden xl:inline text-on-surface">{{ seasonService.shortDate() }}</span>
+              <span class="hidden xl:inline opacity-40" aria-hidden="true">·</span>
               <span class="text-on-surface">{{ seasonService.formattedTime() }}</span>
             </time>
           </div>
@@ -193,7 +195,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.3-4.3"/>
               </svg>
-              <span class="hidden md:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
+              <span class="hidden 2xl:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
               <kbd class="hidden sm:inline-flex ca-kbd !rounded-full !px-2">{{ shortcutHint }}</kbd>
             </button>
           }
