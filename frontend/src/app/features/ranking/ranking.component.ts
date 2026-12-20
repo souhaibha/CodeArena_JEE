@@ -44,9 +44,6 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
           </label>
         }
 
-        <div class="ca-header-beam-track" aria-hidden="true">
-          <span class="ca-header-beam"></span>
-        </div>
       </header>
 
       @if (student && !classLoading && classes.length===0) {

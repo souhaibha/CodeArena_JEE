@@ -2,9 +2,20 @@ import { Injectable, computed, signal } from '@angular/core';
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
+const AMBIENCE_STORAGE_KEY = 'codearena.seasonAmbienceEnabled.v1';
+
 @Injectable({ providedIn: 'root' })
 export class SeasonService {
   readonly now = signal<Date>(new Date());
+  readonly ambienceEnabled = signal<boolean>(this.readInitialAmbienceEnabled());
+
+  /**
+   * Local calendar day index (increments automatically at local midnight 00:00:00).
+   */
+  readonly calendarDayIndex = computed<number>(() => {
+    const d = this.now();
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+  });
 
   /**
    * Automatic season detection from the live calendar date:
@@ -73,6 +84,34 @@ export class SeasonService {
         this.now.set(new Date());
       }, 1000);
     }
+  }
+
+  toggleAmbience() {
+    this.setAmbienceEnabled(!this.ambienceEnabled());
+  }
+
+  setAmbienceEnabled(enabled: boolean) {
+    this.ambienceEnabled.set(enabled);
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(AMBIENCE_STORAGE_KEY, enabled ? '1' : '0');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private readInitialAmbienceEnabled(): boolean {
+    try {
+      if (typeof window !== 'undefined') {
+        const stored = window.localStorage.getItem(AMBIENCE_STORAGE_KEY);
+        if (stored === '0') return false;
+        if (stored === '1') return true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return true;
   }
 
   seasonLabel(season: Season): string {

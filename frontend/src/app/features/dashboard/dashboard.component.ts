@@ -20,21 +20,9 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
       <!-- Light Animated Editorial Header with Sweeping Hairline Beam -->
       <header class="relative flex flex-wrap items-end justify-between gap-lg pb-lg border-b border-outline">
         <div class="flex flex-col gap-2">
-          <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
+          <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
             <app-role-icon [role]="auth.role()" size="xs" [framed]="false" />
             <span>{{ auth.role() === 'ADMIN' ? 'Administration' : 'Instructor' }}</span>
-            <span class="opacity-35" aria-hidden="true">·</span>
-            <span class="relative inline-flex w-2 h-2" aria-hidden="true">
-              <span class="ca-sonar-ring"></span>
-              <span class="relative inline-flex w-2 h-2 rounded-full bg-emerald-500"></span>
-            </span>
-            <span class="text-on-surface">Live</span>
-            <span class="inline-flex items-end gap-[2.5px] h-3.5 ml-0.5" aria-hidden="true">
-              <span class="ca-eq-bar ca-eq-bar-1"></span>
-              <span class="ca-eq-bar ca-eq-bar-2"></span>
-              <span class="ca-eq-bar ca-eq-bar-3"></span>
-              <span class="ca-eq-bar ca-eq-bar-4"></span>
-            </span>
           </div>
           <h1 class="font-title font-semibold text-[34px] sm:text-[42px] leading-[1.04] tracking-[-0.035em] text-on-surface">
             <span class="ca-mask">
@@ -68,10 +56,6 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
           }
         </div>
 
-        <!-- Continuous Sweeping Monochrome Light Beam -->
-        <div class="ca-header-beam-track" aria-hidden="true">
-          <span class="ca-header-beam"></span>
-        </div>
       </header>
 
       @if (loading()) {

@@ -108,9 +108,6 @@ public class Main {
             }
           </div>
 
-          <div class="ca-header-beam-track" aria-hidden="true">
-            <div class="ca-header-beam"></div>
-          </div>
         </header>
 
         <!-- Status Feedback Banners -->

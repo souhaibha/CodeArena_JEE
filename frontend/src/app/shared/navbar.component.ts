@@ -115,39 +115,55 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
         </div>
 
         <div class="flex shrink-0 items-center gap-sm">
-          <!-- Automatic Live Date, Clock & Active Season Pill (All Profiles) -->
+          <!-- Automatic Live Date, Clock & Seasonal Ambience Enable/Disable Toggle (All Profiles) -->
           <div
             [title]="seasonService.fullDateTime() + ' · ' + seasonService.seasonLabel(seasonService.activeSeason())"
-            class="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
+            class="inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
           >
-            @switch (seasonService.activeSeason()) {
-              @case ('winter') {
-                <svg class="w-3.5 h-3.5 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" y1="2" x2="12" y2="22"/>
-                  <line x1="3.34" y1="7" x2="20.66" y2="17"/>
-                  <line x1="20.66" y1="7" x2="3.34" y2="17"/>
-                </svg>
+            <button
+              type="button"
+              role="switch"
+              [attr.aria-checked]="seasonService.ambienceEnabled()"
+              (click)="seasonService.toggleAmbience()"
+              [attr.aria-label]="seasonService.ambienceEnabled() ? 'Disable seasonal animation' : 'Enable seasonal animation'"
+              [title]="seasonService.ambienceEnabled() ? 'Seasonal animation: ON (click to disable)' : 'Seasonal animation: OFF (click to enable)'"
+              [ngClass]="seasonService.ambienceEnabled()
+                ? 'border-outline-strong bg-surface text-on-surface'
+                : 'border-transparent bg-transparent text-on-surface-muted opacity-65 hover:opacity-100'"
+              class="inline-flex items-center gap-1 h-6 px-2 rounded-full border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-on-surface"
+            >
+              @switch (seasonService.activeSeason()) {
+                @case ('winter') {
+                  <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="seasonService.ambienceEnabled() ? 'text-sky-400' : 'text-on-surface-muted'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="2" x2="12" y2="22"/>
+                    <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+                    <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+                  </svg>
+                }
+                @case ('spring') {
+                  <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="seasonService.ambienceEnabled() ? 'text-emerald-500' : 'text-on-surface-muted'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                  </svg>
+                }
+                @case ('summer') {
+                  <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="seasonService.ambienceEnabled() ? 'text-amber-500' : 'text-on-surface-muted'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/>
+                    <path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>
+                    <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                  </svg>
+                }
+                @case ('autumn') {
+                  <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="seasonService.ambienceEnabled() ? 'text-orange-500' : 'text-on-surface-muted'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2 9.5 8 4.5 6.5 7 12l-3 2 5 2-1 4 4-2 4 2-1-4 5-2-3-2 2.5-5.5L14.5 8 12 2Z"/>
+                  </svg>
+                }
               }
-              @case ('spring') {
-                <svg class="w-3.5 h-3.5 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                </svg>
-              }
-              @case ('summer') {
-                <svg class="w-3.5 h-3.5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4"/>
-                  <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/>
-                  <path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>
-                  <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-                </svg>
-              }
-              @case ('autumn') {
-                <svg class="w-3.5 h-3.5 shrink-0 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 2 9.5 8 4.5 6.5 7 12l-3 2 5 2-1 4 4-2 4 2-1-4 5-2-3-2 2.5-5.5L14.5 8 12 2Z"/>
-                </svg>
-              }
-            }
+              <span class="font-code text-[9.5px] uppercase tracking-[0.06em]">
+                {{ seasonService.ambienceEnabled() ? 'On' : 'Off' }}
+              </span>
+            </button>
             <time
               [attr.datetime]="seasonService.isoDateTime()"
               class="inline-flex items-center gap-1.5 font-code text-[11.5px] font-medium tabular-nums whitespace-nowrap"

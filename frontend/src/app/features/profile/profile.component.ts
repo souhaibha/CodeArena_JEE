@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { SeasonService } from '../../core/season.service';
 import { ProfileActivityResponse } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
@@ -159,10 +160,7 @@ const CS_QUOTES: QuoteItem[] = [
                 }
               </div>
               <span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-full border border-outline bg-surface font-code text-[10px] uppercase tracking-[0.12em] text-on-surface-muted">
-                <span class="relative inline-flex w-1.5 h-1.5">
-                  <span class="ca-sonar-ring"></span>
-                  <span class="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                </span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                 <span>Synced</span>
               </span>
             </div>
@@ -198,9 +196,6 @@ const CS_QUOTES: QuoteItem[] = [
             </a>
           </div>
 
-          <div class="ca-header-beam-track" aria-hidden="true">
-            <div class="ca-header-beam"></div>
-          </div>
         </header>
 
         @if (loading()) {
@@ -350,18 +345,46 @@ const CS_QUOTES: QuoteItem[] = [
                 </div>
               </section>
 
-              <!-- Quick Appearance Card -->
-              <section caSpotlight aria-label="Appearance preference" class="ca-card ca-spotlight p-lg flex items-center justify-between gap-md">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-title text-[14px] font-semibold text-on-surface">Interface Theme</span>
-                  <span class="font-body text-[12.5px] text-on-surface-muted">
-                    {{ theme.isDark() ? 'Dark carbon mode active' : 'Light studio mode active' }}
-                  </span>
+              <!-- Quick Appearance & Seasonal Ambience Card -->
+              <section caSpotlight aria-label="Appearance preferences" class="ca-card ca-spotlight p-lg flex flex-col gap-md">
+                <div class="flex items-center justify-between gap-md">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-[14px] font-semibold text-on-surface">Interface Theme</span>
+                    <span class="font-body text-[12.5px] text-on-surface-muted">
+                      {{ theme.isDark() ? 'Dark carbon mode active' : 'Light studio mode active' }}
+                    </span>
+                  </div>
+                  <app-theme-toggle />
                 </div>
-                <app-theme-toggle />
+
+                <div class="pt-md border-t border-outline flex items-center justify-between gap-md">
+                  <div class="flex flex-col gap-0.5">
+                    <span id="profile-season-fx-label" class="font-title text-[14px] font-semibold text-on-surface">
+                      Seasonal Ambience
+                    </span>
+                    <span class="font-body text-[12.5px] text-on-surface-muted">
+                      {{ seasonService.seasonLabel(seasonService.activeSeason()) }} header animation ·
+                      {{ seasonService.ambienceEnabled() ? 'Enabled' : 'Disabled' }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-labelledby="profile-season-fx-label"
+                    [attr.aria-checked]="seasonService.ambienceEnabled()"
+                    (click)="seasonService.toggleAmbience()"
+                    [ngClass]="seasonService.ambienceEnabled() ? 'bg-on-surface' : 'bg-surface-subtle border border-outline-strong'"
+                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                  >
+                    <span
+                      [ngClass]="seasonService.ambienceEnabled() ? 'translate-x-5 bg-surface' : 'translate-x-1 bg-on-surface-muted'"
+                      class="pointer-events-none inline-block h-4 w-4 rounded-full transition-transform duration-200"
+                    ></span>
+                  </button>
+                </div>
               </section>
 
-              <!-- Curated Random CS & Coding Quote Card -->
+              <!-- Automatic Quote of the Day Card (rotates automatically at midnight) -->
               <section
                 caSpotlight
                 aria-label="Daily computer science quote"
@@ -373,17 +396,14 @@ const CS_QUOTES: QuoteItem[] = [
                       <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
                       <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
                     </svg>
-                    <span>Daily Quote</span>
+                    <span>Quote of the Day</span>
                   </span>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] uppercase tracking-[0.08em] text-on-surface-muted">
                     {{ currentQuote().tag }}
                   </span>
                 </div>
 
-                <blockquote
-                  class="flex flex-col gap-3 transition-all duration-300"
-                  [ngClass]="quoteSwitching() ? 'opacity-0 translate-y-1' : 'opacity-100 translate-y-0'"
-                >
+                <blockquote class="flex flex-col gap-3">
                   <p class="font-editorial text-[21px] leading-[1.38] tracking-[-0.01em] text-on-surface">
                     “{{ currentQuote().text }}”
                   </p>
@@ -399,49 +419,11 @@ const CS_QUOTES: QuoteItem[] = [
 
                 <div class="pt-md border-t border-outline flex items-center justify-between gap-2">
                   <span class="font-code text-[10.5px] text-on-surface-muted tabular-nums">
-                    {{ quoteIndex() + 1 }} / {{ totalQuotes }}
+                    {{ seasonService.shortDate() }}
                   </span>
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      (click)="copyCurrentQuote()"
-                      class="ca-action-btn !h-8 !px-2.5 !text-[11.5px]"
-                      title="Copy quote to clipboard"
-                    >
-                      @if (quoteCopied()) {
-                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <polyline points="20 6 9 17 4 12"/>
-                        </svg>
-                        <span>Copied</span>
-                      } @else {
-                        <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                        </svg>
-                        <span>Copy</span>
-                      }
-                    </button>
-                    <button
-                      type="button"
-                      (click)="nextRandomQuote()"
-                      class="ca-action-btn !h-8 !px-3 !text-[11.5px]"
-                      title="Show another random quote"
-                    >
-                      <svg
-                        class="w-3.5 h-3.5 text-on-surface-muted shrink-0 transition-transform duration-300"
-                        [ngClass]="quoteSwitching() ? 'rotate-180' : ''"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-                      </svg>
-                      <span>New quote</span>
-                    </button>
-                  </div>
+                  <span class="font-code text-[10.5px] text-on-surface-muted">
+                    Updates daily
+                  </span>
                 </div>
               </section>
             </aside>
@@ -766,6 +748,7 @@ const CS_QUOTES: QuoteItem[] = [
 export class ProfileComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+  readonly seasonService = inject(SeasonService);
   private readonly api = inject(ApiService);
 
   readonly loading = signal(true);
@@ -812,12 +795,11 @@ export class ProfileComponent implements OnInit {
   );
   readonly isStudent = computed(() => this.auth.role() === 'STUDENT');
 
-  // Curated random quotes
-  readonly totalQuotes = CS_QUOTES.length;
-  readonly quoteIndex = signal(Math.floor(Math.random() * CS_QUOTES.length));
-  readonly currentQuote = computed(() => CS_QUOTES[this.quoteIndex()]);
-  readonly quoteSwitching = signal(false);
-  readonly quoteCopied = signal(false);
+  // Automatic daily quote (rotates automatically every calendar day at midnight)
+  readonly currentQuote = computed(() => {
+    const idx = Math.abs(this.seasonService.calendarDayIndex()) % CS_QUOTES.length;
+    return CS_QUOTES[idx];
+  });
 
   ngOnInit() {
     this.loadSavedLayoutOrder();
@@ -856,32 +838,6 @@ export class ProfileComponent implements OnInit {
       });
     } else {
       this.activityLoading.set(false);
-    }
-  }
-
-  nextRandomQuote() {
-    if (CS_QUOTES.length <= 1) return;
-    this.quoteSwitching.set(true);
-    this.quoteCopied.set(false);
-    setTimeout(() => {
-      let next = this.quoteIndex();
-      while (next === this.quoteIndex()) {
-        next = Math.floor(Math.random() * CS_QUOTES.length);
-      }
-      this.quoteIndex.set(next);
-      this.quoteSwitching.set(false);
-    }, 150);
-  }
-
-  copyCurrentQuote() {
-    const q = this.currentQuote();
-    const formatted = `"${q.text}" — ${q.author}`;
-    try {
-      navigator.clipboard?.writeText(formatted);
-      this.quoteCopied.set(true);
-      setTimeout(() => this.quoteCopied.set(false), 1800);
-    } catch {
-      // Ignore clipboard failures
     }
   }
 

@@ -45,9 +45,6 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             </a>
           </div>
 
-          <div class="ca-header-beam-track" aria-hidden="true">
-            <span class="ca-header-beam"></span>
-          </div>
         </header>
 
         <!-- Filters Strip -->

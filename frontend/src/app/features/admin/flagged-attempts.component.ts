@@ -53,9 +53,6 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             }
           </div>
 
-          <div class="ca-header-beam-track" aria-hidden="true">
-            <span class="ca-header-beam"></span>
-          </div>
         </header>
 
         <!-- Transparent Principles Banner -->

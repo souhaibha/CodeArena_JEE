@@ -331,50 +331,6 @@
     transform: scaleX(1);
   }
 
-  /* Animated live telemetry bars (subtle monochrome equalizer) */
-  .ca-eq-bar {
-    width: 2.5px;
-    border-radius: 999px;
-    background-color: var(--color-on-surface);
-    transform-origin: bottom center;
-    animation: caEqWave 1.35s ease-in-out infinite;
-  }
-  .ca-eq-bar-1 { height: 7px; animation-delay: 0s; }
-  .ca-eq-bar-2 { height: 13px; animation-delay: 0.18s; }
-  .ca-eq-bar-3 { height: 9px; animation-delay: 0.36s; }
-  .ca-eq-bar-4 { height: 14px; animation-delay: 0.54s; }
-
-  /* Visible Monochrome Header Beam (sweeps cleanly along dashboard header border) */
-  .ca-header-beam-track {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 1.5px;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .ca-header-beam {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 180px;
-    height: 100%;
-    background: linear-gradient(90deg, transparent 0%, var(--color-on-surface) 50%, transparent 100%);
-    opacity: 0.85;
-    animation: caHeaderBeam 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  /* Expanding Sonar Pulse Dot */
-  .ca-sonar-ring {
-    position: absolute;
-    inset: -3px;
-    border-radius: 999px;
-    border: 1px solid #10B981;
-    animation: caSonarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
   /* Animated SVG Donut Ring */
   .ca-donut-mask-arc {
     stroke-dasharray: 100 100;

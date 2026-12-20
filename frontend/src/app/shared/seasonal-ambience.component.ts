@@ -52,6 +52,7 @@ interface BarSparkle {
   standalone: true,
   imports: [CommonModule],
   template: `
+    @if (seasonService.ambienceEnabled()) {
     @if (seasonService.activeSeason(); as season) {
       <div
         class="ca-season-bar pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
@@ -257,6 +258,7 @@ interface BarSparkle {
           </svg>
         }
       </div>
+    }
     }
   `
 })
