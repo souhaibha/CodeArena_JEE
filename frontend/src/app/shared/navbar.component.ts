@@ -180,21 +180,23 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
             </time>
           </div>
 
-          <!-- Command Palette Trigger (Unified Pill) -->
-          <button
-            type="button"
-            (click)="palette.open()"
-            aria-label="Open command palette"
-            title="Command palette (Ctrl+K)"
-            class="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
-          >
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-            <span class="hidden md:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
-            <kbd class="hidden sm:inline-flex ca-kbd !rounded-full !px-2">{{ shortcutHint }}</kbd>
-          </button>
+          <!-- Command Palette Trigger (Workspace only — hidden on landing page) -->
+          @if (auth.isLoggedIn()) {
+            <button
+              type="button"
+              (click)="palette.open()"
+              aria-label="Open command palette"
+              title="Command palette (Ctrl+K)"
+              class="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <span class="hidden md:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
+              <kbd class="hidden sm:inline-flex ca-kbd !rounded-full !px-2">{{ shortcutHint }}</kbd>
+            </button>
+          }
 
           <!-- Animated Sun/Moon Monochrome Theme Switch -->
           <app-theme-toggle [compactLabelOnMobile]="true" />
