@@ -2,6 +2,9 @@ package com.codearena.service;
 
 import com.codearena.dto.ComputeOutputsRequest;
 import com.codearena.dto.ComputeOutputsResponse;
+import com.codearena.dto.CourseSourceDto;
+import com.codearena.dto.ExtractSourceRequest;
+import com.codearena.dto.ExtractedSourceDto;
 import com.codearena.dto.GenerateProblemRequest;
 import com.codearena.dto.GeneratedProblemDto;
 import com.codearena.dto.ReviewSubmissionRequest;
@@ -16,8 +19,16 @@ import com.codearena.repository.ClassProblemRepository;
 import com.codearena.repository.PostMvpRepository;
 import com.codearena.repository.ProblemRepository;
 import jakarta.ws.rs.core.Response;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,7 +107,7 @@ class PostMvpTeacherTest {
         );
         ProblemGenerationService svc = new ProblemGenerationService(mockJudge);
         GeneratedProblemDto generated = svc.generateProblem(
-                new GenerateProblemRequest("Chapitre 3: Strings", Difficulty.EASY, "Count vowels")
+                new GenerateProblemRequest("Chapitre 3: Strings", Difficulty.EASY, "Count vowels", List.of())
         );
 
         assertTrue(generated.verifiedByJudge());
@@ -155,5 +166,73 @@ class PostMvpTeacherTest {
         // Owner teacher can clear -> restores CLEARED
         service.reviewSubmission(42L, new ReviewSubmissionRequest("CLEAR"), ownerTeacher);
         verify(repo).applyReviewDecision(42L, 12L, 7L, "CLEARED");
+    }
+
+    @Test
+    void extractCourseSourceParsesRealPdfAndMarkdownAndRejectsInvalidBinary() throws Exception {
+        ProblemGenerationService svc = new ProblemGenerationService(req -> null);
+
+        // Build a real in-memory 1-page PDF using PDFBox
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (PDDocument doc = new PDDocument()) {
+            PDPage page = new PDPage();
+            doc.addPage(page);
+            try (PDPageContentStream cs = new PDPageContentStream(doc, page)) {
+                cs.beginText();
+                cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                cs.newLineAtOffset(50, 700);
+                cs.showText("Chapter 5: Breadth-First Search on Unweighted Graphs");
+                cs.endText();
+            }
+            doc.save(baos);
+        }
+
+        String pdfB64 = Base64.getEncoder().encodeToString(baos.toByteArray());
+        ExtractedSourceDto pdfSource = svc.extractCourseSource(
+                new ExtractSourceRequest("chapter5_graphs.pdf", "application/pdf", pdfB64)
+        );
+        assertEquals("PDF", pdfSource.kind());
+        assertEquals(1, pdfSource.pageCount());
+        assertTrue(pdfSource.content().contains("Breadth-First Search"));
+
+        // Markdown note extraction
+        String mdB64 = Base64.getEncoder().encodeToString("# Arrays\nSliding window maximum sum.".getBytes(StandardCharsets.UTF_8));
+        ExtractedSourceDto mdSource = svc.extractCourseSource(
+                new ExtractSourceRequest("arrays_notes.md", "text/markdown", mdB64)
+        );
+        assertEquals("MD", mdSource.kind());
+        assertTrue(mdSource.content().contains("Sliding window"));
+
+        // Fake PDF without %PDF- header -> 400
+        String badPdf = Base64.getEncoder().encodeToString("NOT_A_PDF".getBytes(StandardCharsets.UTF_8));
+        ServiceException ex = assertThrows(ServiceException.class, () ->
+                svc.extractCourseSource(new ExtractSourceRequest("fake.pdf", "application/pdf", badPdf))
+        );
+        assertEquals(Response.Status.BAD_REQUEST, ex.getStatus());
+    }
+
+    @Test
+    void generateProblemSupportsSourceGroundedDraftWithoutManualChapter() {
+        JudgeService mockJudge = req -> new JudgeResult(
+                Verdict.WA,
+                0,
+                req.tests().size(),
+                18,
+                "",
+                req.tests().stream()
+                        .map(tc -> new TestOutcome(tc.id(), Verdict.WA, 10, "VERIFIED-" + tc.position()))
+                        .toList()
+        );
+        ProblemGenerationService svc = new ProblemGenerationService(mockJudge);
+        GeneratedProblemDto generated = svc.generateProblem(new GenerateProblemRequest(
+                "",
+                Difficulty.EASY,
+                "focus on strings from lecture",
+                List.of(new CourseSourceDto("Lecture_03_Strings.pdf", "Counting vowels and consonants in ASCII strings.", "PDF"))
+        ));
+
+        assertTrue(generated.verifiedByJudge());
+        assertTrue(generated.statement().contains("Lecture_03_Strings.pdf"));
+        assertEquals("VERIFIED-1", generated.testCases().get(0).expectedOutput());
     }
 }

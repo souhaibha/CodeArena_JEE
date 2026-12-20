@@ -39,6 +39,8 @@ import {
   ProfileActivityResponse,
   ComputeOutputsPayload,
   ComputeOutputsResponse,
+  ExtractSourcePayload,
+  ExtractedSourceDto,
   GenerateProblemPayload,
   GeneratedProblemDto,
   AttemptSignalPayload,
@@ -263,6 +265,10 @@ export class ApiService {
   // Post-MVP Teacher Tools: Reference-solution judge execution & AI drafting (Section 9)
   computeExpectedOutputs(payload: ComputeOutputsPayload): Observable<ComputeOutputsResponse> {
     return this.http.post<ComputeOutputsResponse>('/api/creator/problems/compute-outputs', payload);
+  }
+
+  extractCourseSource(payload: ExtractSourcePayload): Observable<ExtractedSourceDto> {
+    return this.http.post<ExtractedSourceDto>('/api/creator/problems/sources/extract', payload);
   }
 
   generateProblemWithAi(payload: GenerateProblemPayload): Observable<GeneratedProblemDto> {

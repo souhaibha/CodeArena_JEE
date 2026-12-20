@@ -6,12 +6,25 @@ import { ApiService } from '../../core/api.service';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import {
+  CourseSourcePayload,
   CreatorProblemDetail,
   Difficulty,
   ProblemStatus,
   ProblemSummary,
   TestCaseDto
 } from '../../core/models';
+
+interface AttachedCourseSource {
+  id: string;
+  title: string;
+  kind: 'PDF' | 'MD' | 'TXT' | 'NOTE';
+  excerpt: string;
+  content: string;
+  charCount: number;
+  pageCount: number;
+  selected: boolean;
+  expanded: boolean;
+}
 
 const QUICK_CHAPTERS = [
   'Chapitre 1 : Entrées-Sorties',
@@ -149,7 +162,7 @@ public class Main {
             <!-- Left Main Authoring Column -->
             <div class="flex-1 min-w-0 w-full flex flex-col gap-xl">
 
-              <!-- AI-Assisted Problem Drafter (Judge-Verified) -->
+              <!-- NotebookLM-Style Course Sources & AI Exercise Studio (Judge-Verified) -->
               <section caSpotlight aria-labelledby="section-ai-gen" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="flex flex-wrap items-center justify-between gap-md">
                   <div class="flex items-start gap-3.5">
@@ -161,7 +174,7 @@ public class Main {
                     <div class="flex flex-col gap-1">
                       <div class="flex flex-wrap items-center gap-2">
                         <h2 id="section-ai-gen" class="font-title text-[16px] font-semibold tracking-[-0.015em] text-on-surface">
-                          AI-Assisted Problem Drafter
+                          AI Course Studio
                         </h2>
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg font-code text-[10px] uppercase tracking-[0.08em] text-on-verdict-accepted-bg">
                           <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,12 +182,18 @@ public class Main {
                           </svg>
                           Judge-Verified
                         </span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] text-on-surface-muted">
-                          Free Built-in · Gemini · Groq
-                        </span>
+                        @if (selectedSources().length > 0) {
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10px] text-on-surface tabular-nums">
+                            {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} active
+                          </span>
+                        } @else {
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] text-on-surface-muted">
+                            PDF · Notes · Gemini · Groq
+                          </span>
+                        }
                       </div>
                       <p class="font-body text-[13px] text-on-surface-muted leading-relaxed">
-                        Generates statement, Java starter code, inputs &amp; reference solution — Docker computes every expected output.
+                        Drop your lecture PDFs or course notes to draft an exercise aligned to your syllabus — Docker computes every expected output.
                       </p>
                     </div>
                   </div>
@@ -186,7 +205,7 @@ public class Main {
                     aria-controls="ai-drafter-panel"
                     class="ca-action-btn !h-9 !px-4 shrink-0"
                   >
-                    <span>{{ showAiPanel ? 'Collapse' : 'Open generator' }}</span>
+                    <span>{{ showAiPanel ? 'Collapse' : 'Open studio' }}</span>
                     <svg class="w-3.5 h-3.5 transition-transform duration-200" [ngClass]="showAiPanel ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <polyline points="6 9 12 15 18 9"/>
                     </svg>
@@ -194,110 +213,309 @@ public class Main {
                 </div>
 
                 @if (showAiPanel) {
-                  <div id="ai-drafter-panel" class="pt-lg border-t border-outline flex flex-col gap-lg ca-animate-scale">
-                    <!-- Quick Chapter Chips -->
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Presets:</span>
-                      @for (preset of quickChapters; track preset) {
+                  <div id="ai-drafter-panel" class="pt-lg border-t border-outline grid grid-cols-1 xl:grid-cols-12 gap-lg ca-animate-scale">
+                    <!-- LEFT PANE: NotebookLM-style Sources Manager -->
+                    <div class="xl:col-span-5 rounded-xl border border-outline bg-surface-subtle p-lg flex flex-col gap-md">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="font-title text-[15px] font-semibold text-on-surface">Sources</span>
+                          @if (courseSources.length > 0) {
+                            <span class="inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full border border-outline bg-surface font-code text-[10.5px] text-on-surface-muted tabular-nums">
+                              {{ courseSources.length }}
+                            </span>
+                          }
+                        </div>
+                        @if (courseSources.length > 0) {
+                          <button
+                            type="button"
+                            (click)="toggleAllSources()"
+                            class="font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-colors"
+                          >
+                            {{ allSourcesSelected() ? 'Deselect all' : 'Select all' }}
+                          </button>
+                        }
+                      </div>
+
+                      <!-- NotebookLM-style Dual Pill Buttons -->
+                      <div class="grid grid-cols-2 gap-2">
+                        <label class="ca-action-btn !h-9 !px-3 !rounded-full justify-center cursor-pointer">
+                          <input
+                            id="ai-source-file-input"
+                            type="file"
+                            multiple
+                            accept=".pdf,.md,.txt,.java,.py,.csv,application/pdf,text/plain,text/markdown"
+                            (change)="onCourseSourceFilesSelected($event)"
+                            class="sr-only"
+                          />
+                          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                          </svg>
+                          <span>Add sources</span>
+                        </label>
                         <button
                           type="button"
-                          (click)="aiChapter = preset"
-                          [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
-                          class="px-2.5 py-1 rounded-full border font-code text-[11px] transition-colors"
+                          (click)="showNoteEditor = !showNoteEditor"
+                          [ngClass]="showNoteEditor ? '!border-on-surface !text-on-surface' : ''"
+                          class="ca-action-btn !h-9 !px-3 !rounded-full justify-center"
                         >
-                          {{ preset }}
+                          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                          </svg>
+                          <span>Create note</span>
                         </button>
+                      </div>
+
+                      <!-- Inline Course Note Composer -->
+                      @if (showNoteEditor) {
+                        <div class="rounded-lg border border-outline-strong bg-surface p-md flex flex-col gap-2.5 ca-animate-scale">
+                          <input
+                            type="text"
+                            [(ngModel)]="draftNoteTitle"
+                            placeholder="Note title (e.g. Chapter 4 Recursion rules)"
+                            class="w-full h-9 px-3 rounded-md border border-outline bg-surface-subtle font-body text-[12.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none"
+                          />
+                          <textarea
+                            [(ngModel)]="draftNoteContent"
+                            rows="4"
+                            placeholder="Paste lecture concepts, formulas, constraints, or examples from your class..."
+                            class="w-full p-2.5 rounded-md border border-outline bg-surface-subtle font-body text-[12.5px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none resize-y"
+                          ></textarea>
+                          <div class="flex items-center justify-end gap-2">
+                            <button type="button" (click)="showNoteEditor = false" class="ca-action-btn !h-7 !px-2.5 !text-[11px]">Cancel</button>
+                            <button type="button" (click)="addCourseNote()" class="ca-action-btn-primary !h-7 !px-3 !text-[11px]">Save note</button>
+                          </div>
+                        </div>
+                      }
+
+                      @if (sourceUploadError) {
+                        <p role="alert" class="rounded-md border border-verdict-wa bg-verdict-wa-bg px-3 py-2 font-body text-[12px] text-on-verdict-wa-bg">
+                          {{ sourceUploadError }}
+                        </p>
+                      }
+
+                      @if (extractingSources) {
+                        <div class="rounded-lg border border-outline bg-surface px-3 py-2.5 flex items-center gap-2.5 font-code text-[11.5px] text-on-surface-muted">
+                          <svg class="w-3.5 h-3.5 animate-spin shrink-0 text-on-surface" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                          </svg>
+                          <span>Extracting text from uploaded source…</span>
+                        </div>
+                      }
+
+                      <!-- Source List OR Empty NotebookLM Dropzone -->
+                      @if (courseSources.length === 0) {
+                        <div
+                          (dragover)="onSourceDragOver($event)"
+                          (dragleave)="onSourceDragLeave($event)"
+                          (drop)="onSourceDrop($event)"
+                          [ngClass]="isDraggingSource ? 'border-on-surface bg-surface' : 'border-outline bg-surface/60'"
+                          class="flex-1 min-h-[210px] rounded-xl border border-dashed p-xl flex flex-col items-center justify-center text-center gap-2.5 transition-colors"
+                        >
+                          <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-outline bg-surface text-on-surface-muted" aria-hidden="true">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                            </svg>
+                          </span>
+                          <p class="font-title text-[14px] font-semibold text-on-surface">
+                            {{ isDraggingSource ? 'Release to attach source' : 'Drop sources here' }}
+                          </p>
+                          <p class="font-body text-[12.5px] text-on-surface-muted max-w-[240px] leading-relaxed">
+                            Add lecture PDFs, Markdown, or text notes so the exercise is grounded in your exact course.
+                          </p>
+                          <label for="ai-source-file-input" class="mt-1 font-body text-[12.5px] font-medium text-on-surface underline underline-offset-4 decoration-dotted cursor-pointer hover:opacity-80">
+                            Add a source
+                          </label>
+                        </div>
+                      } @else {
+                        <div
+                          (dragover)="onSourceDragOver($event)"
+                          (dragleave)="onSourceDragLeave($event)"
+                          (drop)="onSourceDrop($event)"
+                          [ngClass]="isDraggingSource ? 'ring-2 ring-on-surface/40' : ''"
+                          class="flex flex-col gap-2 max-h-[260px] overflow-y-auto pr-0.5 rounded-lg transition-all"
+                        >
+                          @for (src of courseSources; track src.id) {
+                            <div class="rounded-lg border border-outline bg-surface p-2.5 flex flex-col gap-2">
+                              <div class="flex items-start justify-between gap-2">
+                                <label class="flex items-start gap-2.5 min-w-0 cursor-pointer flex-1">
+                                  <input
+                                    type="checkbox"
+                                    [(ngModel)]="src.selected"
+                                    class="mt-1 rounded-sm border-outline-strong accent-on-surface shrink-0"
+                                  />
+                                  <div class="flex flex-col min-w-0">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                      <span
+                                        class="inline-flex items-center px-1.5 py-0.5 rounded font-code text-[9.5px] uppercase tracking-[0.06em] shrink-0 border"
+                                        [ngClass]="sourceKindClass(src.kind)"
+                                      >
+                                        {{ src.kind }}
+                                      </span>
+                                      <span class="font-body text-[13px] font-medium text-on-surface truncate">{{ src.title }}</span>
+                                    </div>
+                                    <span class="font-code text-[10.5px] text-on-surface-muted tabular-nums">
+                                      @if (src.kind === 'PDF') {
+                                        {{ src.pageCount }} page{{ src.pageCount === 1 ? '' : 's' }} ·
+                                      }
+                                      {{ formatChars(src.charCount) }} chars
+                                    </span>
+                                  </div>
+                                </label>
+
+                                <div class="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    (click)="src.expanded = !src.expanded"
+                                    [attr.aria-label]="src.expanded ? 'Hide excerpt' : 'Preview excerpt'"
+                                    class="w-6 h-6 rounded inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors"
+                                  >
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-200" [ngClass]="src.expanded ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                      <polyline points="6 9 12 15 18 9"/>
+                                    </svg>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    (click)="removeCourseSource(src.id)"
+                                    aria-label="Remove source"
+                                    class="w-6 h-6 rounded inline-flex items-center justify-center text-on-surface-muted hover:text-on-verdict-wa-bg hover:bg-verdict-wa-bg transition-colors font-code text-[11px]"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              </div>
+
+                              @if (src.expanded) {
+                                <p class="pt-2 border-t border-outline font-code text-[11px] leading-relaxed text-on-surface-muted whitespace-pre-line">
+                                  {{ src.excerpt }}
+                                </p>
+                              }
+                            </div>
+                          }
+                        </div>
+
+                        <label
+                          for="ai-source-file-input"
+                          class="rounded-lg border border-dashed border-outline hover:border-outline-strong bg-surface/50 px-3 py-2 text-center font-code text-[11px] text-on-surface-muted hover:text-on-surface cursor-pointer transition-colors"
+                        >
+                          + Drop another PDF, Markdown, or text file
+                        </label>
                       }
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-md items-end">
-                      <div class="md:col-span-5 flex flex-col gap-1.5">
-                        <label for="ai-chapter" class="font-label text-[12.5px] font-medium text-on-surface">
-                          Chapter / Topic
-                        </label>
-                        <input
-                          id="ai-chapter"
-                          name="aiChapter"
-                          type="text"
-                          [(ngModel)]="aiChapter"
-                          placeholder="e.g. Chapitre 2 : Arrays"
-                          class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
-                        />
-                      </div>
+                    <!-- RIGHT PANE: Studio Prompt, Topic & Judge-Verified Generation -->
+                    <div class="xl:col-span-7 flex flex-col justify-between gap-lg">
+                      <div class="flex flex-col gap-md">
+                        <!-- Quick Chapter Presets -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-code text-[10.5px] uppercase tracking-[0.12em] text-on-surface-muted mr-1">Topic presets:</span>
+                          @for (preset of quickChapters; track preset) {
+                            <button
+                              type="button"
+                              (click)="aiChapter = preset"
+                              [ngClass]="aiChapter === preset ? 'border-on-surface bg-on-surface text-surface' : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
+                              class="px-2.5 py-1 rounded-full border font-code text-[11px] transition-colors"
+                            >
+                              {{ preset }}
+                            </button>
+                          }
+                        </div>
 
-                      <div class="md:col-span-3 flex flex-col gap-1.5">
-                        <span class="font-label text-[12.5px] font-medium text-on-surface">Target difficulty</span>
-                        <div role="radiogroup" aria-label="Generated problem difficulty" class="grid grid-cols-3 h-10 rounded-md border border-outline bg-surface-subtle p-1 gap-1">
-                          <button
-                            type="button"
-                            role="radio"
-                            [attr.aria-checked]="aiDifficulty === 'EASY'"
-                            (click)="aiDifficulty = 'EASY'"
-                            [ngClass]="aiDifficulty === 'EASY' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                            class="rounded font-code text-[11px] font-medium transition-all"
-                          >
-                            Easy
-                          </button>
-                          <button
-                            type="button"
-                            role="radio"
-                            [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
-                            (click)="aiDifficulty = 'MEDIUM'"
-                            [ngClass]="aiDifficulty === 'MEDIUM' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                            class="rounded font-code text-[11px] font-medium transition-all"
-                          >
-                            Med
-                          </button>
-                          <button
-                            type="button"
-                            role="radio"
-                            [attr.aria-checked]="aiDifficulty === 'HARD'"
-                            (click)="aiDifficulty = 'HARD'"
-                            [ngClass]="aiDifficulty === 'HARD' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
-                            class="rounded font-code text-[11px] font-medium transition-all"
-                          >
-                            Hard
-                          </button>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-md items-end">
+                          <div class="sm:col-span-7 flex flex-col gap-1.5">
+                            <label for="ai-chapter" class="font-label text-[12.5px] font-medium text-on-surface">
+                              Chapter / Topic
+                            </label>
+                            <input
+                              id="ai-chapter"
+                              name="aiChapter"
+                              type="text"
+                              [(ngModel)]="aiChapter"
+                              placeholder="Auto-filled from source or enter chapter…"
+                              class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
+                            />
+                          </div>
+
+                          <div class="sm:col-span-5 flex flex-col gap-1.5">
+                            <span class="font-label text-[12.5px] font-medium text-on-surface">Target difficulty</span>
+                            <div role="radiogroup" aria-label="Generated problem difficulty" class="grid grid-cols-3 h-10 rounded-md border border-outline bg-surface-subtle p-1 gap-1">
+                              <button
+                                type="button"
+                                role="radio"
+                                [attr.aria-checked]="aiDifficulty === 'EASY'"
+                                (click)="aiDifficulty = 'EASY'"
+                                [ngClass]="aiDifficulty === 'EASY' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="rounded font-code text-[11px] font-medium transition-all"
+                              >
+                                Easy
+                              </button>
+                              <button
+                                type="button"
+                                role="radio"
+                                [attr.aria-checked]="aiDifficulty === 'MEDIUM'"
+                                (click)="aiDifficulty = 'MEDIUM'"
+                                [ngClass]="aiDifficulty === 'MEDIUM' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="rounded font-code text-[11px] font-medium transition-all"
+                              >
+                                Med
+                              </button>
+                              <button
+                                type="button"
+                                role="radio"
+                                [attr.aria-checked]="aiDifficulty === 'HARD'"
+                                (click)="aiDifficulty = 'HARD'"
+                                [ngClass]="aiDifficulty === 'HARD' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
+                                class="rounded font-code text-[11px] font-medium transition-all"
+                              >
+                                Hard
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- NotebookLM-style Studio Instructions Box -->
+                        <div class="flex flex-col gap-1.5">
+                          <label for="ai-idea" class="font-label text-[12.5px] font-medium text-on-surface">
+                            Studio prompt <span class="text-on-surface-muted font-normal">(optional instructions)</span>
+                          </label>
+                          <textarea
+                            id="ai-idea"
+                            name="aiIdea"
+                            rows="4"
+                            [(ngModel)]="aiIdea"
+                            placeholder="Describe what exercise you want to build from your sources — e.g. 'Create an exercise testing BFS shortest path using an adjacency list from Chapter 5 PDF'…"
+                            class="w-full p-3.5 rounded-xl border border-outline bg-surface-subtle font-body text-[13.5px] leading-relaxed text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors resize-y"
+                          ></textarea>
                         </div>
                       </div>
 
-                      <div class="md:col-span-4 flex flex-col gap-1.5">
-                        <label for="ai-idea" class="font-label text-[12.5px] font-medium text-on-surface">
-                          Short idea <span class="text-on-surface-muted font-normal">(optional)</span>
-                        </label>
-                        <input
-                          id="ai-idea"
-                          name="aiIdea"
-                          type="text"
-                          [(ngModel)]="aiIdea"
-                          placeholder="e.g. vowel count, binary search"
-                          class="w-full h-10 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
-                      <span class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted">
-                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                        <span>Expected outputs are never hallucinated — always executed inside Docker sandbox.</span>
-                      </span>
-                      <button
-                        type="button"
-                        (click)="generateWithAi()"
-                        [disabled]="generatingAi"
-                        class="ca-action-btn-primary !h-10 !px-5"
-                      >
-                        <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="generatingAi ? 'animate-spin' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          @if (generatingAi) {
-                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                      <!-- Grounding Status & Generate CTA -->
+                      <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
+                        <span class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted">
+                          <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                          </svg>
+                          @if (selectedSources().length > 0) {
+                            <span>Grounded in {{ selectedSources().length }} source{{ selectedSources().length === 1 ? '' : 's' }} · Docker computes outputs.</span>
                           } @else {
-                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                            <span>Expected outputs are never hallucinated — always computed by Docker.</span>
                           }
-                        </svg>
-                        <span>{{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & verify draft' }}</span>
-                      </button>
+                        </span>
+                        <button
+                          type="button"
+                          (click)="generateWithAi()"
+                          [disabled]="generatingAi || extractingSources"
+                          class="ca-action-btn-primary !h-10 !px-5"
+                        >
+                          <svg class="w-3.5 h-3.5 shrink-0" [ngClass]="generatingAi ? 'animate-spin' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            @if (generatingAi) {
+                              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                            } @else {
+                              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                            }
+                          </svg>
+                          <span>{{ generatingAi ? 'Drafting & verifying in Docker…' : 'Generate & verify draft' }}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 }
@@ -1023,12 +1241,19 @@ export class ProblemFormComponent implements OnInit {
     { input: '', expectedOutput: '', visible: false }
   ];
 
-  // Post-MVP Tooling state
-  showAiPanel = false;
-  aiChapter = 'Chapitre 2 : Arrays';
+  // Post-MVP Tooling state (NotebookLM-style Course Sources Studio)
+  showAiPanel = true;
+  aiChapter = '';
   aiDifficulty: Difficulty = 'EASY';
   aiIdea = '';
   generatingAi = false;
+  courseSources: AttachedCourseSource[] = [];
+  isDraggingSource = false;
+  extractingSources = false;
+  sourceUploadError = '';
+  showNoteEditor = false;
+  draftNoteTitle = '';
+  draftNoteContent = '';
 
   showJsonImport = false;
   jsonImportText = '';
@@ -1051,11 +1276,13 @@ export class ProblemFormComponent implements OnInit {
       this.errorMessage = '';
       if (idParam && !Number.isNaN(Number(idParam))) {
         this.editId = Number(idParam);
+        this.showAiPanel = false;
         this.currentStatus = null;
         this.problemLoading = true;
         this.problemLoadFailed = false;
         this.loadProblemForEdit(this.editId);
       } else {
+        this.showAiPanel = true;
         this.problemLoading = false;
         this.problemLoadFailed = false;
         this.resetForm();
@@ -1247,11 +1474,171 @@ export class ProblemFormComponent implements OnInit {
       });
   }
 
+  selectedSources(): AttachedCourseSource[] {
+    return this.courseSources.filter((s) => s.selected);
+  }
+
+  allSourcesSelected(): boolean {
+    return this.courseSources.length > 0 && this.courseSources.every((s) => s.selected);
+  }
+
+  toggleAllSources() {
+    const next = !this.allSourcesSelected();
+    this.courseSources.forEach((s) => (s.selected = next));
+  }
+
+  onSourceDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingSource = true;
+  }
+
+  onSourceDragLeave(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingSource = false;
+  }
+
+  onSourceDrop(event: DragEvent) {
+    event.preventDefault();
+    this.isDraggingSource = false;
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.processUploadedSources(Array.from(files));
+    }
+  }
+
+  onCourseSourceFilesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.processUploadedSources(Array.from(input.files));
+    }
+    input.value = '';
+  }
+
+  private processUploadedSources(files: File[]) {
+    this.sourceUploadError = '';
+    const remaining = Math.max(0, 8 - this.courseSources.length);
+    if (remaining === 0) {
+      this.sourceUploadError = 'Maximum 8 sources attached. Remove one to add another.';
+      return;
+    }
+
+    const batch = files.slice(0, remaining);
+    let pending = 0;
+
+    for (const file of batch) {
+      if (file.size > 5 * 1024 * 1024) {
+        this.sourceUploadError = `${file.name} exceeds the 5 MB limit.`;
+        continue;
+      }
+      pending++;
+      this.extractingSources = true;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+        this.api
+          .extractCourseSource({
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64Content: dataUrl
+          })
+          .subscribe({
+            next: (extracted) => {
+              this.courseSources.push({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                title: extracted.title,
+                kind: extracted.kind,
+                excerpt: extracted.excerpt,
+                content: extracted.content,
+                charCount: extracted.charCount,
+                pageCount: extracted.pageCount,
+                selected: true,
+                expanded: false
+              });
+              if (!this.aiChapter.trim()) {
+                this.aiChapter = extracted.title.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+              }
+              pending--;
+              if (pending <= 0) this.extractingSources = false;
+            },
+            error: (err) => {
+              this.sourceUploadError = err?.error?.message || `Unable to extract text from ${file.name}.`;
+              pending--;
+              if (pending <= 0) this.extractingSources = false;
+            }
+          });
+      };
+      reader.onerror = () => {
+        this.sourceUploadError = `Unable to read ${file.name}.`;
+        pending--;
+        if (pending <= 0) this.extractingSources = false;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  addCourseNote() {
+    this.sourceUploadError = '';
+    const body = this.draftNoteContent.trim();
+    if (!body) {
+      this.sourceUploadError = 'Enter some course note text before saving.';
+      return;
+    }
+    if (this.courseSources.length >= 8) {
+      this.sourceUploadError = 'Maximum 8 sources attached.';
+      return;
+    }
+    const title = this.draftNoteTitle.trim() || `Course note #${this.courseSources.length + 1}`;
+    const excerpt = body.length > 220 ? body.slice(0, 220).trim() + '…' : body;
+    this.courseSources.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title,
+      kind: 'NOTE',
+      excerpt,
+      content: body.slice(0, 20000),
+      charCount: Math.min(body.length, 20000),
+      pageCount: 1,
+      selected: true,
+      expanded: false
+    });
+    if (!this.aiChapter.trim()) {
+      this.aiChapter = title;
+    }
+    this.draftNoteTitle = '';
+    this.draftNoteContent = '';
+    this.showNoteEditor = false;
+  }
+
+  removeCourseSource(id: string) {
+    this.courseSources = this.courseSources.filter((s) => s.id !== id);
+  }
+
+  formatChars(count: number): string {
+    return count >= 1000 ? (count / 1000).toFixed(1) + 'k' : String(count);
+  }
+
+  sourceKindClass(kind: 'PDF' | 'MD' | 'TXT' | 'NOTE'): string {
+    switch (kind) {
+      case 'PDF':
+        return 'border-rose-500/35 bg-rose-500/10 text-rose-500';
+      case 'NOTE':
+        return 'border-sky-500/35 bg-sky-500/10 text-sky-400';
+      case 'MD':
+        return 'border-amber-500/35 bg-amber-500/10 text-amber-500';
+      default:
+        return 'border-outline bg-surface-subtle text-on-surface-muted';
+    }
+  }
+
   generateWithAi() {
     this.errorMessage = '';
     this.successMessage = '';
-    if (!this.aiChapter.trim()) {
-      this.errorMessage = 'Enter a chapter or topic for generation.';
+    const activeSources: CourseSourcePayload[] = this.selectedSources().map((s) => ({
+      title: s.title,
+      content: s.content,
+      kind: s.kind
+    }));
+    if (!this.aiChapter.trim() && activeSources.length === 0) {
+      this.errorMessage = 'Add a course source (PDF/note) or enter a chapter/topic first.';
       return;
     }
     this.generatingAi = true;
@@ -1259,7 +1646,8 @@ export class ProblemFormComponent implements OnInit {
       .generateProblemWithAi({
         chapter: this.aiChapter.trim(),
         difficulty: this.aiDifficulty,
-        idea: this.aiIdea.trim() || undefined
+        idea: this.aiIdea.trim() || undefined,
+        sources: activeSources.length > 0 ? activeSources : undefined
       })
       .subscribe({
         next: (draft) => {
@@ -1278,7 +1666,10 @@ export class ProblemFormComponent implements OnInit {
           }));
           this.generatingAi = false;
           this.showAiPanel = false;
-          this.successMessage = `Generated "${draft.title}" (${draft.source}) with ${draft.testCases.length} test cases verified by Docker Judge. Review and save when ready.`;
+          const groundedLabel = activeSources.length > 0
+            ? ` grounded in ${activeSources.length} source${activeSources.length === 1 ? '' : 's'}`
+            : '';
+          this.successMessage = `Generated "${draft.title}"${groundedLabel} (${draft.source}) with ${draft.testCases.length} test cases verified by Docker Judge. Review and save when ready.`;
         },
         error: (err) => {
           this.generatingAi = false;

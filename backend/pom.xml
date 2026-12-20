@@ -37,6 +37,13 @@
             <version>42.7.4</version>
         </dependency>
 
+        <!-- Extraction de texte PDF pour les supports de cours (NotebookLM-style Sources) -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.3</version>
+        </dependency>
+
         <!-- Tests unitaires JUnit 5 & Mockito -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

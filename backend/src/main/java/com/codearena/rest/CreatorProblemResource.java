@@ -3,6 +3,8 @@ package com.codearena.rest;
 import com.codearena.dto.ComputeOutputsRequest;
 import com.codearena.dto.ComputeOutputsResponse;
 import com.codearena.dto.CreatorProblemDetailDto;
+import com.codearena.dto.ExtractSourceRequest;
+import com.codearena.dto.ExtractedSourceDto;
 import com.codearena.dto.FlaggedAttemptDto;
 import com.codearena.dto.GenerateProblemRequest;
 import com.codearena.dto.GeneratedProblemDto;
@@ -163,6 +165,17 @@ public class CreatorProblemResource {
     ) {
         currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
         return problemGenerationService.computeOutputs(body);
+    }
+
+    @POST
+    @Path("/sources/extract")
+    @RolesAllowed({"TEACHER", "ADMIN"})
+    public ExtractedSourceDto extractCourseSource(
+            ExtractSourceRequest body,
+            @Context HttpServletRequest request
+    ) {
+        currentUserService.requireRole(request, Role.TEACHER, Role.ADMIN);
+        return problemGenerationService.extractCourseSource(body);
     }
 
     @POST

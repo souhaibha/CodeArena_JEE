@@ -263,10 +263,32 @@ export interface ComputeOutputsResponse {
   runtimeMs: number;
 }
 
+export interface CourseSourcePayload {
+  title: string;
+  content: string;
+  kind: 'PDF' | 'MD' | 'TXT' | 'NOTE';
+}
+
+export interface ExtractSourcePayload {
+  fileName: string;
+  mimeType: string;
+  base64Content: string;
+}
+
+export interface ExtractedSourceDto {
+  title: string;
+  kind: 'PDF' | 'MD' | 'TXT' | 'NOTE';
+  excerpt: string;
+  content: string;
+  charCount: number;
+  pageCount: number;
+}
+
 export interface GenerateProblemPayload {
   chapter: string;
   difficulty: Difficulty;
   idea?: string;
+  sources?: CourseSourcePayload[];
 }
 
 export interface GeneratedProblemDto {

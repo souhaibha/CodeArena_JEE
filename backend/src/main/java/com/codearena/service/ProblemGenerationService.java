@@ -2,6 +2,9 @@ package com.codearena.service;
 
 import com.codearena.dto.ComputeOutputsRequest;
 import com.codearena.dto.ComputeOutputsResponse;
+import com.codearena.dto.CourseSourceDto;
+import com.codearena.dto.ExtractSourceRequest;
+import com.codearena.dto.ExtractedSourceDto;
 import com.codearena.dto.GenerateProblemRequest;
 import com.codearena.dto.GeneratedProblemDto;
 import com.codearena.dto.TestCaseDto;
@@ -19,14 +22,20 @@ import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonReader;
 import jakarta.ws.rs.core.Response;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -45,8 +54,13 @@ public class ProblemGenerationService {
 
     private static final Logger LOG = Logger.getLogger(ProblemGenerationService.class.getName());
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of("java", "python");
+    private static final Set<String> TEXT_EXTENSIONS = Set.of(".txt", ".md", ".markdown", ".java", ".py", ".csv", ".json", ".sql", ".c", ".cpp", ".tex");
     private static final int MAX_INPUTS = 30;
     private static final int MAX_SOURCE_CHARS = 65_536;
+    private static final int MAX_UPLOAD_SOURCE_BYTES = 5 * 1024 * 1024;
+    private static final int MAX_EXTRACTED_SOURCE_CHARS = 20_000;
+    private static final int MAX_COMBINED_PROMPT_SOURCE_CHARS = 12_000;
+    private static final int MAX_COURSE_SOURCES = 8;
 
     @Inject
     private SubmissionWorker submissionWorker;
@@ -137,8 +151,113 @@ public class ProblemGenerationService {
     }
 
     /**
+     * Extracts clean text from a teacher's uploaded course document (PDF, Markdown, TXT, Java/Python)
+     * for NotebookLM-style source-grounded problem drafting.
+     */
+    public ExtractedSourceDto extractCourseSource(ExtractSourceRequest req) {
+        if (req == null || req.fileName() == null || req.fileName().isBlank()) {
+            throw ServiceException.badRequest("File name is required");
+        }
+        if (req.base64Content() == null || req.base64Content().isBlank()) {
+            throw ServiceException.badRequest("File content is required");
+        }
+
+        String fileName = req.fileName().trim();
+        String lowerName = fileName.toLowerCase(Locale.ROOT);
+        String mime = req.mimeType() != null ? req.mimeType().trim().toLowerCase(Locale.ROOT) : "";
+
+        String b64 = req.base64Content().trim();
+        int commaIdx = b64.indexOf(',');
+        if (b64.startsWith("data:") && commaIdx > 0) {
+            b64 = b64.substring(commaIdx + 1);
+        }
+
+        byte[] rawBytes;
+        try {
+            rawBytes = Base64.getDecoder().decode(b64);
+        } catch (IllegalArgumentException e) {
+            throw ServiceException.badRequest("Invalid base64 file payload");
+        }
+
+        if (rawBytes.length == 0) {
+            throw ServiceException.badRequest("Uploaded file is empty");
+        }
+        if (rawBytes.length > MAX_UPLOAD_SOURCE_BYTES) {
+            throw ServiceException.badRequest("Source file exceeds 5 MB limit");
+        }
+
+        boolean isPdf = lowerName.endsWith(".pdf") || "application/pdf".equals(mime);
+        String kind;
+        String extractedText;
+        int pageCount = 1;
+
+        if (isPdf) {
+            if (rawBytes.length < 5
+                    || rawBytes[0] != '%' || rawBytes[1] != 'P'
+                    || rawBytes[2] != 'D' || rawBytes[3] != 'F' || rawBytes[4] != '-') {
+                throw ServiceException.badRequest("File does not appear to be a valid PDF document");
+            }
+            kind = "PDF";
+            try (PDDocument doc = Loader.loadPDF(rawBytes)) {
+                pageCount = Math.max(1, doc.getNumberOfPages());
+                PDFTextStripper stripper = new PDFTextStripper();
+                stripper.setSortByPosition(true);
+                stripper.setEndPage(Math.min(pageCount, 30));
+                extractedText = stripper.getText(doc);
+            } catch (IOException e) {
+                LOG.log(Level.WARNING, "Failed to parse uploaded PDF source: " + fileName, e);
+                throw ServiceException.badRequest("Could not read text from PDF file (ensure it is not encrypted or scanned-only)");
+            }
+        } else {
+            boolean allowedExt = TEXT_EXTENSIONS.stream().anyMatch(lowerName::endsWith)
+                    || mime.startsWith("text/");
+            if (!allowedExt) {
+                throw ServiceException.badRequest("Unsupported file type. Upload PDF, Markdown (.md), TXT, or code files.");
+            }
+            kind = lowerName.endsWith(".md") || lowerName.endsWith(".markdown") ? "MD" : "TXT";
+            extractedText = new String(rawBytes, StandardCharsets.UTF_8);
+        }
+
+        String normalized = normalizeSourceText(extractedText);
+        if (normalized.isEmpty()) {
+            throw ServiceException.badRequest("No readable text could be extracted from " + fileName);
+        }
+        if (normalized.length() > MAX_EXTRACTED_SOURCE_CHARS) {
+            normalized = normalized.substring(0, MAX_EXTRACTED_SOURCE_CHARS);
+        }
+
+        String excerpt = normalized.length() > 220
+                ? normalized.substring(0, 220).trim() + "…"
+                : normalized;
+
+        return new ExtractedSourceDto(
+                fileName,
+                kind,
+                excerpt,
+                normalized,
+                normalized.length(),
+                pageCount
+        );
+    }
+
+    private static String normalizeSourceText(String raw) {
+        if (raw == null) return "";
+        String cleaned = raw.replace("\r\n", "\n").replace('\r', '\n');
+        // Strip non-printable control chars except newline and tab
+        StringBuilder sb = new StringBuilder(cleaned.length());
+        for (int i = 0; i < cleaned.length(); i++) {
+            char c = cleaned.charAt(i);
+            if (c == '\n' || c == '\t' || c >= 32) {
+                sb.append(c);
+            }
+        }
+        return sb.toString().replaceAll("\\n{3,}", "\n\n").trim();
+    }
+
+    /**
      * AI-assisted problem generation verified by Docker execution (Section 9.2).
-     * Calls Gemini/Anthropic API when configured via environment variable, or falls back
+     * Supports NotebookLM-style attached course sources (PDF, Markdown, notes).
+     * Calls Gemini/Groq/Anthropic API when configured via environment variable, or falls back
      * to a course-aligned built-in synthesizer for offline classroom demos.
      * In ALL cases, expected outputs are exclusively computed by the Docker judge.
      */
@@ -146,10 +265,18 @@ public class ProblemGenerationService {
         if ("false".equalsIgnoreCase(System.getenv("CODEARENA_AI_ENABLED"))) {
             throw new ServiceException(Response.Status.SERVICE_UNAVAILABLE, "AI problem generation is disabled by server configuration");
         }
-        if (req == null || req.chapter() == null || req.chapter().isBlank()) {
-            throw ServiceException.badRequest("Chapter or topic is required");
+        if (req == null) {
+            throw ServiceException.badRequest("Request body is required");
         }
-        String chapter = req.chapter().trim();
+        List<CourseSourceDto> sanitizedSources = sanitizeSources(req.sources());
+        String chapter = req.chapter() != null ? req.chapter().trim() : "";
+        if (chapter.isEmpty()) {
+            if (!sanitizedSources.isEmpty()) {
+                chapter = stripExtension(sanitizedSources.get(0).title());
+            } else {
+                throw ServiceException.badRequest("Provide a chapter/topic or attach at least one course source");
+            }
+        }
         Difficulty difficulty = req.difficulty() != null ? req.difficulty() : Difficulty.EASY;
         String idea = req.idea() != null ? req.idea().trim() : "";
 
@@ -161,27 +288,27 @@ public class ProblemGenerationService {
         String anthropicKey = System.getenv("ANTHROPIC_API_KEY");
 
         if (geminiKey != null && !geminiKey.isBlank()) {
-            draft = tryDraftWithGemini(geminiKey.trim(), chapter, difficulty, idea);
+            draft = tryDraftWithGemini(geminiKey.trim(), chapter, difficulty, idea, sanitizedSources);
             if (draft != null) {
                 source = "gemini-api";
             }
         }
         if (draft == null && groqKey != null && !groqKey.isBlank()) {
-            draft = tryDraftWithGroq(groqKey.trim(), chapter, difficulty, idea);
+            draft = tryDraftWithGroq(groqKey.trim(), chapter, difficulty, idea, sanitizedSources);
             if (draft != null) {
                 source = "groq-api";
             }
         }
         if (draft == null && anthropicKey != null && !anthropicKey.isBlank()) {
-            draft = tryDraftWithAnthropic(anthropicKey.trim(), chapter, difficulty, idea);
+            draft = tryDraftWithAnthropic(anthropicKey.trim(), chapter, difficulty, idea, sanitizedSources);
             if (draft != null) {
                 source = "anthropic-api";
             }
         }
 
         if (draft == null) {
-            draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea);
-            source = "built-in-verified";
+            draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources);
+            source = sanitizedSources.isEmpty() ? "built-in-verified" : "built-in-sources-verified";
         }
 
         // Golden rule (Section 9.2): NEVER trust AI-written outputs — always execute referenceSolution in Docker!
@@ -196,10 +323,10 @@ public class ProblemGenerationService {
                     256
             ));
         } catch (ServiceException ex) {
-            if (!"built-in-verified".equals(source)) {
+            if (!source.startsWith("built-in")) {
                 LOG.log(Level.WARNING, "External AI draft (" + source + ") failed Docker judge verification; falling back to built-in synthesizer", ex);
-                draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea);
-                source = "built-in-verified";
+                draft = synthesizeCourseAlignedDraft(chapter, difficulty, idea, sanitizedSources);
+                source = sanitizedSources.isEmpty() ? "built-in-verified" : "built-in-sources-verified";
                 List<String> fallbackInputs = draft.inputs().stream().map(DraftInput::input).toList();
                 computed = computeOutputs(new ComputeOutputsRequest(
                         "java",
@@ -259,9 +386,9 @@ public class ProblemGenerationService {
     ) {
     }
 
-    private ProblemDraft tryDraftWithGemini(String apiKey, String chapter, Difficulty difficulty, String idea) {
+    private ProblemDraft tryDraftWithGemini(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
             JsonObject payload = Json.createObjectBuilder()
                     .add("contents", Json.createArrayBuilder()
                             .add(Json.createObjectBuilder()
@@ -298,9 +425,9 @@ public class ProblemGenerationService {
         }
     }
 
-    private ProblemDraft tryDraftWithGroq(String apiKey, String chapter, Difficulty difficulty, String idea) {
+    private ProblemDraft tryDraftWithGroq(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
             JsonObject payload = Json.createObjectBuilder()
                     .add("model", "llama-3.3-70b-versatile")
                     .add("temperature", 0.4)
@@ -340,9 +467,9 @@ public class ProblemGenerationService {
         }
     }
 
-    private ProblemDraft tryDraftWithAnthropic(String apiKey, String chapter, Difficulty difficulty, String idea) {
+    private ProblemDraft tryDraftWithAnthropic(String apiKey, String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
         try {
-            String prompt = buildAiPrompt(chapter, difficulty, idea);
+            String prompt = buildAiPrompt(chapter, difficulty, idea, sources);
             JsonObject payload = Json.createObjectBuilder()
                     .add("model", "claude-3-5-haiku-latest")
                     .add("max_tokens", 2048)
@@ -378,13 +505,51 @@ public class ProblemGenerationService {
         }
     }
 
-    private static String buildAiPrompt(String chapter, Difficulty difficulty, String idea) {
+    private static List<CourseSourceDto> sanitizeSources(List<CourseSourceDto> raw) {
+        if (raw == null || raw.isEmpty()) return List.of();
+        List<CourseSourceDto> clean = new ArrayList<>();
+        int remainingBudget = MAX_COMBINED_PROMPT_SOURCE_CHARS;
+        for (CourseSourceDto s : raw) {
+            if (clean.size() >= MAX_COURSE_SOURCES || remainingBudget <= 0) break;
+            if (s == null || s.content() == null || s.content().isBlank()) continue;
+            String title = (s.title() == null || s.title().isBlank()) ? ("Source " + (clean.size() + 1)) : s.title().trim();
+            if (title.length() > 100) title = title.substring(0, 100);
+            String kind = (s.kind() == null || s.kind().isBlank()) ? "NOTE" : s.kind().trim().toUpperCase(Locale.ROOT);
+            String content = normalizeSourceText(s.content());
+            if (content.isEmpty()) continue;
+            if (content.length() > remainingBudget) {
+                content = content.substring(0, remainingBudget);
+            }
+            remainingBudget -= content.length();
+            clean.add(new CourseSourceDto(title, content, kind));
+        }
+        return clean;
+    }
+
+    private static String stripExtension(String fileName) {
+        if (fileName == null) return "Course Topic";
+        int dot = fileName.lastIndexOf('.');
+        String base = dot > 0 ? fileName.substring(0, dot) : fileName;
+        return base.replace('_', ' ').replace('-', ' ').trim();
+    }
+
+    private static String buildAiPrompt(String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+        StringBuilder sourcesBlock = new StringBuilder();
+        if (sources != null && !sources.isEmpty()) {
+            sourcesBlock.append("\nAttached Course Sources (NotebookLM grounding — base the exercise directly on concepts, notation, and algorithms from these sources):\n");
+            for (int i = 0; i < sources.size(); i++) {
+                CourseSourceDto s = sources.get(i);
+                sourcesBlock.append("--- SOURCE ").append(i + 1)
+                        .append(" [").append(s.kind()).append("]: ").append(s.title()).append(" ---\n")
+                        .append(s.content()).append("\n");
+            }
+        }
         return """
                 You are designing a university programming exercise for CodeArena (Java 21, stdin/stdout).
                 Chapter/Topic: %s
                 Difficulty: %s
-                Teacher idea (optional): %s
-
+                Teacher instructions (optional): %s
+                %s
                 Return ONLY valid JSON with this exact schema (DO NOT include expected outputs — the judge computes them):
                 {
                   "title": "Short clear title (3-80 chars)",
@@ -400,7 +565,7 @@ public class ProblemGenerationService {
                     { "input": "hidden test 2 stdin", "visible": false }
                   ]
                 }
-                """.formatted(chapter, difficulty.name(), idea.isEmpty() ? "none" : idea, chapter);
+                """.formatted(chapter, difficulty.name(), idea.isEmpty() ? "none" : idea, sourcesBlock.toString(), chapter);
     }
 
     private static ProblemDraft parseAiDraftJson(String rawText, String fallbackChapter) {
@@ -448,11 +613,25 @@ public class ProblemGenerationService {
      * Produces real compilable Java 21 reference solutions whose outputs are still
      * computed and verified by the Docker judge sandbox.
      */
-    private static ProblemDraft synthesizeCourseAlignedDraft(String chapter, Difficulty difficulty, String idea) {
-        String lower = (chapter + " " + idea).toLowerCase(Locale.ROOT);
-        String ideaLine = idea.isEmpty() ? "" : "\n\n> **Course focus:** " + idea;
+    private static ProblemDraft synthesizeCourseAlignedDraft(String chapter, Difficulty difficulty, String idea, List<CourseSourceDto> sources) {
+        StringBuilder corpus = new StringBuilder(chapter).append(' ').append(idea);
+        if (sources != null) {
+            for (CourseSourceDto s : sources) {
+                corpus.append(' ').append(s.title()).append(' ').append(s.content());
+            }
+        }
+        String lower = corpus.toString().toLowerCase(Locale.ROOT);
+        StringBuilder notes = new StringBuilder();
+        if (sources != null && !sources.isEmpty()) {
+            String sourceList = sources.stream().map(CourseSourceDto::title).reduce((a, b) -> a + ", " + b).orElse("");
+            notes.append("\n\n> **Course sources:** ").append(sourceList);
+        }
+        if (!idea.isEmpty()) {
+            notes.append("\n\n> **Instructor focus:** ").append(idea);
+        }
+        String ideaLine = notes.toString();
 
-        if (lower.contains("string") || lower.contains("cha") || lower.contains("text") || lower.contains("palindrom")) {
+        if (lower.contains("string") || lower.contains("chaîne") || lower.contains("chaine") || lower.contains("vowel") || lower.contains("voyelle") || lower.contains("palindrom")) {
             String title = difficulty == Difficulty.EASY ? "Vowel & Consonant Counter"
                     : difficulty == Difficulty.MEDIUM ? "Run-Length String Compression"
                     : "Longest Unique Substring Length";

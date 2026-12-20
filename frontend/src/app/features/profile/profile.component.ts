@@ -127,10 +127,10 @@ const CS_QUOTES: QuoteItem[] = [
     tag: 'Learning'
   },
   {
-    text: 'Consistency beats intensity. One clean solution every day compounds into mastery.',
-    author: 'CodeArena Studio',
-    context: 'Daily Practice',
-    tag: 'Mindset'
+    text: 'Algorithms + Data Structures = Programs.',
+    author: 'Niklaus Wirth',
+    context: 'Turing Award Laureate',
+    tag: 'Foundations'
   }
 ];
 
@@ -407,24 +407,12 @@ const CS_QUOTES: QuoteItem[] = [
                   <p class="font-editorial text-[21px] leading-[1.38] tracking-[-0.01em] text-on-surface">
                     “{{ currentQuote().text }}”
                   </p>
-                  <footer class="flex flex-col gap-0.5 pt-1">
+                  <footer class="pt-1">
                     <cite class="not-italic font-title text-[13.5px] font-semibold text-on-surface">
                       — {{ currentQuote().author }}
                     </cite>
-                    <span class="font-code text-[11px] text-on-surface-muted">
-                      {{ currentQuote().context }}
-                    </span>
                   </footer>
                 </blockquote>
-
-                <div class="pt-md border-t border-outline flex items-center justify-between gap-2">
-                  <span class="font-code text-[10.5px] text-on-surface-muted tabular-nums">
-                    {{ seasonService.shortDate() }}
-                  </span>
-                  <span class="font-code text-[10.5px] text-on-surface-muted">
-                    Updates daily
-                  </span>
-                </div>
               </section>
             </aside>
 
