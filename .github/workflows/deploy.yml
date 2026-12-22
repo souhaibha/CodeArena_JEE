@@ -1,0 +1,39 @@
+name: Deploy backend
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'judge/**', 'docker/**', 'pom.xml', 'docker-compose.prod.yml', 'Caddyfile', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: docker build -t codearena-runner-java:local docker/runner-java
+      - run: docker build -t codearena-runner-python:local docker/runner-python
+      - run: mvn -B test -pl backend -am
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KEY: ${{ secrets.VM_SSH_KEY }}
+          HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; echo "$KEY" > ~/.ssh/key)
+          echo "$HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/key azureuser@codearena.austriaeast.cloudapp.azure.com bash -se <<'EOF'
+          set -eo pipefail
+          cd ~/CodeArena_JEE
+          docker compose -f docker-compose.prod.yml exec -T db pg_dump -U codearena codearena > ~/backup-predeploy.sql
+          git pull --ff-only
+          docker build -t codearena-runner-java:local docker/runner-java
+          docker build -t codearena-runner-python:local docker/runner-python
+          docker compose -f docker-compose.prod.yml up -d --build
+          docker compose -f docker-compose.prod.yml up -d --force-recreate caddy
+          EOF
+      - run: curl -fsS --retry 12 --retry-delay 10 --retry-all-errors https://codearena.austriaeast.cloudapp.azure.com/api/auth/csrf
