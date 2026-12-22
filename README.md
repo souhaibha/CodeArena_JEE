@@ -46,19 +46,13 @@
 
 **CodeArena** est une plateforme académique complète d'entraînement et d'évaluation automatique en programmation (**Java 21** et **Python 3**). Elle combine la rigueur d'un juge en ligne isolé par **Docker** avec un environnement pédagogique complet : gestion de classes, studio enseignant d'exercices, file de validation administrateur, classement pondéré en temps réel et tableau d'activité façon GitHub.
 
-<table>
-  <tr>
-    <td width="116" align="center" valign="middle">
-      <img src="docs/assets/arenabot-badge.svg" alt="ArenaBot — Guide interactif étudiant" width="96" />
-    </td>
-    <td>
-      <strong>Guidé dès la première connexion par ArenaBot</strong><br/>
-      La mascotte animée <strong>ArenaBot</strong> accompagne chaque nouvel étudiant en 5 étapes interactives (catalogue d'exercices, classes, classement, personnalisation du profil &amp; palette rapide <code>Ctrl+K</code>) — rejouable ou quittable à tout moment via confirmation. L'interface embarque également les thèmes <strong>Clair / Sombre</strong>, des transitions directionnelles fluides entre rubriques et une ambiance saisonnière automatique activable en un clic.
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arenabot-tour-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/arenabot-tour-light.svg">
+  <img alt="ArenaBot — Parcours guidé étudiant en 5 étapes animées" src="docs/assets/arenabot-tour-light.svg" width="100%">
+</picture>
 
-<br/>
+<br/><br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/verdicts-dark.svg">
@@ -152,6 +146,34 @@ L'application repose sur une architecture **Jakarta EE 10** en couches déployé
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/pipeline-light.svg">
   <img alt="Pipeline d'exécution asynchrone Jakarta EE 10 et juge Docker isolé" src="docs/assets/pipeline-light.svg" width="100%">
 </picture>
+
+<br/><br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/terminal-judge-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/terminal-judge-light.svg">
+  <img alt="Simulation animée d'exécution Java 21 dans le juge Docker CodeArena" src="docs/assets/terminal-judge-light.svg" width="100%">
+</picture>
+
+<br/>
+
+<details>
+<summary><strong>Points clés de l'API REST (22 ressources JAX-RS)</strong></summary>
+
+| Méthode | Endpoint | Rôles | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` · `/register` · `/logout` | Public / Auth | Authentification par session `HttpOnly`, rotation d'ID & CSRF |
+| `GET` | `/api/problems` · `/api/problems/{id}` | `STUDENT` | Catalogue filtré par classe/chapitre + énoncé & exemples publics |
+| `POST` | `/api/problems/{id}/run` | `STUDENT` | Exécution synchrone rapide dans Docker sur les tests publics |
+| `POST` | `/api/problems/{id}/submissions` | `STUDENT` | Soumission asynchrone sur tests publics + cachés (masqués côté DTO) |
+| `GET` | `/api/ranking?classId={id}` | `STUDENT` · `TEACHER` | Classement pondéré temps réel (`Easy 1 · Med 2 · Hard 3`) |
+| `GET` / `PUT` | `/api/me/profile` · `/api/me/profile/activity` | `STUDENT` · `TEACHER` | Personnalisation (pseudo, avatar, bio) & heatmap GitHub |
+| `GET` / `POST` | `/api/creator/problems` · `/compute-outputs` | `TEACHER` · `ADMIN` | Studio d'exercices, génération de sorties Docker & cycle `DRAFT → PENDING` |
+| `GET` | `/api/creator/progress` | `TEACHER` · `ADMIN` | Matrice de maîtrise par chapitre et étudiant (+ export CSV) |
+| `POST` | `/api/admin/problems/{id}/publish` · `/reject` | `ADMIN` | File de validation pédagogique avec motif de révision |
+| `POST` | `/api/admin/users/{id}/ban` · `/role` | `ADMIN` | Révocation immédiate de session & gouvernance des rôles |
+
+</details>
 
 <br/>
 
@@ -280,6 +302,14 @@ done
 ---
 
 ## Sécurité
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/security-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/security-light.svg">
+  <img alt="Défense en profondeur CodeArena — 4 couches de sécurité" src="docs/assets/security-light.svg" width="100%">
+</picture>
+
+<br/><br/>
 
 | Surface d'attaque | Mesure implémentée dans CodeArena | Composant clé |
 | :--- | :--- | :--- |

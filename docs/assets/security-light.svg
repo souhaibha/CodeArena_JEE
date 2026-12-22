@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 144" width="1200" height="144" role="img" aria-label="Défense en profondeur CodeArena — 4 couches de sécurité">
+  <defs>
+    <linearGradient id="scanL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="secClipL"><rect x="2" y="2" width="1196" height="140" rx="16"/></clipPath>
+    <style>
+      .t { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 700; fill: #09090B; }
+      .s { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 400; fill: #52525B; }
+      .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 600; }
+      .sweep { animation: sweepX 4.5s ease-in-out infinite; }
+      @keyframes sweepX { 0% { transform: translateX(-220px); } 100% { transform: translateX(1220px); } }
+    </style>
+  </defs>
+  <g clip-path="url(#secClipL)">
+    <rect width="1200" height="144" fill="#FAFAFA"/>
+    <rect class="sweep" x="0" y="0" width="220" height="3" fill="url(#scanL)"/>
+
+    <text x="28" y="30" class="m" font-size="10.5" fill="#52525B" letter-spacing="1.2">DEFENSE-IN-DEPTH · 4 COUCHES DE SÉCURITÉ SERVEUR &amp; SANDBOX</text>
+
+    <g transform="translate(28, 46)">
+      <rect width="272" height="78" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.4"/>
+      <text x="16" y="24" class="m" font-size="10" fill="#10B981">LAYER 01 · PÉRIMÈTRE</text>
+      <text x="16" y="46" class="t" font-size="15">CSRF &amp; Origin Guard</text>
+      <text x="16" y="65" class="s" font-size="11.5">XSRF-TOKEN temps constant · RateLimit</text>
+    </g>
+
+    <g transform="translate(318, 46)">
+      <rect width="272" height="78" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.4"/>
+      <text x="16" y="24" class="m" font-size="10" fill="#10B981">LAYER 02 · IDENTITÉ</text>
+      <text x="16" y="46" class="t" font-size="15">PBKDF2 &amp; Sessions</text>
+      <text x="16" y="65" class="s" font-size="11.5">210k itérations OWASP · HttpOnly Lax</text>
+    </g>
+
+    <g transform="translate(608, 46)">
+      <rect width="272" height="78" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.4"/>
+      <text x="16" y="24" class="m" font-size="10" fill="#10B981">LAYER 03 · CONTRÔLE D'ACCÈS</text>
+      <text x="16" y="46" class="t" font-size="15">Deny-by-Default RBAC</text>
+      <text x="16" y="65" class="s" font-size="11.5">Re-check rôle &amp; ban à chaque requête</text>
+    </g>
+
+    <g transform="translate(898, 46)">
+      <rect width="274" height="78" rx="12" fill="#09090B"/>
+      <text x="16" y="24" class="m" font-size="10" fill="#34D399">LAYER 04 · EXÉCUTION</text>
+      <text x="16" y="46" class="m" font-size="14.5" fill="#FAFAFA">Docker Hardening</text>
+      <text x="16" y="65" class="m" font-size="10.5" fill="#A1A1AA">--network none · --cap-drop ALL</text>
+    </g>
+  </g>
+  <rect x="1.5" y="1.5" width="1197" height="141" rx="16" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
+</svg>

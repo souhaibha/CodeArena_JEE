@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 176" width="1200" height="176" role="img" aria-label="ArenaBot — Parcours interactif en 5 étapes">
+  <defs>
+    <style>
+      .t { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 700; fill: #09090B; }
+      .s { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 400; fill: #52525B; }
+      .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 600; }
+      .f1 { animation: flt 3.2s ease-in-out infinite 0.0s; transform-box: fill-box; transform-origin: center; }
+      .f2 { animation: flt 3.2s ease-in-out infinite 0.5s; transform-box: fill-box; transform-origin: center; }
+      .f3 { animation: flt 3.2s ease-in-out infinite 1.0s; transform-box: fill-box; transform-origin: center; }
+      .f4 { animation: flt 3.2s ease-in-out infinite 1.5s; transform-box: fill-box; transform-origin: center; }
+      .f5 { animation: flt 3.2s ease-in-out infinite 2.0s; transform-box: fill-box; transform-origin: center; }
+      .beam { stroke-dasharray: 18 14; animation: beamMove 1.6s linear infinite; }
+      .card1 { animation: cHi 7.5s ease-in-out infinite 0.0s; }
+      .card2 { animation: cHi 7.5s ease-in-out infinite 1.5s; }
+      .card3 { animation: cHi 7.5s ease-in-out infinite 3.0s; }
+      .card4 { animation: cHi 7.5s ease-in-out infinite 4.5s; }
+      .card5 { animation: cHi 7.5s ease-in-out infinite 6.0s; }
+      @keyframes flt { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+      @keyframes beamMove { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }
+      @keyframes cHi { 0%, 100% { stroke: #E4E4E7; } 14% { stroke: #10B981; } 30% { stroke: #E4E4E7; } }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="174" rx="18" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.5"/>
+
+  <g transform="translate(28, 24)">
+    <circle cx="5" cy="5" r="4" fill="#10B981"/>
+    <text x="17" y="9" class="m" font-size="11" fill="#52525B" letter-spacing="1.2">GUIDE INTERACTIF ARENABOT · 5 ÉTAPES ANIMÉES DÈS LA PREMIÈRE CONNEXION</text>
+  </g>
+
+  <!-- Animated Connector Line behind cards -->
+  <line x1="130" y1="104" x2="1070" y2="104" stroke="#E4E4E7" stroke-width="2"/>
+  <line class="beam" x1="130" y1="104" x2="1070" y2="104" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- STEP 1: Welcome (Smiling ^ ^) -->
+  <g transform="translate(28, 48)">
+    <rect class="card1" width="214" height="108" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <g transform="translate(14, 18) scale(0.62)">
+      <g class="f1">
+        <line x1="50" y1="22" x2="50" y2="12" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="4.5" fill="#10B981"/>
+        <rect x="18" y="22" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#09090B" stroke-width="2.6"/>
+        <rect x="25" y="30" width="50" height="32" rx="10" fill="#0B0F17"/>
+        <path d="M34 47 C36.5 41.5, 42.5 41.5, 45 47" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M55 47 C57.5 41.5, 63.5 41.5, 66 47" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M45 53 Q50 57 55 53" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+      </g>
+    </g>
+    <text x="84" y="34" class="m" font-size="10" fill="#10B981">01 · BIENVENUE</text>
+    <text x="84" y="55" class="t" font-size="14">ArenaBot</text>
+    <text x="84" y="74" class="s" font-size="11.5">Accueil guidé</text>
+    <text x="84" y="90" class="s" font-size="11.5">&amp; skip confirmé</text>
+  </g>
+
+  <!-- STEP 2: Code (Green LED eyes) -->
+  <g transform="translate(260, 48)">
+    <rect class="card2" width="214" height="108" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <g transform="translate(14, 18) scale(0.62)">
+      <g class="f2">
+        <line x1="50" y1="22" x2="50" y2="12" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="4.5" fill="#10B981"/>
+        <rect x="18" y="22" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#09090B" stroke-width="2.6"/>
+        <rect x="25" y="30" width="50" height="32" rx="10" fill="#0B0F17"/>
+        <rect x="35" y="40" width="9" height="11" rx="4.5" fill="#10B981"/>
+        <rect x="56" y="40" width="9" height="11" rx="4.5" fill="#10B981"/>
+        <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+      </g>
+    </g>
+    <text x="84" y="34" class="m" font-size="10" fill="#10B981">02 · EXERCICES</text>
+    <text x="84" y="55" class="t" font-size="14">Code &amp; Judge</text>
+    <text x="84" y="74" class="s" font-size="11.5">CodeMirror 6 +</text>
+    <text x="84" y="90" class="s" font-size="11.5">Docker Java / Py</text>
+  </g>
+
+  <!-- STEP 3: Classes (Sky Blue Eyes) -->
+  <g transform="translate(492, 48)">
+    <rect class="card3" width="214" height="108" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <g transform="translate(14, 18) scale(0.62)">
+      <g class="f3">
+        <line x1="50" y1="22" x2="50" y2="12" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="4.5" fill="#38BDF8"/>
+        <rect x="18" y="22" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#09090B" stroke-width="2.6"/>
+        <rect x="25" y="30" width="50" height="32" rx="10" fill="#0B0F17"/>
+        <circle cx="40" cy="45" r="5.5" fill="#38BDF8"/>
+        <circle cx="60" cy="45" r="5.5" fill="#38BDF8"/>
+        <circle cx="41.5" cy="43.5" r="1.8" fill="#FFFFFF"/>
+        <circle cx="61.5" cy="43.5" r="1.8" fill="#FFFFFF"/>
+        <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+      </g>
+    </g>
+    <text x="84" y="34" class="m" font-size="10" fill="#0284C7">03 · MES CLASSES</text>
+    <text x="84" y="55" class="t" font-size="14">Join Code</text>
+    <text x="84" y="74" class="s" font-size="11.5">Cours assignés &amp;</text>
+    <text x="84" y="90" class="s" font-size="11.5">barres de progrès</text>
+  </g>
+
+  <!-- STEP 4: Ranking (Gold Star Eyes) -->
+  <g transform="translate(724, 48)">
+    <rect class="card4" width="214" height="108" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <g transform="translate(14, 18) scale(0.62)">
+      <g class="f4">
+        <line x1="50" y1="22" x2="50" y2="12" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="4.5" fill="#F59E0B"/>
+        <rect x="18" y="22" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#09090B" stroke-width="2.6"/>
+        <rect x="25" y="30" width="50" height="32" rx="10" fill="#0B0F17"/>
+        <path d="M40 39 L42 44 L47 45 L42 47 L40 52 L38 47 L33 45 L38 44 Z" fill="#F59E0B"/>
+        <path d="M60 39 L62 44 L67 45 L62 47 L60 52 L58 47 L53 45 L58 44 Z" fill="#F59E0B"/>
+        <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+      </g>
+    </g>
+    <text x="84" y="34" class="m" font-size="10" fill="#D97706">04 · CLASSEMENT</text>
+    <text x="84" y="55" class="t" font-size="14">Leaderboard</text>
+    <text x="84" y="74" class="s" font-size="11.5">Points pondérés</text>
+    <text x="84" y="90" class="s" font-size="11.5">en temps réel</text>
+  </g>
+
+  <!-- STEP 5: Profile (Purple Visor Glasses) -->
+  <g transform="translate(956, 48)">
+    <rect class="card5" width="216" height="108" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+    <g transform="translate(14, 18) scale(0.62)">
+      <g class="f5">
+        <line x1="50" y1="22" x2="50" y2="12" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="4.5" fill="#A78BFA"/>
+        <rect x="18" y="22" width="64" height="48" rx="16" fill="#FFFFFF" stroke="#09090B" stroke-width="2.6"/>
+        <rect x="25" y="30" width="50" height="32" rx="10" fill="#0B0F17"/>
+        <rect x="32" y="40" width="15" height="11" rx="4" stroke="#A78BFA" stroke-width="2.2" fill="#A78BFA" fill-opacity="0.22"/>
+        <rect x="53" y="40" width="15" height="11" rx="4" stroke="#A78BFA" stroke-width="2.2" fill="#A78BFA" fill-opacity="0.22"/>
+        <line x1="47" y1="45" x2="53" y2="45" stroke="#A78BFA" stroke-width="2"/>
+        <circle cx="39.5" cy="45.5" r="2.2" fill="#E9D5FF"/>
+        <circle cx="60.5" cy="45.5" r="2.2" fill="#E9D5FF"/>
+        <path d="M32 76 C36 72, 64 72, 68 76 L72 86 C60 90, 40 90, 28 86 Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+      </g>
+    </g>
+    <text x="84" y="34" class="m" font-size="10" fill="#7C3AED">05 · PROFIL</text>
+    <text x="84" y="55" class="t" font-size="14">Heatmap &amp; Bio</text>
+    <text x="84" y="74" class="s" font-size="11.5">Avatar, Streaks &amp;</text>
+    <text x="84" y="90" class="s" font-size="11.5">blocs réorganisables</text>
+  </g>
+</svg>
