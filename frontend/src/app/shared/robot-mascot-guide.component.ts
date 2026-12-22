@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -93,9 +93,23 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
           role="dialog"
           aria-modal="true"
           aria-labelledby="arenabot-title"
+          (click)="onBackdropClick($event)"
           class="ca-bot-backdrop fixed inset-0 z-[90] flex items-center justify-center p-lg"
         >
-          <div class="ca-bot-card ca-card w-full max-w-[490px] p-xl sm:p-2xl flex flex-col items-center text-center gap-lg shadow-2xl border-outline-strong">
+          <div class="relative ca-bot-card ca-card w-full max-w-[490px] p-xl sm:p-2xl flex flex-col items-center text-center gap-lg shadow-2xl border-outline-strong">
+            <!-- Top-right Close Button (opens exit confirmation window) -->
+            <button
+              type="button"
+              (click)="requestQuit()"
+              aria-label="Quitter le tutoriel ArenaBot"
+              title="Quitter le tutoriel"
+              class="absolute top-3.5 right-3.5 inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong hover:bg-surface transition-all duration-200 active:scale-95"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
             <!-- Animated SVG Robot Mascot (Large Hero) -->
             <div class="relative flex flex-col items-center justify-center pt-1 pb-2" aria-hidden="true">
               <div class="ca-bot-float">
@@ -293,44 +307,59 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
               </div>
             </div>
 
-            <!-- Compact Hold-to-Skip Pill -->
-            <button
-              type="button"
-              (pointerdown)="startHoldSkip($event)"
-              (pointerup)="cancelHoldSkip()"
-              (pointerleave)="cancelHoldSkip()"
-              (pointercancel)="cancelHoldSkip()"
-              (keydown.space)="startHoldSkip($event)"
-              (keydown.enter)="startHoldSkip($event)"
-              (keyup.space)="cancelHoldSkip()"
-              (keyup.enter)="cancelHoldSkip()"
-              class="relative overflow-hidden select-none touch-none inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle hover:border-outline-strong font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-all shrink-0"
-              [class.scale-95]="holdingSkip()"
-              title="Maintenir enfoncé 1 seconde pour passer le tutoriel"
-            >
-              <span
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 origin-left"
-                style="background: color-mix(in srgb, var(--color-on-surface) 16%, transparent)"
-                [style.transform]="'scaleX(' + (skipHoldProgress() / 100) + ')'"
-              ></span>
-              <svg class="relative z-10 w-3 h-3 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" fill="none" stroke="var(--color-outline-strong)" stroke-width="2.8"/>
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                  fill="none"
-                  stroke="var(--color-on-surface)"
-                  stroke-width="2.8"
-                  stroke-linecap="round"
-                  pathLength="100"
-                  stroke-dasharray="100"
-                  [attr.stroke-dashoffset]="100 - skipHoldProgress()"
-                />
-              </svg>
-              <span class="relative z-10">{{ holdingSkip() ? 'Maintenir…' : 'Maintenir skip' }}</span>
-            </button>
+            <!-- Compact Hold-to-Skip Pill + Close Button -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                (pointerdown)="startHoldSkip($event)"
+                (pointerup)="cancelHoldSkip()"
+                (pointerleave)="cancelHoldSkip()"
+                (pointercancel)="cancelHoldSkip()"
+                (keydown.space)="startHoldSkip($event)"
+                (keydown.enter)="startHoldSkip($event)"
+                (keyup.space)="cancelHoldSkip()"
+                (keyup.enter)="cancelHoldSkip()"
+                class="relative overflow-hidden select-none touch-none inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-outline bg-surface-subtle hover:border-outline-strong font-code text-[10.5px] text-on-surface-muted hover:text-on-surface transition-all shrink-0"
+                [class.scale-95]="holdingSkip()"
+                title="Maintenir enfoncé 1 seconde pour passer le tutoriel"
+              >
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 origin-left"
+                  style="background: color-mix(in srgb, var(--color-on-surface) 16%, transparent)"
+                  [style.transform]="'scaleX(' + (skipHoldProgress() / 100) + ')'"
+                ></span>
+                <svg class="relative z-10 w-3 h-3 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="var(--color-outline-strong)" stroke-width="2.8"/>
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    fill="none"
+                    stroke="var(--color-on-surface)"
+                    stroke-width="2.8"
+                    stroke-linecap="round"
+                    pathLength="100"
+                    stroke-dasharray="100"
+                    [attr.stroke-dashoffset]="100 - skipHoldProgress()"
+                  />
+                </svg>
+                <span class="relative z-10">{{ holdingSkip() ? 'Maintenir…' : 'Maintenir skip' }}</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="requestQuit()"
+                aria-label="Quitter le tutoriel ArenaBot"
+                title="Quitter le tutoriel"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong hover:bg-surface transition-all duration-200 active:scale-95"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <!-- Progress Hairline Bar -->
@@ -409,6 +438,70 @@ const STUDENT_GUIDE_STEPS: readonly GuideStep[] = [
           </div>
         </aside>
       }
+
+      <!-- Confirmation Window to Exit Tutorial -->
+      @if (confirmQuitOpen()) {
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="arenabot-quit-title"
+          aria-describedby="arenabot-quit-desc"
+          (click)="onQuitBackdropClick($event)"
+          class="ca-bot-backdrop fixed inset-0 z-[100] flex items-center justify-center p-lg"
+        >
+          <div class="ca-bot-card ca-card w-full max-w-[400px] p-xl flex flex-col gap-md shadow-2xl border-outline-strong">
+            <div class="flex items-start justify-between gap-md">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline bg-surface-subtle text-on-surface shrink-0" aria-hidden="true">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                  </svg>
+                </span>
+                <div class="flex flex-col">
+                  <h3 id="arenabot-quit-title" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
+                    Quitter le tutoriel ?
+                  </h3>
+                  <span class="font-code text-[11px] text-on-surface-muted">Guide ArenaBot</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="cancelQuit()"
+                aria-label="Fermer la fenêtre de confirmation"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <p id="arenabot-quit-desc" class="font-body text-[13.5px] leading-relaxed text-on-surface-muted">
+              Tu peux quitter le guide maintenant et passer directement au code. Tu pourras relancer <strong class="text-on-surface font-medium">ArenaBot</strong> à tout moment depuis ton menu Profil.
+            </p>
+
+            <div class="pt-sm border-t border-outline flex items-center justify-end gap-2">
+              <button
+                type="button"
+                (click)="cancelQuit()"
+                class="ca-action-btn !h-9 !px-4 !text-[12.5px]"
+              >
+                Continuer le tuto
+              </button>
+              <button
+                type="button"
+                (click)="confirmQuit()"
+                class="ca-action-btn-primary !h-9 !px-4 !text-[12.5px]"
+              >
+                Quitter le tuto
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     }
   `
 })
@@ -428,9 +521,20 @@ export class RobotMascotGuideComponent implements OnDestroy {
   readonly holdingSkip = signal<boolean>(false);
   readonly skipHoldProgress = signal<number>(0);
   readonly skipHintActive = signal<boolean>(false);
+  readonly confirmQuitOpen = signal<boolean>(false);
   private holdRafId: number | null = null;
   private holdStartTs = 0;
   private hintTimer: number | null = null;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (!this.visible()) return;
+    if (this.confirmQuitOpen()) {
+      this.cancelQuit();
+    } else {
+      this.requestQuit();
+    }
+  }
 
   constructor() {
     effect(() => {
@@ -516,10 +620,37 @@ export class RobotMascotGuideComponent implements OnDestroy {
     }
   }
 
+  requestQuit() {
+    this.cancelHoldSkip();
+    this.confirmQuitOpen.set(true);
+  }
+
+  cancelQuit() {
+    this.confirmQuitOpen.set(false);
+  }
+
+  confirmQuit() {
+    this.confirmQuitOpen.set(false);
+    this.skip();
+  }
+
+  onBackdropClick(event: MouseEvent) {
+    if (event.target === event.currentTarget) {
+      this.requestQuit();
+    }
+  }
+
+  onQuitBackdropClick(event: MouseEvent) {
+    if (event.target === event.currentTarget) {
+      this.cancelQuit();
+    }
+  }
+
   skip() {
     this.stopHoldLoop();
     this.holdingSkip.set(false);
     this.skipHoldProgress.set(0);
+    this.confirmQuitOpen.set(false);
     this.onboarding.completeOrSkip(this.auth.user()?.username);
   }
 

@@ -47,7 +47,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
-      <nav aria-label="Primary navigation" class="relative z-10 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-md">
+      <nav aria-label="Primary navigation" class="relative z-30 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-md">
         <div class="flex items-center gap-lg xl:gap-xl min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
             <app-brand-logo />
@@ -247,7 +247,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                 <div
                   role="menu"
                   aria-label="Account menu"
-                  class="ca-menu-pop absolute right-0 mt-2 w-60 rounded-md border border-outline-strong bg-surface shadow-xl overflow-hidden z-50"
+                  class="ca-menu-pop absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-md border border-outline-strong bg-surface shadow-xl overflow-hidden z-50"
                 >
                   <!-- Account Identity Header -->
                   <div class="px-4 py-3.5 border-b border-outline bg-surface-subtle flex items-center gap-3">
