@@ -86,30 +86,30 @@ const EDITOR_LIGHT_THEME = [
 
 const EDITOR_DARK_THEME = [
   EditorView.theme({
-    '&': { backgroundColor: '#0E0E10', color: '#E6EDF3', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
+    '&': { backgroundColor: '#1A1E26', color: '#D5DBE5', fontFamily: 'var(--font-code)', fontSize: '13.5px', height: '100%' },
     '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-code)', lineHeight: '22px' },
-    '.cm-content': { padding: '18px 0', caretColor: '#FAFAFA' },
+    '.cm-content': { padding: '18px 0', caretColor: '#B8C3D4' },
     '.cm-line': { padding: '0 20px' },
-    '.cm-gutters': { backgroundColor: '#0A0A0B', color: '#52525B', borderRight: '1px solid #242426', minWidth: '48px' },
-    '.cm-activeLineGutter': { backgroundColor: '#18181B', color: '#FAFAFA', fontWeight: '600' },
-    '.cm-activeLine': { backgroundColor: 'rgba(255, 255, 255, 0.04)' },
+    '.cm-gutters': { backgroundColor: '#15181F', color: '#697386', borderRight: '1px solid #2C3240', minWidth: '48px' },
+    '.cm-activeLineGutter': { backgroundColor: '#232834', color: '#D5DBE5', fontWeight: '600' },
+    '.cm-activeLine': { backgroundColor: 'rgba(213, 219, 229, 0.045)' },
     '&.cm-focused': { outline: 'none' },
-    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#FAFAFA' },
-    '.cm-matchingBracket': { backgroundColor: 'rgba(121, 192, 255, 0.18)', outline: '1px solid rgba(121, 192, 255, 0.45)', borderRadius: '2px' },
-    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(121, 192, 255, 0.22) !important' }
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#B8C3D4' },
+    '.cm-matchingBracket': { backgroundColor: 'rgba(138, 188, 235, 0.16)', outline: '1px solid rgba(138, 188, 235, 0.38)', borderRadius: '2px' },
+    '.cm-selectionBackground, ::selection': { backgroundColor: 'rgba(147, 168, 200, 0.26) !important' }
   }, { dark: true }),
   syntaxHighlighting(HighlightStyle.define([
-    { tag: [t.keyword, t.modifier, t.controlKeyword, t.moduleKeyword, t.definitionKeyword], color: '#FF7B72', fontWeight: '600' },
-    { tag: [t.typeName, t.className, t.namespace, t.standard(t.typeName)], color: '#FFA657', fontWeight: '600' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName), t.function(t.definition(t.variableName))], color: '#D2A8FF', fontWeight: '500' },
-    { tag: [t.string, t.special(t.string), t.character], color: '#7EE787' },
-    { tag: [t.number, t.integer, t.float, t.bool, t.null, t.atom], color: '#79C0FF' },
-    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: '#8B949E', fontStyle: 'italic' },
-    { tag: [t.operator, t.operatorKeyword, t.arithmeticOperator, t.logicOperator, t.compareOperator], color: '#FF7B72' },
-    { tag: [t.punctuation, t.bracket, t.paren, t.brace, t.squareBracket], color: '#A1A1AA' },
-    { tag: [t.propertyName, t.attributeName], color: '#79C0FF' },
-    { tag: [t.variableName, t.self], color: '#E6EDF3' },
-    { tag: [t.annotation, t.meta], color: '#D2A8FF' }
+    { tag: [t.keyword, t.modifier, t.controlKeyword, t.moduleKeyword, t.definitionKeyword], color: '#E48D88', fontWeight: '600' },
+    { tag: [t.typeName, t.className, t.namespace, t.standard(t.typeName)], color: '#E3B279', fontWeight: '600' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.function(t.definition(t.variableName))], color: '#C2A3E8', fontWeight: '500' },
+    { tag: [t.string, t.special(t.string), t.character], color: '#8FD09B' },
+    { tag: [t.number, t.integer, t.float, t.bool, t.null, t.atom], color: '#8ABCEB' },
+    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: '#7D889D', fontStyle: 'italic' },
+    { tag: [t.operator, t.operatorKeyword, t.arithmeticOperator, t.logicOperator, t.compareOperator], color: '#E48D88' },
+    { tag: [t.punctuation, t.bracket, t.paren, t.brace, t.squareBracket], color: '#9AA4B4' },
+    { tag: [t.propertyName, t.attributeName], color: '#8ABCEB' },
+    { tag: [t.variableName, t.self], color: '#D5DBE5' },
+    { tag: [t.annotation, t.meta], color: '#C2A3E8' }
   ]))
 ];
 

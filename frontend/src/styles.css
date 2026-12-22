@@ -107,6 +107,11 @@
   --season-summer-mote: rgba(217, 119, 6, 0.55);
   --season-autumn-drift: rgba(217, 119, 6, 0.22);
 
+  /* Scrollbars — Light Mode */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #C9C9C5;
+  accent-color: #0A0A0A;
+
   /* GitHub-style Activity Heatmap — Light Mode */
   --heatmap-0: #EBEDF0;
   --heatmap-1: #9BE9A8;
@@ -125,84 +130,94 @@
 }
 
 /* ==========================================================================
-   Dark Mode — Matte Carbon Gallery
+   Dark Mode — Eye-Comfort Dimmed Slate Charcoal (Low-Glare, Anti-Halation)
    ========================================================================== */
 :root[data-theme='dark'] {
-  --color-primary: #FAFAFA;
-  --color-on-primary: #0A0A0A;
-  --color-primary-hover: #E4E4E7;
-  --color-primary-tint: #1E1E20;
-  --color-on-primary-tint: #FAFAFA;
+  color-scheme: dark;
+  accent-color: #93A8C8;
 
-  --color-surface: #0F0F10;
-  --color-on-surface: #F4F4F5;
-  --color-surface-subtle: #0A0A0A;
-  --color-on-surface-subtle: #F4F4F5;
-  --color-on-surface-muted: #8E8E93;
-  --color-scrim: rgba(0, 0, 0, 0.72);
-  --color-outline: #242426;
-  --color-outline-strong: #3A3A3D;
+  /* Soft alabaster-slate CTA (eliminates harsh #FAFAFA white-glare buttons) */
+  --color-primary: #B8C3D4;
+  --color-on-primary: #141820;
+  --color-primary-hover: #C8D2E1;
+  --color-primary-tint: #272C38;
+  --color-on-primary-tint: #DDE3EC;
 
-  --color-verdict-accepted: #14532D;
-  --color-on-verdict-accepted: #0A0A0A;
-  --color-verdict-accepted-bg: #0B1F14;
-  --color-on-verdict-accepted-bg: #86EFAC;
+  /* Layered soft charcoal-slate surfaces (zero pitch-black #000 abyss) */
+  --color-surface: #1D212B;
+  --color-on-surface: #D5DBE5;
+  --color-surface-subtle: #15181F;
+  --color-on-surface-subtle: #D5DBE5;
+  --color-on-surface-muted: #949EAD;
+  --color-scrim: rgba(11, 14, 19, 0.64);
+  --color-outline: #2C3240;
+  --color-outline-strong: #525D72;
 
-  --color-verdict-tle: #713F12;
-  --color-on-verdict-tle: #0A0A0A;
-  --color-verdict-tle-bg: #1F180B;
-  --color-on-verdict-tle-bg: #FCD34D;
+  /* Calm, desaturated semantic accents (WCAG AA compliant without neon glare) */
+  --color-verdict-accepted: #285947;
+  --color-on-verdict-accepted: #141820;
+  --color-verdict-accepted-bg: #162923;
+  --color-on-verdict-accepted-bg: #8FD7B5;
 
-  --color-verdict-wa: #7F1D1D;
-  --color-on-verdict-wa: #0A0A0A;
-  --color-verdict-wa-bg: #220E10;
-  --color-on-verdict-wa-bg: #FCA5A5;
+  --color-verdict-tle: #614F24;
+  --color-on-verdict-tle: #141820;
+  --color-verdict-tle-bg: #292418;
+  --color-on-verdict-tle-bg: #E5C57B;
 
-  --color-verdict-neutral: #3F3F46;
-  --color-on-verdict-neutral: #0A0A0A;
-  --color-verdict-neutral-bg: #18181B;
-  --color-on-verdict-neutral-bg: #D4D4D8;
+  --color-verdict-wa: #69343E;
+  --color-on-verdict-wa: #141820;
+  --color-verdict-wa-bg: #2C1C20;
+  --color-on-verdict-wa-bg: #E9A1AA;
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03);
-  --shadow-card-hover: 0 14px 36px -14px rgba(0, 0, 0, 0.75);
-  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --color-verdict-neutral: #3F485A;
+  --color-on-verdict-neutral: #141820;
+  --color-verdict-neutral-bg: #232833;
+  --color-on-verdict-neutral-bg: #C2CAD6;
 
-  --inline-code-bg: #1A1A1D;
-  --inline-code-border: #2E2E32;
-  --inline-code-fg: #E4E4E7;
-  --skeleton-a: #18181B;
-  --skeleton-b: #27272A;
-  --row-hover-bg: #161618;
-  --donut-role-student: #FAFAFA;
-  --donut-role-teacher: #A1A1AA;
-  --donut-role-admin: #52525B;
-  --spotlight-glow: rgba(255, 255, 255, 0.075);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03), 0 4px 16px -8px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover: 0 14px 32px -14px rgba(0, 0, 0, 0.48);
+  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.28);
 
-  /* Seasonal Ambience Palette — Dark Mode (top-bar strip) */
-  --season-snow-color: #F1F5F9;
-  --season-snowbank-back: rgba(203, 219, 238, 0.72);
-  --season-snowbank-front: rgba(226, 236, 248, 0.92);
-  --season-spring-trunk: rgba(168, 162, 158, 0.45);
-  --season-spring-leaf: #4ADE80;
-  --season-spring-leaf-soft: #86EFAC;
-  --season-spring-blossom: #F9A8D4;
-  --season-spring-meadow: rgba(74, 222, 128, 0.2);
-  --season-summer-sun: #FBBF24;
-  --season-summer-halo: rgba(251, 191, 36, 0.18);
-  --season-summer-sea-back: rgba(56, 189, 248, 0.2);
-  --season-summer-sea-front: rgba(14, 165, 233, 0.3);
-  --season-summer-foam: rgba(224, 242, 254, 0.55);
-  --season-summer-sand: rgba(234, 179, 8, 0.36);
-  --season-summer-mote: rgba(251, 191, 36, 0.6);
-  --season-autumn-drift: rgba(217, 119, 6, 0.26);
+  --inline-code-bg: #242934;
+  --inline-code-border: #373F50;
+  --inline-code-fg: #D5DBE5;
+  --skeleton-a: #222732;
+  --skeleton-b: #2D3443;
+  --row-hover-bg: #232834;
+  --donut-role-student: #C8D2E1;
+  --donut-role-teacher: #8D98AA;
+  --donut-role-admin: #586275;
+  --spotlight-glow: rgba(213, 219, 229, 0.045);
 
-  /* GitHub-style Activity Heatmap — Dark Mode */
-  --heatmap-0: #161B22;
-  --heatmap-1: #0E4429;
-  --heatmap-2: #006D32;
-  --heatmap-3: #26A641;
-  --heatmap-4: #39D353;
-  --heatmap-border: rgba(255, 255, 255, 0.05);
+  /* Scrollbars — Dark Mode (>= 3:1 thumb contrast against track, zero glare) */
+  --scrollbar-track: #15181F;
+  --scrollbar-thumb: #556075;
+
+  /* Seasonal Ambience Palette — Dark Mode (softened top-bar strip) */
+  --season-snow-color: #CBD5E1;
+  --season-snowbank-back: rgba(168, 184, 206, 0.36);
+  --season-snowbank-front: rgba(190, 204, 222, 0.48);
+  --season-spring-trunk: rgba(154, 148, 144, 0.38);
+  --season-spring-leaf: #56BA82;
+  --season-spring-leaf-soft: #85D4A8;
+  --season-spring-blossom: #DF9EBC;
+  --season-spring-meadow: rgba(86, 186, 130, 0.14);
+  --season-summer-sun: #DFB15B;
+  --season-summer-halo: rgba(223, 177, 91, 0.14);
+  --season-summer-sea-back: rgba(96, 165, 214, 0.16);
+  --season-summer-sea-front: rgba(74, 144, 196, 0.22);
+  --season-summer-foam: rgba(203, 218, 232, 0.36);
+  --season-summer-sand: rgba(206, 166, 94, 0.26);
+  --season-summer-mote: rgba(223, 177, 91, 0.42);
+  --season-autumn-drift: rgba(196, 126, 62, 0.2);
+
+  /* GitHub-style Activity Heatmap — Dark Mode (dimmed harmonious greens) */
+  --heatmap-0: #242934;
+  --heatmap-1: #1C4334;
+  --heatmap-2: #24674C;
+  --heatmap-3: #369369;
+  --heatmap-4: #56BA89;
+  --heatmap-border: rgba(255, 255, 255, 0.04);
 }
 
 @layer base {
@@ -210,7 +225,12 @@
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-outline-strong) transparent;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  :root[data-theme='dark'] ::selection {
+    background-color: rgba(147, 168, 200, 0.28);
+    color: #E4E9F2;
   }
 
   html,
@@ -678,6 +698,17 @@
     color: var(--color-on-primary);
     border: 1px solid var(--color-primary);
     border-radius: var(--radius-md);
+  }
+
+  /* In dark mode, keep the standing card calm & elevated instead of a bright white surface */
+  :root[data-theme='dark'] .ca-rank-card {
+    background: linear-gradient(145deg, #252B37 0%, #1F2430 100%);
+    color: #DDE3EC;
+    border-color: #465066;
+  }
+
+  :root[data-theme='dark'] .ca-swiss-grid {
+    opacity: 0.14;
   }
 
   .ca-inline-code {
@@ -2067,7 +2098,8 @@
 }
 
 :root[data-theme='dark'] .ca-toast-card {
-  box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  background-color: #232834;
+  box-shadow: 0 20px 42px -12px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(213, 219, 229, 0.06);
 }
 
 .ca-toast-card.is-leaving {

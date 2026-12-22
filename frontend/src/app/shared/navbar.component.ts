@@ -51,7 +51,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
     <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
       <nav aria-label="Primary navigation" class="relative z-30 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-md">
-        <div class="flex items-center gap-lg xl:gap-xl min-w-0">
+        <div class="flex items-center gap-md xl:gap-lg min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
             <app-brand-logo />
           </a>
@@ -65,7 +65,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                     routerLinkActive="is-active text-on-surface font-semibold"
                     [routerLinkActiveOptions]="{ exact: false }"
                     ariaCurrentWhenActive="page"
-                    class="ca-nav-link inline-flex items-center gap-1.5 px-3 py-2 rounded-full whitespace-nowrap font-body text-[13.5px] font-medium text-on-surface-muted hover:text-on-surface transition-colors duration-200"
+                    class="ca-nav-link inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-full whitespace-nowrap font-body text-[13.5px] font-medium text-on-surface-muted hover:text-on-surface transition-colors duration-200"
                   >
                     @switch (item.icon) {
                       @case ('code') {
@@ -179,8 +179,8 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               [attr.datetime]="seasonService.isoDateTime()"
               class="hidden md:inline-flex items-center gap-1.5 font-code text-[11.5px] font-medium tabular-nums whitespace-nowrap"
             >
-              <span class="hidden xl:inline text-on-surface">{{ seasonService.shortDate() }}</span>
-              <span class="hidden xl:inline opacity-40" aria-hidden="true">·</span>
+              <span class="hidden 2xl:inline text-on-surface">{{ seasonService.shortDate() }}</span>
+              <span class="hidden 2xl:inline opacity-40" aria-hidden="true">·</span>
               <span class="text-on-surface">{{ seasonService.formattedTime() }}</span>
             </time>
           </div>
