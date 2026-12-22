@@ -47,6 +47,11 @@ import java.util.logging.Logger;
 @Startup
 public class StartupBean {
 
+    static final String DEMO_ADMIN_EMAIL = "ENSIASD@admin.com";
+    static final String DEMO_TEACHER_EMAIL = "ENSIASD@TEACHER.com";
+    static final String DEMO_STUDENT_EMAIL = "ENSIASD@STUDENT.com";
+    static final String DEMO_PASSWORD = "ENSIASD2026";
+
     private static final Logger LOG = Logger.getLogger(StartupBean.class.getName());
 
     @Inject
@@ -103,9 +108,9 @@ public class StartupBean {
     }
 
     private void seedDemoUsersAndProblems() {
-        ensureUser("admin", "admin@codearena.edu", "admin123", Role.ADMIN);
-        User teacher = ensureDemoTeacher("teacher", "teacher@codearena.edu", "teacher123");
-        ensureUser("student", "student@codearena.edu", "student123", Role.STUDENT);
+        ensureDemoAccount("admin", DEMO_ADMIN_EMAIL, "admin@codearena.edu", DEMO_PASSWORD, Role.ADMIN);
+        User teacher = ensureDemoTeacher("teacher", DEMO_TEACHER_EMAIL, DEMO_PASSWORD);
+        ensureDemoAccount("student", DEMO_STUDENT_EMAIL, "student@codearena.edu", DEMO_PASSWORD, Role.STUDENT);
 
         int seeded = seedProblems.seedIfEmpty(teacher);
         if (seeded > 0) {
@@ -114,12 +119,12 @@ public class StartupBean {
     }
 
     private void seedDemoClasses() {
-        User teacherA = ensureDemoTeacher("teacher", "teacher@codearena.edu", "teacher123");
-        User teacherB = ensureDemoTeacher("teacher2", "teacher2@codearena.edu", "teacher123");
+        User teacherA = ensureDemoTeacher("teacher", DEMO_TEACHER_EMAIL, DEMO_PASSWORD);
+        User teacherB = ensureDemoTeacher("teacher2", "teacher2@codearena.edu", DEMO_PASSWORD);
         List<User> students = new ArrayList<>();
         students.add(submissionRepository.findUserByUsername("student").orElseThrow());
         for (int i = 2; i <= 12; i++) {
-            students.add(ensureUser("student" + i, "student" + i + "@codearena.edu", "student123", Role.STUDENT));
+            students.add(ensureUser("student" + i, "student" + i + "@codearena.edu", DEMO_PASSWORD, Role.STUDENT));
         }
 
         Subject math = ensureSubject("Mathematics");
@@ -211,20 +216,63 @@ public class StartupBean {
         });
     }
 
+    User ensureDemoAccount(String username, String email, String legacyEmail, String rawPassword, Role role) {
+        Optional<User> existing = submissionRepository.findUserByUsername(username);
+        if (existing.isEmpty()) {
+            return ensureUser(username, email, rawPassword, role);
+        }
+        User user = existing.get();
+        boolean legacyMatch = legacyEmail != null && legacyEmail.equalsIgnoreCase(user.getEmail());
+        boolean exactMatch = email.equalsIgnoreCase(user.getEmail());
+        if (!legacyMatch && !exactMatch) {
+            return user;
+        }
+        boolean changed = false;
+        if (!email.equals(user.getEmail())) {
+            user.setEmail(email);
+            changed = true;
+        }
+        if (legacyMatch && passwordHasher != null) {
+            user.setPasswordHash(hashPassword(rawPassword));
+            changed = true;
+        }
+        if (user.getRole() != role) {
+            user.setRole(role);
+            changed = true;
+        }
+        if (!user.isActive()) {
+            user.setActive(true);
+            changed = true;
+        }
+        return changed ? submissionRepository.saveUser(user) : user;
+    }
+
     User ensureDemoTeacher(String username, String email, String rawPassword) {
         Optional<User> existing = submissionRepository.findUserByUsername(username);
         if (existing.isEmpty()) {
             return ensureUser(username, email, rawPassword, Role.TEACHER);
         }
         User user = existing.get();
-        if (user.getRole() != Role.TEACHER) {
-            if (!email.equalsIgnoreCase(user.getEmail())) {
-                throw new IllegalStateException("Reserved demo teacher username has a different email: " + username);
-            }
-            user.setRole(Role.TEACHER);
-            return submissionRepository.saveUser(user);
+        String legacyEmail = username + "@codearena.edu";
+        boolean exactMatch = email.equalsIgnoreCase(user.getEmail());
+        boolean legacyMatch = legacyEmail.equalsIgnoreCase(user.getEmail());
+        if (user.getRole() != Role.TEACHER && !exactMatch && !legacyMatch) {
+            throw new IllegalStateException("Reserved demo teacher username has a different email: " + username);
         }
-        return user;
+        boolean changed = false;
+        if ((exactMatch || legacyMatch) && !email.equals(user.getEmail())) {
+            user.setEmail(email);
+            changed = true;
+        }
+        if (legacyMatch && !email.equalsIgnoreCase(legacyEmail) && passwordHasher != null) {
+            user.setPasswordHash(hashPassword(rawPassword));
+            changed = true;
+        }
+        if (user.getRole() != Role.TEACHER) {
+            user.setRole(Role.TEACHER);
+            changed = true;
+        }
+        return changed ? submissionRepository.saveUser(user) : user;
     }
 
     private String hashPassword(String rawPassword) {

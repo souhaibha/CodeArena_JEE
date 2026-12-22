@@ -72,6 +72,8 @@ function handleViewTransitionCreated(info: ViewTransitionInfo) {
     root.removeAttribute('data-nav-dir');
   }
 
+  info.transition.ready.catch(() => {});
+  info.transition.updateCallbackDone.catch(() => {});
   info.transition.finished
     .catch(() => {
       // Ignore AbortError when a redirect supersedes an in-flight route transition

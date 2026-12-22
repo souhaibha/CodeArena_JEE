@@ -28,11 +28,11 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class BackendPersonBTest {
+class BackendDomainContractTest {
 
     @Test
     void problemDetailDtoStrictlyFiltersOutHiddenTestCases() {
-        User teacher = new User("teacher", "teacher@codearena.edu", "hash", Role.TEACHER);
+        User teacher = new User("teacher", "ENSIASD@TEACHER.com", "hash", Role.TEACHER);
         teacher.setId(2L);
 
         Problem problem = new Problem();
@@ -65,7 +65,7 @@ class BackendPersonBTest {
 
     @Test
     void submissionDetailDtoHidesInputExpectedAndActualForHiddenTests() {
-        User student = new User("student", "student@codearena.edu", "hash", Role.STUDENT);
+        User student = new User("student", "ENSIASD@STUDENT.com", "hash", Role.STUDENT);
         student.setId(3L);
 
         Problem problem = new Problem();

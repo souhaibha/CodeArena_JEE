@@ -45,7 +45,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
                 name="identifier"
                 [(ngModel)]="identifier"
                 autocomplete="username"
-                placeholder="student"
+                placeholder="ENSIASD@STUDENT.com"
                 class="w-full px-md py-2.5 rounded border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-on-surface focus:outline-none transition-colors"
               />
             </label>

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -185,6 +185,7 @@ export class RankingComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   loading = true;
   errorMessage = '';
@@ -206,7 +207,7 @@ export class RankingComponent implements OnInit {
         if (!classes.length) { this.loading = false; return; }
         const requested = Number(this.route.snapshot.queryParamMap.get('classId'));
         this.selectedClassId = classes.some(c => c.id === requested) ? requested : classes[0].id;
-        void this.router.navigate([], {relativeTo:this.route, queryParams:{classId:this.selectedClassId}, queryParamsHandling:'merge',replaceUrl:true});
+        this.location.replaceState(`/ranking?classId=${this.selectedClassId}`);
         this.loadRanking(this.selectedClassId);
       }, error:()=>{this.classLoading=false;this.loading=false;this.errorMessage='Unable to load your classes.';}});
       return;
@@ -214,7 +215,11 @@ export class RankingComponent implements OnInit {
     this.loadRanking();
   }
 
-  selectClass(id:number) { this.selectedClassId=id; void this.router.navigate([], {relativeTo:this.route, queryParams:{classId:id}, queryParamsHandling:'merge',replaceUrl:true}); this.loadRanking(id); }
+  selectClass(id:number) {
+    this.selectedClassId = id;
+    this.location.replaceState(`/ranking?classId=${id}`);
+    this.loadRanking(id);
+  }
 
   private loadRanking(classId?:number) {
     this.loading = true;
