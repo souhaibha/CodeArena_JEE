@@ -24,7 +24,7 @@ jobs:
           HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          (umask 077; echo "$KEY" > ~/.ssh/key)
+          (umask 077; echo "$KEY" | tr -d '\r' > ~/.ssh/key)
           echo "$HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/key azureuser@codearena.austriaeast.cloudapp.azure.com bash -se <<'EOF'
           set -eo pipefail
