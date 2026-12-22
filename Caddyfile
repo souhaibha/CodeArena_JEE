@@ -1,0 +1,5 @@
+codearena.austriaeast.cloudapp.azure.com {
+    encode gzip
+    header /api/* >Cache-Control "no-store"
+    reverse_proxy app:8080
+}
