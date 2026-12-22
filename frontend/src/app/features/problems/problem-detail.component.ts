@@ -367,9 +367,14 @@ export class ProblemDetailComponent implements OnInit {
   }
 
   reloadProblem() {
-    if (this.problem) {
-      this.fetchProblem(this.problem.id);
-    }
+    if (!this.problem) return;
+    this.problem = { ...this.problem, solved: true };
+    this.api.getProblem(this.problem.id).subscribe({
+      next: (detail) => {
+        this.problem = detail;
+      },
+      error: () => {}
+    });
   }
 
   onSplitPointerDown(event: PointerEvent) {
