@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 112" width="1200" height="112" role="img" aria-label="Verdicts du juge Docker et barème de points pondérés">
+  <defs>
+    <style>
+      .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-weight: 600; }
+      .s { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 500; }
+      .p1 { animation: pop 6s ease-in-out infinite 0.0s; }
+      .p2 { animation: pop 6s ease-in-out infinite 0.8s; }
+      .p3 { animation: pop 6s ease-in-out infinite 1.6s; }
+      .p4 { animation: pop 6s ease-in-out infinite 2.4s; }
+      .p5 { animation: pop 6s ease-in-out infinite 3.2s; }
+      .p6 { animation: pop 6s ease-in-out infinite 4.0s; }
+      @keyframes pop {
+        0%, 100% { transform: translateY(0px); }
+        12%      { transform: translateY(-4px); }
+        25%      { transform: translateY(0px); }
+      }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="110" rx="16" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.5"/>
+
+  <text x="28" y="30" class="m" font-size="10.5" fill="#71717A" letter-spacing="1.2">VERDICTS DOCKER SANDBOX</text>
+  <text x="844" y="30" class="m" font-size="10.5" fill="#71717A" letter-spacing="1.2">CLASSEMENT PONDÉRÉ (1ER AC)</text>
+
+  <!-- 6 Verdicts -->
+  <g transform="translate(28, 46)">
+    <g class="p1">
+      <rect width="122" height="44" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#065F46">✓ AC</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#047857">Accepted</text>
+    </g>
+  </g>
+  <g transform="translate(160, 46)">
+    <g class="p2">
+      <rect width="122" height="44" rx="10" fill="#FEF2F2" stroke="#FECACA"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#991B1B">✕ WA</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#B91C1C">Wrong Answer</text>
+    </g>
+  </g>
+  <g transform="translate(292, 46)">
+    <g class="p3">
+      <rect width="122" height="44" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#92400E">⏱ TLE</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#B45309">Time Limit</text>
+    </g>
+  </g>
+  <g transform="translate(424, 46)">
+    <g class="p4">
+      <rect width="122" height="44" rx="10" fill="#FFF7ED" stroke="#FED7AA"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#9A3412">▤ MLE</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#C2410C">Memory Limit</text>
+    </g>
+  </g>
+  <g transform="translate(556, 46)">
+    <g class="p5">
+      <rect width="122" height="44" rx="10" fill="#F5F3FF" stroke="#DDD6FE"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#5B21B6">! RE</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#6D28D9">Runtime Error</text>
+    </g>
+  </g>
+  <g transform="translate(688, 46)">
+    <g class="p6">
+      <rect width="122" height="44" rx="10" fill="#F4F4F5" stroke="#D4D4D8"/>
+      <text x="61" y="21" text-anchor="middle" class="m" font-size="13" fill="#27272A">{ } CE</text>
+      <text x="61" y="36" text-anchor="middle" class="s" font-size="10.5" fill="#52525B">Compile Error</text>
+    </g>
+  </g>
+
+  <!-- Vertical Divider -->
+  <line x1="826" y1="22" x2="826" y2="90" stroke="#E4E4E7" stroke-width="1.2"/>
+
+  <!-- Weighted Scoring Pills -->
+  <g transform="translate(844, 46)">
+    <rect width="102" height="44" rx="10" fill="#FFFFFF" stroke="#D4D4D8"/>
+    <text x="51" y="21" text-anchor="middle" class="m" font-size="12" fill="#059669">● Easy</text>
+    <text x="51" y="36" text-anchor="middle" class="m" font-size="11" fill="#18181B">+1 pt</text>
+  </g>
+  <g transform="translate(956, 46)">
+    <rect width="104" height="44" rx="10" fill="#FFFFFF" stroke="#D4D4D8"/>
+    <text x="52" y="21" text-anchor="middle" class="m" font-size="12" fill="#D97706">● Medium</text>
+    <text x="52" y="36" text-anchor="middle" class="m" font-size="11" fill="#18181B">+2 pts</text>
+  </g>
+  <g transform="translate(1070, 46)">
+    <rect width="102" height="44" rx="10" fill="#09090B"/>
+    <text x="51" y="21" text-anchor="middle" class="m" font-size="12" fill="#F87171">● Hard</text>
+    <text x="51" y="36" text-anchor="middle" class="m" font-size="11" fill="#FAFAFA">+3 pts</text>
+  </g>
+</svg>
