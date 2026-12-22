@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="CodeArena — Plateforme académique d'exercices de programmation et juge Docker isolé">
+  <defs>
+    <pattern id="gridLight" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E4E4E7" stroke-width="0.8"/>
+    </pattern>
+    <radialGradient id="gridFadeLight" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0.92"/>
+    </radialGradient>
+    <radialGradient id="emGlowLight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cardClipLight">
+      <rect x="2" y="2" width="1196" height="336" rx="22"/>
+    </clipPath>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 700; fill: #09090B; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; fill: #09090B; }
+      .body  { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-weight: 400; fill: #52525B; }
+      .mono  { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; }
+
+      .bot-float {
+        animation: botFloat 3.4s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .bot-shadow {
+        animation: shadowPulse 3.4s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .bot-wave {
+        animation: armWave 1.9s ease-in-out infinite;
+        transform-origin: 85px 85px;
+      }
+      .bot-eyes {
+        animation: eyeBlink 4.6s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .antenna-dot {
+        animation: antennaPulse 2.2s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .logo-left {
+        animation: bracketL 3.8s ease-in-out infinite;
+      }
+      .logo-right {
+        animation: bracketR 3.8s ease-in-out infinite;
+      }
+      .logo-core {
+        animation: corePulse 3.8s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .chip-a { animation: chipDriftA 4.8s ease-in-out infinite; }
+      .chip-b { animation: chipDriftB 5.4s ease-in-out infinite; }
+      .chip-c { animation: chipDriftC 4.2s ease-in-out infinite; }
+      .live-dot { animation: livePing 2s ease-in-out infinite; }
+
+      @keyframes botFloat {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(-9px); }
+      }
+      @keyframes shadowPulse {
+        0%, 100% { transform: scaleX(1); opacity: 0.22; }
+        50%      { transform: scaleX(0.78); opacity: 0.11; }
+      }
+      @keyframes armWave {
+        0%, 100% { transform: rotate(0deg); }
+        20%      { transform: rotate(-16deg); }
+        40%      { transform: rotate(10deg); }
+        60%      { transform: rotate(-12deg); }
+        80%      { transform: rotate(4deg); }
+      }
+      @keyframes eyeBlink {
+        0%, 44%, 50%, 100% { transform: scaleY(1); }
+        47%                { transform: scaleY(0.12); }
+      }
+      @keyframes antennaPulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.65; transform: scale(1.22); }
+      }
+      @keyframes bracketL {
+        0%, 100% { transform: translateX(0px); }
+        50%      { transform: translateX(-1.3px); }
+      }
+      @keyframes bracketR {
+        0%, 100% { transform: translateX(0px); }
+        50%      { transform: translateX(1.3px); }
+      }
+      @keyframes corePulse {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        50%      { transform: scale(1.16) rotate(45deg); }
+      }
+      @keyframes chipDriftA {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(-6px); }
+      }
+      @keyframes chipDriftB {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(7px); }
+      }
+      @keyframes chipDriftC {
+        0%, 100% { transform: translateY(0px); }
+        50%      { transform: translateY(-5px); }
+      }
+      @keyframes livePing {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.35; }
+      }
+    </style>
+  </defs>
+
+  <g clip-path="url(#cardClipLight)">
+    <!-- Background -->
+    <rect width="1200" height="340" fill="#FAFAFA"/>
+    <rect width="1200" height="340" fill="url(#gridLight)"/>
+    <rect width="1200" height="340" fill="url(#gridFadeLight)"/>
+    <!-- Subtle emerald aura behind ArenaBot -->
+    <ellipse cx="975" cy="175" rx="220" ry="150" fill="url(#emGlowLight)"/>
+
+    <!-- LEFT CONTENT -->
+    <g transform="translate(64, 52)">
+      <!-- Brand Badge (exact CodeArena BrandLogoComponent geometry) -->
+      <rect x="0" y="0" width="52" height="52" rx="12" fill="#09090B"/>
+      <g transform="translate(10, 10) scale(1.333)" fill="none" stroke="#FAFAFA" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+        <path class="logo-left" d="M9.5 6.5L4 12L9.5 17.5"/>
+        <path class="logo-right" d="M14.5 6.5L20 12L14.5 17.5"/>
+        <rect class="logo-core" x="10.25" y="10.25" width="3.5" height="3.5" fill="#10B981" stroke="none"/>
+      </g>
+      <text x="68" y="37" class="title" font-size="31" letter-spacing="-0.9">CodeArena</text>
+
+      <!-- Live Academic Pill -->
+      <g transform="translate(262, 12)">
+        <rect x="0" y="0" width="232" height="28" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+        <circle class="live-dot" cx="15" cy="14" r="4" fill="#10B981"/>
+        <text x="27" y="18" class="mono" font-size="11.5" fill="#3F3F46">ACADEMIC ONLINE JUDGE</text>
+      </g>
+
+      <!-- Editorial Headline -->
+      <text x="0" y="116" class="title" font-size="48" letter-spacing="-1.6">Write clean code.</text>
+      <text x="0" y="168" class="title" font-size="48" letter-spacing="-1.6">Earn honest <tspan class="serif" font-size="56" letter-spacing="-0.5">verdicts.</tspan></text>
+
+      <!-- Subtitle -->
+      <text x="0" y="206" class="body" font-size="15.5">Plateforme académique d'exercices Java 21 &amp; Python 3 avec juge Docker isolé,</text>
+      <text x="0" y="228" class="body" font-size="15.5">classes, classement pondéré en temps réel et studio enseignant.</text>
+
+      <!-- Tech Pills -->
+      <g transform="translate(0, 250)" class="mono" font-size="11.5">
+        <rect x="0" y="0" width="114" height="26" rx="13" fill="#FFFFFF" stroke="#D4D4D8"/>
+        <text x="57" y="17" text-anchor="middle" fill="#18181B">Jakarta EE 10</text>
+
+        <rect x="124" y="0" width="98" height="26" rx="13" fill="#FFFFFF" stroke="#D4D4D8"/>
+        <text x="173" y="17" text-anchor="middle" fill="#18181B">Angular 19</text>
+
+        <rect x="232" y="0" width="118" height="26" rx="13" fill="#FFFFFF" stroke="#D4D4D8"/>
+        <text x="291" y="17" text-anchor="middle" fill="#18181B">PostgreSQL 16</text>
+
+        <rect x="360" y="0" width="124" height="26" rx="13" fill="#09090B"/>
+        <text x="422" y="17" text-anchor="middle" fill="#FAFAFA">Docker Sandbox</text>
+      </g>
+    </g>
+
+    <!-- RIGHT SIDE: FLOATING STATUS CHIPS + ANIMATED ARENABOT MASCOT -->
+    <!-- Floating Chip 1: AC Verdict -->
+    <g transform="translate(752, 56)">
+      <g class="chip-a">
+        <rect x="0" y="0" width="136" height="32" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+        <circle cx="16" cy="16" r="4" fill="#10B981"/>
+        <text x="28" y="20" class="mono" font-size="12" fill="#065F46">✓ AC · 84 ms</text>
+      </g>
+    </g>
+
+    <!-- Floating Chip 2: Java 21 & Python 3 -->
+    <g transform="translate(1056, 76)">
+      <g class="chip-b">
+        <rect x="0" y="0" width="114" height="30" rx="15" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.2"/>
+        <text x="57" y="19" text-anchor="middle" class="mono" font-size="11.5" fill="#18181B">Java 21 · Py3</text>
+      </g>
+    </g>
+
+    <!-- Floating Chip 3: ArenaBot Greeting -->
+    <g transform="translate(744, 246)">
+      <g class="chip-c">
+        <rect x="0" y="0" width="150" height="30" rx="15" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.2"/>
+        <text x="75" y="19" text-anchor="middle" class="mono" font-size="11.5" fill="#3F3F46">Hi, I'm ArenaBot</text>
+      </g>
+    </g>
+
+    <!-- Animated ArenaBot (exact SVG geometry from RobotMascotGuideComponent) -->
+    <g transform="translate(888, 66) scale(1.68)">
+      <g class="bot-float">
+        <!-- Antenna -->
+        <line x1="60" y1="22" x2="60" y2="11" stroke="#09090B" stroke-width="2.6" stroke-linecap="round"/>
+        <circle class="antenna-dot" cx="60" cy="9" r="8" fill="#10B981" fill-opacity="0.22"/>
+        <circle class="antenna-dot" cx="60" cy="9" r="4.5" fill="#10B981"/>
+
+        <!-- Side Ear Pods -->
+        <rect x="19" y="40" width="7" height="18" rx="3.5" fill="#F4F4F5" stroke="#A1A1AA" stroke-width="2"/>
+        <rect x="94" y="40" width="7" height="18" rx="3.5" fill="#F4F4F5" stroke="#A1A1AA" stroke-width="2"/>
+
+        <!-- Head Chassis -->
+        <rect x="25" y="22" width="70" height="50" rx="18" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+
+        <!-- OLED Visor Screen -->
+        <rect x="33" y="31" width="54" height="32" rx="11" fill="#0B0F17" stroke="#D4D4D8" stroke-width="1.5"/>
+
+        <!-- Happy Smiling Blinking Eyes -->
+        <g class="bot-eyes">
+          <path d="M43 48 C45.5 42.5, 51.5 42.5, 54 48" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M66 48 C68.5 42.5, 74.5 42.5, 77 48" stroke="#10B981" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M55 54 Q60 58 65 54" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.92"/>
+        </g>
+
+        <!-- Neck & Torso -->
+        <rect x="52" y="72" width="16" height="6" rx="3" fill="#A1A1AA"/>
+        <rect x="35" y="77" width="50" height="30" rx="13" fill="#FFFFFF" stroke="#09090B" stroke-width="2.4"/>
+
+        <!-- Chest Code Emblem -->
+        <rect x="47" y="85" width="26" height="14" rx="5" fill="#F4F4F5" stroke="#D4D4D8" stroke-width="1.5"/>
+        <path d="M55 89 L52 92 L55 95" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M65 89 L68 92 L65 95" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="60" cy="92" r="1.4" fill="#09090B"/>
+
+        <!-- Left Resting Arm -->
+        <path d="M35 86 C27 89, 25 96, 28 102" stroke="#09090B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Right Waving Arm -->
+        <g class="bot-wave">
+          <path d="M85 85 C96 80, 102 70, 104 59" stroke="#09090B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <circle cx="104" cy="57" r="4" fill="#10B981"/>
+        </g>
+      </g>
+
+      <!-- Floating Ground Shadow -->
+      <ellipse class="bot-shadow" cx="60" cy="117" rx="28" ry="4.5" fill="#09090B"/>
+    </g>
+  </g>
+
+  <!-- Crisp Outer Border -->
+  <rect x="1.5" y="1.5" width="1197" height="337" rx="22" fill="none" stroke="#E4E4E7" stroke-width="1.5"/>
+</svg>
