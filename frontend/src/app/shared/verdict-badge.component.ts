@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SubmissionStatus, Verdict } from '../core/models';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-verdict-badge',
@@ -13,7 +14,7 @@ import { SubmissionStatus, Verdict } from '../core/models';
         class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-primary-tint text-on-primary-tint font-label text-label-sm"
       >
         <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
-        {{ status === 'PENDING' ? 'Pending' : 'Running' }}
+        {{ status === 'PENDING' ? i18n.pick('En attente', 'Pending') : i18n.pick('Exécution', 'Running') }}
       </span>
     } @else if (verdict) {
       <span
@@ -51,31 +52,32 @@ import { SubmissionStatus, Verdict } from '../core/models';
   `
 })
 export class VerdictBadgeComponent {
+  readonly i18n = inject(I18nService);
   @Input() verdict?: Verdict | null;
   @Input() status?: SubmissionStatus | null;
 
   get verdictShort(): string {
     switch (this.verdict) {
-      case 'AC': return 'Accepted';
-      case 'WA': return 'Wrong Answer';
-      case 'TLE': return 'Time Limit';
-      case 'CE': return 'Compile Error';
-      case 'RE': return 'Runtime Error';
-      case 'MLE': return 'Memory Limit';
-      case 'IE': return 'Judge Unavailable';
+      case 'AC': return this.i18n.pick('Accepté', 'Accepted');
+      case 'WA': return this.i18n.pick('Mauvaise réponse', 'Wrong Answer');
+      case 'TLE': return this.i18n.pick('Temps dépassé', 'Time Limit');
+      case 'CE': return this.i18n.pick('Erreur compil.', 'Compile Error');
+      case 'RE': return this.i18n.pick('Erreur exéc.', 'Runtime Error');
+      case 'MLE': return this.i18n.pick('Mémoire dépassée', 'Memory Limit');
+      case 'IE': return this.i18n.pick('Juge indisponible', 'Judge Unavailable');
       default: return '';
     }
   }
 
   get verdictDescription(): string {
     switch (this.verdict) {
-      case 'AC': return 'All hidden and sample test cases passed within the time and memory limits.';
-      case 'WA': return 'Program output did not match the expected output on one or more test cases.';
-      case 'TLE': return 'Execution exceeded the CPU time limit configured for the exercise.';
-      case 'CE': return 'Source code failed to compile; compiler diagnostics are shown in the submission log.';
-      case 'RE': return 'Program terminated abnormally during execution (uncaught exception or non-zero exit code).';
-      case 'MLE': return 'Execution exceeded the memory limit configured for the exercise.';
-      case 'IE': return 'Judge service is temporarily unavailable.';
+      case 'AC': return this.i18n.pick('Tous les tests publics et cachés sont passés dans les limites.', 'All hidden and sample test cases passed within the time and memory limits.');
+      case 'WA': return this.i18n.pick('La sortie ne correspond pas au résultat attendu sur un ou plusieurs tests.', 'Program output did not match the expected output on one or more test cases.');
+      case 'TLE': return this.i18n.pick('L’exécution a dépassé la limite de temps CPU.', 'Execution exceeded the CPU time limit configured for the exercise.');
+      case 'CE': return this.i18n.pick('Le code source n’a pas pu être compilé.', 'Source code failed to compile; compiler diagnostics are shown in the submission log.');
+      case 'RE': return this.i18n.pick('Le programme s’est arrêté anormalement pendant l’exécution.', 'Program terminated abnormally during execution (uncaught exception or non-zero exit code).');
+      case 'MLE': return this.i18n.pick('Le programme a dépassé la limite de mémoire autorisée.', 'Execution exceeded the memory limit configured for the exercise.');
+      case 'IE': return this.i18n.pick('Le service de juge est temporairement indisponible.', 'Judge service is temporarily unavailable.');
       default: return '';
     }
   }

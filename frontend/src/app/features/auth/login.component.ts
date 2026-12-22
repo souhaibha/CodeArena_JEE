@@ -5,21 +5,27 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { LangToggleComponent } from '../../shared/lang-toggle.component';
 import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, BinaryMatrixBgComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, LangToggleComponent, BinaryMatrixBgComponent],
   template: `
     <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
       <!-- Bidirectional Matrix Binary (0/1) Rising & Falling Background -->
       <app-binary-matrix-bg />
 
-      <!-- Top-right Animated Light/Dark switch -->
-      <app-theme-toggle class="fixed top-5 right-5 z-20" />
+      <!-- Top-right Language & Light/Dark switch -->
+      <div class="fixed top-5 right-5 z-20 flex items-center gap-2">
+        <app-lang-toggle />
+        <app-theme-toggle />
+      </div>
 
       <main class="relative z-10 w-full max-w-md ca-animate-scale">
         <section aria-labelledby="login-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl shadow-2xl border-outline-strong/80">
@@ -30,16 +36,16 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
             </a>
             <div class="flex flex-col gap-xs pt-xs">
               <h1 id="login-title" class="font-title text-[28px] leading-[34px] font-semibold tracking-[-0.03em] text-on-surface">
-                Welcome <span class="font-editorial font-normal text-[34px]">back.</span>
+                {{ i18n.pick('Bon', 'Welcome') }} <span class="font-editorial font-normal text-[34px]">{{ i18n.pick('retour.', 'back.') }}</span>
               </h1>
-              <p class="font-body text-body-sm text-on-surface-muted">Sign in to access your course exercises and submissions.</p>
+              <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Connectez-vous pour accéder à vos exercices et soumissions.', 'Sign in to access your course exercises and submissions.') }}</p>
             </div>
           </div>
 
           <!-- Form -->
           <form (ngSubmit)="submit()" class="flex flex-col gap-lg" novalidate>
             <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Username or email</span>
+              <span class="font-label text-label-md text-on-surface">{{ i18n.pick('Nom d’utilisateur ou email', 'Username or email') }}</span>
               <input
                 type="text"
                 name="identifier"
@@ -51,7 +57,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
             </label>
 
             <div class="flex flex-col gap-xs">
-              <label for="login-password" class="font-label text-label-md text-on-surface">Password</label>
+              <label for="login-password" class="font-label text-label-md text-on-surface">{{ i18n.pick('Mot de passe', 'Password') }}</label>
               <div class="relative flex items-center">
                 <input
                   id="login-password"
@@ -100,10 +106,10 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
                 </span>
                 <div class="flex flex-col gap-1 min-w-0">
                   <span class="font-title text-[14.5px] font-semibold text-on-verdict-wa-bg">
-                    Vous êtes banni
+                    {{ i18n.pick('Vous êtes banni', 'Account suspended') }}
                   </span>
                   <p class="font-body text-[12.5px] leading-relaxed text-on-verdict-wa-bg opacity-90">
-                    Votre compte a été suspendu par un administrateur. Vous ne pouvez plus accéder à CodeArena. Contactez l'administration si vous pensez qu'il s'agit d'une erreur.
+                    {{ i18n.pick('Votre compte a été suspendu par un administrateur. Vous ne pouvez plus accéder à CodeArena. Contactez l’administration si vous pensez qu’il s’agit d’une erreur.', 'Your account has been suspended by an administrator. Contact administration if you believe this is a mistake.') }}
                   </p>
                 </div>
               </div>
@@ -114,15 +120,15 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
               [disabled]="submitting"
               class="w-full inline-flex items-center justify-center px-lg py-2.5 rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
             >
-              {{ submitting ? 'Signing in...' : 'Sign in ↗' }}
+              {{ submitting ? i18n.pick('Connexion…', 'Signing in...') : i18n.pick('Se connecter ↗', 'Sign in ↗') }}
             </button>
           </form>
 
           <!-- Footer link -->
           <div class="pt-md border-t border-outline text-center">
             <p class="font-body text-body-sm text-on-surface-muted">
-              No account yet?
-              <a routerLink="/register" class="font-label text-label-md text-on-surface underline underline-offset-4 ml-xs">Create one</a>
+              {{ i18n.pick('Pas encore de compte ?', 'No account yet?') }}
+              <a routerLink="/register" class="font-label text-label-md text-on-surface underline underline-offset-4 ml-xs">{{ i18n.pick('Créer un compte', 'Create one') }}</a>
             </p>
           </div>
         </section>
@@ -133,6 +139,8 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
 export class LoginComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -154,7 +162,7 @@ export class LoginComponent implements OnInit {
     this.errorMsg = '';
     this.bannedAccount = false;
     if (!this.identifier.trim() || !this.password) {
-      this.errorMsg = 'Invalid username or password.';
+      this.errorMsg = this.i18n.pick('Identifiant ou mot de passe invalide.', 'Invalid username or password.');
       return;
     }
 
@@ -182,9 +190,13 @@ export class LoginComponent implements OnInit {
           this.submitting = false;
           const destination = this.auth.landingPath();
           if (!user || !destination) {
-            this.errorMsg = 'Your account could not be loaded. Please try again.';
+            this.errorMsg = this.i18n.pick('Impossible de charger votre session. Réessayez.', 'Your account could not be loaded. Please try again.');
             return;
           }
+          this.toast.success(
+            this.i18n.pick(`Bienvenue, ${user.username}`, `Welcome back, ${user.username}`),
+            this.i18n.pick('Connexion réussie à votre espace CodeArena.', 'Signed in to your CodeArena workspace.')
+          );
           this.router.navigateByUrl(destination);
         });
       },
@@ -193,14 +205,14 @@ export class LoginComponent implements OnInit {
         const code = err?.error?.error;
         if (code === 'ACCOUNT_BANNED') {
           this.bannedAccount = true;
-          this.errorMsg = 'Vous êtes banni.';
+          this.errorMsg = this.i18n.pick('Vous êtes banni.', 'Account suspended.');
           return;
         }
         if (err?.status === 429) {
-          this.errorMsg = 'Trop de tentatives échouées. Veuillez patienter quelques minutes avant de réessayer.';
+          this.errorMsg = this.i18n.pick('Trop de tentatives échouées. Patientez quelques minutes avant de réessayer.', 'Too many failed attempts. Please wait a few minutes.');
           return;
         }
-        this.errorMsg = code || err?.error?.message || 'Invalid username or password.';
+        this.errorMsg = code || err?.error?.message || this.i18n.pick('Identifiant ou mot de passe invalide.', 'Invalid username or password.');
       }
     });
   }

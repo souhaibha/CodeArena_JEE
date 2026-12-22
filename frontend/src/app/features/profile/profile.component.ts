@@ -6,9 +6,12 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { SeasonService } from '../../core/season.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { ProfileActivityResponse } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { LangToggleComponent } from '../../shared/lang-toggle.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 import { ActivityHeatmapComponent } from '../../shared/activity-heatmap.component';
 
@@ -137,7 +140,7 @@ const CS_QUOTES: QuoteItem[] = [
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, ThemeToggleComponent, SpotlightCardDirective, ActivityHeatmapComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RoleIconComponent, ThemeToggleComponent, LangToggleComponent, SpotlightCardDirective, ActivityHeatmapComponent],
   template: `
     <div class="relative min-h-[calc(100vh-4rem)]">
       <!-- Subtle Architectural Grid Backdrop -->
@@ -155,24 +158,24 @@ const CS_QUOTES: QuoteItem[] = [
                 @if (auth.user(); as u) {
                   <app-role-icon [role]="u.role" size="sm" />
                   <span class="font-code text-[11px] uppercase tracking-[0.16em] text-on-surface-muted">
-                    {{ u.role === 'TEACHER' ? 'Teacher Personalization' : 'Student Personalization' }}
+                    {{ u.role === 'TEACHER' ? i18n.pick('Personnalisation Enseignant', 'Teacher Personalization') : i18n.pick('Personnalisation Étudiant', 'Student Personalization') }}
                   </span>
                 }
               </div>
               <span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-full border border-outline bg-surface font-code text-[10px] uppercase tracking-[0.12em] text-on-surface-muted">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                <span>Synced</span>
+                <span>{{ i18n.pick('Synchronisé', 'Synced') }}</span>
               </span>
             </div>
 
             <h1 class="ca-mask font-title text-[clamp(2rem,3.6vw,2.9rem)] leading-[1.04] tracking-[-0.03em] font-semibold text-on-surface">
               <span class="ca-mask-line">
-                Profile <span class="font-editorial font-normal">Settings.</span>
+                {{ i18n.pick('Paramètres du', 'Profile') }} <span class="font-editorial font-normal">{{ i18n.pick('Profil.', 'Settings.') }}</span>
               </span>
             </h1>
 
             <p class="font-body text-[14.5px] leading-relaxed text-on-surface-muted">
-              Rename your handle, upload a profile photo, and keep your account secure.
+              {{ i18n.pick('Modifiez votre nom d’utilisateur, ajoutez votre photo de profil et sécurisez votre compte.', 'Rename your handle, upload a profile photo, and keep your account secure.') }}
             </p>
           </div>
 
@@ -181,18 +184,18 @@ const CS_QUOTES: QuoteItem[] = [
               <button
                 type="button"
                 (click)="toggleSectionOrder()"
-                title="Swap order of Profile Settings and Activity Graph (or drag sections to reorder)"
+                [title]="i18n.pick('Inverser l’ordre du profil et du graphique d’activité', 'Swap order of Profile Settings and Activity Graph (or drag sections to reorder)')"
                 class="ca-action-btn !h-9 !px-3.5"
               >
                 <svg class="w-3.5 h-3.5 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
                 </svg>
-                <span>{{ activityOnTop() ? 'Activity first' : 'Profile first' }}</span>
+                <span>{{ activityOnTop() ? i18n.pick('Activité en haut', 'Activity first') : i18n.pick('Profil en haut', 'Profile first') }}</span>
               </button>
             }
             <a [routerLink]="workspacePath()" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
-              <span>Back to workspace</span>
+              <span>{{ i18n.pick('Retour à l’espace', 'Back to workspace') }}</span>
             </a>
           </div>
 
@@ -226,14 +229,14 @@ const CS_QUOTES: QuoteItem[] = [
                       <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
                       <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
                     </svg>
-                    <span>Profile Personalization</span>
+                    <span>{{ i18n.pick('Personnalisation du profil', 'Profile Personalization') }}</span>
                   </span>
                   <button
                     type="button"
                     (click)="toggleSectionOrder()"
                     class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[10.5px] transition-colors"
                   >
-                    <span>{{ activityOnTop() ? '↑ Move to top' : '↓ Move below graph' }}</span>
+                    <span>{{ activityOnTop() ? i18n.pick('↑ Mettre en haut', '↑ Move to top') : i18n.pick('↓ Mettre en bas', '↓ Move below graph') }}</span>
                   </button>
                 </div>
               }
@@ -252,11 +255,11 @@ const CS_QUOTES: QuoteItem[] = [
               >
                 <div class="w-full flex items-center justify-between">
                   <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
-                    Identity Card
+                    {{ i18n.pick('Carte d’identité', 'Identity Card') }}
                   </span>
                   @if (auth.user(); as u) {
                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] text-on-surface-muted">
-                      {{ u.role === 'TEACHER' ? 'Teacher' : 'Student' }}
+                      {{ u.role === 'TEACHER' ? i18n.pick('Enseignant', 'Teacher') : i18n.pick('Étudiant', 'Student') }}
                     </span>
                   }
                 </div>
@@ -296,7 +299,7 @@ const CS_QUOTES: QuoteItem[] = [
                     {{ email() }}
                   </p>
                   <p class="mt-2 font-body text-[13px] leading-relaxed text-on-surface-muted max-w-[260px] break-words">
-                    {{ bio.trim() || 'No headline set yet. Add your major, track, or teaching focus.' }}
+                    {{ bio.trim() || i18n.pick('Aucune bio définie. Ajoutez votre filière, spécialité ou matière.', 'No headline set yet. Add your major, track, or teaching focus.') }}
                   </p>
                 </div>
 
@@ -319,7 +322,7 @@ const CS_QUOTES: QuoteItem[] = [
                         <polyline points="17 8 12 3 7 8"/>
                         <line x1="12" y1="3" x2="12" y2="15"/>
                       </svg>
-                      <span>{{ avatarUrl() ? 'Change photo' : 'Upload photo' }}</span>
+                      <span>{{ avatarUrl() ? i18n.pick('Changer la photo', 'Change photo') : i18n.pick('Importer une photo', 'Upload photo') }}</span>
                     </label>
 
                     @if (avatarUrl()) {
@@ -328,13 +331,13 @@ const CS_QUOTES: QuoteItem[] = [
                         (click)="removePhoto()"
                         class="ca-action-btn-danger !h-9 !px-3"
                       >
-                        Remove
+                        {{ i18n.pick('Retirer', 'Remove') }}
                       </button>
                     }
                   </div>
 
                   <p class="font-code text-[10.5px] text-on-surface-muted">
-                    {{ isDraggingPhoto() ? 'Drop image to apply…' : 'Drop PNG, JPG or WebP · Auto-cropped square' }}
+                    {{ isDraggingPhoto() ? i18n.pick('Déposez l’image pour l’appliquer…', 'Drop image to apply…') : i18n.pick('Glissez PNG, JPG ou WebP · Recadrage carré auto', 'Drop PNG, JPG or WebP · Auto-cropped square') }}
                   </p>
 
                   @if (photoError()) {
@@ -345,13 +348,23 @@ const CS_QUOTES: QuoteItem[] = [
                 </div>
               </section>
 
-              <!-- Quick Appearance & Seasonal Ambience Card -->
+              <!-- Quick Appearance, Language & Seasonal Ambience Card -->
               <section caSpotlight aria-label="Appearance preferences" class="ca-card ca-spotlight p-lg flex flex-col gap-md">
                 <div class="flex items-center justify-between gap-md">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-title text-[14px] font-semibold text-on-surface">Interface Theme</span>
+                    <span class="font-title text-[14px] font-semibold text-on-surface">{{ i18n.pick('Langue de l’interface', 'Interface Language') }}</span>
                     <span class="font-body text-[12.5px] text-on-surface-muted">
-                      {{ theme.isDark() ? 'Dark carbon mode active' : 'Light studio mode active' }}
+                      {{ i18n.isFr() ? 'Français (par défaut)' : 'English' }}
+                    </span>
+                  </div>
+                  <app-lang-toggle />
+                </div>
+
+                <div class="pt-md border-t border-outline flex items-center justify-between gap-md">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-[14px] font-semibold text-on-surface">{{ i18n.pick('Thème de l’interface', 'Interface Theme') }}</span>
+                    <span class="font-body text-[12.5px] text-on-surface-muted">
+                      {{ theme.isDark() ? i18n.pick('Mode sombre carbone actif', 'Dark carbon mode active') : i18n.pick('Mode clair studio actif', 'Light studio mode active') }}
                     </span>
                   </div>
                   <app-theme-toggle />
@@ -360,11 +373,11 @@ const CS_QUOTES: QuoteItem[] = [
                 <div class="pt-md border-t border-outline flex items-center justify-between gap-md">
                   <div class="flex flex-col gap-0.5">
                     <span id="profile-season-fx-label" class="font-title text-[14px] font-semibold text-on-surface">
-                      Seasonal Ambience
+                      {{ i18n.pick('Ambiance saisonnière', 'Seasonal Ambience') }}
                     </span>
                     <span class="font-body text-[12.5px] text-on-surface-muted">
-                      {{ seasonService.seasonLabel(seasonService.activeSeason()) }} header animation ·
-                      {{ seasonService.ambienceEnabled() ? 'Enabled' : 'Disabled' }}
+                      {{ i18n.pick('Animation ' + seasonService.seasonLabel(seasonService.activeSeason()), seasonService.seasonLabel(seasonService.activeSeason()) + ' header animation') }} ·
+                      {{ seasonService.ambienceEnabled() ? i18n.pick('Activée', 'Enabled') : i18n.pick('Désactivée', 'Disabled') }}
                     </span>
                   </div>
                   <button
@@ -396,7 +409,7 @@ const CS_QUOTES: QuoteItem[] = [
                       <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
                       <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
                     </svg>
-                    <span>Quote of the Day</span>
+                    <span>{{ i18n.pick('Citation du jour', 'Quote of the Day') }}</span>
                   </span>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[10px] uppercase tracking-[0.08em] text-on-surface-muted">
                     {{ currentQuote().tag }}
@@ -422,15 +435,15 @@ const CS_QUOTES: QuoteItem[] = [
               <section caSpotlight class="ca-card ca-spotlight p-xl">
                 <div class="pb-lg mb-lg border-b border-outline flex flex-wrap items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · Identity</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('01 · Identité', '01 · Identity') }}</span>
                     <h2 id="profile-identity-heading" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                      Personal details
+                      {{ i18n.pick('Informations personnelles', 'Personal details') }}
                     </h2>
                   </div>
                   @if (hasUnsavedProfileChanges()) {
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline-strong bg-surface-subtle font-code text-[10.5px] text-on-surface">
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
-                      Unsaved changes
+                      {{ i18n.pick('Modifications non enregistrées', 'Unsaved changes') }}
                     </span>
                   }
                 </div>
@@ -444,10 +457,10 @@ const CS_QUOTES: QuoteItem[] = [
                   <!-- Username -->
                   <div class="flex flex-col gap-1.5">
                     <label for="profile-username" class="font-label text-[13.5px] font-medium text-on-surface">
-                      Username <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                      {{ i18n.pick('Nom d’utilisateur', 'Username') }} <span aria-hidden="true" class="text-on-surface-muted">*</span>
                     </label>
                     <span id="profile-username-hint" class="font-body text-[12.5px] text-on-surface-muted">
-                      3–30 characters using letters, digits, dots (.), underscores (_), or hyphens (-).
+                      {{ i18n.pick('3 à 30 caractères : lettres, chiffres, points (.), underscores (_) ou tirets (-).', '3–30 characters using letters, digits, dots (.), underscores (_), or hyphens (-).') }}
                     </span>
                     <input
                       id="profile-username"
@@ -481,9 +494,9 @@ const CS_QUOTES: QuoteItem[] = [
                   <div class="flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <label for="profile-email" class="font-label text-[13.5px] font-medium text-on-surface">
-                        Institutional email
+                        {{ i18n.pick('Email institutionnel', 'Institutional email') }}
                       </label>
-                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted">Read-only</span>
+                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted">{{ i18n.pick('Lecture seule', 'Read-only') }}</span>
                     </div>
                     <input
                       id="profile-email"
@@ -500,7 +513,7 @@ const CS_QUOTES: QuoteItem[] = [
                   <div class="flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <label for="profile-bio" class="font-label text-[13.5px] font-medium text-on-surface">
-                        Bio / Headline
+                        {{ i18n.pick('Bio / Titre', 'Bio / Headline') }}
                       </label>
                       <span
                         class="font-code text-[11px] tabular-nums"
@@ -510,7 +523,7 @@ const CS_QUOTES: QuoteItem[] = [
                       </span>
                     </div>
                     <span id="profile-bio-hint" class="font-body text-[12.5px] text-on-surface-muted">
-                      Optional short tagline shown on your profile card (e.g. major, specialization, or favorite topic).
+                      {{ i18n.pick('Courte présentation affichée sur votre carte de profil (filière, spécialité, matières…).', 'Optional short tagline shown on your profile card (e.g. major, specialization, or favorite topic).') }}
                     </span>
                     <textarea
                       id="profile-bio"
@@ -536,7 +549,7 @@ const CS_QUOTES: QuoteItem[] = [
                       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
-                      <span>Profile changes saved successfully.</span>
+                      <span>{{ i18n.pick('Modifications du profil enregistrées avec succès.', 'Profile changes saved successfully.') }}</span>
                     </div>
                   }
 
@@ -548,14 +561,14 @@ const CS_QUOTES: QuoteItem[] = [
                       [disabled]="savingProfile() || !hasUnsavedProfileChanges()"
                       class="ca-action-btn !h-10 !px-4"
                     >
-                      Discard changes
+                      {{ i18n.pick('Annuler', 'Discard changes') }}
                     </button>
                     <button
                       type="submit"
                       [disabled]="savingProfile()"
                       class="ca-action-btn-primary !h-10 !px-5"
                     >
-                      {{ savingProfile() ? 'Saving…' : 'Save changes' }}
+                      {{ savingProfile() ? i18n.pick('Enregistrement…', 'Saving…') : i18n.pick('Enregistrer', 'Save changes') }}
                     </button>
                   </div>
                 </form>
@@ -564,9 +577,9 @@ const CS_QUOTES: QuoteItem[] = [
               <!-- Card 2: Password Security Form -->
               <section caSpotlight class="ca-card ca-spotlight p-xl">
                 <div class="pb-lg mb-lg border-b border-outline flex flex-col gap-0.5">
-                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">02 · Account Security</span>
+                  <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('02 · Sécurité du compte', '02 · Account Security') }}</span>
                   <h2 id="profile-security-heading" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                    Change password
+                    {{ i18n.pick('Changer le mot de passe', 'Change password') }}
                   </h2>
                 </div>
 
@@ -579,7 +592,7 @@ const CS_QUOTES: QuoteItem[] = [
                   <!-- Current Password -->
                   <div class="flex flex-col gap-1.5">
                     <label for="current-password" class="font-label text-[13.5px] font-medium text-on-surface">
-                      Current password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                      {{ i18n.pick('Mot de passe actuel', 'Current password') }} <span aria-hidden="true" class="text-on-surface-muted">*</span>
                     </label>
                     <div class="relative">
                       <input
@@ -600,7 +613,7 @@ const CS_QUOTES: QuoteItem[] = [
                         [attr.aria-label]="showCurrentPassword() ? 'Hide current password' : 'Show current password'"
                         class="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-2 rounded text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors"
                       >
-                        {{ showCurrentPassword() ? 'Hide' : 'Show' }}
+                        {{ showCurrentPassword() ? i18n.pick('Masquer', 'Hide') : i18n.pick('Afficher', 'Show') }}
                       </button>
                     </div>
                   </div>
@@ -609,10 +622,10 @@ const CS_QUOTES: QuoteItem[] = [
                     <!-- New Password -->
                     <div class="flex flex-col gap-1.5">
                       <label for="new-password" class="font-label text-[13.5px] font-medium text-on-surface">
-                        New password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                        {{ i18n.pick('Nouveau mot de passe', 'New password') }} <span aria-hidden="true" class="text-on-surface-muted">*</span>
                       </label>
                       <span id="new-password-hint" class="font-body text-[12px] text-on-surface-muted">
-                        Minimum 8 characters.
+                        {{ i18n.pick('Minimum 8 caractères.', 'Minimum 8 characters.') }}
                       </span>
                       <div class="relative">
                         <input
@@ -636,7 +649,7 @@ const CS_QUOTES: QuoteItem[] = [
                           [attr.aria-label]="showNewPassword() ? 'Hide new password' : 'Show new password'"
                           class="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-2 rounded text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors"
                         >
-                          {{ showNewPassword() ? 'Hide' : 'Show' }}
+                          {{ showNewPassword() ? i18n.pick('Masquer', 'Hide') : i18n.pick('Afficher', 'Show') }}
                         </button>
                       </div>
                     </div>
@@ -644,10 +657,10 @@ const CS_QUOTES: QuoteItem[] = [
                     <!-- Confirm New Password -->
                     <div class="flex flex-col gap-1.5">
                       <label for="confirm-password" class="font-label text-[13.5px] font-medium text-on-surface">
-                        Confirm new password <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                        {{ i18n.pick('Confirmer le mot de passe', 'Confirm new password') }} <span aria-hidden="true" class="text-on-surface-muted">*</span>
                       </label>
                       <span class="font-body text-[12px] text-on-surface-muted">
-                        Re-enter your new password to confirm.
+                        {{ i18n.pick('Saisissez à nouveau le nouveau mot de passe.', 'Re-enter your new password to confirm.') }}
                       </span>
                       <input
                         id="confirm-password"
@@ -675,7 +688,7 @@ const CS_QUOTES: QuoteItem[] = [
                       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
-                      <span>Password updated successfully.</span>
+                      <span>{{ i18n.pick('Mot de passe mis à jour avec succès.', 'Password updated successfully.') }}</span>
                     </div>
                   }
 
@@ -685,7 +698,7 @@ const CS_QUOTES: QuoteItem[] = [
                       [disabled]="savingPassword()"
                       class="ca-action-btn-primary !h-10 !px-5"
                     >
-                      {{ savingPassword() ? 'Updating…' : 'Update password' }}
+                      {{ savingPassword() ? i18n.pick('Mise à jour…', 'Updating…') : i18n.pick('Mettre à jour', 'Update password') }}
                     </button>
                   </div>
                 </form>
@@ -714,7 +727,7 @@ const CS_QUOTES: QuoteItem[] = [
                       <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
                       <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
                     </svg>
-                    <span>Activity Heatmap · Drag to reorder</span>
+                    <span>{{ i18n.pick('Graphique d’activité · Glisser pour réorganiser', 'Activity Heatmap · Drag to reorder') }}</span>
                   </span>
                 </div>
                 <app-activity-heatmap
@@ -737,6 +750,8 @@ export class ProfileComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   readonly seasonService = inject(SeasonService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly api = inject(ApiService);
 
   readonly loading = signal(true);
@@ -962,18 +977,22 @@ export class ProfileComponent implements OnInit {
     this.avatarUrl.set(null);
     this.photoError.set('');
     this.clearProfileFeedback();
+    this.toast.info(this.i18n.pick('Photo retirée', 'Photo removed'), this.i18n.pick('Enregistrez pour confirmer.', 'Save changes to apply.'), 2600);
   }
 
   saveProfile() {
     this.usernameBlurred = true;
     this.clearProfileFeedback();
     if (!this.validateUsernameField()) {
+      this.toast.error(this.i18n.pick('Nom d’utilisateur invalide', 'Invalid username'), this.usernameError());
       return;
     }
 
     const trimmedBio = this.bio.trim();
     if (trimmedBio.length > 200) {
-      this.profileError.set('Bio must be at most 200 characters.');
+      const msg = this.i18n.pick('La bio doit contenir au maximum 200 caractères.', 'Bio must be at most 200 characters.');
+      this.profileError.set(msg);
+      this.toast.error(this.i18n.pick('Validation', 'Validation'), msg);
       return;
     }
 
@@ -991,12 +1010,16 @@ export class ProfileComponent implements OnInit {
           this.auth.updateCurrentUser(updated);
           this.savingProfile.set(false);
           this.profileSaved.set(true);
+          this.toast.success(
+            this.i18n.pick('Profil mis à jour !', 'Profile updated!'),
+            this.i18n.pick('Vos modifications ont été enregistrées.', 'Your changes have been saved.')
+          );
         },
         error: (err) => {
           this.savingProfile.set(false);
-          this.profileError.set(
-            err?.error?.error || err?.error?.message || 'Unable to save profile changes.'
-          );
+          const msg = this.toast.extractApiError(err, 'Impossible d’enregistrer le profil.', 'Unable to save profile changes.');
+          this.profileError.set(msg);
+          this.toast.error(this.i18n.pick('Enregistrement échoué', 'Save failed'), msg);
         }
       });
   }
@@ -1004,19 +1027,27 @@ export class ProfileComponent implements OnInit {
   changePassword() {
     this.clearPasswordFeedback();
     if (!this.currentPassword) {
-      this.passwordError.set('Please enter your current password.');
+      const msg = this.i18n.pick('Veuillez saisir votre mot de passe actuel.', 'Please enter your current password.');
+      this.passwordError.set(msg);
+      this.toast.warning(this.i18n.pick('Champ requis', 'Required field'), msg);
       return;
     }
     if (this.newPassword.length < 8 || this.newPassword.length > 128) {
-      this.passwordError.set('New password must be between 8 and 128 characters.');
+      const msg = this.i18n.pick('Le nouveau mot de passe doit contenir entre 8 et 128 caractères.', 'New password must be between 8 and 128 characters.');
+      this.passwordError.set(msg);
+      this.toast.warning(this.i18n.pick('Mot de passe invalide', 'Invalid password'), msg);
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
-      this.passwordError.set('New password and confirmation do not match.');
+      const msg = this.i18n.pick('Le nouveau mot de passe et sa confirmation ne correspondent pas.', 'New password and confirmation do not match.');
+      this.passwordError.set(msg);
+      this.toast.warning(this.i18n.pick('Confirmation incorrecte', 'Mismatch'), msg);
       return;
     }
     if (this.newPassword === this.currentPassword) {
-      this.passwordError.set('New password must be different from your current password.');
+      const msg = this.i18n.pick('Le nouveau mot de passe doit être différent de l’actuel.', 'New password must be different from your current password.');
+      this.passwordError.set(msg);
+      this.toast.warning(this.i18n.pick('Mot de passe inchangé', 'Unchanged password'), msg);
       return;
     }
 
@@ -1033,12 +1064,16 @@ export class ProfileComponent implements OnInit {
           this.confirmPassword = '';
           this.savingPassword.set(false);
           this.passwordSaved.set(true);
+          this.toast.success(
+            this.i18n.pick('Mot de passe modifié !', 'Password updated!'),
+            this.i18n.pick('Votre nouveau mot de passe est actif.', 'Your new password is active.')
+          );
         },
         error: (err) => {
           this.savingPassword.set(false);
-          this.passwordError.set(
-            err?.error?.error || err?.error?.message || 'Unable to update password.'
-          );
+          const msg = this.toast.extractApiError(err, 'Impossible de modifier le mot de passe.', 'Unable to update password.');
+          this.passwordError.set(msg);
+          this.toast.error(this.i18n.pick('Échec de la mise à jour', 'Update failed'), msg);
         }
       });
   }
@@ -1046,7 +1081,7 @@ export class ProfileComponent implements OnInit {
   private validateUsernameField(): boolean {
     const value = this.username.trim();
     if (!USERNAME_REGEX.test(value)) {
-      this.usernameError.set('Enter 3–30 characters using only letters, digits, ., _, or -.');
+      this.usernameError.set(this.i18n.pick('3 à 30 caractères : lettres, chiffres, ., _, ou -.', 'Enter 3–30 characters using only letters, digits, ., _, or -.'));
       return false;
     }
     this.usernameError.set('');
@@ -1128,6 +1163,11 @@ export class ProfileComponent implements OnInit {
         return;
       }
       this.avatarUrl.set(compressed);
+      this.toast.info(
+        this.i18n.pick('Photo prête', 'Photo ready'),
+        this.i18n.pick('Cliquez sur « Enregistrer » pour valider votre nouvelle photo.', 'Click “Save changes” to apply your new photo.'),
+        3200
+      );
     };
     img.onerror = () => {
       this.photoError.set('Invalid image file.');

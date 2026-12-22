@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RankingResponse, ClassDto } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n.service';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 
@@ -21,23 +22,23 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         <div class="flex flex-col gap-xs">
           <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted">
             <app-role-icon role="STUDENT" size="xs" [framed]="false" />
-            <span>Student · Standings</span>
+            <span>{{ i18n.pick('Étudiant · Classement', 'Student · Standings') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
             <span class="ca-mask">
               <span class="ca-mask-line ca-mask-delay-1">
-                Class <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Leaderboard.</span>
+                {{ i18n.pick('Classement de', 'Class') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('la Classe.', 'Leaderboard.') }}</span>
               </span>
             </span>
           </h1>
           <p class="font-body text-body-sm text-on-surface-muted">
-            Points: Easy 1 · Medium 2 · Hard 3, awarded once per problem on first Accepted submission.
+            {{ i18n.pick('Barème : Facile 1 · Moyen 2 · Difficile 3, attribué une fois par exercice dès la première soumission acceptée.', 'Points: Easy 1 · Medium 2 · Hard 3, awarded once per problem on first Accepted submission.') }}
           </p>
         </div>
 
         @if (student && classes.length > 0) {
           <label for="ranking-class" class="flex flex-col gap-xs min-w-[260px]">
-            <span class="font-label text-label-sm text-on-surface-muted">Select class</span>
+            <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Choisir une classe', 'Select class') }}</span>
             <select id="ranking-class" [(ngModel)]="selectedClassId" (ngModelChange)="selectClass($event)" class="min-h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
               @for (item of classes; track item.id) { <option [ngValue]="item.id">{{item.name}} · {{item.subjectName}}</option> }
             </select>
@@ -48,8 +49,8 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 
       @if (student && !classLoading && classes.length===0) {
         <section class="ca-card p-2xl flex flex-col items-center text-center gap-md">
-          <p class="font-body text-body-md text-on-surface-muted">Join a class to unlock your class ranking.</p>
-          <a routerLink="/join" class="inline-flex items-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">Join a class</a>
+          <p class="font-body text-body-md text-on-surface-muted">{{ i18n.pick('Rejoignez une classe pour débloquer votre classement.', 'Join a class to unlock your class ranking.') }}</p>
+          <a routerLink="/join" class="inline-flex items-center px-xl py-sm rounded ca-btn-primary font-label text-label-md">{{ i18n.pick('Rejoindre une classe', 'Join a class') }}</a>
         </section>
       }
 
@@ -98,18 +99,18 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         @if (data.myRank !== null) {
           <section caSpotlight aria-label="Your rank" class="ca-rank-card p-xl sm:p-2xl flex flex-wrap items-center justify-between gap-xl ca-animate-scale">
             <div class="flex flex-col gap-xs">
-              <span class="font-code text-[11px] font-semibold uppercase tracking-wider opacity-70">Your Standing</span>
+              <span class="font-code text-[11px] font-semibold uppercase tracking-wider opacity-70">{{ i18n.pick('Votre position', 'Your Standing') }}</span>
               <span class="font-title font-semibold text-[30px] leading-[36px] tabular-nums">
-                Rank #{{ data.myRank }} <span class="text-[18px] font-normal opacity-70">of {{ data.totalUsers }}</span>
+                {{ i18n.pick('Rang', 'Rank') }} #{{ data.myRank }} <span class="text-[18px] font-normal opacity-70">{{ i18n.pick('sur', 'of') }} {{ data.totalUsers }}</span>
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2xl">
               <div class="flex flex-col gap-0.5">
-                <span class="font-label text-label-sm opacity-70">Total Points</span>
+                <span class="font-label text-label-sm opacity-70">{{ i18n.pick('Total points', 'Total Points') }}</span>
                 <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.myPoints }} pts</span>
               </div>
               <div class="flex flex-col gap-0.5">
-                <span class="font-label text-label-sm opacity-70">Problems Solved</span>
+                <span class="font-label text-label-sm opacity-70">{{ i18n.pick('Exercices résolus', 'Problems Solved') }}</span>
                 <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.mySolvedCount }}</span>
               </div>
             </div>
@@ -117,22 +118,22 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         }
 
         <section aria-labelledby="leaderboard-heading" class="flex flex-col gap-md">
-          <h2 id="leaderboard-heading" class="font-section text-section-heading text-on-surface">Leaderboard</h2>
+          <h2 id="leaderboard-heading" class="font-section text-section-heading text-on-surface">{{ i18n.pick('Classement général', 'Leaderboard') }}</h2>
 
           @if (data.entries.length === 0) {
             <div class="min-h-40 ca-card flex items-center justify-center px-xl text-center font-body text-body-md text-on-surface-muted">
-              No ranked submissions yet.
+              {{ i18n.pick('Aucune soumission classée pour le moment.', 'No ranked submissions yet.') }}
             </div>
           } @else {
             <div class="w-full overflow-x-auto ca-card overflow-hidden">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
-                    <th scope="col" class="px-xl py-md w-24 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Rank</th>
-                    <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Student</th>
-                    <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Points</th>
-                    <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Solved</th>
-                    <th scope="col" class="px-xl py-md w-48 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">Last accepted</th>
+                    <th scope="col" class="px-xl py-md w-24 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Rang', 'Rank') }}</th>
+                    <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Étudiant', 'Student') }}</th>
+                    <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Points', 'Points') }}</th>
+                    <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Résolus', 'Solved') }}</th>
+                    <th scope="col" class="px-xl py-md w-48 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">{{ i18n.pick('Dernier accepté', 'Last accepted') }}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline/70">
@@ -154,7 +155,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           <app-role-icon role="STUDENT" size="sm" />
                           <span class="font-title font-medium text-[14.5px] text-on-surface">{{ row.username }}</span>
                           @if (student && row.username === username) {
-                            <span class="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-code text-[10px] uppercase tracking-wider">You</span>
+                            <span class="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-code text-[10px] uppercase tracking-wider">{{ i18n.pick('Vous', 'You') }}</span>
                           }
                         </div>
                       </td>
@@ -183,6 +184,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 export class RankingComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
 import { SubmissionHistoryItem } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
@@ -19,17 +20,17 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
             <app-role-icon role="STUDENT" size="sm" [framed]="false" />
-            <span>Student · History</span>
+            <span>{{ i18n.pick('Étudiant · Historique', 'Student · History') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            My <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Submissions.</span>
+            {{ i18n.pick('Mes', 'My') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('Soumissions.', 'Submissions.') }}</span>
           </h1>
           @if (loading) {
             <span class="inline-block h-4 w-28 rounded-sm ca-skeleton" aria-hidden="true"></span>
-            <span class="sr-only">Loading submission count</span>
+            <span class="sr-only">{{ i18n.pick('Chargement du nombre de soumissions', 'Loading submission count') }}</span>
           } @else {
             <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-              {{ totalElements }} submission{{ totalElements !== 1 ? 's' : '' }} recorded
+              {{ i18n.isFr() ? (totalElements + ' soumission' + (totalElements !== 1 ? 's' : '') + ' enregistrée' + (totalElements !== 1 ? 's' : '')) : (totalElements + ' submission' + (totalElements !== 1 ? 's' : '') + ' recorded') }}
             </span>
           }
         </div>
@@ -40,7 +41,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             (click)="clearProblemFilter()"
             class="inline-flex items-center gap-xs px-md py-xs rounded border border-outline bg-surface text-label-sm font-label text-primary hover:bg-surface-subtle transition-colors"
           >
-            Problem #{{ filterProblemId }} × (Show all)
+            {{ i18n.pick('Exercice', 'Problem') }} #{{ filterProblemId }} × ({{ i18n.pick('Tout afficher', 'Show all') }})
           </button>
         }
       </div>
@@ -57,8 +58,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           <input
             type="search"
             [(ngModel)]="searchQuery"
-            aria-label="Search by problem"
-            placeholder="Search by problem..."
+            [attr.aria-label]="i18n.pick('Rechercher par exercice', 'Search by problem')"
+            [placeholder]="i18n.pick('Rechercher par exercice…', 'Search by problem...')"
             class="w-full pl-2xl pr-md py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-state-change ease-state-change"
           />
         </div>
@@ -68,22 +69,22 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           aria-label="Verdict"
           class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
-          <option value="">Verdict: All</option>
-          <option value="AC">Accepted</option>
-          <option value="WA">Wrong answer</option>
-          <option value="TLE">Time limit exceeded</option>
-          <option value="CE">Compilation error</option>
-          <option value="RE">Runtime error</option>
-          <option value="MLE">Memory limit exceeded</option>
-          <option value="IE">Judge unavailable</option>
+          <option value="">{{ i18n.pick('Verdict : Tous', 'Verdict: All') }}</option>
+          <option value="AC">{{ i18n.pick('Accepté', 'Accepted') }}</option>
+          <option value="WA">{{ i18n.pick('Mauvaise réponse', 'Wrong answer') }}</option>
+          <option value="TLE">{{ i18n.pick('Temps dépassé', 'Time limit exceeded') }}</option>
+          <option value="CE">{{ i18n.pick('Erreur de compilation', 'Compilation error') }}</option>
+          <option value="RE">{{ i18n.pick('Erreur d’exécution', 'Runtime error') }}</option>
+          <option value="MLE">{{ i18n.pick('Mémoire dépassée', 'Memory limit exceeded') }}</option>
+          <option value="IE">{{ i18n.pick('Juge indisponible', 'Judge unavailable') }}</option>
         </select>
 
         <select
           [(ngModel)]="selectedLanguage"
-          aria-label="Language"
+          [attr.aria-label]="i18n.pick('Langage', 'Language')"
           class="px-md py-2 rounded border border-outline bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
         >
-          <option value="">Language: All</option>
+          <option value="">{{ i18n.pick('Langage : Tous', 'Language: All') }}</option>
           @for (lang of languageOptions; track lang) {
             <option [value]="lang">{{ lang }}</option>
           }
@@ -127,13 +128,13 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <!-- Empty State -->
         <div class="min-h-64 rounded-md border border-outline bg-surface py-section px-xl sm:px-2xl flex flex-col items-center justify-center text-center gap-md">
           <h2 class="font-title text-section-heading text-on-surface">
-            {{ hasLocalFilters ? 'No submissions match these filters' : filterProblemId ? 'No submissions for this problem yet' : 'No submissions yet' }}
+            {{ hasLocalFilters ? i18n.pick('Aucune soumission ne correspond à ces filtres', 'No submissions match these filters') : filterProblemId ? i18n.pick('Aucune soumission pour cet exercice', 'No submissions for this problem yet') : i18n.pick('Aucune soumission pour le moment', 'No submissions yet') }}
           </h2>
           <p class="font-body text-body-sm text-on-surface-muted max-w-md">
             @if (hasLocalFilters) {
-              Adjust the search or filters to see more results.
+              {{ i18n.pick('Ajustez la recherche ou les filtres pour afficher plus de résultats.', 'Adjust the search or filters to see more results.') }}
             } @else {
-              Your submitted solutions and their verdicts will appear here.
+              {{ i18n.pick('Vos solutions soumises et leurs verdicts apparaîtront ici.', 'Your submitted solutions and their verdicts will appear here.') }}
             }
           </p>
           <div class="pt-xs">
@@ -141,7 +142,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               routerLink="/problems"
               class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label text-label-md"
             >
-              Browse problems
+              {{ i18n.pick('Parcourir les exercices', 'Browse problems') }}
             </a>
           </div>
         </div>
@@ -152,13 +153,13 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
                 <th scope="col" class="px-lg py-md w-24 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">ID</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Problem</th>
-                <th scope="col" class="px-lg py-md w-44 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Verdict</th>
-                <th scope="col" class="px-lg py-md w-24 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">Tests</th>
-                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden md:table-cell">Runtime</th>
-                <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Language</th>
-                <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden lg:table-cell">Submitted</th>
-                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Action</th>
+                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Exercice', 'Problem') }}</th>
+                <th scope="col" class="px-lg py-md w-44 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Verdict', 'Verdict') }}</th>
+                <th scope="col" class="px-lg py-md w-24 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden sm:table-cell">{{ i18n.pick('Tests', 'Tests') }}</th>
+                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden md:table-cell">{{ i18n.pick('Temps', 'Runtime') }}</th>
+                <th scope="col" class="px-lg py-md w-32 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Langage', 'Language') }}</th>
+                <th scope="col" class="px-lg py-md w-40 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider hidden lg:table-cell">{{ i18n.pick('Soumis le', 'Submitted') }}</th>
+                <th scope="col" class="px-lg py-md w-28 text-right font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Action', 'Action') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline/70">
@@ -189,7 +190,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                   </td>
                   <td class="px-lg py-md text-right">
                     <a [routerLink]="['/submissions', s.id]" class="ca-action-btn">
-                      <span>Inspect</span>
+                      <span>{{ i18n.pick('Détails', 'Inspect') }}</span>
                       <span aria-hidden="true">↗</span>
                     </a>
                   </td>
@@ -213,6 +214,7 @@ export class SubmissionHistoryComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  readonly i18n = inject(I18nService);
 
   items: SubmissionHistoryItem[] = [];
   readonly skeletonRows = Array.from({ length: 15 }, (_, index) => index);

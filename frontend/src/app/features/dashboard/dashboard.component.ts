@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n.service';
 import { AdminDashboard, TeacherDashboard } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
@@ -22,30 +23,30 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         <div class="flex flex-col gap-2">
           <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
             <app-role-icon [role]="auth.role()" size="xs" [framed]="false" />
-            <span>{{ auth.role() === 'ADMIN' ? 'Administration' : 'Instructor' }}</span>
+            <span>{{ auth.role() === 'ADMIN' ? i18n.pick('Administration', 'Administration') : i18n.pick('Enseignant', 'Instructor') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[34px] sm:text-[42px] leading-[1.04] tracking-[-0.035em] text-on-surface">
             <span class="ca-mask">
               <span class="ca-mask-line ca-mask-delay-1">
-                {{ auth.role() === 'ADMIN' ? 'Administration' : 'Teaching' }}
-                <span class="font-editorial font-normal text-[40px] sm:text-[50px]">Dashboard.</span>
+                {{ i18n.isFr() ? 'Tableau de bord' : (auth.role() === 'ADMIN' ? 'Administration' : 'Teaching') }}
+                <span class="font-editorial font-normal text-[40px] sm:text-[50px]">{{ i18n.isFr() ? (auth.role() === 'ADMIN' ? 'Admin.' : 'Enseignant.') : 'Dashboard.' }}</span>
               </span>
             </span>
           </h1>
           <p class="font-body text-[14px] text-on-surface-muted ca-animate-in">
-            Monitor class performance, acceptance trends, and problem review status.
+            {{ i18n.pick('Suivez les performances des classes, les tendances d’acceptation et l’état de validation des exercices.', 'Monitor class performance, acceptance trends, and problem review status.') }}
           </p>
         </div>
 
         <div class="flex items-center gap-2.5 ca-animate-in">
           @if (auth.role() === 'ADMIN') {
             <a routerLink="/admin/problems" class="group inline-flex items-center gap-2 h-9 px-4 rounded-full ca-btn-primary font-body text-[13px] font-medium">
-              <span>Review queue</span>
+              <span>{{ i18n.pick('File de validation', 'Review queue') }}</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
           } @else {
             <a routerLink="/creator/problems/new" class="group inline-flex items-center gap-2 h-9 px-4 rounded-full ca-btn-primary font-body text-[13px] font-medium">
-              <span>+ New Problem</span>
+              <span>{{ i18n.pick('+ Nouvel exercice', '+ New Problem') }}</span>
             </a>
           }
         </div>
@@ -73,7 +74,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <section aria-label="Teacher statistics" class="grid gap-md sm:grid-cols-2 xl:grid-cols-4 ca-stagger">
               <a routerLink="/classes" caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
-                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active Classes</h2>
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Classes actives', 'Active Classes') }}</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
@@ -83,14 +84,14 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <div class="flex items-end justify-between gap-sm">
                   <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ animTClasses() }}</p>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium">
-                    Managed ↗
+                    {{ i18n.pick('Gérées ↗', 'Managed ↗') }}
                   </span>
                 </div>
               </a>
 
               <article caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
-                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Enrolled Students</h2>
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Étudiants inscrits', 'Enrolled Students') }}</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M22 10L12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c2.2 1.8 4.4 2.5 6 2.5s3.8-.7 6-2.5v-5"/>
@@ -101,14 +102,14 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ animTStudents() }}</p>
                   <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                    Enrolled
+                    {{ i18n.pick('Inscrits', 'Enrolled') }}
                   </span>
                 </div>
               </article>
 
               <a routerLink="/creator/problems" caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
-                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Published Problems</h2>
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Exercices publiés', 'Published Problems') }}</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"/>
@@ -118,14 +119,14 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <div class="flex items-end justify-between gap-sm">
                   <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ animTPublished() }}</p>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-body text-[11.5px] font-medium">
-                    Live ↗
+                    {{ i18n.pick('En ligne ↗', 'Live ↗') }}
                   </span>
                 </div>
               </a>
 
               <article caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
                 <div class="flex items-center justify-between gap-sm">
-                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">7-Day Acceptance</h2>
+                  <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Acceptation (7 jours)', '7-Day Acceptance') }}</h2>
                   <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
@@ -150,11 +151,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
               <section caSpotlight class="ca-card p-xl flex flex-col gap-lg">
                 <div class="flex items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Authoring pipeline</span>
-                    <h2 class="font-title font-semibold text-[19px] text-on-surface">Problem status</h2>
+                    <span class="font-body text-[11.5px] font-medium text-on-surface-muted">{{ i18n.pick('Cycle de création', 'Authoring pipeline') }}</span>
+                    <h2 class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('Statut des exercices', 'Problem status') }}</h2>
                   </div>
                   <a routerLink="/creator/problems" class="ca-action-btn">
-                    <span>My problems</span>
+                    <span>{{ i18n.pick('Mes exercices', 'My problems') }}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
@@ -191,7 +192,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           <span class="font-body text-[11px] text-on-surface-muted mt-1 truncate max-w-[74px]">{{ active.pct }}% · {{ active.label }}</span>
                         } @else {
                           <span class="font-title font-semibold text-[26px] leading-none text-on-surface tabular-nums">{{ teacherProblemTotal(d) }}</span>
-                          <span class="font-body text-[11px] text-on-surface-muted mt-1">authored</span>
+                          <span class="font-body text-[11px] text-on-surface-muted mt-1">{{ i18n.pick('créés', 'authored') }}</span>
                         }
                       </div>
                     </div>
@@ -217,7 +218,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                     </div>
                   </div>
                 } @else {
-                  <p class="font-body text-body-sm text-on-surface-muted py-lg text-center">No exercises authored yet.</p>
+                  <p class="font-body text-body-sm text-on-surface-muted py-lg text-center">{{ i18n.pick('Aucun exercice créé pour le moment.', 'No exercises authored yet.') }}</p>
                 }
               </section>
 
@@ -225,14 +226,14 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
               <section caSpotlight aria-labelledby="attention-heading" class="ca-card p-xl flex flex-col gap-md">
                 <div class="flex items-center justify-between">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Action items</span>
-                    <h2 id="attention-heading" class="font-title font-semibold text-[19px] text-on-surface">Needs attention</h2>
+                    <span class="font-body text-[11.5px] font-medium text-on-surface-muted">{{ i18n.pick('Actions requises', 'Action items') }}</span>
+                    <h2 id="attention-heading" class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('À surveiller', 'Needs attention') }}</h2>
                   </div>
                 </div>
                 @if (d.needsAttention.changesRequested.length + d.needsAttention.unassignedPublished.length + d.needsAttention.emptyClasses.length === 0) {
                   <div class="flex-1 flex items-center justify-center py-lg">
                     <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-body text-[12.5px] font-medium">
-                      ✓ Everything looks great — nothing needs attention.
+                      {{ i18n.pick('✓ Tout est à jour — aucune action requise.', '✓ Everything looks great — nothing needs attention.') }}
                     </span>
                   </div>
                 } @else {
@@ -241,13 +242,13 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <li class="px-lg py-md rounded border border-verdict-tle bg-verdict-tle-bg/60 flex flex-wrap items-center justify-between gap-sm">
                         <div class="font-body text-body-sm text-on-surface">
                           <span class="font-title font-semibold text-on-surface">{{ p.title }}</span>
-                          <span class="text-on-verdict-tle-bg font-medium ml-xs">· Changes requested</span>
+                          <span class="text-on-verdict-tle-bg font-medium ml-xs">{{ i18n.pick('· Modifications demandées', '· Changes requested') }}</span>
                           @if (p.reviewComment) {
                             <span class="text-on-surface-muted"> — {{ p.reviewComment }}</span>
                           }
                         </div>
                         <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="ca-action-btn-primary">
-                          <span>Revise</span>
+                          <span>{{ i18n.pick('Réviser', 'Revise') }}</span>
                           <span aria-hidden="true">↗</span>
                         </a>
                       </li>
@@ -256,10 +257,10 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
                         <div class="font-body text-body-sm text-on-surface">
                           <span class="font-title font-semibold text-on-surface">{{ p.title }}</span>
-                          <span class="text-on-surface-muted ml-xs">· Published, not yet assigned</span>
+                          <span class="text-on-surface-muted ml-xs">{{ i18n.pick('· Publié, non assigné', '· Published, not yet assigned') }}</span>
                         </div>
                         <a routerLink="/creator/problems" class="ca-action-btn">
-                          <span>Assign</span>
+                          <span>{{ i18n.pick('Assigner', 'Assign') }}</span>
                           <span aria-hidden="true">↗</span>
                         </a>
                       </li>
@@ -268,10 +269,10 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <li class="px-lg py-md rounded border border-outline bg-surface-subtle flex flex-wrap items-center justify-between gap-sm">
                         <div class="font-body text-body-sm text-on-surface">
                           <span class="font-title font-semibold text-on-surface">{{ c.name }}</span>
-                          <span class="text-on-surface-muted ml-xs">· No students enrolled yet</span>
+                          <span class="text-on-surface-muted ml-xs">{{ i18n.pick('· Aucun étudiant inscrit', '· No students enrolled yet') }}</span>
                         </div>
                         <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
-                          <span>Manage</span>
+                          <span>{{ i18n.pick('Gérer', 'Manage') }}</span>
                           <span aria-hidden="true">↗</span>
                         </a>
                       </li>
@@ -284,24 +285,24 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <!-- Classes Overview Table -->
             <section aria-labelledby="classes-heading" class="ca-card overflow-hidden">
               <div class="px-xl py-lg border-b border-outline flex items-center justify-between">
-                <h2 id="classes-heading" class="font-section text-section-heading text-on-surface">Classes Overview</h2>
-                <span class="font-code text-code-sm text-on-surface-muted">{{ d.classes.length }} active</span>
+                <h2 id="classes-heading" class="font-section text-section-heading text-on-surface">{{ i18n.pick('Vue d’ensemble des classes', 'Classes Overview') }}</h2>
+                <span class="font-code text-code-sm text-on-surface-muted">{{ d.classes.length }} {{ i18n.pick('actives', 'active') }}</span>
               </div>
               @if (d.classes.length === 0) {
-                <p class="p-xl font-body text-body-sm text-on-surface-muted">Create a class to get started.</p>
+                <p class="p-xl font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Créez une classe pour commencer.', 'Create a class to get started.') }}</p>
               } @else {
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-surface-subtle border-b border-outline">
-                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Class</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Subject</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Students</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Problems</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">7d Subs</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Acceptance</th>
-                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Top student</th>
-                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right">Action</th>
+                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Classe', 'Class') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Matière', 'Subject') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Étudiants', 'Students') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Exercices', 'Problems') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Soum. 7j', '7d Subs') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Acceptation', 'Acceptance') }}</th>
+                        <th class="px-md py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Meilleur étudiant', 'Top student') }}</th>
+                        <th class="px-xl py-md font-label text-label-sm text-on-surface-muted uppercase tracking-wider text-right">{{ i18n.pick('Action', 'Action') }}</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-outline/70">
@@ -318,7 +319,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           <td class="px-md py-md font-code text-code-sm text-on-surface">{{ c.topStudent || '—' }}</td>
                           <td class="px-xl py-md text-right">
                             <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
-                              <span>Open</span>
+                              <span>{{ i18n.pick('Ouvrir', 'Open') }}</span>
                               <span aria-hidden="true">↗</span>
                             </a>
                           </td>
@@ -333,18 +334,18 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
               @if (d.lowestAcceptanceProblems.length) {
                 <section class="ca-card p-xl flex flex-col gap-md">
-                  <h2 class="font-section text-section-heading text-on-surface">Lowest acceptance (5+ submissions)</h2>
+                  <h2 class="font-section text-section-heading text-on-surface">{{ i18n.pick('Acceptation la plus basse (5+ soumissions)', 'Lowest acceptance (5+ submissions)') }}</h2>
                   <ul class="divide-y divide-outline/70">
                     @for (p of d.lowestAcceptanceProblems; track p.problemId) {
                       <li class="py-md flex flex-wrap items-center justify-between gap-md">
                         <div class="flex flex-col gap-0.5">
                           <span class="font-title font-medium text-body-md text-on-surface">{{ p.title }}</span>
                           <span class="font-code text-code-sm text-on-verdict-wa-bg tabular-nums">
-                            {{ p.acceptanceRate | number:'1.0-1' }}% ({{ p.submissions }} subs)
+                            {{ p.acceptanceRate | number:'1.0-1' }}% ({{ p.submissions }} {{ i18n.pick('soum.', 'subs') }})
                           </span>
                         </div>
                         <a [routerLink]="['/creator/problems', p.problemId, 'edit']" class="ca-action-btn">
-                          <span>Edit</span>
+                          <span>{{ i18n.pick('Modifier', 'Edit') }}</span>
                           <span aria-hidden="true">↗</span>
                         </a>
                       </li>
@@ -355,7 +356,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 
               @if (d.recentSubmissions.length) {
                 <section class="ca-card p-xl flex flex-col gap-md">
-                  <h2 class="font-section text-section-heading text-on-surface">Recent submissions</h2>
+                  <h2 class="font-section text-section-heading text-on-surface">{{ i18n.pick('Soumissions récentes', 'Recent submissions') }}</h2>
                   <ul class="divide-y divide-outline/70">
                     @for (s of d.recentSubmissions; track s.submittedAt + s.studentUsername) {
                       <li class="py-md flex flex-wrap items-center justify-between gap-sm text-body-sm">
@@ -364,7 +365,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           <span class="font-code text-code-sm text-on-surface-muted">{{ s.studentUsername }} · {{ s.language }}</span>
                         </div>
                         <div class="flex items-center gap-sm font-code text-code-sm">
-                          <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline">{{ s.verdict || 'Pending' }}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-surface-subtle border border-outline">{{ s.verdict || i18n.pick('En attente', 'Pending') }}</span>
                           <span class="text-on-surface-muted tabular-nums">{{ s.passedCount }}/{{ s.totalCount }}</span>
                           <span class="text-on-surface-muted hidden sm:inline">{{ s.submittedAt | date:'short' }}</span>
                         </div>
@@ -382,7 +383,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <!-- Pending Review Card -->
             <a routerLink="/admin/problems" caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
-                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Pending review</h2>
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('En attente', 'Pending review') }}</h2>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
@@ -393,11 +394,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ animPending() }}</p>
                 @if (a.stats.pendingReviews > 0) {
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-body text-[11.5px] font-medium tabular-nums">
-                    Wait {{ a.stats.oldestWaitingMinutes }}m
+                    {{ i18n.pick('Attente', 'Wait') }} {{ a.stats.oldestWaitingMinutes }}m
                   </span>
                 } @else {
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-body text-[11.5px] font-medium">
-                    ✓ Clear
+                    {{ i18n.pick('✓ À jour', '✓ Clear') }}
                   </span>
                 }
               </div>
@@ -406,7 +407,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <!-- Users & Banned Card with Active Ratio Micro-Gauge -->
             <a routerLink="/admin/users" caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
-                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Users</h2>
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Utilisateurs', 'Users') }}</h2>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
@@ -423,10 +424,10 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       ? 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg'
                       : 'border-outline bg-surface-subtle text-on-surface-muted'"
                   >
-                    {{ a.stats.bannedUsers }} banned
+                    {{ a.stats.bannedUsers }} {{ i18n.pick('banni(s)', 'banned') }}
                   </span>
                 </div>
-                <div class="w-full h-[3px] rounded-full bg-outline/50 overflow-hidden" [title]="activeRatio(a.stats.users - a.stats.bannedUsers, a.stats.users) + '% active'">
+                <div class="w-full h-[3px] rounded-full bg-outline/50 overflow-hidden" [title]="activeRatio(a.stats.users - a.stats.bannedUsers, a.stats.users) + '% ' + i18n.pick('actifs', 'active')">
                   <div
                     class="h-full rounded-full bg-on-surface/80 ca-bar-grow"
                     [style.width.%]="activeRatio(a.stats.users - a.stats.bannedUsers, a.stats.users)"
@@ -438,7 +439,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <!-- Active & Archived Classes Card with Active Ratio Micro-Gauge -->
             <a routerLink="/admin/classes" caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
-                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Active classes</h2>
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Classes actives', 'Active classes') }}</h2>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
@@ -449,10 +450,10 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <div class="flex items-end justify-between gap-sm">
                   <p class="font-title font-semibold text-[36px] leading-none text-on-surface tabular-nums">{{ animClasses() }}</p>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-body text-[11.5px] font-medium tabular-nums">
-                    {{ a.stats.archivedClasses }} archived
+                    {{ a.stats.archivedClasses }} {{ i18n.pick('archivée(s)', 'archived') }}
                   </span>
                 </div>
-                <div class="w-full h-[3px] rounded-full bg-outline/50 overflow-hidden" [title]="activeRatio(a.stats.activeClasses, a.stats.activeClasses + a.stats.archivedClasses) + '% active'">
+                <div class="w-full h-[3px] rounded-full bg-outline/50 overflow-hidden" [title]="activeRatio(a.stats.activeClasses, a.stats.activeClasses + a.stats.archivedClasses) + '% ' + i18n.pick('actives', 'active')">
                   <div
                     class="h-full rounded-full bg-emerald-500/80 ca-bar-grow"
                     [style.width.%]="activeRatio(a.stats.activeClasses, a.stats.activeClasses + a.stats.archivedClasses)"
@@ -464,7 +465,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <!-- Submissions (24h) Card with Animated ECG Sparkline -->
             <article caSpotlight class="group ca-card ca-kpi-card p-lg flex flex-col justify-between gap-md">
               <div class="flex items-center justify-between gap-sm">
-                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">Submissions (24h)</h2>
+                <h2 class="font-body text-[13px] font-medium text-on-surface-muted">{{ i18n.pick('Soumissions (24h)', 'Submissions (24h)') }}</h2>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-outline bg-surface-subtle text-on-surface group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-all duration-200 group-hover:scale-110" aria-hidden="true">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
@@ -487,11 +488,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <section caSpotlight class="ca-card p-xl flex flex-col gap-lg">
               <div class="flex items-center justify-between gap-sm">
                 <div class="flex flex-col gap-0.5">
-                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Directory split</span>
-                  <h2 class="font-title font-semibold text-[19px] text-on-surface">Accounts by role</h2>
+                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">{{ i18n.pick('Répartition annuaire', 'Directory split') }}</span>
+                  <h2 class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('Comptes par rôle', 'Accounts by role') }}</h2>
                 </div>
                 <a routerLink="/admin/users" class="ca-action-btn">
-                  <span>Directory</span>
+                  <span>{{ i18n.pick('Annuaire', 'Directory') }}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -557,7 +558,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                         <span class="font-body text-[11px] text-on-surface-muted mt-1 truncate max-w-[74px]">{{ active.pct }}% · {{ active.label }}</span>
                       } @else {
                         <span class="font-title font-semibold text-[26px] leading-none text-on-surface tabular-nums">{{ animUsers() }}</span>
-                        <span class="font-body text-[11px] text-on-surface-muted mt-1">accounts</span>
+                        <span class="font-body text-[11px] text-on-surface-muted mt-1">{{ i18n.pick('comptes', 'accounts') }}</span>
                       }
                     </div>
                   </div>
@@ -579,7 +580,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           <span class="font-body font-medium text-[13.5px] text-on-surface truncate">{{ seg.label }}</span>
                           @if (seg.banned > 0) {
                             <span class="px-1.5 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-body text-[10.5px]">
-                              {{ seg.banned }} banned
+                              {{ seg.banned }} {{ i18n.pick('banni(s)', 'banned') }}
                             </span>
                           }
                         </div>
@@ -598,11 +599,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <section caSpotlight class="ca-card p-xl flex flex-col gap-lg">
               <div class="flex items-center justify-between gap-sm">
                 <div class="flex flex-col gap-0.5">
-                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">Last 24 hours</span>
-                  <h2 class="font-title font-semibold text-[19px] text-on-surface">Verdict breakdown</h2>
+                  <span class="font-body text-[11.5px] font-medium text-on-surface-muted">{{ i18n.pick('Dernières 24 heures', 'Last 24 hours') }}</span>
+                  <h2 class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('Répartition des verdicts', 'Verdict breakdown') }}</h2>
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[11.5px] text-on-surface-muted tabular-nums">
-                  {{ a.stats.submissions24h }} total
+                  {{ a.stats.submissions24h }} {{ i18n.pick('au total', 'total') }}
                 </span>
               </div>
 
@@ -664,7 +665,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                         <span class="font-code text-[11px] text-on-surface-muted mt-1">{{ active.pct }}% · {{ active.key }}</span>
                       } @else {
                         <span class="font-title font-semibold text-[26px] leading-none text-on-surface tabular-nums">{{ animSubs24h() }}</span>
-                        <span class="font-body text-[11px] text-on-surface-muted mt-1">evaluated</span>
+                        <span class="font-body text-[11px] text-on-surface-muted mt-1">{{ i18n.pick('évaluées', 'evaluated') }}</span>
                       }
                     </div>
                   </div>
@@ -697,9 +698,9 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <div class="flex-1 flex flex-col items-center justify-center py-lg text-center gap-2">
                   <div class="w-24 h-24 rounded-full border-[5px] border-outline/60 flex flex-col items-center justify-center">
                     <span class="font-title font-semibold text-[22px] leading-none text-on-surface-muted">0</span>
-                    <span class="font-body text-[10.5px] text-on-surface-muted mt-0.5">runs</span>
+                    <span class="font-body text-[10.5px] text-on-surface-muted mt-0.5">{{ i18n.pick('exéc.', 'runs') }}</span>
                   </div>
-                  <span class="font-body text-body-sm text-on-surface-muted">No submissions evaluated in the past 24 hours.</span>
+                  <span class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Aucune soumission évaluée ces dernières 24 heures.', 'No submissions evaluated in the past 24 hours.') }}</span>
                 </div>
               }
             </section>
@@ -711,7 +712,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
                   <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-amber-500 ca-breathe-dot" aria-hidden="true"></span>
-                    <h2 class="font-title font-semibold text-[19px] text-on-surface">Classes needing attention</h2>
+                    <h2 class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('Classes à surveiller', 'Classes needing attention') }}</h2>
                   </div>
                   <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums">{{ a.classesNeedingAttention.length }}</span>
                 </div>
@@ -721,11 +722,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <div class="flex flex-col gap-0.5">
                         <span class="font-title font-medium text-on-surface">{{ c.name }}</span>
                         <span class="font-body text-[12px] text-on-surface-muted">
-                          {{ c.teacherUsername }}@if (c.noStudents) { · no students }@if (c.noProblems) { · no problems }@if (c.inactiveTeacher) { · inactive teacher }
+                          {{ c.teacherUsername }}@if (c.noStudents) { {{ i18n.pick('· aucun étudiant', '· no students') }} }@if (c.noProblems) { {{ i18n.pick('· aucun exercice', '· no problems') }} }@if (c.inactiveTeacher) { {{ i18n.pick('· enseignant inactif', '· inactive teacher') }} }
                         </span>
                       </div>
                       <a [routerLink]="['/classes', c.classId]" class="ca-action-btn">
-                        <span>Manage</span>
+                        <span>{{ i18n.pick('Gérer', 'Manage') }}</span>
                         <span aria-hidden="true">↗</span>
                       </a>
                     </li>
@@ -741,11 +742,11 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
               >
                 <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Recent Activity</span>
-                    <h2 class="font-title font-semibold text-[19px] text-on-surface">Newest registrations</h2>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('Activité récente', 'Recent Activity') }}</span>
+                    <h2 class="font-title font-semibold text-[19px] text-on-surface">{{ i18n.pick('Dernières inscriptions', 'Newest registrations') }}</h2>
                   </div>
                   <a routerLink="/admin/users" class="ca-action-btn">
-                    <span>All users</span>
+                    <span>{{ i18n.pick('Tous les utilisateurs', 'All users') }}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
@@ -766,7 +767,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                         class="px-2 py-0.5 rounded-full border font-body text-[11px] font-medium shrink-0"
                         [ngClass]="u.active ? 'border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg' : 'border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg'"
                       >
-                        {{ u.active ? 'Active' : 'Banned' }}
+                        {{ u.active ? i18n.pick('Actif', 'Active') : i18n.pick('Banni', 'Banned') }}
                       </span>
                     </div>
                   }
@@ -782,6 +783,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly api = inject(ApiService);
   data = signal<TeacherDashboard | null>(null);
   adminData = signal<AdminDashboard | null>(null);
@@ -809,7 +811,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.animateAdminCounters(d);
         },
         error: () => {
-          this.error.set('Unable to load dashboard data.');
+          this.error.set(this.i18n.pick('Impossible de charger les données du tableau de bord.', 'Unable to load dashboard data.'));
           this.loading.set(false);
         }
       });
@@ -821,7 +823,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.animateTeacherCounters(d);
         },
         error: () => {
-          this.error.set('Unable to load dashboard data.');
+          this.error.set(this.i18n.pick('Impossible de charger les données du tableau de bord.', 'Unable to load dashboard data.'));
           this.loading.set(false);
         }
       });
@@ -843,10 +845,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   teacherProblemSegments(d: TeacherDashboard): { key: string; label: string; count: number; pct: number; dash: number; offset: number; color: string }[] {
     const raw = [
-      { key: 'PUBLISHED', label: 'Published', count: d.stats.publishedProblems, color: '#22C55E' },
-      { key: 'PENDING', label: 'Pending review', count: d.stats.pendingProblems, color: '#F59E0B' },
-      { key: 'DRAFT', label: 'Drafts', count: d.stats.draftProblems, color: 'var(--donut-role-teacher)' },
-      { key: 'CHANGES', label: 'Needs changes', count: d.stats.changesRequestedProblems, color: '#E11D48' }
+      { key: 'PUBLISHED', label: this.i18n.pick('Publiés', 'Published'), count: d.stats.publishedProblems, color: '#22C55E' },
+      { key: 'PENDING', label: this.i18n.pick('En validation', 'Pending review'), count: d.stats.pendingProblems, color: '#F59E0B' },
+      { key: 'DRAFT', label: this.i18n.pick('Brouillons', 'Drafts'), count: d.stats.draftProblems, color: 'var(--donut-role-teacher)' },
+      { key: 'CHANGES', label: this.i18n.pick('À corriger', 'Needs changes'), count: d.stats.changesRequestedProblems, color: '#E11D48' }
     ].filter((i) => i.count > 0);
     const total = raw.reduce((s, i) => s + i.count, 0);
     if (!total) return [];
@@ -885,18 +887,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   roleDisplayName(role: string): string {
     switch (role.toUpperCase()) {
-      case 'ADMIN': return 'Admins';
-      case 'TEACHER': return 'Teachers';
-      case 'STUDENT': return 'Students';
+      case 'ADMIN': return this.i18n.pick('Admins', 'Admins');
+      case 'TEACHER': return this.i18n.pick('Enseignants', 'Teachers');
+      case 'STUDENT': return this.i18n.pick('Étudiants', 'Students');
       default: return role;
     }
   }
 
   roleSingularName(role: string): string {
     switch (role.toUpperCase()) {
-      case 'ADMIN': return 'Admin';
-      case 'TEACHER': return 'Teacher';
-      case 'STUDENT': return 'Student';
+      case 'ADMIN': return this.i18n.pick('Admin', 'Admin');
+      case 'TEACHER': return this.i18n.pick('Enseignant', 'Teacher');
+      case 'STUDENT': return this.i18n.pick('Étudiant', 'Student');
       default: return role;
     }
   }
@@ -998,12 +1000,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   verdictName(code: string): string {
     switch (code) {
-      case 'AC': return 'Accepted';
-      case 'WA': return 'Wrong answer';
-      case 'TLE': return 'Time limit';
-      case 'CE': return 'Compile error';
-      case 'RE': return 'Runtime error';
-      case 'MLE': return 'Memory limit';
+      case 'AC': return this.i18n.pick('Accepté', 'Accepted');
+      case 'WA': return this.i18n.pick('Mauvaise réponse', 'Wrong answer');
+      case 'TLE': return this.i18n.pick('Temps dépassé', 'Time limit');
+      case 'CE': return this.i18n.pick('Erreur de compilation', 'Compile error');
+      case 'RE': return this.i18n.pick('Erreur d’exécution', 'Runtime error');
+      case 'MLE': return this.i18n.pick('Mémoire dépassée', 'Memory limit');
       default: return code;
     }
   }

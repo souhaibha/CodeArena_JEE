@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { I18nService } from './i18n.service';
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
@@ -6,6 +7,7 @@ const AMBIENCE_STORAGE_KEY = 'codearena.seasonAmbienceEnabled.v1';
 
 @Injectable({ providedIn: 'root' })
 export class SeasonService {
+  private readonly i18n = inject(I18nService);
   readonly now = signal<Date>(new Date());
   readonly ambienceEnabled = signal<boolean>(this.readInitialAmbienceEnabled());
   readonly justEnabled = signal<boolean>(false);
@@ -38,8 +40,9 @@ export class SeasonService {
 
   readonly shortDate = computed(() => {
     const d = this.now();
+    const loc = this.i18n.locale();
     try {
-      return new Intl.DateTimeFormat('en-GB', {
+      return new Intl.DateTimeFormat(loc, {
         day: '2-digit',
         month: 'short',
         year: 'numeric'
@@ -51,8 +54,9 @@ export class SeasonService {
 
   readonly formattedTime = computed(() => {
     const d = this.now();
+    const loc = this.i18n.locale();
     try {
-      return new Intl.DateTimeFormat('en-GB', {
+      return new Intl.DateTimeFormat(loc, {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -67,8 +71,9 @@ export class SeasonService {
 
   readonly fullDateTime = computed(() => {
     const d = this.now();
+    const loc = this.i18n.locale();
     try {
-      return new Intl.DateTimeFormat('en-GB', {
+      return new Intl.DateTimeFormat(loc, {
         weekday: 'short',
         day: '2-digit',
         month: 'short',
@@ -134,10 +139,10 @@ export class SeasonService {
 
   seasonLabel(season: Season): string {
     switch (season) {
-      case 'winter': return 'Winter';
-      case 'spring': return 'Spring';
-      case 'summer': return 'Summer';
-      case 'autumn': return 'Autumn';
+      case 'winter': return this.i18n.pick('Hiver', 'Winter');
+      case 'spring': return this.i18n.pick('Printemps', 'Spring');
+      case 'summer': return this.i18n.pick('Été', 'Summer');
+      case 'autumn': return this.i18n.pick('Automne', 'Autumn');
     }
   }
 }

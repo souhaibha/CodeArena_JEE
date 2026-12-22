@@ -3,6 +3,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { ClassDto, StudentDashboard } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 
@@ -19,30 +21,30 @@ type ClassStat = StudentDashboard['classes'][number];
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
             <app-role-icon role="STUDENT" size="sm" [framed]="false" />
-            <span>Student · Classrooms</span>
+            <span>{{ i18n.pick('Étudiant · Classes', 'Student · Classrooms') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[34px] sm:text-[42px] leading-[1.06] tracking-[-0.035em] text-on-surface">
-            My <span class="font-editorial font-normal text-[40px] sm:text-[48px]">Classes.</span>
+            {{ i18n.pick('Mes', 'My') }} <span class="font-editorial font-normal text-[40px] sm:text-[48px]">{{ i18n.pick('Classes.', 'Classes.') }}</span>
           </h1>
           <p class="font-body text-[14.5px] text-on-surface-muted max-w-xl">
-            Manage your enrolled courses, pick up assigned exercises, and track your live class standings.
+            {{ i18n.pick('Consultez vos cours inscrits, reprenez vos exercices assignés et suivez votre classement en temps réel.', 'Manage your enrolled courses, pick up assigned exercises, and track your live class standings.') }}
           </p>
         </div>
 
         <!-- Balanced KPI Tiles -->
         <div class="grid grid-cols-3 gap-sm sm:gap-md shrink-0">
           <div class="px-4 py-3 rounded-md border border-outline bg-surface flex flex-col gap-0.5 min-w-[104px]">
-            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">Enrolled</span>
+            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">{{ i18n.pick('Inscriptions', 'Enrolled') }}</span>
             <span class="font-title font-semibold text-[24px] leading-tight tabular-nums text-on-surface">{{ classes().length }}</span>
           </div>
           <div class="px-4 py-3 rounded-md border border-outline bg-surface flex flex-col gap-0.5 min-w-[104px]">
-            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">Best rank</span>
+            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">{{ i18n.pick('Meilleur rang', 'Best rank') }}</span>
             <span class="font-title font-semibold text-[24px] leading-tight tabular-nums text-on-surface">
               {{ bestRank() !== null ? '#' + bestRank() : '—' }}
             </span>
           </div>
           <div class="px-4 py-3 rounded-md border border-outline bg-surface flex flex-col gap-0.5 min-w-[104px]">
-            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">Points</span>
+            <span class="font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">{{ i18n.pick('Points', 'Points') }}</span>
             <span class="font-title font-semibold text-[24px] leading-tight tabular-nums text-on-surface">{{ totalPoints() }}</span>
           </div>
         </div>
@@ -55,14 +57,14 @@ type ClassStat = StudentDashboard['classes'][number];
           <div class="flex items-center justify-between gap-md">
             <div class="flex items-center gap-2.5">
               <h2 id="enrolled-heading" class="font-title font-semibold text-[18px] tracking-[-0.02em] text-on-surface">
-                Active courses
+                {{ i18n.pick('Cours actifs', 'Active courses') }}
               </h2>
               <span class="px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
                 {{ classes().length }}
               </span>
             </div>
             <a routerLink="/problems" class="font-body text-[13px] font-medium text-on-surface-muted hover:text-on-surface transition-colors">
-              All problems ↗
+              {{ i18n.pick('Tous les exercices ↗', 'All problems ↗') }}
             </a>
           </div>
 
@@ -92,9 +94,9 @@ type ClassStat = StudentDashboard['classes'][number];
                 </svg>
               </div>
               <div class="flex flex-col gap-1">
-                <h3 class="font-title font-semibold text-[17px] text-on-surface">No enrolled classes yet</h3>
+                <h3 class="font-title font-semibold text-[17px] text-on-surface">{{ i18n.pick('Aucune classe inscrite', 'No enrolled classes yet') }}</h3>
                 <p class="font-body text-body-sm text-on-surface-muted max-w-sm">
-                  Enter the course join code from your instructor in the panel on the right to unlock class exercises and leaderboards.
+                  {{ i18n.pick('Saisissez le code fourni par votre enseignant dans le panneau à droite pour accéder aux exercices et au classement.', 'Enter the course join code from your instructor in the panel on the right to unlock class exercises and leaderboards.') }}
                 </p>
               </div>
             </div>
@@ -123,7 +125,7 @@ type ClassStat = StudentDashboard['classes'][number];
                           <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
                           <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
                         </svg>
-                        <span>Rank {{ st?.myRank !== null && st?.myRank !== undefined ? '#' + st.myRank : '—' }}</span>
+                        <span>{{ i18n.pick('Rang', 'Rank') }} {{ st?.myRank !== null && st?.myRank !== undefined ? '#' + st.myRank : '—' }}</span>
                       </span>
                     </div>
 
@@ -137,7 +139,7 @@ type ClassStat = StudentDashboard['classes'][number];
                           <circle cx="12" cy="8" r="4"/>
                           <path d="M20 21a8 8 0 1 0-16 0"/>
                         </svg>
-                        <span>Instructor · <strong class="font-medium text-on-surface">{{ c.teacherUsername }}</strong></span>
+                        <span>{{ i18n.pick('Enseignant ·', 'Instructor ·') }} <strong class="font-medium text-on-surface">{{ c.teacherUsername }}</strong></span>
                       </div>
                     </div>
 
@@ -145,7 +147,7 @@ type ClassStat = StudentDashboard['classes'][number];
                     @if (st) {
                       <div class="flex flex-col gap-1.5 pt-1">
                         <div class="flex items-center justify-between font-code text-[11px] text-on-surface-muted tabular-nums">
-                          <span>{{ st.solvedCount }} / {{ st.assignedCount }} solved</span>
+                          <span>{{ st.solvedCount }} / {{ st.assignedCount }} {{ i18n.pick('résolus', 'solved') }}</span>
                           <span>{{ st.myPoints }} pts</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-surface-subtle border border-outline overflow-hidden">
@@ -161,7 +163,7 @@ type ClassStat = StudentDashboard['classes'][number];
                             class="mt-1 inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded border border-outline bg-surface-subtle hover:border-on-surface text-[12px] transition-colors group"
                           >
                             <span class="font-body text-on-surface-muted truncate">
-                              Next: <strong class="font-medium text-on-surface">{{ st.nextProblemTitle }}</strong>
+                              {{ i18n.pick('Suivant :', 'Next:') }} <strong class="font-medium text-on-surface">{{ st.nextProblemTitle }}</strong>
                             </span>
                             <span class="font-code text-[11px] text-on-surface-muted group-hover:text-on-surface group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true">→</span>
                           </a>
@@ -177,7 +179,7 @@ type ClassStat = StudentDashboard['classes'][number];
                       [queryParams]="{ classId: c.id }"
                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-md py-2 rounded ca-btn-primary font-label text-label-sm group"
                     >
-                      <span>View problems</span>
+                      <span>{{ i18n.pick('Voir les exercices', 'View problems') }}</span>
                       <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                     </a>
                     <a
@@ -185,7 +187,7 @@ type ClassStat = StudentDashboard['classes'][number];
                       [queryParams]="{ classId: c.id }"
                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-md py-2 rounded ca-btn-secondary font-label text-label-sm"
                     >
-                      <span>Leaderboard</span>
+                      <span>{{ i18n.pick('Classement', 'Leaderboard') }}</span>
                     </a>
                   </div>
                 </article>
@@ -200,10 +202,10 @@ type ClassStat = StudentDashboard['classes'][number];
             <div class="flex items-start justify-between gap-md">
               <div class="flex flex-col gap-1">
                 <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
-                  Course Enrollment
+                  {{ i18n.pick('Inscription au cours', 'Course Enrollment') }}
                 </span>
                 <h2 id="join-heading" class="font-title font-semibold text-[26px] leading-[1.1] tracking-[-0.03em] text-on-surface">
-                  Join a <span class="font-editorial font-normal text-[32px]">Class.</span>
+                  {{ i18n.pick('Rejoindre une', 'Join a') }} <span class="font-editorial font-normal text-[32px]">{{ i18n.pick('Classe.', 'Class.') }}</span>
                 </h2>
               </div>
               <div class="w-10 h-10 rounded-md border border-outline bg-surface-subtle flex items-center justify-center text-on-surface shrink-0">
@@ -216,12 +218,12 @@ type ClassStat = StudentDashboard['classes'][number];
             </div>
 
             <p class="font-body text-[13.5px] leading-[22px] text-on-surface-muted">
-              Enter the join code shared by your instructor to access course exercises, deadlines, and class rankings.
+              {{ i18n.pick('Saisissez le code partagé par votre enseignant pour débloquer les exercices et le classement de la classe.', 'Enter the join code shared by your instructor to access course exercises, deadlines, and class rankings.') }}
             </p>
 
             <form (ngSubmit)="join()" class="flex flex-col gap-md">
               <label for="join-code" class="flex flex-col gap-1.5">
-                <span class="font-label text-label-sm text-on-surface">Class code</span>
+                <span class="font-label text-label-sm text-on-surface">{{ i18n.pick('Code de la classe', 'Class code') }}</span>
                 <div class="relative flex items-center">
                   <span class="absolute left-3.5 font-code text-[13px] text-on-surface-muted select-none" aria-hidden="true">#</span>
                   <input
@@ -230,7 +232,7 @@ type ClassStat = StudentDashboard['classes'][number];
                     [(ngModel)]="code"
                     (ngModelChange)="uppercase()"
                     autocomplete="off"
-                    placeholder="E.G. JEE2026"
+                    [placeholder]="i18n.pick('EX. JEE2026', 'E.G. JEE2026')"
                     class="w-full rounded border border-outline bg-surface-subtle pl-8 pr-md py-2.5 font-code text-[14.5px] tracking-[0.14em] uppercase text-on-surface placeholder:text-on-surface-muted/70 focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-all"
                   />
                 </div>
@@ -241,7 +243,7 @@ type ClassStat = StudentDashboard['classes'][number];
                 class="w-full inline-flex items-center justify-center gap-2 px-xl py-2.5 rounded ca-btn-primary font-label text-label-md disabled:opacity-50 group"
                 [disabled]="joining() || !code.trim()"
               >
-                <span>{{ joining() ? 'Joining…' : 'Join class' }}</span>
+                <span>{{ joining() ? i18n.pick('Inscription…', 'Joining…') : i18n.pick('Rejoindre la classe', 'Join class') }}</span>
                 <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
               </button>
             </form>
@@ -262,11 +264,11 @@ type ClassStat = StudentDashboard['classes'][number];
             <div class="pt-md border-t border-outline flex flex-col gap-2 font-body text-[12px] text-on-surface-muted">
               <div class="flex items-center gap-2">
                 <span class="font-code text-[10px] px-1.5 py-0.5 rounded bg-surface-subtle border border-outline text-on-surface">01</span>
-                <span>Ask your instructor for the course code</span>
+                <span>{{ i18n.pick('Demandez le code du cours à votre enseignant', 'Ask your instructor for the course code') }}</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="font-code text-[10px] px-1.5 py-0.5 rounded bg-surface-subtle border border-outline text-on-surface">02</span>
-                <span>Unlock problems &amp; leaderboard instantly</span>
+                <span>{{ i18n.pick('Accédez immédiatement aux exercices & au classement', 'Unlock problems & leaderboard instantly') }}</span>
               </div>
             </div>
           </div>
@@ -277,6 +279,8 @@ type ClassStat = StudentDashboard['classes'][number];
 })
 export class StudentJoinComponent implements OnInit {
   private api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private toast = inject(ToastService);
   code = '';
   loading = signal(true);
   joining = signal(false);
@@ -331,16 +335,23 @@ export class StudentJoinComponent implements OnInit {
     this.error.set('');
     this.success.set('');
     this.joining.set(true);
-    this.api.joinClass(this.code.trim()).subscribe({
+    const code = this.code.trim();
+    this.api.joinClass(code).subscribe({
       next: () => {
         this.joining.set(false);
         this.code = '';
-        this.success.set('Successfully enrolled in class!');
+        const msg = this.i18n.pick('Vous avez rejoint la classe avec succès !', 'Successfully enrolled in class!');
+        this.success.set(msg);
+        this.toast.success(this.i18n.pick('Inscription réussie !', 'Joined class!'), msg);
         this.load();
       },
       error: (e) => {
         this.joining.set(false);
-        this.error.set(e.status === 429 ? 'Too many attempts. Try again in a few minutes.' : 'Invalid or unavailable code');
+        const msg = e.status === 429
+          ? this.i18n.pick('Trop de tentatives. Réessayez dans quelques minutes.', 'Too many attempts. Try again in a few minutes.')
+          : this.toast.extractApiError(e, 'Code invalide ou classe indisponible.', 'Invalid or unavailable code');
+        this.error.set(msg);
+        this.toast.error(this.i18n.pick('Code refusé', 'Unable to join'), msg);
       }
     });
   }

@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { I18nService } from '../../core/i18n.service';
 
 interface FeatureChapter {
   index: string;
@@ -52,13 +53,13 @@ interface VerdictIndexRow {
             <div class="lg:col-span-8 flex flex-col gap-5">
               <div class="inline-flex items-center gap-2.5 w-fit px-3 py-1 rounded-full border border-outline bg-surface-subtle font-body text-[12px] font-medium text-on-surface-muted ca-animate-in">
                 <span class="w-1.5 h-1.5 rounded-full bg-on-surface ca-breathe-dot" aria-hidden="true"></span>
-                <span>Academic Coding Platform</span>
+                <span>{{ i18n.pick('Plateforme Académique de Code', 'Academic Coding Platform') }}</span>
               </div>
               <h1 id="hero-title" class="font-title font-semibold text-[48px] sm:text-[68px] lg:text-[84px] leading-[0.98] tracking-[-0.04em] text-on-surface">
-                <span class="ca-mask"><span class="ca-mask-line ca-mask-delay-1">Write clean code.</span></span>
+                <span class="ca-mask"><span class="ca-mask-line ca-mask-delay-1">{{ i18n.pick('Écrivez du code propre.', 'Write clean code.') }}</span></span>
                 <span class="ca-mask">
                   <span class="ca-mask-line ca-mask-delay-2">
-                    Earn honest <span class="font-editorial font-normal tracking-[-0.01em] text-[56px] sm:text-[78px] lg:text-[96px]">verdicts.</span>
+                    {{ i18n.pick('Obtenez des', 'Earn honest') }} <span class="font-editorial font-normal tracking-[-0.01em] text-[56px] sm:text-[78px] lg:text-[96px]">{{ i18n.pick('verdicts justes.', 'verdicts.') }}</span>
                   </span>
                 </span>
               </h1>
@@ -67,7 +68,7 @@ interface VerdictIndexRow {
             <div class="lg:col-span-4 flex flex-col gap-6 pb-2 ca-mask">
               <div class="ca-mask-line ca-mask-delay-3 flex flex-col gap-6">
                 <p class="font-body text-[15.5px] leading-[26px] text-on-surface-muted">
-                  A focused coding platform built for university courses. Instructors author exercises and hidden test suites; students code, run sample cases, and track their class standing in one workspace.
+                  {{ i18n.pick('Une plateforme de programmation conçue pour les cours universitaires. Les enseignants rédigent les énoncés et tests cachés ; les étudiants codent, exécutent et suivent leur classement en temps réel.', 'A focused coding platform built for university courses. Instructors author exercises and hidden test suites; students code, run sample cases, and track their class standing in one workspace.') }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -76,28 +77,28 @@ interface VerdictIndexRow {
                       [routerLink]="auth.landingPath() ?? '/login'"
                       class="group inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
                     >
-                      <span>Enter Workspace</span>
+                      <span>{{ i18n.pick('Accéder à l’espace', 'Enter Workspace') }}</span>
                       <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                     </a>
                     <a
                       routerLink="/submissions"
                       class="inline-flex items-center gap-2 px-5 py-3 rounded ca-btn-secondary font-label text-label-md"
                     >
-                      Submissions
+                      {{ i18n.pick('Soumissions', 'Submissions') }}
                     </a>
                   } @else {
                     <a
                       routerLink="/register"
                       class="group inline-flex items-center gap-2.5 px-6 py-3 rounded ca-btn-primary font-label text-label-md"
                     >
-                      <span>Create Account</span>
+                      <span>{{ i18n.pick('Créer un compte', 'Create Account') }}</span>
                       <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                     </a>
                     <a
                       routerLink="/login"
                       class="inline-flex items-center gap-2 px-5 py-3 rounded ca-btn-secondary font-label text-label-md"
                     >
-                      Sign In
+                      {{ i18n.pick('Connexion', 'Sign In') }}
                     </a>
                   }
                 </div>
@@ -108,27 +109,27 @@ interface VerdictIndexRow {
           <!-- 4-Column Product Highlights Strip -->
           <div class="grid grid-cols-2 lg:grid-cols-4 border-t border-outline">
             <div class="py-7 pr-6 border-b lg:border-b-0 border-r border-outline flex flex-col gap-1.5">
-              <span class="font-body text-[12px] font-medium text-on-surface-muted">01 · Catalog</span>
+              <span class="font-body text-[12px] font-medium text-on-surface-muted">{{ i18n.pick('01 · Catalogue', '01 · Catalog') }}</span>
               <span class="font-title font-semibold text-[34px] sm:text-[42px] leading-none tracking-[-0.04em] tabular-nums">{{ statProblems() }}+</span>
-              <span class="font-body text-body-sm text-on-surface-muted">Curated course exercises</span>
+              <span class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Exercices académiques structurés', 'Curated course exercises') }}</span>
             </div>
 
             <div class="py-7 px-6 border-b lg:border-b-0 lg:border-r border-outline flex flex-col gap-1.5">
-              <span class="font-body text-[12px] font-medium text-on-surface-muted">02 · Workspace</span>
-              <span class="font-title font-semibold text-[34px] sm:text-[42px] leading-none tracking-[-0.04em]">Live</span>
-              <span class="font-body text-body-sm text-on-surface-muted">Split-pane code editor &amp; runs</span>
+              <span class="font-body text-[12px] font-medium text-on-surface-muted">{{ i18n.pick('02 · Espace', '02 · Workspace') }}</span>
+              <span class="font-title font-semibold text-[34px] sm:text-[42px] leading-none tracking-[-0.04em]">{{ i18n.pick('Direct', 'Live') }}</span>
+              <span class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Éditeur split-pane & exécution', 'Split-pane code editor & runs') }}</span>
             </div>
 
             <div class="py-7 pr-6 lg:px-6 border-r border-outline flex flex-col gap-1.5">
-              <span class="font-body text-[12px] font-medium text-on-surface-muted">03 · Languages</span>
+              <span class="font-body text-[12px] font-medium text-on-surface-muted">{{ i18n.pick('03 · Langages', '03 · Languages') }}</span>
               <span class="font-title font-semibold text-[34px] sm:text-[42px] leading-none tracking-[-0.04em] tabular-nums">{{ statLanguages() }}</span>
-              <span class="font-body text-body-sm text-on-surface-muted">Java &amp; Python support</span>
+              <span class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Support Java 21 & Python 3', 'Java & Python support') }}</span>
             </div>
 
             <div class="py-7 pl-6 flex flex-col gap-1.5">
-              <span class="font-body text-[12px] font-medium text-on-surface-muted">04 · Portals</span>
+              <span class="font-body text-[12px] font-medium text-on-surface-muted">{{ i18n.pick('04 · Portails', '04 · Portals') }}</span>
               <span class="font-title font-semibold text-[34px] sm:text-[42px] leading-none tracking-[-0.04em] tabular-nums">{{ statPortals() }}</span>
-              <span class="font-body text-body-sm text-on-surface-muted">Student, Teacher &amp; Admin views</span>
+              <span class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Vues Étudiant, Enseignant & Admin', 'Student, Teacher & Admin views') }}</span>
             </div>
           </div>
         </div>
@@ -149,8 +150,8 @@ interface VerdictIndexRow {
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-1 shrink-0" aria-hidden="true"></span>
                 <div class="flex flex-col min-w-0">
-                  <span class="font-title font-semibold text-[14.5px] text-on-surface">01 · Choose</span>
-                  <span class="font-body text-[12px] text-on-surface-muted truncate">Pick an exercise by topic</span>
+                  <span class="font-title font-semibold text-[14.5px] text-on-surface">{{ i18n.pick('01 · Choisir', '01 · Choose') }}</span>
+                  <span class="font-body text-[12px] text-on-surface-muted truncate">{{ i18n.pick('Sélectionner par chapitre', 'Pick an exercise by topic') }}</span>
                 </div>
               </div>
               <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -162,8 +163,8 @@ interface VerdictIndexRow {
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-2 shrink-0" aria-hidden="true"></span>
                 <div class="flex flex-col min-w-0">
-                  <span class="font-title font-semibold text-[14.5px] text-on-surface">02 · Code</span>
-                  <span class="font-body text-[12px] text-on-surface-muted truncate">Write in the live editor</span>
+                  <span class="font-title font-semibold text-[14.5px] text-on-surface">{{ i18n.pick('02 · Coder', '02 · Code') }}</span>
+                  <span class="font-body text-[12px] text-on-surface-muted truncate">{{ i18n.pick('Rédiger dans l’éditeur', 'Write in the live editor') }}</span>
                 </div>
               </div>
               <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -175,8 +176,8 @@ interface VerdictIndexRow {
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-3 shrink-0" aria-hidden="true"></span>
                 <div class="flex flex-col min-w-0">
-                  <span class="font-title font-semibold text-[14.5px] text-on-surface">03 · Test</span>
-                  <span class="font-body text-[12px] text-on-surface-muted truncate">Check sample cases fast</span>
+                  <span class="font-title font-semibold text-[14.5px] text-on-surface">{{ i18n.pick('03 · Tester', '03 · Test') }}</span>
+                  <span class="font-body text-[12px] text-on-surface-muted truncate">{{ i18n.pick('Exécuter les exemples', 'Check sample cases fast') }}</span>
                 </div>
               </div>
               <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -188,8 +189,8 @@ interface VerdictIndexRow {
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-on-surface ca-pipeline-dot ca-pipeline-dot-4 shrink-0" aria-hidden="true"></span>
                 <div class="flex flex-col min-w-0">
-                  <span class="font-title font-semibold text-[14.5px] text-on-surface">04 · Rank Up</span>
-                  <span class="font-body text-[12px] text-on-surface-muted truncate">Earn points &amp; standings</span>
+                  <span class="font-title font-semibold text-[14.5px] text-on-surface">{{ i18n.pick('04 · Progresser', '04 · Rank Up') }}</span>
+                  <span class="font-body text-[12px] text-on-surface-muted truncate">{{ i18n.pick('Gagner points & classement', 'Earn points & standings') }}</span>
                 </div>
               </div>
               <svg class="w-4 h-4 text-on-surface-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -204,20 +205,20 @@ interface VerdictIndexRow {
       <section aria-labelledby="features-heading" class="max-w-[1440px] mx-auto px-page-x py-20 lg:py-28 ca-reveal">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-outline items-end">
           <div class="lg:col-span-7 flex flex-col gap-3">
-            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">01 / Platform Features</span>
+            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">{{ i18n.pick('01 / Fonctionnalités', '01 / Platform Features') }}</span>
             <h2 id="features-heading" class="font-title font-semibold text-[34px] sm:text-[46px] leading-[1.06] tracking-[-0.035em] text-on-surface">
-              Everything a coding course <span class="font-editorial font-normal text-[40px] sm:text-[54px]">needs.</span>
+              {{ i18n.pick('Tout ce dont un cours de code a', 'Everything a coding course') }} <span class="font-editorial font-normal text-[40px] sm:text-[54px]">{{ i18n.pick('besoin.', 'needs.') }}</span>
             </h2>
           </div>
           <p class="lg:col-span-5 font-body text-[15px] leading-[25px] text-on-surface-muted">
-            Explore how CodeArena supports students, teachers, and administrators across every stage of coursework and evaluation.
+            {{ i18n.pick('Découvrez comment CodeArena accompagne étudiants, enseignants et administrateurs à chaque étape du cours et de l’évaluation.', 'Explore how CodeArena supports students, teachers, and administrators across every stage of coursework and evaluation.') }}
           </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-outline">
           <!-- Left Interactive Feature Accordion -->
           <div class="lg:col-span-6 lg:border-r border-outline divide-y divide-outline" (keydown)="onChapterKeydown($event)">
-            @for (chapter of chapters; track chapter.index; let idx = $index) {
+            @for (chapter of chapters(); track chapter.index; let idx = $index) {
               <button
                 type="button"
                 (click)="activeChapter.set(idx)"
@@ -261,7 +262,7 @@ interface VerdictIndexRow {
               <div class="flex flex-col gap-6 ca-specimen-enter">
                 <div class="flex items-center justify-between border-b border-outline pb-4">
                   <div class="flex flex-col gap-1">
-                    <span class="font-body text-[11.5px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">Feature {{ ch.index }}</span>
+                    <span class="font-body text-[11.5px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">{{ i18n.pick('Module', 'Feature') }} {{ ch.index }}</span>
                     <h3 class="font-title font-semibold text-[21px] tracking-[-0.02em] text-on-surface">{{ ch.panelTitle }}</h3>
                   </div>
                   <span class="px-2.5 py-1 rounded border border-outline bg-surface-subtle font-body text-[11.5px] font-medium text-on-surface-muted">
@@ -281,7 +282,7 @@ interface VerdictIndexRow {
 
                 <!-- User Flow Strip -->
                 <div class="flex flex-col gap-2.5">
-                  <span class="font-body text-[11.5px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">Workflow</span>
+                  <span class="font-body text-[11.5px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">{{ i18n.pick('Parcours', 'Workflow') }}</span>
                   <div class="flex flex-wrap items-center gap-2">
                     @for (step of ch.journeySteps; track step; let last = $last) {
                       <span class="px-3 py-1.5 rounded border border-outline bg-surface font-body text-[12.5px] font-medium text-on-surface">
@@ -303,18 +304,18 @@ interface VerdictIndexRow {
       <section aria-labelledby="verdicts-heading" class="max-w-[1440px] mx-auto px-page-x pb-24 ca-reveal">
         <div class="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-outline">
           <div class="flex flex-col gap-2">
-            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">02 / Instant Feedback</span>
+            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">{{ i18n.pick('02 / Retour instantané', '02 / Instant Feedback') }}</span>
             <h2 id="verdicts-heading" class="font-title font-semibold text-[32px] sm:text-[42px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-              Clear Submission <span class="font-editorial font-normal text-[38px] sm:text-[48px]">Verdicts.</span>
+              {{ i18n.pick('Des verdicts', 'Clear Submission') }} <span class="font-editorial font-normal text-[38px] sm:text-[48px]">{{ i18n.pick('précis.', 'Verdicts.') }}</span>
             </h2>
           </div>
           <span class="font-body text-[13px] text-on-surface-muted">
-            Immediate, transparent feedback on every attempt
+            {{ i18n.pick('Retour immédiat et transparent à chaque soumission', 'Immediate, transparent feedback on every attempt') }}
           </span>
         </div>
 
         <div class="divide-y divide-outline border-b border-outline">
-          @for (v of verdicts; track v.code) {
+          @for (v of verdicts(); track v.code) {
             <div class="ca-editorial-row py-6 px-3 sm:px-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center cursor-default">
               <div class="md:col-span-2 flex items-center gap-3">
                 <span class="font-code font-semibold text-[16px] tracking-tight">{{ v.code }}</span>
@@ -338,21 +339,21 @@ interface VerdictIndexRow {
       <section class="w-full border-t border-outline bg-surface-subtle">
         <div class="max-w-[1440px] mx-auto px-page-x py-20 lg:py-24 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-10 ca-reveal">
           <div class="flex flex-col gap-3 max-w-2xl">
-            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">03 / Get Started</span>
+            <span class="font-body text-[12px] font-medium uppercase tracking-[0.12em] text-on-surface-muted">{{ i18n.pick('03 / Démarrer', '03 / Get Started') }}</span>
             <h2 class="font-title font-semibold text-[38px] sm:text-[54px] leading-[1.02] tracking-[-0.04em] text-on-surface">
-              Ready to <span class="font-editorial font-normal text-[46px] sm:text-[64px]">begin?</span>
+              {{ i18n.pick('Prêt à', 'Ready to') }} <span class="font-editorial font-normal text-[46px] sm:text-[64px]">{{ i18n.pick('commencer ?', 'begin?') }}</span>
             </h2>
             <p class="font-body text-[15.5px] text-on-surface-muted">
-              Join your class with your instructor's code, open the split-pane editor, and ship verified solutions.
+              {{ i18n.pick('Rejoignez votre classe avec le code de votre enseignant, ouvrez l’éditeur et soumettez vos solutions vérifiées par Docker.', 'Join your class with your instructor\'s code, open the split-pane editor, and ship verified solutions.') }}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
             <a routerLink="/register" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded ca-btn-primary font-label text-label-md">
-              <span>Create Student Account</span>
+              <span>{{ i18n.pick('Créer un compte étudiant', 'Create Student Account') }}</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
             <a routerLink="/login" class="inline-flex items-center gap-2 px-6 py-3.5 rounded ca-btn-secondary font-label text-label-md">
-              Sign In
+              {{ i18n.pick('Connexion', 'Sign In') }}
             </a>
           </div>
         </div>
@@ -363,6 +364,7 @@ interface VerdictIndexRow {
 export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+  readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly el = inject(ElementRef<HTMLElement>);
 
@@ -378,77 +380,155 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   private observer?: IntersectionObserver;
   private rafId?: number;
 
-  readonly chapters: readonly FeatureChapter[] = [
-    {
-      index: '01',
-      title: 'Interactive Coding Workspace',
-      description:
-        'Read structured problem statements beside a resizable syntax-highlighted editor, test your code on visible samples in one click, and submit directly with keyboard shortcuts.',
-      panelTitle: 'Built for Focused Coding',
-      panelBadge: 'Student Workspace',
-      highlights: [
-        { label: 'Resizable Split-Pane', detail: 'Statement & editor side-by-side' },
-        { label: 'Syntax Highlighting', detail: 'Light & Dark IDE themes for Java & Python' },
-        { label: 'Instant Sample Runs', detail: 'Compare expected vs actual output live' },
-        { label: 'Keyboard Shortcuts', detail: 'Run, submit, and jump across pages fast' }
-      ],
-      journeySteps: ['Read Statement', 'Write Solution', 'Run Samples', 'Submit']
-    },
-    {
-      index: '02',
-      title: 'Guided Classrooms & Progress',
-      description:
-        'Enroll in your courses with a single class code, filter exercises by chapter, topic, difficulty, or completion status, and revisit your full submission history anytime.',
-      panelTitle: 'Course-Organized Learning',
-      panelBadge: 'Classrooms',
-      highlights: [
-        { label: 'One-Code Enrollment', detail: 'Join instructor courses in seconds' },
-        { label: '3-State Status Tracking', detail: 'Clearly see Done, Tried, and New exercises' },
-        { label: 'Topic & Chapter Filters', detail: 'Find exact assignments with live search' },
-        { label: 'Submission History', detail: 'Inspect past attempts, code & timings' }
-      ],
-      journeySteps: ['Join Class', 'Filter Catalog', 'Track Progress', 'Review History']
-    },
-    {
-      index: '03',
-      title: 'Teacher Authoring & Review',
-      description:
-        'Instructors draft rich formatted statements, attach visible examples and private grading tests, preview exercises before release, and assign published problems to classes.',
-      panelTitle: 'Complete Teaching Toolkit',
-      panelBadge: 'Instructor Portal',
-      highlights: [
-        { label: 'Formatted Statements', detail: 'Clean headings, code blocks & examples' },
-        { label: 'Public & Hidden Tests', detail: 'Keep grading test cases confidential' },
-        { label: 'Live Preview Mode', detail: 'Verify every problem before students see it' },
-        { label: 'Quality Review Flow', detail: 'Admin review ensures clean exercises' }
-      ],
-      journeySteps: ['Author Draft', 'Add Tests', 'Review & Publish', 'Assign to Class']
-    },
-    {
-      index: '04',
-      title: 'Class Leaderboards & Dashboards',
-      description:
-        'Fair difficulty-weighted scoring rewards first accepted solutions, while dedicated dashboards help instructors and admins track class participation and review queues.',
-      panelTitle: 'Fair Scoring & Visibility',
-      panelBadge: 'Rankings & Insights',
-      highlights: [
-        { label: 'Difficulty Points', detail: 'Easy 1 pt · Medium 2 pts · Hard 3 pts' },
-        { label: 'Per-Class Standings', detail: 'Live leaderboards tailored to each course' },
-        { label: 'Teacher Dashboard', detail: 'Acceptance rates & recent student activity' },
-        { label: 'Admin Oversight', detail: 'Manage users, roles, classes & reviews' }
-      ],
-      journeySteps: ['Solve Exercise', 'Earn Points', 'Update Standing', 'Track Insights']
+  chapters(): readonly FeatureChapter[] {
+    if (this.i18n.isFr()) {
+      return [
+        {
+          index: '01',
+          title: 'Espace de Code Interactif',
+          description:
+            'Lisez des énoncés structurés à côté d’un éditeur redimensionnable avec coloration syntaxique, testez votre code sur les exemples en un clic et soumettez rapidement.',
+          panelTitle: 'Conçu pour coder sans distraction',
+          panelBadge: 'Espace Étudiant',
+          highlights: [
+            { label: 'Écran partagé redimensionnable', detail: 'Énoncé et éditeur côte à côte' },
+            { label: 'Coloration syntaxique', detail: 'Thèmes clair & sombre pour Java et Python' },
+            { label: 'Exécution instantanée', detail: 'Comparez sortie attendue et obtenue en direct' },
+            { label: 'Raccourcis clavier', detail: 'Exécutez, soumettez et naviguez rapidement' }
+          ],
+          journeySteps: ['Lire l’énoncé', 'Coder', 'Tester les exemples', 'Soumettre']
+        },
+        {
+          index: '02',
+          title: 'Classes Guidées & Progression',
+          description:
+            'Rejoignez vos cours avec un simple code d’accès, filtrez les exercices par chapitre, difficulté ou statut, et consultez tout votre historique de soumissions.',
+          panelTitle: 'Apprentissage structuré par cours',
+          panelBadge: 'Classes',
+          highlights: [
+            { label: 'Inscription par code', detail: 'Rejoignez une classe en quelques secondes' },
+            { label: 'Suivi en 3 états', detail: 'Distinction claire : Résolu, Tenté, Nouveau' },
+            { label: 'Filtres par chapitre', detail: 'Recherche instantanée par titre et thème' },
+            { label: 'Historique complet', detail: 'Code soumis, verdicts et temps d’exécution' }
+          ],
+          journeySteps: ['Rejoindre', 'Filtrer', 'Progresser', 'Historique']
+        },
+        {
+          index: '03',
+          title: 'Studio Enseignant & Validation',
+          description:
+            'Créez des énoncés Markdown enrichis, joignez des tests publics et cachés vérifiés par Docker, prévisualisez l’exercice et assignez-le à vos classes.',
+          panelTitle: 'Boîte à outils pédagogique complète',
+          panelBadge: 'Portail Enseignant',
+          highlights: [
+            { label: 'Énoncés Markdown', detail: 'Titres, blocs de code et exemples clairs' },
+            { label: 'Tests publics & cachés', detail: 'Cas de notation confidentiels côté serveur' },
+            { label: 'Aperçu en direct', detail: 'Vérifiez chaque exercice avant publication' },
+            { label: 'Circuit de validation', detail: 'Relecture admin avant mise en ligne' }
+          ],
+          journeySteps: ['Rédiger', 'Ajouter tests', 'Valider & Publier', 'Assigner']
+        },
+        {
+          index: '04',
+          title: 'Classements & Tableaux de Bord',
+          description:
+            'Un barème pondéré par difficulté récompense la première solution acceptée, tandis que les tableaux de bord offrent un suivi complet aux enseignants et admins.',
+          panelTitle: 'Notation équitable & visibilité',
+          panelBadge: 'Classements & Analyses',
+          highlights: [
+            { label: 'Points par difficulté', detail: 'Facile 1 pt · Moyen 2 pts · Difficile 3 pts' },
+            { label: 'Classement par classe', detail: 'Podium temps réel pour chaque cours' },
+            { label: 'Tableau de bord prof', detail: 'Taux d’acceptation et activité récente' },
+            { label: 'Gouvernance admin', detail: 'Utilisateurs, rôles, classes et validation' }
+          ],
+          journeySteps: ['Résoudre', 'Gagner points', 'Classement', 'Suivi']
+        }
+      ];
     }
-  ];
+    return [
+      {
+        index: '01',
+        title: 'Interactive Coding Workspace',
+        description:
+          'Read structured problem statements beside a resizable syntax-highlighted editor, test your code on visible samples in one click, and submit directly with keyboard shortcuts.',
+        panelTitle: 'Built for Focused Coding',
+        panelBadge: 'Student Workspace',
+        highlights: [
+          { label: 'Resizable Split-Pane', detail: 'Statement & editor side-by-side' },
+          { label: 'Syntax Highlighting', detail: 'Light & Dark IDE themes for Java & Python' },
+          { label: 'Instant Sample Runs', detail: 'Compare expected vs actual output live' },
+          { label: 'Keyboard Shortcuts', detail: 'Run, submit, and jump across pages fast' }
+        ],
+        journeySteps: ['Read Statement', 'Write Solution', 'Run Samples', 'Submit']
+      },
+      {
+        index: '02',
+        title: 'Guided Classrooms & Progress',
+        description:
+          'Enroll in your courses with a single class code, filter exercises by chapter, topic, difficulty, or completion status, and revisit your full submission history anytime.',
+        panelTitle: 'Course-Organized Learning',
+        panelBadge: 'Classrooms',
+        highlights: [
+          { label: 'One-Code Enrollment', detail: 'Join instructor courses in seconds' },
+          { label: '3-State Status Tracking', detail: 'Clearly see Done, Tried, and New exercises' },
+          { label: 'Topic & Chapter Filters', detail: 'Find exact assignments with live search' },
+          { label: 'Submission History', detail: 'Inspect past attempts, code & timings' }
+        ],
+        journeySteps: ['Join Class', 'Filter Catalog', 'Track Progress', 'Review History']
+      },
+      {
+        index: '03',
+        title: 'Teacher Authoring & Review',
+        description:
+          'Instructors draft rich formatted statements, attach visible examples and private grading tests, preview exercises before release, and assign published problems to classes.',
+        panelTitle: 'Complete Teaching Toolkit',
+        panelBadge: 'Instructor Portal',
+        highlights: [
+          { label: 'Formatted Statements', detail: 'Clean headings, code blocks & examples' },
+          { label: 'Public & Hidden Tests', detail: 'Keep grading test cases confidential' },
+          { label: 'Live Preview Mode', detail: 'Verify every problem before students see it' },
+          { label: 'Quality Review Flow', detail: 'Admin review ensures clean exercises' }
+        ],
+        journeySteps: ['Author Draft', 'Add Tests', 'Review & Publish', 'Assign to Class']
+      },
+      {
+        index: '04',
+        title: 'Class Leaderboards & Dashboards',
+        description:
+          'Fair difficulty-weighted scoring rewards first accepted solutions, while dedicated dashboards help instructors and admins track class participation and review queues.',
+        panelTitle: 'Fair Scoring & Visibility',
+        panelBadge: 'Rankings & Insights',
+        highlights: [
+          { label: 'Difficulty Points', detail: 'Easy 1 pt · Medium 2 pts · Hard 3 pts' },
+          { label: 'Per-Class Standings', detail: 'Live leaderboards tailored to each course' },
+          { label: 'Teacher Dashboard', detail: 'Acceptance rates & recent student activity' },
+          { label: 'Admin Oversight', detail: 'Manage users, roles, classes & reviews' }
+        ],
+        journeySteps: ['Solve Exercise', 'Earn Points', 'Update Standing', 'Track Insights']
+      }
+    ];
+  }
 
-  readonly verdicts: readonly VerdictIndexRow[] = [
-    { code: 'AC', label: 'Accepted', category: 'All passed', meaning: 'Every visible and hidden test case passed within the exercise limits.' },
-    { code: 'WA', label: 'Wrong Answer', category: 'Output mismatch', meaning: 'Your program finished normally, but its output did not match the expected result.' },
-    { code: 'TLE', label: 'Time Limit Exceeded', category: 'Too slow', meaning: 'Your solution took longer than the allowed time limit — consider a faster algorithm.' },
-    { code: 'CE', label: 'Compilation Error', category: 'Syntax issue', meaning: 'The code could not compile; detailed diagnostics help you locate the error quickly.' },
-    { code: 'RE', label: 'Runtime Error', category: 'Execution crash', meaning: 'An unexpected error or unhandled exception occurred while running your code.' },
-    { code: 'MLE', label: 'Memory Limit Exceeded', category: 'Memory cap', meaning: 'Your program used more memory than allowed for this exercise.' }
-  ];
+  verdicts(): readonly VerdictIndexRow[] {
+    if (this.i18n.isFr()) {
+      return [
+        { code: 'AC', label: 'Accepté', category: 'Tous réussis', meaning: 'Tous les tests publics et cachés ont réussi dans les limites configurées.' },
+        { code: 'WA', label: 'Mauvaise réponse', category: 'Sortie différente', meaning: 'Le programme s’est terminé normalement, mais la sortie diffère du résultat attendu.' },
+        { code: 'TLE', label: 'Temps dépassé', category: 'Trop lent', meaning: 'Votre solution a dépassé la limite de temps — optez pour un algorithme plus rapide.' },
+        { code: 'CE', label: 'Erreur de compilation', category: 'Syntaxe', meaning: 'Le code n’a pas pu compiler ; les diagnostics détaillés indiquent la ligne exacte.' },
+        { code: 'RE', label: 'Erreur d’exécution', category: 'Exception', meaning: 'Une exception ou erreur fatale s’est produite pendant l’exécution.' },
+        { code: 'MLE', label: 'Mémoire dépassée', category: 'Plafond RAM', meaning: 'Votre programme a dépassé la limite mémoire autorisée pour cet exercice.' }
+      ];
+    }
+    return [
+      { code: 'AC', label: 'Accepted', category: 'All passed', meaning: 'Every visible and hidden test case passed within the exercise limits.' },
+      { code: 'WA', label: 'Wrong Answer', category: 'Output mismatch', meaning: 'Your program finished normally, but its output did not match the expected result.' },
+      { code: 'TLE', label: 'Time Limit Exceeded', category: 'Too slow', meaning: 'Your solution took longer than the allowed time limit — consider a faster algorithm.' },
+      { code: 'CE', label: 'Compilation Error', category: 'Syntax issue', meaning: 'The code could not compile; detailed diagnostics help you locate the error quickly.' },
+      { code: 'RE', label: 'Runtime Error', category: 'Execution crash', meaning: 'An unexpected error or unhandled exception occurred while running your code.' },
+      { code: 'MLE', label: 'Memory Limit Exceeded', category: 'Memory cap', meaning: 'Your program used more memory than allowed for this exercise.' }
+    ];
+  }
 
   @HostListener('window:scroll')
   onScroll() {
@@ -459,12 +539,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onChapterKeydown(event: KeyboardEvent) {
+    const len = this.chapters().length;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.activeChapter.update((idx) => (idx + 1) % this.chapters.length);
+      this.activeChapter.update((idx) => (idx + 1) % len);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      this.activeChapter.update((idx) => (idx - 1 + this.chapters.length) % this.chapters.length);
+      this.activeChapter.update((idx) => (idx - 1 + len) % len);
     }
   }
 
@@ -504,7 +585,8 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   currentChapter(): FeatureChapter {
-    return this.chapters[this.activeChapter()] ?? this.chapters[0];
+    const list = this.chapters();
+    return list[this.activeChapter()] ?? list[0];
   }
 
   private animateCounters() {

@@ -4,9 +4,11 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { SeasonService } from '../core/season.service';
 import { StudentOnboardingService } from '../core/student-onboarding.service';
+import { I18nService } from '../core/i18n.service';
 import { CommandPaletteService } from './command-palette.service';
 import { BrandLogoComponent } from './brand-logo.component';
 import { ThemeToggleComponent } from './theme-toggle.component';
+import { LangToggleComponent } from './lang-toggle.component';
 import { RoleIconComponent } from './role-icon.component';
 import { SeasonalAmbienceComponent } from './seasonal-ambience.component';
 import { Role } from '../core/models';
@@ -14,36 +16,37 @@ import { Role } from '../core/models';
 type NavIcon = 'code' | 'history' | 'trophy' | 'classes' | 'dashboard' | 'review' | 'users' | 'progress';
 
 interface NavigationItem {
-  label: string;
+  labelFr: string;
+  labelEn: string;
   path: string;
   icon: NavIcon;
 }
 
 const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationItem[]> = {
   STUDENT: [
-    { label: 'Problems', path: '/problems', icon: 'code' },
-    { label: 'Submissions', path: '/submissions', icon: 'history' },
-    { label: 'Ranking', path: '/ranking', icon: 'trophy' },
-    { label: 'My classes', path: '/classes', icon: 'classes' }
+    { labelFr: 'Exercices', labelEn: 'Problems', path: '/problems', icon: 'code' },
+    { labelFr: 'Soumissions', labelEn: 'Submissions', path: '/submissions', icon: 'history' },
+    { labelFr: 'Classement', labelEn: 'Ranking', path: '/ranking', icon: 'trophy' },
+    { labelFr: 'Mes classes', labelEn: 'My classes', path: '/classes', icon: 'classes' }
   ],
   TEACHER: [
-    { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
-    { label: 'My classes', path: '/classes', icon: 'classes' },
-    { label: 'My problems', path: '/creator/problems', icon: 'code' },
-    { label: 'Progress', path: '/creator/progress', icon: 'progress' }
+    { labelFr: 'Tableau de bord', labelEn: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+    { labelFr: 'Mes classes', labelEn: 'My classes', path: '/classes', icon: 'classes' },
+    { labelFr: 'Mes exercices', labelEn: 'My problems', path: '/creator/problems', icon: 'code' },
+    { labelFr: 'Progression', labelEn: 'Progress', path: '/creator/progress', icon: 'progress' }
   ],
   ADMIN: [
-    { label: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
-    { label: 'Review queue', path: '/admin/problems', icon: 'review' },
-    { label: 'Classes', path: '/admin/classes', icon: 'classes' },
-    { label: 'Users', path: '/admin/users', icon: 'users' }
+    { labelFr: 'Tableau de bord', labelEn: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+    { labelFr: 'Validation', labelEn: 'Review queue', path: '/admin/problems', icon: 'review' },
+    { labelFr: 'Classes', labelEn: 'Classes', path: '/admin/classes', icon: 'classes' },
+    { labelFr: 'Utilisateurs', labelEn: 'Users', path: '/admin/users', icon: 'users' }
   ]
 };
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, RoleIconComponent, SeasonalAmbienceComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent, ThemeToggleComponent, LangToggleComponent, RoleIconComponent, SeasonalAmbienceComponent],
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
@@ -109,7 +112,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                         </svg>
                       }
                     }
-                    <span>{{ item.label }}</span>
+                    <span>{{ i18n.pick(item.labelFr, item.labelEn) }}</span>
                   </a>
                 </li>
               }
@@ -121,15 +124,15 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
           <!-- Automatic Live Date, Clock & Seasonal Ambience Enable/Disable Toggle (All Profiles) -->
           <div
             [title]="seasonService.fullDateTime() + ' · ' + seasonService.seasonLabel(seasonService.activeSeason())"
-            class="inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
+            class="inline-flex items-center gap-2 h-9 pl-1.5 pr-1.5 md:pr-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
           >
             <button
               type="button"
               role="switch"
               [attr.aria-checked]="seasonService.ambienceEnabled()"
               (click)="seasonService.toggleAmbience()"
-              [attr.aria-label]="seasonService.ambienceEnabled() ? 'Disable seasonal animation' : 'Enable seasonal animation'"
-              [title]="seasonService.ambienceEnabled() ? 'Seasonal animation: ON (click to disable)' : 'Seasonal animation: OFF (click to enable)'"
+              [attr.aria-label]="seasonService.ambienceEnabled() ? i18n.pick('Désactiver l’animation saisonnière', 'Disable seasonal animation') : i18n.pick('Activer l’animation saisonnière', 'Enable seasonal animation')"
+              [title]="seasonService.ambienceEnabled() ? i18n.pick('Animation saisonnière : ON (cliquer pour désactiver)', 'Seasonal animation: ON (click to disable)') : i18n.pick('Animation saisonnière : OFF (cliquer pour activer)', 'Seasonal animation: OFF (click to enable)')"
               [ngClass]="seasonService.ambienceEnabled()
                 ? 'border-outline-strong bg-surface text-on-surface'
                 : 'border-transparent bg-transparent text-on-surface-muted opacity-65 hover:opacity-100'"
@@ -174,7 +177,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
             </button>
             <time
               [attr.datetime]="seasonService.isoDateTime()"
-              class="inline-flex items-center gap-1.5 font-code text-[11.5px] font-medium tabular-nums whitespace-nowrap"
+              class="hidden md:inline-flex items-center gap-1.5 font-code text-[11.5px] font-medium tabular-nums whitespace-nowrap"
             >
               <span class="hidden xl:inline text-on-surface">{{ seasonService.shortDate() }}</span>
               <span class="hidden xl:inline opacity-40" aria-hidden="true">·</span>
@@ -189,16 +192,19 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               (click)="palette.open()"
               aria-label="Open command palette"
               title="Command palette (Ctrl+K)"
-              class="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
+              class="hidden sm:inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-on-surface transition-colors"
             >
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.3-4.3"/>
               </svg>
-              <span class="hidden 2xl:inline font-body text-[13px] font-medium tracking-[-0.01em]">Search…</span>
+              <span class="hidden 2xl:inline font-body text-[13px] font-medium tracking-[-0.01em]">{{ i18n.pick('Rechercher…', 'Search…') }}</span>
               <kbd class="hidden sm:inline-flex ca-kbd !rounded-full !px-2">{{ shortcutHint }}</kbd>
             </button>
           }
+
+          <!-- FR / EN Language Switch -->
+          <app-lang-toggle />
 
           <!-- Animated Sun/Moon Monochrome Theme Switch -->
           <app-theme-toggle [compactLabelOnMobile]="true" />
@@ -263,7 +269,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                     <div class="flex flex-col min-w-0">
                       <span class="font-title font-semibold text-[14.5px] tracking-[-0.01em] text-on-surface truncate">{{ u.username }}</span>
                       <span class="font-body text-[12px] text-on-surface-muted truncate">
-                        {{ u.bio || (displayRole(u.role) + ' account') }}
+                        {{ u.bio || i18n.pick('Compte ' + displayRole(u.role), displayRole(u.role) + ' account') }}
                       </span>
                     </div>
                   </div>
@@ -282,7 +288,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                             <circle cx="12" cy="8" r="4"/>
                             <path d="M20 21a8 8 0 1 0-16 0"/>
                           </svg>
-                          <span>Profile &amp; Personalization</span>
+                          <span>{{ i18n.pick('Profil & Personnalisation', 'Profile & Personalization') }}</span>
                         </span>
                         <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
                       </a>
@@ -295,7 +301,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                         role="menuitem"
                         class="flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] text-on-surface hover:bg-surface-subtle transition-colors"
                       >
-                        <span>{{ item.label }}</span>
+                        <span>{{ i18n.pick(item.labelFr, item.labelEn) }}</span>
                         <span class="font-code text-[10.5px] text-on-surface-muted" aria-hidden="true">↗</span>
                       </a>
                     }
@@ -325,7 +331,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                       (click)="openPaletteFromMenu()"
                       class="w-full flex items-center justify-between px-3 py-2 rounded font-body text-[13.5px] text-on-surface hover:bg-surface-subtle transition-colors"
                     >
-                      <span>Quick jump</span>
+                      <span>{{ i18n.pick('Accès rapide', 'Quick jump') }}</span>
                       <kbd class="ca-kbd">{{ shortcutHint }}</kbd>
                     </button>
                   </div>
@@ -343,7 +349,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
                         <polyline points="16 17 21 12 16 7"/>
                         <line x1="21" y1="12" x2="9" y2="12"/>
                       </svg>
-                      <span>Sign out</span>
+                      <span>{{ i18n.pick('Déconnexion', 'Sign out') }}</span>
                     </button>
                   </div>
                 </div>
@@ -354,13 +360,13 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               routerLink="/login"
               class="inline-flex items-center justify-center h-9 px-4 rounded ca-btn-secondary font-label text-label-md"
             >
-              Sign in
+              {{ i18n.pick('Connexion', 'Sign in') }}
             </a>
             <a
               routerLink="/register"
               class="group inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded ca-btn-primary font-label text-label-md"
             >
-              <span>Get started</span>
+              <span>{{ i18n.pick('Commencer', 'Get started') }}</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
           }
@@ -376,7 +382,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
               [routerLinkActiveOptions]="{ exact: false }"
               class="inline-flex items-center px-md py-xs rounded whitespace-nowrap font-label text-label-sm text-on-surface-muted"
             >
-              {{ item.label }}
+              {{ i18n.pick(item.labelFr, item.labelEn) }}
             </a>
           }
         </div>
@@ -388,6 +394,7 @@ export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly seasonService = inject(SeasonService);
   readonly palette = inject(CommandPaletteService);
+  readonly i18n = inject(I18nService);
   private readonly onboarding = inject(StudentOnboardingService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -451,9 +458,9 @@ export class NavbarComponent {
 
   displayRole(role: Role): string {
     switch (role) {
-      case 'STUDENT': return 'Student';
-      case 'TEACHER': return 'Teacher';
-      case 'ADMIN': return 'Admin';
+      case 'STUDENT': return this.i18n.pick('Étudiant', 'Student');
+      case 'TEACHER': return this.i18n.pick('Enseignant', 'Teacher');
+      case 'ADMIN': return this.i18n.pick('Admin', 'Admin');
     }
   }
 

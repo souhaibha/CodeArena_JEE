@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
 import { Difficulty, TeacherProgressResponse } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
@@ -38,23 +39,23 @@ interface ChapterGroup {
           <div class="flex flex-col gap-xs max-w-2xl">
             <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.15em] text-on-surface-muted">
               <app-role-icon role="TEACHER" size="xs" [framed]="false" />
-              <span>Instructor · Chapter Mastery Matrix</span>
+              <span>{{ i18n.pick('Enseignant · Matrice de maîtrise par chapitre', 'Instructor · Chapter Mastery Matrix') }}</span>
             </div>
             <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.03em] text-on-surface">
-              Chapter <span class="font-editorial font-normal">Progress.</span>
+              {{ i18n.pick('Progression par', 'Chapter') }} <span class="font-editorial font-normal">{{ i18n.pick('Chapitre.', 'Progress.') }}</span>
             </h1>
             <p class="font-body text-[14.5px] text-on-surface-muted">
-              Track who solved what across every course chapter at a glance — no horizontal scrolling needed.
+              {{ i18n.pick('Visualisez qui a résolu chaque exercice par chapitre en un coup d’œil — sans défilement horizontal.', 'Track who solved what across every course chapter at a glance — no horizontal scrolling needed.') }}
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <a routerLink="/creator/problems" class="ca-action-btn !h-9 !px-3.5">
-              <span>My problems</span>
+              <span>{{ i18n.pick('Mes exercices', 'My problems') }}</span>
               <span aria-hidden="true">↗</span>
             </a>
             <a routerLink="/classes" class="ca-action-btn !h-9 !px-3.5">
-              <span>My classes</span>
+              <span>{{ i18n.pick('Mes classes', 'My classes') }}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -70,8 +71,8 @@ interface ChapterGroup {
               <input
                 type="search"
                 [(ngModel)]="studentQuery"
-                placeholder="Filter student by username…"
-                aria-label="Filter student by username"
+                [placeholder]="i18n.pick('Filtrer un étudiant par nom…', 'Filter student by username…')"
+                [attr.aria-label]="i18n.pick('Filtrer un étudiant par nom', 'Filter student by username')"
                 class="w-full h-9 pl-9 pr-3 rounded-full border border-outline bg-surface-subtle font-body text-[13px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none"
               />
             </search>
@@ -84,7 +85,7 @@ interface ChapterGroup {
                 (ngModelChange)="loadProgress()"
                 class="appearance-none h-9 pl-3.5 pr-8 rounded-full border border-outline bg-surface-subtle font-body text-[12.5px] font-medium text-on-surface focus:border-on-surface focus:outline-none cursor-pointer"
               >
-                <option [ngValue]="null">All my classes</option>
+                <option [ngValue]="null">{{ i18n.pick('Toutes mes classes', 'All my classes') }}</option>
                 @for (c of data()?.classes ?? []; track c.id) {
                   <option [ngValue]="c.id">{{ c.name }} · {{ c.subjectName }}</option>
                 }
@@ -100,17 +101,17 @@ interface ChapterGroup {
             <div class="hidden md:flex items-center gap-3 font-code text-[11px] text-on-surface-muted">
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-4 h-4 rounded-sm border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg inline-flex items-center justify-center text-[10px]">✓</span>
-                Solved
+                {{ i18n.pick('Résolu', 'Solved') }}
               </span>
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-4 h-4 rounded-sm border border-verdict-tle bg-verdict-tle-bg inline-flex items-center justify-center">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 </span>
-                Attempted
+                {{ i18n.pick('Tenté', 'Attempted') }}
               </span>
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-4 h-4 rounded-sm border border-outline bg-surface-subtle inline-flex items-center justify-center text-[10px]">·</span>
-                Untouched
+                {{ i18n.pick('Non tenté', 'Untouched') }}
               </span>
             </div>
 
@@ -124,7 +125,7 @@ interface ChapterGroup {
                 [ngClass]="viewMode() === 'matrix' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface border border-transparent'"
                 class="h-8 px-3 rounded-full font-code text-[11px] font-medium transition-all"
               >
-                Compact Matrix
+                {{ i18n.pick('Matrice compacte', 'Compact Matrix') }}
               </button>
               <button
                 type="button"
@@ -134,7 +135,7 @@ interface ChapterGroup {
                 [ngClass]="viewMode() === 'students' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface border border-transparent'"
                 class="h-8 px-3 rounded-full font-code text-[11px] font-medium transition-all"
               >
-                By Student
+                {{ i18n.pick('Par étudiant', 'By Student') }}
               </button>
             </div>
           </div>
@@ -167,7 +168,7 @@ interface ChapterGroup {
                   [ngClass]="selectedChapter === null ? 'border-on-surface ring-1 ring-on-surface' : 'hover:border-outline-strong'"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">All Chapters</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Tous les chapitres', 'All Chapters') }}</span>
                     <span class="font-code text-[11px] text-on-surface-muted tabular-nums">{{ totalChaptersProblems() }} ex.</span>
                   </div>
                   <div class="flex items-baseline justify-between">
@@ -448,6 +449,7 @@ interface ChapterGroup {
 })
 export class TeacherProgressComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18nService);
 
   readonly data = signal<TeacherProgressResponse | null>(null);
   readonly loading = signal(true);

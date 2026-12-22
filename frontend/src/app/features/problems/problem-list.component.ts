@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Difficulty, ProblemSummary, RankingResponse, SubmissionHistoryItem, StudentDashboard, ClassDto, TagDto, Verdict } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n.service';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { RoleIconComponent } from '../../shared/role-icon.component';
@@ -23,21 +24,21 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
         <div class="flex flex-col gap-xs">
           <div class="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-full border border-outline bg-surface font-body text-[12px] font-medium text-on-surface-muted">
             <app-role-icon role="STUDENT" size="xs" [framed]="false" />
-            <span>Student · Exercise Workspace</span>
+            <span>{{ i18n.pick('Étudiant · Espace d’exercices', 'Student · Exercise Workspace') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
             <span class="ca-mask">
               <span class="ca-mask-line ca-mask-delay-1">
-                Problem <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Catalog.</span>
+                {{ i18n.pick('Catalogue', 'Problem') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('d’exercices.', 'Catalog.') }}</span>
               </span>
             </span>
           </h1>
           @if (loading) {
             <span class="inline-block h-4 w-40 rounded-sm ca-skeleton mt-1" aria-hidden="true"></span>
-            <span class="sr-only">Loading problem count</span>
+            <span class="sr-only">{{ i18n.pick('Chargement du nombre d’exercices', 'Loading problem count') }}</span>
           } @else {
             <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
-              {{ problemCount }} published exercise{{ problemCount !== 1 ? 's' : '' }} ready to solve
+              {{ i18n.isFr() ? (problemCount + ' exercice' + (problemCount !== 1 ? 's' : '') + ' publié' + (problemCount !== 1 ? 's' : '') + ' prêt' + (problemCount !== 1 ? 's' : '') + ' à résoudre') : (problemCount + ' published exercise' + (problemCount !== 1 ? 's' : '') + ' ready to solve') }}
             </p>
           }
         </div>
@@ -58,9 +59,9 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
               />
             </svg>
             <div class="flex flex-col">
-              <span class="font-body text-[11px] font-medium text-on-surface-muted">Page progress</span>
+              <span class="font-body text-[11px] font-medium text-on-surface-muted">{{ i18n.pick('Progression de la page', 'Page progress') }}</span>
               <span class="font-title font-semibold text-[15px] text-on-surface tabular-nums">
-                {{ solvedOnPageCount }} / {{ problems.length }} <span class="font-body text-[12px] font-normal text-on-surface-muted">solved</span>
+                {{ solvedOnPageCount }} / {{ problems.length }} <span class="font-body text-[12px] font-normal text-on-surface-muted">{{ i18n.pick('résolus', 'solved') }}</span>
               </span>
             </div>
           </div>
@@ -89,8 +90,8 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                     [ngModel]="searchQuery"
                     (ngModelChange)="onSearchInput($event)"
                     (keyup.enter)="applyFilters()"
-                    aria-label="Search exercises by title"
-                    placeholder="Search exercises by title…"
+                    [attr.aria-label]="i18n.pick('Rechercher un exercice par titre', 'Search exercises by title')"
+                    [placeholder]="i18n.pick('Rechercher un exercice par titre…', 'Search exercises by title…')"
                     class="w-full h-10 pl-10 pr-9 rounded-md border border-outline bg-surface-subtle font-body text-[13.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
                   />
                   @if (searchQuery) {
@@ -126,7 +127,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       } @else if (opt.value === 'HARD') {
                         <span class="w-1.5 h-1.5 rounded-full" [ngClass]="selectedDifficulty === 'HARD' ? 'bg-rose-400' : 'bg-rose-500/80'" aria-hidden="true"></span>
                       }
-                      <span>{{ opt.label }}</span>
+                      <span>{{ difficultyOptionLabel(opt.value) }}</span>
                     </button>
                   }
                 </div>
@@ -155,7 +156,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       } @else if (st.value === 'unsolved') {
                         <span class="w-2 h-2 rounded-full border border-current opacity-65 shrink-0" aria-hidden="true"></span>
                       }
-                      <span>{{ st.label }}</span>
+                      <span>{{ statusOptionLabel(st.value) }}</span>
                       @if (!loading) {
                         <span
                           class="font-code text-[10.5px] tabular-nums px-1.5 py-0.5 rounded-full leading-none"
@@ -188,7 +189,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                           ? 'border-on-surface bg-surface text-on-surface'
                           : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
                       >
-                        <option [ngValue]="null">All my classes</option>
+                        <option [ngValue]="null">{{ i18n.pick('Toutes mes classes', 'All my classes') }}</option>
                         @for (c of classes; track c.id) {
                           <option [ngValue]="c.id">{{ c.name }} · {{ c.subjectName }}</option>
                         }
@@ -215,7 +216,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                         ? 'border-on-surface bg-surface text-on-surface'
                         : 'border-outline bg-surface-subtle text-on-surface-muted hover:text-on-surface hover:border-outline-strong'"
                     >
-                      <option value="">All topics</option>
+                      <option value="">{{ i18n.pick('Tous les thèmes', 'All topics') }}</option>
                       @for (t of tags; track t.id) {
                         <option [value]="t.name">{{ t.name }}</option>
                       }
@@ -234,7 +235,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
                       </svg>
-                      <span>Reset</span>
+                      <span>{{ i18n.pick('Réinitialiser', 'Reset') }}</span>
                     </button>
                   }
                 </div>
@@ -285,12 +286,12 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                 </svg>
               </span>
               <p class="font-body text-body-md text-on-surface-muted max-w-md">
-                {{ auth.role() === 'STUDENT' && !totalElements ? 'No problems yet. Join a class or ask your teacher to assign exercises.' : 'No published exercises match your active filters.' }}
+                {{ auth.role() === 'STUDENT' && !totalElements ? i18n.pick('Aucun exercice pour le moment. Rejoignez une classe ou demandez à votre enseignant d’assigner des exercices.', 'No problems yet. Join a class or ask your teacher to assign exercises.') : i18n.pick('Aucun exercice publié ne correspond à vos filtres.', 'No published exercises match your active filters.') }}
               </p>
               <div class="flex items-center gap-sm">
                 @if (auth.role() === 'STUDENT' && !totalElements) {
                   <a routerLink="/classes" class="inline-flex items-center gap-1.5 px-lg py-sm rounded ca-btn-primary font-label text-label-md">
-                    My classes ↗
+                    {{ i18n.pick('Mes classes ↗', 'My classes ↗') }}
                   </a>
                 }
                 @if (hasActiveFilters) {
@@ -299,7 +300,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                     (click)="resetFilters()"
                     class="inline-flex items-center justify-center px-lg py-sm rounded ca-btn-secondary font-label text-label-md"
                   >
-                    Show all exercises
+                    {{ i18n.pick('Afficher tous les exercices', 'Show all exercises') }}
                   </button>
                 }
               </div>
@@ -310,13 +311,13 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-subtle border-b border-outline">
-                    <th scope="col" class="pl-lg pr-sm py-3 w-20 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Status</th>
+                    <th scope="col" class="pl-lg pr-sm py-3 w-20 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Statut', 'Status') }}</th>
                     <th scope="col" class="px-sm py-3 w-12 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">#</th>
-                    <th scope="col" class="px-md py-3 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Exercise</th>
-                    <th scope="col" class="px-md py-3 hidden md:table-cell font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Topics</th>
-                    <th scope="col" class="px-md py-3 w-28 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Difficulty</th>
-                    <th scope="col" class="px-md py-3 w-16 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Pts</th>
-                    <th scope="col" class="pl-sm pr-lg py-3 w-24 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">Accept</th>
+                    <th scope="col" class="px-md py-3 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Exercice', 'Exercise') }}</th>
+                    <th scope="col" class="px-md py-3 hidden md:table-cell font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Thèmes', 'Topics') }}</th>
+                    <th scope="col" class="px-md py-3 w-28 font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Difficulté', 'Difficulty') }}</th>
+                    <th scope="col" class="px-md py-3 w-16 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Pts', 'Pts') }}</th>
+                    <th scope="col" class="pl-sm pr-lg py-3 w-24 text-right font-code text-[11px] text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Accept.', 'Accept') }}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outline/70 ca-stagger">
@@ -325,32 +326,32 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                       <td class="pl-lg pr-sm py-3.5 align-middle">
                         @if (p.solved) {
                           <span
-                            title="Solved (Accepted)"
-                            aria-label="Solved"
+                            [title]="i18n.pick('Résolu (Accepté)', 'Solved (Accepted)')"
+                            [attr.aria-label]="i18n.pick('Résolu', 'Solved')"
                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-[10.5px]"
                           >
                             <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <polyline points="20 6 9 17 4 12"/>
                             </svg>
-                            <span class="hidden xl:inline">Done</span>
+                            <span class="hidden xl:inline">{{ i18n.pick('Fait', 'Done') }}</span>
                           </span>
                         } @else if (isAttempted(p.id)) {
                           <span
-                            title="Attempted — submitted at least once, not yet accepted"
-                            aria-label="Attempted"
+                            [title]="i18n.pick('Tenté — soumis au moins une fois, pas encore accepté', 'Attempted — submitted at least once, not yet accepted')"
+                            [attr.aria-label]="i18n.pick('Tenté', 'Attempted')"
                             class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg text-on-verdict-tle-bg font-code text-[10.5px]"
                           >
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true"></span>
-                            <span class="hidden xl:inline">Tried</span>
+                            <span class="hidden xl:inline">{{ i18n.pick('Tenté', 'Tried') }}</span>
                           </span>
                         } @else {
                           <span
-                            title="Untouched — no submission yet"
-                            aria-label="Untouched"
+                            [title]="i18n.pick('Non commencé', 'Untouched — no submission yet')"
+                            [attr.aria-label]="i18n.pick('Nouveau', 'Untouched')"
                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-code text-[10.5px]"
                           >
                             <span aria-hidden="true">—</span>
-                            <span class="hidden xl:inline">New</span>
+                            <span class="hidden xl:inline">{{ i18n.pick('Nouveau', 'New') }}</span>
                           </span>
                         }
                       </td>
@@ -509,7 +510,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             } @else if (ranking) {
               <section aria-labelledby="rank-heading" class="ca-rank-card p-xl flex flex-col gap-sm">
                 <div class="flex items-center justify-between">
-                  <h2 id="rank-heading" class="font-code text-[11px] font-semibold tracking-wider uppercase opacity-75">Class Ranking</h2>
+                  <h2 id="rank-heading" class="font-code text-[11px] font-semibold tracking-wider uppercase opacity-75">{{ i18n.pick('Classement de classe', 'Class Ranking') }}</h2>
                   <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
                     <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
@@ -518,13 +519,13 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   </svg>
                 </div>
                 <span class="font-title font-semibold text-[36px] leading-[42px] tabular-nums">
-                  {{ ranking.myRank != null ? '#' + ranking.myRank : 'Unranked' }}
+                  {{ ranking.myRank != null ? '#' + ranking.myRank : i18n.pick('Non classé', 'Unranked') }}
                 </span>
                 <p class="font-body text-body-sm opacity-75 tabular-nums">
-                  {{ ranking.totalUsers }} students · {{ ranking.myPoints }} points earned
+                  {{ ranking.totalUsers }} {{ i18n.pick('étudiants', 'students') }} · {{ ranking.myPoints }} {{ i18n.pick('points obtenus', 'points earned') }}
                 </p>
                 <a routerLink="/ranking" class="group self-start mt-xs inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-current/25 hover:border-current/60 font-label text-label-sm transition-colors">
-                  <span>View leaderboard</span>
+                  <span>{{ i18n.pick('Voir le classement', 'View leaderboard') }}</span>
                   <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                 </a>
               </section>
@@ -539,7 +540,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                   </svg>
-                  <h2 id="classes-progress-heading" class="font-title text-card-title text-on-surface">Your classes</h2>
+                  <h2 id="classes-progress-heading" class="font-title text-card-title text-on-surface">{{ i18n.pick('Vos classes', 'Your classes') }}</h2>
                 </div>
                 @if (selectedClassId !== null) {
                   <button
@@ -547,7 +548,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                     (click)="classChanged(null)"
                     class="font-code text-[10.5px] uppercase tracking-wider text-on-surface-muted hover:text-on-surface transition-colors"
                   >
-                    All
+                    {{ i18n.pick('Toutes', 'All') }}
                   </button>
                 }
               </div>
@@ -572,10 +573,10 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                     >
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-title font-medium text-[14px] text-on-surface">{{ c.className }}</span>
-                        <span class="font-code text-[11px] text-on-surface-muted tabular-nums">Rank #{{ c.myRank ?? '—' }}</span>
+                        <span class="font-code text-[11px] text-on-surface-muted tabular-nums">{{ i18n.pick('Rang', 'Rank') }} #{{ c.myRank ?? '—' }}</span>
                       </div>
                       <p class="font-code text-[11px] text-on-surface-muted tabular-nums">
-                        {{ c.myPoints }} pts · {{ c.solvedCount }}/{{ c.assignedCount }} solved
+                        {{ c.myPoints }} pts · {{ c.solvedCount }}/{{ c.assignedCount }} {{ i18n.pick('résolus', 'solved') }}
                       </p>
                       <div class="w-full h-1.5 rounded-full bg-outline/50 overflow-hidden mt-0.5">
                         <div
@@ -587,17 +588,17 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   }
                 </div>
               } @else {
-                <p class="text-body-sm text-on-surface-muted">No classes joined yet.</p>
-                <a routerLink="/classes" class="ca-action-btn-primary w-fit">Join a class ↗</a>
+                <p class="text-body-sm text-on-surface-muted">{{ i18n.pick('Aucune classe rejointe pour le moment.', 'No classes joined yet.') }}</p>
+                <a routerLink="/classes" class="ca-action-btn-primary w-fit">{{ i18n.pick('Rejoindre une classe ↗', 'Join a class ↗') }}</a>
               }
             </section>
 
             <!-- Continue Practicing Card -->
             @if (continueLoading) {
               <section aria-busy="true" class="min-h-36 ca-card p-xl flex flex-col justify-center gap-md">
-                <h2 class="font-title text-card-title text-on-surface">Continue practicing</h2>
+                <h2 class="font-title text-card-title text-on-surface">{{ i18n.pick('Reprendre l’entraînement', 'Continue practicing') }}</h2>
                 <span class="block h-4 w-32 rounded-sm ca-skeleton" aria-hidden="true"></span>
-                <span class="sr-only">Loading your latest submission</span>
+                <span class="sr-only">{{ i18n.pick('Chargement de votre dernière soumission', 'Loading your latest submission') }}</span>
               </section>
             } @else if (continueSubmission) {
               <section caSpotlight aria-labelledby="continue-heading" class="ca-card ca-card-interactive p-xl flex flex-col justify-center gap-md">
@@ -605,7 +606,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
                   </svg>
-                  <h2 id="continue-heading" class="font-title text-card-title text-on-surface">Continue practicing</h2>
+                  <h2 id="continue-heading" class="font-title text-card-title text-on-surface">{{ i18n.pick('Reprendre l’entraînement', 'Continue practicing') }}</h2>
                 </div>
                 <div class="flex flex-col items-start gap-sm">
                   <a [routerLink]="['/problems', continueSubmission.problemId]" class="font-title font-medium text-[15px] text-on-surface hover:underline underline-offset-4">
@@ -622,7 +623,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
                   [routerLink]="['/problems', continueSubmission.problemId]"
                   class="group inline-flex items-center justify-center gap-2 w-full px-lg py-sm rounded ca-btn-primary font-label text-label-md"
                 >
-                  <span>Resume in editor</span>
+                  <span>{{ i18n.pick('Reprendre dans l’éditeur', 'Resume in editor') }}</span>
                   <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
                 </a>
               </section>
@@ -641,6 +642,7 @@ export class ProblemListComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
 
   readonly skeletonRows = Array.from({ length: 8 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
@@ -885,8 +887,28 @@ export class ProblemListComponent implements OnInit, OnDestroy {
   continueSummary(submission: SubmissionHistoryItem): string {
     const label = this.verdictLabel(submission.verdict, submission.status);
     return submission.totalCount > 0
-      ? `${label}, ${submission.passedCount}/${submission.totalCount} tests passed`
+      ? this.i18n.isFr()
+        ? `${label}, ${submission.passedCount}/${submission.totalCount} tests réussis`
+        : `${label}, ${submission.passedCount}/${submission.totalCount} tests passed`
       : label;
+  }
+
+  difficultyOptionLabel(value: Difficulty | ''): string {
+    switch (value) {
+      case 'EASY': return this.i18n.pick('Facile', 'Easy');
+      case 'MEDIUM': return this.i18n.pick('Moyen', 'Medium');
+      case 'HARD': return this.i18n.pick('Difficile', 'Hard');
+      default: return this.i18n.pick('Tout', 'All');
+    }
+  }
+
+  statusOptionLabel(value: 'all' | 'solved' | 'attempted' | 'unsolved'): string {
+    switch (value) {
+      case 'solved': return this.i18n.pick('Résolus', 'Solved');
+      case 'attempted': return this.i18n.pick('Tentés', 'Attempted');
+      case 'unsolved': return this.i18n.pick('À faire', 'Untouched');
+      default: return this.i18n.pick('Tous', 'All');
+    }
   }
 
   continueVerdictClass(verdict: Verdict | null | undefined): string {
@@ -901,16 +923,16 @@ export class ProblemListComponent implements OnInit, OnDestroy {
   private verdictLabel(verdict: Verdict | null | undefined, status: SubmissionHistoryItem['status']): string {
     if (verdict) {
       switch (verdict) {
-        case 'AC': return 'Accepted';
-        case 'WA': return 'Wrong answer';
-        case 'TLE': return 'Time limit exceeded';
-        case 'CE': return 'Compilation error';
-        case 'RE': return 'Runtime error';
-        case 'MLE': return 'Memory limit exceeded';
-        case 'IE': return 'Judge unavailable';
+        case 'AC': return this.i18n.pick('Accepté', 'Accepted');
+        case 'WA': return this.i18n.pick('Mauvaise réponse', 'Wrong answer');
+        case 'TLE': return this.i18n.pick('Temps dépassé', 'Time limit exceeded');
+        case 'CE': return this.i18n.pick('Erreur de compilation', 'Compilation error');
+        case 'RE': return this.i18n.pick('Erreur d’exécution', 'Runtime error');
+        case 'MLE': return this.i18n.pick('Mémoire dépassée', 'Memory limit exceeded');
+        case 'IE': return this.i18n.pick('Juge indisponible', 'Judge unavailable');
       }
     }
-    return status === 'DONE' ? 'Verdict unavailable' : `Submission ${status.toLowerCase()}`;
+    return status === 'DONE' ? this.i18n.pick('Verdict indisponible', 'Verdict unavailable') : this.i18n.pick(`Soumission ${status.toLowerCase()}`, `Submission ${status.toLowerCase()}`);
   }
 
   loadProblems() {

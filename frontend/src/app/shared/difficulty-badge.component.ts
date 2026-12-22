@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Difficulty } from '../core/models';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-difficulty-badge',
@@ -20,15 +21,16 @@ import { Difficulty } from '../core/models';
   `
 })
 export class DifficultyBadgeComponent {
+  private readonly i18n = inject(I18nService);
   @Input({ required: true }) difficulty!: Difficulty;
   @Input() showPoints = false;
   @Input() points: number | null = null;
 
   get label(): string {
     switch (this.difficulty) {
-      case 'EASY': return 'Easy';
-      case 'MEDIUM': return 'Medium';
-      case 'HARD': return 'Hard';
+      case 'EASY': return this.i18n.pick('Facile', 'Easy');
+      case 'MEDIUM': return this.i18n.pick('Moyen', 'Medium');
+      case 'HARD': return this.i18n.pick('Difficile', 'Hard');
       default: return this.difficulty;
     }
   }

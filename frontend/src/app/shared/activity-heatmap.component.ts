@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnChanges, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivityDayDto, ProfileActivityResponse, Role } from '../core/models';
+import { I18nService } from '../core/i18n.service';
 import { SpotlightCardDirective } from './spotlight-card.directive';
 
 interface HeatmapCell {
@@ -34,7 +35,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
       <div class="flex flex-wrap items-end justify-between gap-md pb-md border-b border-outline">
         <div class="flex flex-col gap-0.5">
           <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
-            {{ role === 'TEACHER' ? 'Authoring & Practice Graph' : 'Exercise Activity Graph' }}
+            {{ role === 'TEACHER' ? i18n.pick('Graphique de création & pratique', 'Authoring & Practice Graph') : i18n.pick('Graphique d’activité des exercices', 'Exercise Activity Graph') }}
           </span>
           <h2 id="activity-heatmap-heading" class="font-title text-[19px] font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
             @if (loading) {
@@ -42,9 +43,9 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
             } @else {
               {{ data?.totalCount ?? 0 }}
               {{ role === 'TEACHER'
-                ? ((data?.totalCount ?? 0) === 1 ? 'contribution' : 'contributions')
-                : ((data?.totalCount ?? 0) === 1 ? 'exercise submission' : 'exercise submissions') }}
-              <span class="font-body font-normal text-[14px] text-on-surface-muted">in the last year</span>
+                ? ((data?.totalCount ?? 0) === 1 ? i18n.pick('contribution', 'contribution') : i18n.pick('contributions', 'contributions'))
+                : ((data?.totalCount ?? 0) === 1 ? i18n.pick('soumission', 'exercise submission') : i18n.pick('soumissions', 'exercise submissions')) }}
+              <span class="font-body font-normal text-[14px] text-on-surface-muted">{{ i18n.pick('cette dernière année', 'in the last year') }}</span>
             }
           </h2>
         </div>
@@ -66,8 +67,8 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
               >
                 <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
               </svg>
-              <span class="text-on-surface-muted">Streak</span>
-              <strong class="font-semibold">{{ data.currentStreak }}d</strong>
+              <span class="text-on-surface-muted">{{ i18n.pick('Série', 'Streak') }}</span>
+              <strong class="font-semibold">{{ data.currentStreak }}{{ i18n.pick('j', 'd') }}</strong>
             </span>
 
             <!-- Best Streak Pill with Trophy Icon -->
@@ -78,8 +79,8 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
                 <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
               </svg>
-              <span class="text-on-surface-muted">Best</span>
-              <strong class="font-semibold">{{ data.longestStreak }}d</strong>
+              <span class="text-on-surface-muted">{{ i18n.pick('Record', 'Best') }}</span>
+              <strong class="font-semibold">{{ data.longestStreak }}{{ i18n.pick('j', 'd') }}</strong>
             </span>
 
             <!-- Active Days Pill with Calendar Icon -->
@@ -90,7 +91,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
                 <line x1="3" y1="10" x2="21" y2="10"/>
                 <path d="m9 16 2 2 4-4"/>
               </svg>
-              <span class="text-on-surface-muted">Active days</span>
+              <span class="text-on-surface-muted">{{ i18n.pick('Jours actifs', 'Active days') }}</span>
               <strong class="font-semibold">{{ data.activeDays }}</strong>
             </span>
 
@@ -101,7 +102,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
                   <circle cx="12" cy="12" r="9"/>
                   <path d="m9 12 2 2 4-4"/>
                 </svg>
-                <span>Accepted</span>
+                <span>{{ i18n.pick('Acceptés', 'Accepted') }}</span>
                 <strong class="font-semibold">{{ data.acceptedCount }}</strong>
               </span>
             }
@@ -111,7 +112,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
               <button
                 type="button"
                 (click)="togglePosition.emit()"
-                [title]="position === 'bottom' ? 'Move Activity Graph to top' : 'Move Activity Graph below Profile Settings'"
+                [title]="position === 'bottom' ? i18n.pick('Déplacer le graphique en haut', 'Move Activity Graph to top') : i18n.pick('Déplacer le graphique en bas', 'Move Activity Graph below Profile Settings')"
                 class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full border border-outline bg-surface text-on-surface-muted hover:text-on-surface hover:border-on-surface font-code text-[10.5px] transition-colors"
               >
                 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,7 +122,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
                     <path d="m6 9 6 6 6-6"/>
                   }
                 </svg>
-                <span>{{ position === 'bottom' ? 'Move up' : 'Move down' }}</span>
+                <span>{{ position === 'bottom' ? i18n.pick('Monter', 'Move up') : i18n.pick('Descendre', 'Move down') }}</span>
               </button>
             }
           </div>
@@ -199,18 +200,18 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
               <span class="text-on-surface font-medium">{{ summaryCount(c) }}</span>
               <span> · {{ c.labelDate }}</span>
             } @else {
-              <span>Hover any square to inspect daily exercise activity.</span>
+              <span>{{ i18n.pick('Survolez une case pour consulter l’activité quotidienne.', 'Hover any square to inspect daily exercise activity.') }}</span>
             }
           </div>
 
           <div class="inline-flex items-center gap-1.5 font-code text-[11px] text-on-surface-muted select-none">
-            <span>Less</span>
+            <span>{{ i18n.pick('Moins', 'Less') }}</span>
             <span class="ca-heat-cell ca-heat-0 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
             <span class="ca-heat-cell ca-heat-1 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
             <span class="ca-heat-cell ca-heat-2 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
             <span class="ca-heat-cell ca-heat-3 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
             <span class="ca-heat-cell ca-heat-4 w-[11px] h-[11px] inline-block !transform-none !shadow-none" aria-hidden="true"></span>
-            <span>More</span>
+            <span>{{ i18n.pick('Plus', 'More') }}</span>
           </div>
         </div>
       }
@@ -218,6 +219,7 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
   `
 })
 export class ActivityHeatmapComponent implements OnChanges {
+  readonly i18n = inject(I18nService);
   @Input() data: ProfileActivityResponse | null = null;
   @Input() loading = false;
   @Input() role: Role | null = 'STUDENT';

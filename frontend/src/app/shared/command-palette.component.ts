@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { ApiService } from '../core/api.service';
 import { ThemeService } from '../core/theme.service';
+import { I18nService } from '../core/i18n.service';
 import { ProblemSummary } from '../core/models';
 import { CommandPaletteService } from './command-palette.service';
 
@@ -59,8 +60,8 @@ interface PaletteAction {
           [ngModel]="query()"
           (ngModelChange)="onQueryChange($event)"
           (keydown)="onInputKeydown($event)"
-          placeholder="Jump to page, search problems, or toggle theme..."
-          aria-label="Search commands and problems"
+          [placeholder]="i18n.pick('Aller à une page, chercher un exercice, changer de langue ou thème…', 'Jump to page, search problems, switch language or theme...')"
+          [attr.aria-label]="i18n.pick('Rechercher des commandes et exercices', 'Search commands and problems')"
           class="w-full bg-transparent text-on-surface placeholder:text-on-surface-muted font-body text-[14.5px] focus:outline-none"
         />
         <button
@@ -77,16 +78,16 @@ interface PaletteAction {
       <div class="flex-1 overflow-y-auto py-2 px-2 max-h-[380px]">
         @if (filteredActions().length === 0) {
           <div class="py-12 px-6 text-center flex flex-col items-center gap-2">
-            <span class="font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">0 MATCHES</span>
+            <span class="font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('0 RÉSULTAT', '0 MATCHES') }}</span>
             <p class="font-body text-body-sm text-on-surface-muted">
-              No commands or problems match "{{ query() }}".
+              {{ i18n.pick('Aucune commande ou exercice pour « ' + query() + ' ».', 'No commands or problems match "' + query() + '".') }}
             </p>
           </div>
         } @else {
           @for (group of groupedActions(); track group.name) {
             <div class="mb-2 last:mb-0">
               <div class="px-2.5 pt-2 pb-1.5 font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
-                {{ group.name }}
+                {{ groupLabel(group.name) }}
               </div>
               <div class="flex flex-col gap-0.5" role="listbox" [attr.aria-label]="group.name">
                 @for (item of group.items; track item.action.id) {
@@ -119,8 +120,8 @@ interface PaletteAction {
       <!-- Minimal Swiss Footer Bar -->
       <div class="px-4 py-2.5 border-t border-outline bg-surface-subtle flex items-center justify-between gap-4 font-code text-[11px] text-on-surface-muted">
         <div class="flex items-center gap-3">
-          <span class="inline-flex items-center gap-1"><kbd class="ca-kbd">↑</kbd><kbd class="ca-kbd">↓</kbd> Navigate</span>
-          <span class="inline-flex items-center gap-1"><kbd class="ca-kbd">↵</kbd> Open</span>
+          <span class="inline-flex items-center gap-1"><kbd class="ca-kbd">↑</kbd><kbd class="ca-kbd">↓</kbd> {{ i18n.pick('Naviguer', 'Navigate') }}</span>
+          <span class="inline-flex items-center gap-1"><kbd class="ca-kbd">↵</kbd> {{ i18n.pick('Ouvrir', 'Open') }}</span>
         </div>
         <span class="hidden sm:inline uppercase tracking-[0.12em]">CodeArena Index</span>
       </div>
@@ -132,6 +133,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly theme = inject(ThemeService);
+  readonly i18n = inject(I18nService);
   private readonly paletteService = inject(CommandPaletteService);
 
   @ViewChild('paletteDialog') dialogRef!: ElementRef<HTMLDialogElement>;
@@ -152,36 +154,37 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   readonly allActions = computed<PaletteAction[]>(() => {
     const actions: PaletteAction[] = [];
     const role = this.auth.role();
+    const fr = this.i18n.isFr();
 
     if (!role) {
       actions.push(
-        { id: 'nav-home', group: 'Navigation', label: 'Home', hint: '/', keywords: 'landing start accueil', run: () => this.navigate('/') },
-        { id: 'nav-login', group: 'Navigation', label: 'Sign in', hint: '/login', keywords: 'auth connexion account', run: () => this.navigate('/login') },
-        { id: 'nav-register', group: 'Navigation', label: 'Create student account', hint: '/register', keywords: 'signup inscription', run: () => this.navigate('/register') }
+        { id: 'nav-home', group: 'Navigation', label: fr ? 'Accueil' : 'Home', hint: '/', keywords: 'landing start accueil home', run: () => this.navigate('/') },
+        { id: 'nav-login', group: 'Navigation', label: fr ? 'Se connecter' : 'Sign in', hint: '/login', keywords: 'auth connexion login account', run: () => this.navigate('/login') },
+        { id: 'nav-register', group: 'Navigation', label: fr ? 'Créer un compte étudiant' : 'Create student account', hint: '/register', keywords: 'signup inscription register', run: () => this.navigate('/register') }
       );
     } else if (role === 'STUDENT') {
       actions.push(
-        { id: 'nav-problems', group: 'Navigation', label: 'Problem catalog', hint: '/problems', keywords: 'exercises algorithms code', run: () => this.navigate('/problems') },
-        { id: 'nav-submissions', group: 'Navigation', label: 'My submissions', hint: '/submissions', keywords: 'history verdicts runs', run: () => this.navigate('/submissions') },
-        { id: 'nav-ranking', group: 'Navigation', label: 'Class ranking', hint: '/ranking', keywords: 'leaderboard standings score', run: () => this.navigate('/ranking') },
-        { id: 'nav-classes', group: 'Navigation', label: 'My classes', hint: '/classes', keywords: 'courses groups', run: () => this.navigate('/classes') },
-        { id: 'nav-join', group: 'Navigation', label: 'Join a class', hint: '/join', keywords: 'enroll code invite', run: () => this.navigate('/join') }
+        { id: 'nav-problems', group: 'Navigation', label: fr ? 'Catalogue d’exercices' : 'Problem catalog', hint: '/problems', keywords: 'exercises algorithms code exercices problemes', run: () => this.navigate('/problems') },
+        { id: 'nav-submissions', group: 'Navigation', label: fr ? 'Mes soumissions' : 'My submissions', hint: '/submissions', keywords: 'history verdicts runs soumissions historique', run: () => this.navigate('/submissions') },
+        { id: 'nav-ranking', group: 'Navigation', label: fr ? 'Classement de classe' : 'Class ranking', hint: '/ranking', keywords: 'leaderboard standings score classement', run: () => this.navigate('/ranking') },
+        { id: 'nav-classes', group: 'Navigation', label: fr ? 'Mes classes' : 'My classes', hint: '/classes', keywords: 'courses groups classes cours', run: () => this.navigate('/classes') },
+        { id: 'nav-join', group: 'Navigation', label: fr ? 'Rejoindre une classe' : 'Join a class', hint: '/join', keywords: 'enroll code invite rejoindre classe', run: () => this.navigate('/join') }
       );
     } else if (role === 'TEACHER') {
       actions.push(
-        { id: 'nav-dashboard', group: 'Navigation', label: 'Teacher dashboard', hint: '/dashboard', keywords: 'overview stats analytics', run: () => this.navigate('/dashboard') },
-        { id: 'nav-classes', group: 'Navigation', label: 'My classes', hint: '/classes', keywords: 'students roster', run: () => this.navigate('/classes') },
-        { id: 'nav-creator', group: 'Navigation', label: 'My problems', hint: '/creator/problems', keywords: 'drafts authored exercises', run: () => this.navigate('/creator/problems') },
-        { id: 'nav-progress', group: 'Navigation', label: 'Chapter progress matrix', hint: '/creator/progress', keywords: 'progress chapter matrix students solved', run: () => this.navigate('/creator/progress') },
-        { id: 'nav-new-problem', group: 'Navigation', label: 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise tests ai generate', run: () => this.navigate('/creator/problems/new') }
+        { id: 'nav-dashboard', group: 'Navigation', label: fr ? 'Tableau de bord enseignant' : 'Teacher dashboard', hint: '/dashboard', keywords: 'overview stats analytics tableau bord dashboard', run: () => this.navigate('/dashboard') },
+        { id: 'nav-classes', group: 'Navigation', label: fr ? 'Mes classes' : 'My classes', hint: '/classes', keywords: 'students roster classes etudiants', run: () => this.navigate('/classes') },
+        { id: 'nav-creator', group: 'Navigation', label: fr ? 'Mes exercices' : 'My problems', hint: '/creator/problems', keywords: 'drafts authored exercises problemes brouillons', run: () => this.navigate('/creator/problems') },
+        { id: 'nav-progress', group: 'Navigation', label: fr ? 'Matrice de progression par chapitre' : 'Chapter progress matrix', hint: '/creator/progress', keywords: 'progress chapter matrix students solved progression', run: () => this.navigate('/creator/progress') },
+        { id: 'nav-new-problem', group: 'Navigation', label: fr ? 'Créer un nouvel exercice' : 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise tests ai generate creer exercice', run: () => this.navigate('/creator/problems/new') }
       );
     } else if (role === 'ADMIN') {
       actions.push(
-        { id: 'nav-dashboard', group: 'Navigation', label: 'Admin dashboard', hint: '/dashboard', keywords: 'overview metrics', run: () => this.navigate('/dashboard') },
-        { id: 'nav-review', group: 'Navigation', label: 'Problem review queue', hint: '/admin/problems', keywords: 'validate publish pending', run: () => this.navigate('/admin/problems') },
-        { id: 'nav-admin-classes', group: 'Navigation', label: 'Manage classes', hint: '/admin/classes', keywords: 'reassign teachers', run: () => this.navigate('/admin/classes') },
-        { id: 'nav-users', group: 'Navigation', label: 'Manage users', hint: '/admin/users', keywords: 'accounts roles students', run: () => this.navigate('/admin/users') },
-        { id: 'nav-new-problem', group: 'Navigation', label: 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise', run: () => this.navigate('/creator/problems/new') }
+        { id: 'nav-dashboard', group: 'Navigation', label: fr ? 'Tableau de bord admin' : 'Admin dashboard', hint: '/dashboard', keywords: 'overview metrics tableau bord admin', run: () => this.navigate('/dashboard') },
+        { id: 'nav-review', group: 'Navigation', label: fr ? 'File de validation' : 'Problem review queue', hint: '/admin/problems', keywords: 'validate publish pending validation publier', run: () => this.navigate('/admin/problems') },
+        { id: 'nav-admin-classes', group: 'Navigation', label: fr ? 'Gérer les classes' : 'Manage classes', hint: '/admin/classes', keywords: 'reassign teachers classes', run: () => this.navigate('/admin/classes') },
+        { id: 'nav-users', group: 'Navigation', label: fr ? 'Gérer les utilisateurs' : 'Manage users', hint: '/admin/users', keywords: 'accounts roles students utilisateurs comptes', run: () => this.navigate('/admin/users') },
+        { id: 'nav-new-problem', group: 'Navigation', label: fr ? 'Créer un exercice' : 'Author new problem', hint: '/creator/problems/new', keywords: 'create exercise creer', run: () => this.navigate('/creator/problems/new') }
       );
     }
 
@@ -191,7 +194,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
           id: `problem-${problem.id}`,
           group: 'Problems',
           label: `${problem.id}. ${problem.title}`,
-          hint: `${problem.difficulty}${problem.solved ? ' · SOLVED' : ''}`,
+          hint: `${problem.difficulty}${problem.solved ? (fr ? ' · RÉSOLU' : ' · SOLVED') : ''}`,
           keywords: `${problem.id} ${problem.difficulty} ${problem.tags.join(' ')}`,
           run: () => this.navigate(`/problems/${problem.id}`)
         });
@@ -202,7 +205,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       actions.push({
         id: 'pref-profile',
         group: 'Preferences',
-        label: 'Profile & Personalization',
+        label: fr ? 'Profil & Personnalisation' : 'Profile & Personalization',
         hint: '/profile',
         keywords: 'profile avatar photo username rename bio password settings preferences personnalisation',
         run: () => this.navigate('/profile')
@@ -210,11 +213,22 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     }
 
     actions.push({
+      id: 'pref-lang',
+      group: 'Preferences',
+      label: fr ? 'Passer l’interface en anglais (English)' : 'Switch interface to French (Français)',
+      hint: fr ? 'EN' : 'FR',
+      keywords: 'language langue french english francais anglais fr en i18n',
+      run: () => this.i18n.toggle()
+    });
+
+    actions.push({
       id: 'pref-theme',
       group: 'Preferences',
-      label: this.theme.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-      hint: this.theme.isDark() ? 'WHITE' : 'CARBON',
-      keywords: 'theme dark light white mode appearance color',
+      label: this.theme.isDark()
+        ? (fr ? 'Passer en mode clair' : 'Switch to Light Mode')
+        : (fr ? 'Passer en mode sombre' : 'Switch to Dark Mode'),
+      hint: this.theme.isDark() ? (fr ? 'CLAIR' : 'WHITE') : (fr ? 'SOMBRE' : 'CARBON'),
+      keywords: 'theme dark light white mode appearance color sombre clair',
       run: () => this.theme.toggle()
     });
 
@@ -222,9 +236,9 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       actions.push({
         id: 'pref-logout',
         group: 'Preferences',
-        label: 'Sign out',
+        label: fr ? 'Déconnexion' : 'Sign out',
         hint: this.auth.user()?.username ?? 'SESSION',
-        keywords: 'logout disconnect exit',
+        keywords: 'logout disconnect exit deconnexion quitter',
         run: () => {
           this.auth.logout().subscribe(() => this.router.navigate(['/login']));
         }
@@ -233,6 +247,14 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
 
     return actions;
   });
+
+  groupLabel(name: PaletteAction['group']): string {
+    switch (name) {
+      case 'Navigation': return this.i18n.pick('Navigation', 'Navigation');
+      case 'Problems': return this.i18n.pick('Exercices', 'Problems');
+      case 'Preferences': return this.i18n.pick('Préférences', 'Preferences');
+    }
+  }
 
   readonly filteredActions = computed<PaletteAction[]>(() => {
     const q = this.query().trim().toLowerCase();

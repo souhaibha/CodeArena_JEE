@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import {
@@ -77,7 +79,7 @@ public class Main {
               <div class="inline-flex items-center gap-2">
                 <app-role-icon role="TEACHER" size="sm" />
                 <span class="font-code text-[11px] uppercase tracking-[0.16em] text-on-surface-muted">
-                  Teacher Studio · Problem Authoring
+                  {{ i18n.pick('Studio Enseignant · Rédaction d’exercice', 'Teacher Studio · Problem Authoring') }}
                 </span>
               </div>
               @if (currentStatus) {
@@ -91,7 +93,7 @@ public class Main {
               } @else {
                 <span class="inline-flex items-center gap-1.5 h-5 px-2.5 rounded-full border border-outline bg-surface font-code text-[10px] uppercase tracking-[0.1em] text-on-surface-muted">
                   <span class="w-1.5 h-1.5 rounded-full bg-on-surface-muted" aria-hidden="true"></span>
-                  <span>New Draft</span>
+                  <span>{{ i18n.pick('Nouveau brouillon', 'New Draft') }}</span>
                 </span>
               }
             </div>
@@ -99,15 +101,15 @@ public class Main {
             <h1 class="ca-mask font-title text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.03em] font-semibold text-on-surface">
               <span class="ca-mask-line">
                 @if (editId) {
-                  Edit <span class="font-editorial font-normal">Problem.</span>
+                  {{ i18n.pick('Modifier', 'Edit') }} <span class="font-editorial font-normal">{{ i18n.pick('l’exercice.', 'Problem.') }}</span>
                 } @else {
-                  Create a <span class="font-editorial font-normal">Problem.</span>
+                  {{ i18n.pick('Créer un', 'Create a') }} <span class="font-editorial font-normal">{{ i18n.pick('exercice.', 'Problem.') }}</span>
                 }
               </span>
             </h1>
 
             <p class="font-body text-[14.5px] leading-relaxed text-on-surface-muted">
-              Author clear statements, starter templates, proctoring rules, and Docker-verified test suites.
+              {{ i18n.pick('Rédigez des énoncés clairs, modèles de départ, règles de surveillance et jeux de tests vérifiés par Docker.', 'Author clear statements, starter templates, proctoring rules, and Docker-verified test suites.') }}
             </p>
           </div>
 
@@ -115,19 +117,19 @@ public class Main {
             @if (!editId && authoringMode === 'manual') {
               <button type="button" (click)="switchAuthoringMode('choose')" class="ca-action-btn !h-9 !px-3.5">
                 <span aria-hidden="true">←</span>
-                <span>Change mode</span>
+                <span>{{ i18n.pick('Changer de mode', 'Change mode') }}</span>
               </button>
             }
             <a routerLink="/creator/problems" class="ca-action-btn !h-9 !px-3.5">
               <span aria-hidden="true">←</span>
-              <span>My problems</span>
+              <span>{{ i18n.pick('Mes exercices', 'My problems') }}</span>
             </a>
             @if (editId && currentStatus === 'PUBLISHED') {
               <a [routerLink]="['/creator/problems', editId, 'flags']" class="ca-action-btn !h-9 !px-3.5">
                 <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
                 </svg>
-                <span>Flagged attempts</span>
+                <span>{{ i18n.pick('Tentatives signalées', 'Flagged attempts') }}</span>
               </a>
             }
             @if (editId) {
@@ -135,7 +137,7 @@ public class Main {
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                <span>New problem</span>
+                <span>{{ i18n.pick('Nouvel exercice', 'New problem') }}</span>
               </a>
             }
           </div>
@@ -187,13 +189,13 @@ public class Main {
                 <section aria-label="Choose how to create this problem" class="ca-mode-stage w-full max-w-[980px] mx-auto py-lg flex flex-col gap-2xl">
                   <div class="flex flex-col items-center text-center gap-2">
                     <span class="inline-flex items-center px-3 py-1 rounded-full border border-outline bg-surface font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
-                      Choose your workflow
+                      {{ i18n.pick('Choisissez votre mode', 'Choose your workflow') }}
                     </span>
                     <h2 class="font-title text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-on-surface leading-tight">
-                      How would you like to <span class="font-editorial font-normal text-[34px] sm:text-[42px]">create this exercise?</span>
+                      {{ i18n.pick('Comment souhaitez-vous', 'How would you like to') }} <span class="font-editorial font-normal text-[34px] sm:text-[42px]">{{ i18n.pick('créer cet exercice ?', 'create this exercise?') }}</span>
                     </h2>
                     <p class="font-body text-[14px] text-on-surface-muted max-w-lg">
-                      Start with a clean manual workspace or upload your course PDFs into the AI Course Studio.
+                      {{ i18n.pick('Démarrez dans l’éditeur manuel ou importez vos PDF de cours dans l’AI Course Studio.', 'Start with a clean manual workspace or upload your course PDFs into the AI Course Studio.') }}
                     </p>
                   </div>
 
@@ -214,16 +216,16 @@ public class Main {
                             </svg>
                           </span>
                           <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">
-                            01 · Manual
+                            {{ i18n.pick('01 · Manuel', '01 · Manual') }}
                           </span>
                         </div>
 
                         <div class="flex flex-col gap-2.5">
                           <h3 class="font-title text-[25px] font-semibold tracking-[-0.025em] text-on-surface">
-                            Create <span class="font-editorial font-normal text-[30px]">Manually.</span>
+                            {{ i18n.pick('Créer', 'Create') }} <span class="font-editorial font-normal text-[30px]">{{ i18n.pick('Manuellement.', 'Manually.') }}</span>
                           </h3>
                           <p class="font-body text-[14px] leading-relaxed text-on-surface-muted">
-                            Author the statement, Java 21 starter code, proctoring rules, and test suite from scratch with full control.
+                            {{ i18n.pick('Rédigez l’énoncé, le modèle Java 21, les règles anti-triche et les tests de A à Z.', 'Author the statement, Java 21 starter code, proctoring rules, and test suite from scratch with full control.') }}
                           </p>
                         </div>
                       </div>
@@ -231,7 +233,7 @@ public class Main {
                       <div class="pt-lg border-t border-outline flex items-center justify-between gap-md">
                         <span class="font-code text-[11px] text-on-surface-muted">Markdown · Starter Code · JSON / Docker</span>
                         <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-outline-strong bg-surface-subtle group-hover:bg-on-surface group-hover:text-surface group-hover:border-on-surface font-label text-[12.5px] font-semibold text-on-surface transition-all duration-200">
-                          <span>Start</span>
+                          <span>{{ i18n.pick('Commencer', 'Start') }}</span>
                           <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
                         </span>
                       </div>
@@ -261,15 +263,15 @@ public class Main {
                             AI Course <span class="font-editorial font-normal text-[30px]">Studio.</span>
                           </h3>
                           <p class="font-body text-[14px] leading-relaxed text-on-surface-muted">
-                            Drop your lecture PDFs or course notes, pick a topic and difficulty, and generate a complete draft verified by Docker.
+                            {{ i18n.pick('Déposez vos PDF de cours ou notes, choisissez un chapitre et générez un brouillon complet vérifié par Docker.', 'Drop your lecture PDFs or course notes, pick a topic and difficulty, and generate a complete draft verified by Docker.') }}
                           </p>
                         </div>
                       </div>
 
                       <div class="pt-lg border-t border-outline flex items-center justify-between gap-md">
-                        <span class="font-code text-[11px] text-on-surface-muted">Course Sources · Auto Tests · Editable</span>
+                        <span class="font-code text-[11px] text-on-surface-muted">{{ i18n.pick('Sources de cours · Tests auto · Éditable', 'Course Sources · Auto Tests · Editable') }}</span>
                         <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-outline-strong bg-surface-subtle group-hover:bg-on-surface group-hover:text-surface group-hover:border-on-surface font-label text-[12.5px] font-semibold text-on-surface transition-all duration-200">
-                          <span>Open studio</span>
+                          <span>{{ i18n.pick('Ouvrir le studio', 'Open studio') }}</span>
                           <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
                         </span>
                       </div>
@@ -983,9 +985,9 @@ public class Main {
               <section caSpotlight aria-labelledby="section-general" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="pb-md border-b border-outline flex items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">01 · General</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('01 · Général', '01 · General') }}</span>
                     <h2 id="section-general" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                      Identity &amp; runtime limits
+                      {{ i18n.pick('Identité & limites d’exécution', 'Identity & runtime limits') }}
                     </h2>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
@@ -997,7 +999,7 @@ public class Main {
                 <!-- Title -->
                 <div class="flex flex-col gap-1.5">
                   <label for="prob-title" class="font-label text-[13.5px] font-medium text-on-surface">
-                    Problem title <span aria-hidden="true" class="text-on-surface-muted">*</span>
+                    {{ i18n.pick('Titre de l’exercice', 'Problem title') }} <span aria-hidden="true" class="text-on-surface-muted">*</span>
                   </label>
                   <input
                     id="prob-title"
@@ -1006,14 +1008,14 @@ public class Main {
                     required
                     minlength="3"
                     [(ngModel)]="title"
-                    placeholder="e.g. Matrix Transpose or Balanced Parentheses"
+                    [placeholder]="i18n.pick('ex. Transposée de matrice ou Parenthèses équilibrées', 'e.g. Matrix Transpose or Balanced Parentheses')"
                     class="w-full h-11 px-3.5 rounded-md border border-outline bg-surface-subtle font-body text-[14.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
                   />
                 </div>
 
                 <!-- Difficulty Segmented Picker (Smooth GPU Sliding Indicator) -->
                 <div class="flex flex-col gap-1.5">
-                  <span class="font-label text-[13.5px] font-medium text-on-surface">Difficulty tier</span>
+                  <span class="font-label text-[13.5px] font-medium text-on-surface">{{ i18n.pick('Niveau de difficulté', 'Difficulty tier') }}</span>
                   <div role="radiogroup" aria-label="Problem difficulty" class="relative grid grid-cols-3 h-11 max-w-md rounded-lg border border-outline bg-surface-subtle p-1 select-none">
                     <span
                       aria-hidden="true"
@@ -1030,7 +1032,7 @@ public class Main {
                     >
                       <span class="inline-flex items-center gap-2 font-label text-[13px]">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 transition-transform duration-200" [ngClass]="difficulty === 'EASY' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
-                        Easy
+                        {{ i18n.pick('Facile', 'Easy') }}
                       </span>
                       <span class="font-code text-[10.5px] opacity-70">1pt</span>
                     </button>
@@ -1044,7 +1046,7 @@ public class Main {
                     >
                       <span class="inline-flex items-center gap-2 font-label text-[13px]">
                         <span class="w-2 h-2 rounded-full bg-amber-500 transition-transform duration-200" [ngClass]="difficulty === 'MEDIUM' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
-                        Medium
+                        {{ i18n.pick('Moyen', 'Medium') }}
                       </span>
                       <span class="font-code text-[10.5px] opacity-70">2pts</span>
                     </button>
@@ -1058,7 +1060,7 @@ public class Main {
                     >
                       <span class="inline-flex items-center gap-2 font-label text-[13px]">
                         <span class="w-2 h-2 rounded-full bg-rose-500 transition-transform duration-200" [ngClass]="difficulty === 'HARD' ? 'scale-125' : 'opacity-65'" aria-hidden="true"></span>
-                        Hard
+                        {{ i18n.pick('Difficile', 'Hard') }}
                       </span>
                       <span class="font-code text-[10.5px] opacity-70">3pts</span>
                     </button>
@@ -1069,7 +1071,7 @@ public class Main {
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-md">
                   <div class="md:col-span-6 flex flex-col gap-1.5">
                     <label for="prob-tags" class="font-label text-[13px] font-medium text-on-surface">
-                      Chapter &amp; topic tags
+                      {{ i18n.pick('Chapitre & tags de thème', 'Chapter & topic tags') }}
                     </label>
                     <input
                       id="prob-tags"
@@ -1092,7 +1094,7 @@ public class Main {
 
                   <div class="md:col-span-3 flex flex-col gap-1.5">
                     <label for="prob-time" class="font-label text-[13px] font-medium text-on-surface">
-                      Time limit
+                      {{ i18n.pick('Limite de temps', 'Time limit') }}
                     </label>
                     <div class="relative flex items-center">
                       <input
@@ -1100,8 +1102,8 @@ public class Main {
                         name="timeLimitMs"
                         type="number"
                         [(ngModel)]="timeLimitMs"
-                        min="100"
-                        max="10000"
+                        min="250"
+                        max="15000"
                         class="w-full h-11 pl-3.5 pr-12 rounded-md border border-outline bg-surface-subtle font-code text-[13.5px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
                       />
                       <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">ms</span>
@@ -1110,7 +1112,7 @@ public class Main {
 
                   <div class="md:col-span-3 flex flex-col gap-1.5">
                     <label for="prob-mem" class="font-label text-[13px] font-medium text-on-surface">
-                      Memory limit
+                      {{ i18n.pick('Limite mémoire', 'Memory limit') }}
                     </label>
                     <div class="relative flex items-center">
                       <input
@@ -1118,8 +1120,8 @@ public class Main {
                         name="memoryLimitMb"
                         type="number"
                         [(ngModel)]="memoryLimitMb"
-                        min="16"
-                        max="1024"
+                        min="32"
+                        max="256"
                         class="w-full h-11 pl-3.5 pr-12 rounded-md border border-outline bg-surface-subtle font-code text-[13.5px] text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
                       />
                       <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">MB</span>
@@ -1132,9 +1134,9 @@ public class Main {
               <section caSpotlight aria-labelledby="section-integrity" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="pb-md border-b border-outline flex items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">02 · Integrity &amp; Proctoring</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('02 · Intégrité & Surveillance', '02 · Integrity & Proctoring') }}</span>
                     <h2 id="section-integrity" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                      Tab focus &amp; supervised lab rules
+                      {{ i18n.pick('Suivi d’onglet & mode TP surveillé', 'Tab focus & supervised lab rules') }}
                     </h2>
                   </div>
                   <span
@@ -1144,7 +1146,7 @@ public class Main {
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    <span>{{ strictLockMode ? 'Supervised Lock ON' : 'Standard Flagging' }}</span>
+                    <span>{{ strictLockMode ? i18n.pick('Verrouillage strict ACTIF', 'Supervised Lock ON') : i18n.pick('Signalement standard', 'Standard Flagging') }}</span>
                   </span>
                 </div>
 
@@ -1153,10 +1155,10 @@ public class Main {
                   <div class="rounded-lg border border-outline bg-surface-subtle p-lg flex flex-col justify-between gap-3">
                     <div class="flex flex-col gap-1">
                       <label for="prob-focus-threshold" class="font-label text-[13.5px] font-medium text-on-surface">
-                        Focus flag threshold
+                        {{ i18n.pick('Seuil de sortie d’onglet', 'Focus flag threshold') }}
                       </label>
                       <p class="font-body text-[12.5px] text-on-surface-muted leading-relaxed">
-                        Flag a student attempt for teacher review if they leave the exercise tab longer than this duration.
+                        {{ i18n.pick('Signale une tentative pour vérification si l’étudiant quitte l’onglet plus longtemps que cette durée.', 'Flag a student attempt for teacher review if they leave the exercise tab longer than this duration.') }}
                       </p>
                     </div>
                     <div class="relative flex items-center">
@@ -1167,9 +1169,9 @@ public class Main {
                         [(ngModel)]="focusThresholdSeconds"
                         min="10"
                         max="3600"
-                        class="w-full h-10 pl-3.5 pr-16 rounded-md border border-outline bg-surface font-code text-[13.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
+                        class="w-full h-10 pl-3.5 pr-20 rounded-md border border-outline bg-surface font-code text-[13.5px] text-on-surface focus:border-on-surface focus:outline-none transition-colors tabular-nums"
                       />
-                      <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">seconds</span>
+                      <span class="pointer-events-none absolute right-3 font-code text-[11px] text-on-surface-muted">{{ i18n.pick('secondes', 'seconds') }}</span>
                     </div>
                   </div>
 
@@ -1178,10 +1180,10 @@ public class Main {
                     <div class="flex items-start justify-between gap-md">
                       <div class="flex flex-col gap-1">
                         <span id="strict-lock-label" class="font-label text-[13.5px] font-medium text-on-surface">
-                          Strict lock mode (supervised lab)
+                          {{ i18n.pick('Mode verrouillage strict (TP surveillé)', 'Strict lock mode (supervised lab)') }}
                         </span>
                         <p class="font-body text-[12.5px] text-on-surface-muted leading-relaxed">
-                          Automatically locks student submissions once they switch away from the exercise tab during an exam.
+                          {{ i18n.pick('Verrouille automatiquement les soumissions dès que l’étudiant quitte l’onglet pendant un examen.', 'Automatically locks student submissions once they switch away from the exercise tab during an exam.') }}
                         </p>
                       </div>
 
@@ -1202,7 +1204,7 @@ public class Main {
                     </div>
 
                     <span class="font-code text-[11px] text-on-surface-muted">
-                      {{ strictLockMode ? 'Active · Switching tabs locks the Submit button.' : 'Disabled · Tab leaves are logged silently for review.' }}
+                      {{ strictLockMode ? i18n.pick('Actif · Changer d’onglet verrouille le bouton Soumettre.', 'Active · Switching tabs locks the Submit button.') : i18n.pick('Désactivé · Les sorties d’onglet sont journalisées discrètement.', 'Disabled · Tab leaves are logged silently for review.') }}
                     </span>
                   </div>
                 </div>
@@ -1212,9 +1214,9 @@ public class Main {
               <section caSpotlight aria-labelledby="section-statement" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">03 · Statement</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('03 · Énoncé', '03 · Statement') }}</span>
                     <h2 id="section-statement" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                      Markdown problem description
+                      {{ i18n.pick('Description de l’exercice (Markdown)', 'Markdown problem description') }}
                     </h2>
                   </div>
 
@@ -1227,7 +1229,7 @@ public class Main {
                       [ngClass]="statementMode === 'write' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
                       class="px-3 py-1 rounded font-code text-[11.5px] font-medium transition-all"
                     >
-                      Write
+                      {{ i18n.pick('Écrire', 'Write') }}
                     </button>
                     <button
                       type="button"
@@ -1237,7 +1239,7 @@ public class Main {
                       [ngClass]="statementMode === 'preview' ? 'bg-surface text-on-surface shadow-sm border border-outline' : 'text-on-surface-muted hover:text-on-surface'"
                       class="px-3 py-1 rounded font-code text-[11.5px] font-medium transition-all"
                     >
-                      Preview
+                      {{ i18n.pick('Aperçu', 'Preview') }}
                     </button>
                   </div>
                 </div>
@@ -1246,15 +1248,15 @@ public class Main {
                 @if (statementMode === 'write') {
                   <div class="flex flex-wrap items-center justify-between gap-2 -mt-2">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted mr-1">Insert:</span>
+                      <span class="font-code text-[10.5px] uppercase tracking-[0.1em] text-on-surface-muted mr-1">{{ i18n.pick('Insérer :', 'Insert:') }}</span>
                       <button type="button" (click)="insertStatementSection('input')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
-                        + Input Format
+                        {{ i18n.pick('+ Format d’entrée', '+ Input Format') }}
                       </button>
                       <button type="button" (click)="insertStatementSection('output')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
-                        + Output Format
+                        {{ i18n.pick('+ Format de sortie', '+ Output Format') }}
                       </button>
                       <button type="button" (click)="insertStatementSection('constraints')" class="px-2.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-outline-strong text-on-surface-muted hover:text-on-surface font-code text-[11px] transition-colors">
-                        + Constraints
+                        {{ i18n.pick('+ Contraintes', '+ Constraints') }}
                       </button>
                     </div>
                     <span class="font-code text-[11px] text-on-surface-muted tabular-nums">
@@ -1286,19 +1288,19 @@ public class Main {
               <section caSpotlight aria-labelledby="section-starter" class="ca-card ca-spotlight p-xl flex flex-col gap-md">
                 <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-sm">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">04 · Starter Code</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('04 · Code de départ', '04 · Starter Code') }}</span>
                     <h2 id="section-starter" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                      Student editor template <span class="font-body text-[13px] font-normal text-on-surface-muted">(optional)</span>
+                      {{ i18n.pick('Modèle de l’éditeur étudiant', 'Student editor template') }} <span class="font-body text-[13px] font-normal text-on-surface-muted">{{ i18n.pick('(optionnel)', '(optional)') }}</span>
                     </h2>
                   </div>
 
                   <div class="flex items-center gap-2">
                     <button type="button" (click)="insertDefaultStarterCode()" class="ca-action-btn !h-8 !px-3 !text-[11.5px]">
-                      Load Java 21 template
+                      {{ i18n.pick('Charger modèle Java 21', 'Load Java 21 template') }}
                     </button>
                     @if (starterCode.trim()) {
                       <button type="button" (click)="starterCode = ''" class="ca-action-btn-danger !h-8 !px-3 !text-[11.5px]">
-                        Clear
+                        {{ i18n.pick('Vider', 'Clear') }}
                       </button>
                     }
                   </div>
@@ -1338,13 +1340,13 @@ public class Main {
               <section caSpotlight aria-labelledby="section-tests" class="ca-card ca-spotlight p-xl flex flex-col gap-lg">
                 <div class="pb-md border-b border-outline flex flex-wrap items-center justify-between gap-md">
                   <div class="flex flex-col gap-0.5">
-                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">05 · Evaluation Suite</span>
+                    <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('05 · Suite d’évaluation', '05 · Evaluation Suite') }}</span>
                     <div class="flex items-center gap-2.5">
                       <h2 id="section-tests" class="font-title text-[18px] font-semibold tracking-[-0.02em] text-on-surface">
-                        Test cases
+                        {{ i18n.pick('Cas de test', 'Test cases') }}
                       </h2>
                       <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted tabular-nums">
-                        {{ visibleCount() }} sample · {{ hiddenCount() }} hidden
+                        {{ visibleCount() }} {{ i18n.pick('visible(s)', 'sample') }} · {{ hiddenCount() }} {{ i18n.pick('caché(s)', 'hidden') }}
                       </span>
                     </div>
                   </div>
@@ -1360,7 +1362,7 @@ public class Main {
                       <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                       </svg>
-                      <span>Import JSON</span>
+                      <span>{{ i18n.pick('Importer JSON', 'Import JSON') }}</span>
                     </button>
                     <button
                       type="button"
@@ -1372,7 +1374,7 @@ public class Main {
                       <svg class="w-3.5 h-3.5 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="5 3 19 12 5 21 5 3"/>
                       </svg>
-                      <span>Docker Outputs</span>
+                      <span>{{ i18n.pick('Sorties Docker', 'Docker Outputs') }}</span>
                     </button>
                     <button
                       type="button"
@@ -1382,7 +1384,7 @@ public class Main {
                       <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                       </svg>
-                      <span>Add test</span>
+                      <span>{{ i18n.pick('Ajouter un test', 'Add test') }}</span>
                     </button>
                   </div>
                 </div>
@@ -1497,12 +1499,12 @@ public class Main {
                               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                               </svg>
-                              <span>Visible sample</span>
+                              <span>{{ i18n.pick('Exemple visible', 'Visible sample') }}</span>
                             } @else {
                               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>
                               </svg>
-                              <span>Hidden test</span>
+                              <span>{{ i18n.pick('Test caché', 'Hidden test') }}</span>
                             }
                           </button>
                         </div>
@@ -1512,9 +1514,9 @@ public class Main {
                             type="button"
                             (click)="removeTestCaseRow($index)"
                             class="ca-action-btn-danger !h-7 !px-2.5 !text-[11px]"
-                            [attr.aria-label]="'Remove test case ' + ($index + 1)"
+                            [attr.aria-label]="i18n.pick('Supprimer le test ', 'Remove test case ') + ($index + 1)"
                           >
-                            Remove
+                            {{ i18n.pick('Supprimer', 'Remove') }}
                           </button>
                         }
                       </div>
@@ -1522,7 +1524,7 @@ public class Main {
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
                         <div class="flex flex-col gap-1.5">
                           <label [attr.for]="'tc-in-' + $index" class="font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">
-                            Input (stdin)
+                            {{ i18n.pick('Entrée (stdin)', 'Input (stdin)') }}
                           </label>
                           <textarea
                             [id]="'tc-in-' + $index"
@@ -1534,7 +1536,7 @@ public class Main {
                         </div>
                         <div class="flex flex-col gap-1.5">
                           <label [attr.for]="'tc-out-' + $index" class="font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">
-                            Expected output (stdout)
+                            {{ i18n.pick('Sortie attendue (stdout)', 'Expected output (stdout)') }}
                           </label>
                           <textarea
                             [id]="'tc-out-' + $index"
@@ -1560,11 +1562,11 @@ public class Main {
                       [disabled]="saving"
                       class="ca-action-btn-danger !h-10 !px-4"
                     >
-                      Delete draft
+                      {{ i18n.pick('Supprimer le brouillon', 'Delete draft') }}
                     </button>
                   } @else {
                     <span class="font-code text-[11.5px] text-on-surface-muted tabular-nums">
-                      {{ testCases.length }} test case{{ testCases.length === 1 ? '' : 's' }} · {{ timeLimitMs }} ms · {{ memoryLimitMb }} MB
+                      {{ testCases.length }} {{ i18n.pick(testCases.length === 1 ? 'test' : 'tests', testCases.length === 1 ? 'test case' : 'test cases') }} · {{ timeLimitMs }} ms · {{ memoryLimitMb }} MB
                     </span>
                   }
                 </div>
@@ -1576,7 +1578,7 @@ public class Main {
                     [disabled]="saving"
                     class="ca-action-btn !h-10 !px-5"
                   >
-                    {{ saving ? 'Saving…' : 'Save draft' }}
+                    {{ saving ? i18n.pick('Enregistrement…', 'Saving…') : i18n.pick('Enregistrer le brouillon', 'Save draft') }}
                   </button>
 
                   @if (!currentStatus || currentStatus === 'DRAFT' || currentStatus === 'CHANGES_REQUESTED' || currentStatus === 'RETIRED') {
@@ -1586,7 +1588,7 @@ public class Main {
                       [disabled]="saving"
                       class="ca-action-btn-primary !h-10 !px-5"
                     >
-                      <span>{{ saving ? 'Submitting…' : 'Save & submit for review' }}</span>
+                      <span>{{ saving ? i18n.pick('Envoi en cours…', 'Submitting…') : i18n.pick('Enregistrer & soumettre pour validation', 'Save & submit for review') }}</span>
                       <span aria-hidden="true">↗</span>
                     </button>
                   }
@@ -1602,9 +1604,9 @@ public class Main {
               <div caSpotlight class="ca-card ca-spotlight p-lg flex flex-col gap-md">
                 <div class="flex items-center justify-between gap-2 pb-sm border-b border-outline">
                   <div class="flex flex-col">
-                    <span class="font-code text-[10px] uppercase tracking-[0.14em] text-on-surface-muted">Library</span>
+                    <span class="font-code text-[10px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('Bibliothèque', 'Library') }}</span>
                     <h2 class="font-title text-[16px] font-semibold text-on-surface">
-                      My problems
+                      {{ i18n.pick('Mes exercices', 'My problems') }}
                     </h2>
                   </div>
                   @if (!myProblemsLoading && !myProblemsError) {
@@ -1616,12 +1618,12 @@ public class Main {
 
                 @if (!myProblemsLoading && !myProblemsError && myProblems.length > 0) {
                   <search>
-                    <label for="sidebar-prob-filter" class="sr-only">Filter your problems</label>
+                    <label for="sidebar-prob-filter" class="sr-only">{{ i18n.pick('Filtrer vos exercices', 'Filter your problems') }}</label>
                     <input
                       id="sidebar-prob-filter"
                       type="search"
                       [(ngModel)]="sidebarQuery"
-                      placeholder="Filter your problems…"
+                      [placeholder]="i18n.pick('Filtrer vos exercices…', 'Filter your problems…')"
                       class="w-full h-9 px-3 rounded-md border border-outline bg-surface-subtle font-body text-[12.5px] text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
                     />
                   </search>
@@ -1637,7 +1639,7 @@ public class Main {
                   <p role="alert" class="font-body text-[13px] text-on-verdict-wa-bg">{{ myProblemsError }}</p>
                 } @else if (filteredProblems().length === 0) {
                   <p class="py-md text-center font-body text-[13px] text-on-surface-muted">
-                    {{ myProblems.length === 0 ? 'No problems created yet.' : 'No matching problem.' }}
+                    {{ myProblems.length === 0 ? i18n.pick('Aucun exercice créé pour le moment.', 'No problems created yet.') : i18n.pick('Aucun exercice correspondant.', 'No matching problem.') }}
                   </p>
                 } @else {
                   <div class="flex flex-col gap-1 max-h-[520px] overflow-y-auto pr-0.5">
@@ -1671,8 +1673,11 @@ public class Main {
 })
 export class ProblemFormComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private preserveFeedbackOnNextRouteChange = false;
 
   private dbChapterPresets: string[] = [];
   customTopicPresets: string[] = [];
@@ -1752,8 +1757,12 @@ export class ProblemFormComponent implements OnInit {
     this.loadMyProblems();
     this.route.paramMap.subscribe((params) => {
       const idParam = params.get('id');
-      this.successMessage = '';
-      this.errorMessage = '';
+      if (this.preserveFeedbackOnNextRouteChange) {
+        this.preserveFeedbackOnNextRouteChange = false;
+      } else {
+        this.successMessage = '';
+        this.errorMessage = '';
+      }
       if (idParam && !Number.isNaN(Number(idParam))) {
         this.editId = Number(idParam);
         this.authoringMode = 'manual';
@@ -2001,9 +2010,18 @@ export class ProblemFormComponent implements OnInit {
       this.testCases = replaceAll ? imported : [...this.testCases, ...imported];
       this.showJsonImport = false;
       this.jsonImportText = '';
-      this.successMessage = `Imported ${imported.length} test case${imported.length === 1 ? '' : 's'} from JSON.`;
+      const msg = this.i18n.pick(
+        `${imported.length} cas de test importé${imported.length > 1 ? 's' : ''} depuis JSON.`,
+        `Imported ${imported.length} test case${imported.length === 1 ? '' : 's'} from JSON.`
+      );
+      this.successMessage = msg;
+      this.toast.success(this.i18n.pick('Tests JSON importés', 'JSON tests imported'), msg);
     } catch {
-      this.jsonImportError = 'Invalid JSON syntax. Expecting an array of {"input", "expectedOutput", "visible"}.';
+      this.jsonImportError = this.i18n.pick(
+        'Syntaxe JSON invalide. Format attendu : tableau de {"input", "expectedOutput", "visible"}.',
+        'Invalid JSON syntax. Expecting an array of {"input", "expectedOutput", "visible"}.'
+      );
+      this.toast.error(this.i18n.pick('JSON invalide', 'Invalid JSON'), this.jsonImportError);
     }
   }
 
@@ -2011,11 +2029,13 @@ export class ProblemFormComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     if (!this.referenceSolution.trim()) {
-      this.errorMessage = 'Please paste a reference solution first.';
+      this.errorMessage = this.i18n.pick('Collez d’abord une solution de référence.', 'Please paste a reference solution first.');
+      this.toast.warning(this.i18n.pick('Solution manquante', 'Missing reference solution'), this.errorMessage);
       return;
     }
     if (this.testCases.length === 0) {
-      this.errorMessage = 'Add at least one test case input before computing outputs.';
+      this.errorMessage = this.i18n.pick('Ajoutez au moins un cas de test avant de calculer les sorties.', 'Add at least one test case input before computing outputs.');
+      this.toast.warning(this.i18n.pick('Aucun test', 'No test cases'), this.errorMessage);
       return;
     }
 
@@ -2037,11 +2057,18 @@ export class ProblemFormComponent implements OnInit {
           });
           this.computingOutputs = false;
           this.showRefSolution = false;
-          this.successMessage = `Computed ${res.outputs.length} verified expected outputs via Docker Judge (${res.runtimeMs} ms max).`;
+          const msg = this.i18n.pick(
+            `${res.outputs.length} sorties attendues calculées et vérifiées via Docker Judge (${res.runtimeMs} ms max).`,
+            `Computed ${res.outputs.length} verified expected outputs via Docker Judge (${res.runtimeMs} ms max).`
+          );
+          this.successMessage = msg;
+          this.toast.success(this.i18n.pick('Sorties Docker calculées !', 'Docker outputs computed!'), msg);
         },
         error: (err) => {
           this.computingOutputs = false;
-          this.errorMessage = err?.error?.message || 'Reference solution failed in Docker Judge.';
+          const msg = this.toast.extractApiError(err, 'La solution de référence a échoué dans Docker Judge.', 'Reference solution failed in Docker Judge.');
+          this.errorMessage = msg;
+          this.toast.error(this.i18n.pick('Erreur Docker Judge', 'Docker Judge failed'), msg);
         }
       });
   }
@@ -2294,10 +2321,16 @@ export class ProblemFormComponent implements OnInit {
           this.studioView = 'preview';
           this.previewTab = 'statement';
           this.generatingAi = false;
+          this.toast.success(
+            this.i18n.pick(`Brouillon v${nextVersion} généré !`, `Draft v${nextVersion} ready!`),
+            this.i18n.pick(`« ${draft.title} » avec ${draft.testCases.length} tests vérifiés par Docker.`, `"${draft.title}" with ${draft.testCases.length} Docker-verified tests.`)
+          );
         },
         error: (err) => {
           this.generatingAi = false;
-          this.errorMessage = err?.error?.message || 'Unable to generate problem draft.';
+          const msg = this.toast.extractApiError(err, 'Impossible de générer le brouillon.', 'Unable to generate problem draft.');
+          this.errorMessage = msg;
+          this.toast.error(this.i18n.pick('Génération échouée', 'Generation failed'), msg);
         }
       });
   }
@@ -2321,7 +2354,12 @@ export class ProblemFormComponent implements OnInit {
     this.authoringMode = 'manual';
     const entry = this.activeDraftEntry();
     const versionLabel = entry ? ` (v${entry.version})` : '';
-    this.successMessage = `Accepted "${draft.title}"${versionLabel} with ${draft.testCases.length} Docker-verified test cases. Fine-tune or save when ready.`;
+    const msg = this.i18n.pick(
+      `« ${draft.title} »${versionLabel} chargé avec ${draft.testCases.length} tests Docker. Ajustez puis enregistrez.`,
+      `Accepted "${draft.title}"${versionLabel} with ${draft.testCases.length} Docker-verified test cases. Fine-tune or save when ready.`
+    );
+    this.successMessage = msg;
+    this.toast.success(this.i18n.pick('Brouillon chargé dans l’éditeur', 'Draft loaded into editor'), msg);
   }
 
   saveProblem(submitForValidationAfter: boolean) {
@@ -2329,11 +2367,31 @@ export class ProblemFormComponent implements OnInit {
     this.successMessage = '';
 
     if (!this.title.trim() || this.title.trim().length < 3) {
-      this.errorMessage = 'Title must be at least 3 characters.';
+      this.errorMessage = this.i18n.pick('Le titre doit contenir au moins 3 caractères.', 'Title must be at least 3 characters.');
+      this.toast.error(this.i18n.pick('Titre invalide', 'Invalid title'), this.errorMessage);
       return;
     }
     if (!this.statement.trim() || this.statement.trim().length < 10) {
-      this.errorMessage = 'Statement must be at least 10 characters.';
+      this.errorMessage = this.i18n.pick('L’énoncé doit contenir au moins 10 caractères.', 'Statement must be at least 10 characters.');
+      this.toast.error(this.i18n.pick('Énoncé trop court', 'Statement too short'), this.errorMessage);
+      return;
+    }
+    if (!Number.isFinite(this.timeLimitMs) || this.timeLimitMs < 250 || this.timeLimitMs > 15000) {
+      this.errorMessage = this.i18n.pick('La limite de temps doit être comprise entre 250 ms et 15000 ms.', 'Time limit must be between 250 ms and 15000 ms.');
+      this.toast.error(this.i18n.pick('Limite de temps invalide', 'Invalid time limit'), this.errorMessage);
+      return;
+    }
+    if (!Number.isFinite(this.memoryLimitMb) || this.memoryLimitMb < 32 || this.memoryLimitMb > 256) {
+      this.errorMessage = this.i18n.pick('La limite mémoire doit être comprise entre 32 MB et 256 MB.', 'Memory limit must be between 32 MB and 256 MB.');
+      this.toast.error(this.i18n.pick('Limite mémoire invalide', 'Invalid memory limit'), this.errorMessage);
+      return;
+    }
+    if (submitForValidationAfter && (this.visibleCount() < 1 || this.hiddenCount() < 1)) {
+      this.errorMessage = this.i18n.pick(
+        `Pour soumettre à la validation, ajoutez au moins 1 test visible et 1 test caché (actuellement : ${this.visibleCount()} visible, ${this.hiddenCount()} caché).`,
+        `To submit for validation, add at least 1 visible sample test and 1 hidden test (currently ${this.visibleCount()} visible, ${this.hiddenCount()} hidden).`
+      );
+      this.toast.error(this.i18n.pick('Jeu de tests incomplet', 'Incomplete test suite'), this.errorMessage);
       return;
     }
 
@@ -2370,17 +2428,35 @@ export class ProblemFormComponent implements OnInit {
               this.saving = false;
               this.currentStatus = submitted.status;
               this.loadMyProblems();
-              this.successMessage = 'Problem saved and submitted for admin review.';
+              const msg = this.i18n.pick(
+                `« ${submitted.title} » enregistré et envoyé dans la file de validation administrateur.`,
+                `"${submitted.title}" saved and submitted for admin review.`
+              );
+              this.successMessage = msg;
+              this.toast.success(
+                this.i18n.pick('Exercice soumis pour validation !', 'Problem submitted for review!'),
+                msg
+              );
               if (!this.editId) {
+                this.preserveFeedbackOnNextRouteChange = true;
                 this.router.navigate(['/creator/problems', submitted.id, 'edit']);
               }
             },
             error: (err) => {
               this.saving = false;
               this.loadMyProblems();
-              this.errorMessage =
-                err?.error?.message || 'Saved as draft, but submission for review failed.';
+              const msg = this.toast.extractApiError(
+                err,
+                'Enregistré en brouillon, mais l’envoi en validation a échoué.',
+                'Saved as draft, but submission for review failed.'
+              );
+              this.errorMessage = msg;
+              this.toast.warning(
+                this.i18n.pick('Enregistré en brouillon uniquement', 'Saved as draft only'),
+                msg
+              );
               if (!this.editId) {
+                this.preserveFeedbackOnNextRouteChange = true;
                 this.router.navigate(['/creator/problems', saved.id, 'edit']);
               }
             }
@@ -2389,31 +2465,49 @@ export class ProblemFormComponent implements OnInit {
           this.saving = false;
           this.currentStatus = saved.status;
           this.loadMyProblems();
-          this.successMessage = 'Problem saved successfully.';
+          const msg = this.i18n.pick(
+            `Le brouillon « ${saved.title} » a bien été enregistré.`,
+            `Draft "${saved.title}" saved successfully.`
+          );
+          this.successMessage = msg;
+          this.toast.success(
+            this.i18n.pick('Brouillon enregistré !', 'Draft saved!'),
+            msg
+          );
           if (!this.editId) {
+            this.preserveFeedbackOnNextRouteChange = true;
             this.router.navigate(['/creator/problems', saved.id, 'edit']);
           }
         }
       },
       error: (err) => {
         this.saving = false;
-        this.errorMessage = err?.error?.message || 'Error saving problem.';
+        const msg = this.toast.extractApiError(err, 'Erreur lors de l’enregistrement de l’exercice.', 'Error saving problem.');
+        this.errorMessage = msg;
+        this.toast.error(this.i18n.pick('Échec de l’enregistrement', 'Save failed'), msg);
       }
     });
   }
 
   deleteDraft() {
     if (!this.editId) return;
+    const deletedTitle = this.title.trim() || `#${this.editId}`;
     this.saving = true;
     this.api.deleteDraftProblem(this.editId).subscribe({
       next: () => {
         this.saving = false;
         this.loadMyProblems();
+        this.toast.info(
+          this.i18n.pick('Brouillon supprimé', 'Draft deleted'),
+          this.i18n.pick(`« ${deletedTitle} » a été supprimé.`, `"${deletedTitle}" has been removed.`)
+        );
         this.router.navigate(['/creator/problems/new']);
       },
       error: (err) => {
         this.saving = false;
-        this.errorMessage = err?.error?.message || 'Unable to delete draft.';
+        const msg = this.toast.extractApiError(err, 'Impossible de supprimer ce brouillon.', 'Unable to delete draft.');
+        this.errorMessage = msg;
+        this.toast.error(this.i18n.pick('Suppression impossible', 'Delete failed'), msg);
       }
     });
   }
@@ -2439,21 +2533,21 @@ export class ProblemFormComponent implements OnInit {
 
   statusLabel(status: ProblemStatus): string {
     switch (status) {
-      case 'DRAFT': return 'Draft';
-      case 'CHANGES_REQUESTED': return 'Changes requested';
-      case 'PENDING': return 'Pending review';
-      case 'PUBLISHED': return 'Published';
-      case 'RETIRED': return 'Retired';
+      case 'DRAFT': return this.i18n.pick('Brouillon', 'Draft');
+      case 'CHANGES_REQUESTED': return this.i18n.pick('Modifications demandées', 'Changes requested');
+      case 'PENDING': return this.i18n.pick('En validation', 'Pending review');
+      case 'PUBLISHED': return this.i18n.pick('Publié', 'Published');
+      case 'RETIRED': return this.i18n.pick('Retiré', 'Retired');
     }
   }
 
   shortStatusLabel(status: ProblemStatus): string {
     switch (status) {
-      case 'DRAFT': return 'Draft';
-      case 'CHANGES_REQUESTED': return 'Fix';
-      case 'PENDING': return 'Pending';
-      case 'PUBLISHED': return 'Live';
-      case 'RETIRED': return 'Retired';
+      case 'DRAFT': return this.i18n.pick('Brouillon', 'Draft');
+      case 'CHANGES_REQUESTED': return this.i18n.pick('À corriger', 'Fix');
+      case 'PENDING': return this.i18n.pick('Attente', 'Pending');
+      case 'PUBLISHED': return this.i18n.pick('Publié', 'Live');
+      case 'RETIRED': return this.i18n.pick('Retiré', 'Retired');
     }
   }
 

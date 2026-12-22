@@ -3,6 +3,8 @@ import { Component, HostListener, OnInit, computed, inject, signal } from '@angu
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { AdminUserDto, ClassDto, SubjectDto } from '../../core/models';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 
@@ -17,13 +19,13 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
             <app-role-icon role="ADMIN" size="sm" [framed]="false" />
-            <span>Administration · Curriculum</span>
+            <span>{{ i18n.pick('Administration · Programme', 'Administration · Curriculum') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            Manage <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Classes.</span>
+            {{ i18n.pick('Gérer les', 'Manage') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('Classes.', 'Classes.') }}</span>
           </h1>
           <p class="font-body text-body-sm text-on-surface-muted">
-            Create classes, reassign instructors, and manage academic subjects.
+            {{ i18n.pick('Créez des classes, réassignez les enseignants et gérez les matières académiques.', 'Create classes, reassign instructors, and manage academic subjects.') }}
           </p>
         </div>
 
@@ -35,7 +37,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          <span>Create class for teacher</span>
+          <span>{{ i18n.pick('Créer une classe', 'Create class for teacher') }}</span>
         </button>
       </header>
 
@@ -53,12 +55,12 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <section class="ca-card p-md flex flex-wrap items-end justify-between gap-md">
           <div class="flex flex-wrap items-end gap-md">
             <label class="flex flex-col gap-xs min-w-[200px]">
-              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Teacher</span>
+              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Enseignant', 'Teacher') }}</span>
               <select
                 [(ngModel)]="teacherFilter"
                 class="h-9 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none"
               >
-                <option value="">All teachers</option>
+                <option value="">{{ i18n.pick('Tous les enseignants', 'All teachers') }}</option>
                 @for (t of teachers(); track t.id) {
                   <option [value]="t.id">{{ t.username }}</option>
                 }
@@ -66,12 +68,12 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             </label>
 
             <label class="flex flex-col gap-xs min-w-[200px]">
-              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Subject</span>
+              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</span>
               <select
                 [(ngModel)]="subjectFilter"
                 class="h-9 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none"
               >
-                <option value="">All subjects</option>
+                <option value="">{{ i18n.pick('Toutes les matières', 'All subjects') }}</option>
                 @for (s of subjects(); track s.id) {
                   <option [value]="s.id">{{ s.name }}</option>
                 }
@@ -85,14 +87,14 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               (click)="teacherFilter = ''; subjectFilter = ''"
               class="ca-action-btn"
             >
-              Reset filters
+              {{ i18n.pick('Réinitialiser', 'Reset filters') }}
             </button>
           }
         </section>
 
         @if (filtered().length === 0) {
           <div class="ca-card p-2xl text-center font-body text-body-md text-on-surface-muted">
-            No classes match these filters.
+            {{ i18n.pick('Aucune classe ne correspond à ces filtres.', 'No classes match these filters.') }}
           </div>
         } @else {
           <!-- Classes Table with Real Styled Action Buttons -->
@@ -100,12 +102,12 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-surface-subtle border-b border-outline">
-                  <th scope="col" class="px-lg py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Class</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Subject</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Teacher</th>
-                  <th scope="col" class="px-md py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Students</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Status</th>
-                  <th scope="col" class="px-lg py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Actions</th>
+                  <th scope="col" class="px-lg py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Classe', 'Class') }}</th>
+                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</th>
+                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Enseignant', 'Teacher') }}</th>
+                  <th scope="col" class="px-md py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</th>
+                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Statut', 'Status') }}</th>
+                  <th scope="col" class="px-lg py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-outline/70 ca-stagger">
@@ -128,11 +130,11 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                       @if (!c.archived) {
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-[11px]">
                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                          Active
+                          {{ i18n.pick('Active', 'Active') }}
                         </span>
                       } @else {
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-outline bg-surface-subtle text-on-surface-muted font-code text-[11px]">
-                          Archived
+                          {{ i18n.pick('Archivée', 'Archived') }}
                         </span>
                       }
                     </td>
@@ -142,21 +144,21 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                           </svg>
-                          <span>Manage</span>
+                          <span>{{ i18n.pick('Gérer', 'Manage') }}</span>
                         </a>
                         <button type="button" (click)="startReassign(c)" class="ca-action-btn">
                           <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                             <polyline points="16 11 18 13 22 9"/>
                           </svg>
-                          <span>Reassign</span>
+                          <span>{{ i18n.pick('Réassigner', 'Reassign') }}</span>
                         </button>
                         @if (!c.archived) {
                           <button type="button" (click)="archive(c)" class="ca-action-btn-danger">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
                             </svg>
-                            <span>Archive</span>
+                            <span>{{ i18n.pick('Archiver', 'Archive') }}</span>
                           </button>
                         }
                       </div>
@@ -172,10 +174,10 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <section class="ca-card p-xl flex flex-col gap-lg">
           <div class="flex items-center justify-between border-b border-outline pb-md">
             <div class="flex flex-col gap-0.5">
-              <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Academic Catalog</span>
-              <h2 class="font-title font-semibold text-[20px] text-on-surface">Subjects</h2>
+              <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('Catalogue académique', 'Academic Catalog') }}</span>
+              <h2 class="font-title font-semibold text-[20px] text-on-surface">{{ i18n.pick('Matières', 'Subjects') }}</h2>
             </div>
-            <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ subjects().length }} configured</span>
+            <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ subjects().length }} {{ i18n.pick('configurée(s)', 'configured') }}</span>
           </div>
 
           @if (subjects().length) {
@@ -188,18 +190,18 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               }
             </ul>
           } @else {
-            <p class="font-body text-body-sm text-on-surface-muted">No subjects yet.</p>
+            <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Aucune matière pour le moment.', 'No subjects yet.') }}</p>
           }
 
           <form (ngSubmit)="addSubject()" class="flex flex-wrap items-end gap-sm pt-sm border-t border-outline">
             <label class="flex flex-col gap-xs flex-1 min-w-[220px] max-w-sm">
-              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">Add new subject</span>
+              <span class="font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Ajouter une matière', 'Add new subject') }}</span>
               <input
                 [(ngModel)]="newSubject"
                 name="subject"
                 required
                 maxlength="100"
-                placeholder="e.g. Algorithms & Complexity"
+                [placeholder]="i18n.pick('ex. Algorithmique & Complexité', 'e.g. Algorithms & Complexity')"
                 class="h-9 rounded border border-outline bg-surface-subtle px-md text-body-sm text-on-surface focus:bg-surface focus:border-on-surface focus:outline-none"
               />
             </label>
@@ -208,7 +210,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               [disabled]="subjectSaving() || !newSubject.trim()"
               class="h-9 inline-flex items-center gap-1.5 rounded ca-btn-primary px-lg font-label text-label-md disabled:opacity-50"
             >
-              <span>{{ subjectSaving() ? 'Adding…' : '+ Add subject' }}</span>
+              <span>{{ subjectSaving() ? i18n.pick('Ajout…', 'Adding…') : i18n.pick('+ Ajouter', '+ Add subject') }}</span>
             </button>
           </form>
           @if (subjectError()) {
@@ -224,13 +226,13 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
             <div class="px-xl py-lg border-b border-outline flex items-center justify-between">
               <div class="flex flex-col gap-0.5">
                 <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ target.name }}</span>
-                <h2 id="reassign-title" class="font-title font-semibold text-[18px] text-on-surface">Reassign teacher</h2>
+                <h2 id="reassign-title" class="font-title font-semibold text-[18px] text-on-surface">{{ i18n.pick('Réassigner l’enseignant', 'Reassign teacher') }}</h2>
               </div>
-              <button type="button" (click)="reassigning.set(null)" aria-label="Close" class="ca-action-btn !px-2.5">✕</button>
+              <button type="button" (click)="reassigning.set(null)" [attr.aria-label]="i18n.pick('Fermer', 'Close')" class="ca-action-btn !px-2.5">✕</button>
             </div>
             <div class="p-xl flex flex-col gap-md">
               <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface">Select instructor</span>
+                <span class="font-label text-label-sm text-on-surface">{{ i18n.pick('Choisir un enseignant', 'Select instructor') }}</span>
                 <select [(ngModel)]="teacherId" class="h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none">
                   @for (t of teachers(); track t.id) {
                     <option [ngValue]="t.id">{{ t.username }}</option>
@@ -242,8 +244,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               }
             </div>
             <div class="px-xl py-md border-t border-outline bg-surface-subtle flex justify-end gap-sm">
-              <button type="button" (click)="reassigning.set(null)" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">Cancel</button>
-              <button type="button" (click)="saveTeacher()" class="px-lg py-sm rounded ca-btn-primary font-label text-label-md">Save</button>
+              <button type="button" (click)="reassigning.set(null)" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">{{ i18n.pick('Annuler', 'Cancel') }}</button>
+              <button type="button" (click)="saveTeacher()" class="px-lg py-sm rounded ca-btn-primary font-label text-label-md">{{ i18n.pick('Enregistrer', 'Save') }}</button>
             </div>
           </section>
         </div>
@@ -254,27 +256,27 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
         <div class="fixed inset-0 z-50 bg-scrim backdrop-blur-sm flex items-center justify-center p-lg" (click)="createOpen.set(false)">
           <section role="dialog" aria-modal="true" aria-labelledby="create-class-title" (click)="$event.stopPropagation()" class="w-full max-w-md rounded-md border border-outline-strong bg-surface shadow-2xl overflow-hidden ca-animate-scale">
             <div class="px-xl py-lg border-b border-outline flex items-center justify-between">
-              <h2 id="create-class-title" class="font-title font-semibold text-[18px] text-on-surface">Create class for teacher</h2>
-              <button type="button" (click)="createOpen.set(false)" aria-label="Close" class="ca-action-btn !px-2.5">✕</button>
+              <h2 id="create-class-title" class="font-title font-semibold text-[18px] text-on-surface">{{ i18n.pick('Créer une classe', 'Create class for teacher') }}</h2>
+              <button type="button" (click)="createOpen.set(false)" [attr.aria-label]="i18n.pick('Fermer', 'Close')" class="ca-action-btn !px-2.5">✕</button>
             </div>
             <div class="p-xl flex flex-col gap-md">
               <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface">Class name</span>
-                <input [(ngModel)]="newClassName" placeholder="e.g. Algorithms B" class="h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none" />
+                <span class="font-label text-label-sm text-on-surface">{{ i18n.pick('Nom de la classe', 'Class name') }}</span>
+                <input [(ngModel)]="newClassName" [placeholder]="i18n.pick('ex. Algorithmique B', 'e.g. Algorithms B')" class="h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none" />
               </label>
               <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface">Subject</span>
+                <span class="font-label text-label-sm text-on-surface">{{ i18n.pick('Matière', 'Subject') }}</span>
                 <select [(ngModel)]="newClassSubject" class="h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none">
-                  <option [ngValue]="null">Choose subject</option>
+                  <option [ngValue]="null">{{ i18n.pick('Choisir une matière', 'Choose subject') }}</option>
                   @for (s of subjects(); track s.id) {
                     <option [ngValue]="s.id">{{ s.name }}</option>
                   }
                 </select>
               </label>
               <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-sm text-on-surface">Teacher</span>
+                <span class="font-label text-label-sm text-on-surface">{{ i18n.pick('Enseignant', 'Teacher') }}</span>
                 <select [(ngModel)]="newClassTeacher" class="h-10 rounded border border-outline bg-surface px-md text-body-sm text-on-surface focus:border-on-surface focus:outline-none">
-                  <option [ngValue]="null">Choose teacher</option>
+                  <option [ngValue]="null">{{ i18n.pick('Choisir un enseignant', 'Choose teacher') }}</option>
                   @for (t of teachers(); track t.id) {
                     <option [ngValue]="t.id">{{ t.username }}</option>
                   }
@@ -285,14 +287,14 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               }
             </div>
             <div class="px-xl py-md border-t border-outline bg-surface-subtle flex justify-end gap-sm">
-              <button type="button" (click)="createOpen.set(false)" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">Cancel</button>
+              <button type="button" (click)="createOpen.set(false)" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">{{ i18n.pick('Annuler', 'Cancel') }}</button>
               <button
                 type="button"
                 (click)="createClass()"
                 [disabled]="!newClassName.trim() || !newClassSubject || !newClassTeacher"
                 class="px-lg py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
               >
-                Create class
+                {{ i18n.pick('Créer la classe', 'Create class') }}
               </button>
             </div>
           </section>
@@ -303,6 +305,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
 })
 export class AdminClassesComponent implements OnInit {
   private api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private toast = inject(ToastService);
   classes = signal<ClassDto[]>([]);
   subjects = signal<SubjectDto[]>([]);
   teachers = signal<AdminUserDto[]>([]);
@@ -364,9 +368,17 @@ export class AdminClassesComponent implements OnInit {
         this.subjects.update((x) => [...x, s]);
         this.newSubject = '';
         this.subjectSaving.set(false);
+        this.toast.success(
+          this.i18n.pick('Matière ajoutée', 'Subject added'),
+          this.i18n.pick(`« ${s.name} » a été ajoutée au catalogue.`, `“${s.name}” has been added to the catalog.`)
+        );
       },
       error: (e) => {
-        this.subjectError.set(e.status === 409 ? 'A subject with this name already exists.' : 'Unable to add subject.');
+        const msg = e.status === 409
+          ? this.i18n.pick('Une matière avec ce nom existe déjà.', 'A subject with this name already exists.')
+          : this.toast.extractApiError(e, 'Impossible d’ajouter cette matière.', 'Unable to add subject.');
+        this.subjectError.set(msg);
+        this.toast.error(this.i18n.pick('Ajout échoué', 'Failed to add subject'), msg);
         this.subjectSaving.set(false);
       }
     });
@@ -385,8 +397,16 @@ export class AdminClassesComponent implements OnInit {
       next: (x) => {
         this.classes.update((list) => list.map((item) => (item.id === x.id ? x : item)));
         this.reassigning.set(null);
+        this.toast.success(
+          this.i18n.pick('Enseignant réassigné', 'Teacher reassigned'),
+          this.i18n.pick(`« ${x.name} » appartient désormais à ${x.teacherUsername}.`, `“${x.name}” is now assigned to ${x.teacherUsername}.`)
+        );
       },
-      error: () => this.reassignError.set('Unable to reassign this class.')
+      error: (e) => {
+        const msg = this.toast.extractApiError(e, 'Impossible de réassigner cette classe.', 'Unable to reassign this class.');
+        this.reassignError.set(msg);
+        this.toast.error(this.i18n.pick('Réassignation échouée', 'Reassignment failed'), msg);
+      }
     });
   }
 
@@ -404,16 +424,34 @@ export class AdminClassesComponent implements OnInit {
         this.newClassName = '';
         this.newClassSubject = null;
         this.newClassTeacher = null;
+        this.toast.success(
+          this.i18n.pick('Classe créée !', 'Class created!'),
+          this.i18n.pick(`« ${c.name} » créée pour ${c.teacherUsername}. Code : ${c.joinCode}`, `“${c.name}” created for ${c.teacherUsername}. Code: ${c.joinCode}`)
+        );
       },
-      error: () => this.createError.set('Unable to create this class.')
+      error: (e) => {
+        const msg = this.toast.extractApiError(e, 'Impossible de créer cette classe.', 'Unable to create this class.');
+        this.createError.set(msg);
+        this.toast.error(this.i18n.pick('Création échouée', 'Creation failed'), msg);
+      }
     });
   }
 
   archive(c: ClassDto) {
-    if (!window.confirm(`Archive ${c.name}?`)) return;
+    if (!window.confirm(this.i18n.pick(`Archiver « ${c.name} » ?`, `Archive ${c.name}?`))) return;
     this.api.updateClass(c.id, { archived: true }).subscribe({
-      next: (x) => this.classes.update((list) => list.map((item) => (item.id === x.id ? x : item))),
-      error: () => this.error.set('Unable to archive this class.')
+      next: (x) => {
+        this.classes.update((list) => list.map((item) => (item.id === x.id ? x : item)));
+        this.toast.warning(
+          this.i18n.pick('Classe archivée', 'Class archived'),
+          this.i18n.pick(`« ${x.name} » a été archivée.`, `“${x.name}” has been archived.`)
+        );
+      },
+      error: (e) => {
+        const msg = this.toast.extractApiError(e, 'Impossible d’archiver cette classe.', 'Unable to archive this class.');
+        this.error.set(msg);
+        this.toast.error(this.i18n.pick('Archivage échoué', 'Archive failed'), msg);
+      }
     });
   }
 }

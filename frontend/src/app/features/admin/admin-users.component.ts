@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AdminStudentSearchResult, ClassDto, ClassMemberDto, Role } from '../../core/models';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { RoleIconComponent } from '../../shared/role-icon.component';
 import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
 import { forkJoin, Observable } from 'rxjs';
@@ -33,17 +35,17 @@ export interface AdminUserRow {
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
               <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span>Administration · Directory</span>
+            <span>{{ i18n.pick('Administration · Annuaire', 'Administration · Directory') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            Manage <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Users.</span>
+            {{ i18n.pick('Gérer les', 'Manage') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('Utilisateurs.', 'Users.') }}</span>
           </h1>
           @if (loading) {
             <span class="inline-block h-4 w-36 rounded-sm ca-skeleton mt-1" aria-hidden="true"></span>
             <span class="sr-only">Loading user count</span>
           } @else {
             <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
-              Showing {{ filteredUsers.length }} of {{ users.length }} registered account{{ users.length !== 1 ? 's' : '' }}
+              {{ i18n.pick(filteredUsers.length + ' sur ' + users.length + ' comptes inscrits', 'Showing ' + filteredUsers.length + ' of ' + users.length + ' registered account' + (users.length !== 1 ? 's' : '')) }}
             </p>
           }
         </div>
@@ -53,7 +55,7 @@ export interface AdminUserRow {
       <section aria-label="Account summary" class="grid grid-cols-2 lg:grid-cols-4 gap-md ca-stagger">
         <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-code text-[11px] uppercase tracking-wider">Total accounts</span>
+            <span class="font-code text-[11px] uppercase tracking-wider">{{ i18n.pick('Total comptes', 'Total accounts') }}</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
               <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -64,7 +66,7 @@ export interface AdminUserRow {
 
         <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-label text-[12px] text-on-surface-muted">Students</span>
+            <span class="font-label text-[12px] text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</span>
             <app-role-icon role="STUDENT" size="sm" [framed]="false" />
           </div>
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ countByRole('STUDENT') }}</span>
@@ -72,7 +74,7 @@ export interface AdminUserRow {
 
         <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-label text-[12px] text-on-surface-muted">Teachers &amp; Admins</span>
+            <span class="font-label text-[12px] text-on-surface-muted">{{ i18n.pick('Enseignants & Admins', 'Teachers & Admins') }}</span>
             <span class="inline-flex items-center gap-1">
               <app-role-icon role="TEACHER" size="sm" [framed]="false" />
               <app-role-icon role="ADMIN" size="sm" [framed]="false" />
@@ -88,14 +90,14 @@ export interface AdminUserRow {
 
         <div caSpotlight class="ca-card ca-kpi-card p-lg flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-on-surface-muted">
-            <span class="font-code text-[11px] uppercase tracking-wider">Active / Banned</span>
+            <span class="font-code text-[11px] uppercase tracking-wider">{{ i18n.pick('Actifs / Bannis', 'Active / Banned') }}</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
           <div class="flex items-baseline gap-2">
             <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">{{ activeCount }}</span>
-            <span class="font-code text-[12px] text-on-surface-muted tabular-nums">/ {{ bannedCount }} banned</span>
+            <span class="font-code text-[12px] text-on-surface-muted tabular-nums">/ {{ bannedCount }} {{ i18n.pick('bannis', 'banned') }}</span>
           </div>
         </div>
       </section>
@@ -114,7 +116,7 @@ export interface AdminUserRow {
               type="search"
               [(ngModel)]="searchQuery"
               aria-label="Search by username or email"
-              placeholder="Search by username, email, or class..."
+              [placeholder]="i18n.pick('Rechercher par nom, email ou classe…', 'Search by username, email, or class...')"
               class="w-full pl-9 pr-8 py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
             />
             @if (searchQuery) {
@@ -143,7 +145,7 @@ export interface AdminUserRow {
                   ? 'bg-primary text-on-primary shadow-sm'
                   : 'text-on-surface-muted hover:text-on-surface'"
               >
-                {{ r.label }}
+                {{ i18n.pick(r.labelFr, r.labelEn) }}
               </button>
             }
           </div>
@@ -160,7 +162,7 @@ export interface AdminUserRow {
                   ? 'bg-surface text-on-surface shadow-sm font-semibold border border-outline'
                   : 'text-on-surface-muted hover:text-on-surface border border-transparent'"
               >
-                {{ st.label }}
+                {{ i18n.pick(st.labelFr, st.labelEn) }}
               </button>
             }
           </div>
@@ -293,12 +295,12 @@ export interface AdminUserRow {
                     @if (u.active) {
                       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-label text-[11.5px] whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                        Active
+                        {{ i18n.pick('Actif', 'Active') }}
                       </span>
                     } @else {
                       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-wa bg-verdict-wa-bg text-on-verdict-wa-bg font-label text-[11.5px] whitespace-nowrap">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true"></span>
-                        Banned
+                        {{ i18n.pick('Banni', 'Banned') }}
                       </span>
                     }
                   </td>
@@ -338,7 +340,7 @@ export interface AdminUserRow {
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
                           </svg>
-                          <span>Ban</span>
+                          <span>{{ i18n.pick('Bannir', 'Ban') }}</span>
                         </button>
                       } @else {
                         <button
@@ -349,7 +351,7 @@ export interface AdminUserRow {
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="20 6 9 17 4 12"/>
                           </svg>
-                          <span>Unban</span>
+                          <span>{{ i18n.pick('Débannir', 'Unban') }}</span>
                         </button>
                       }
                     </div>
@@ -521,22 +523,24 @@ export interface AdminUserRow {
 export class AdminUsersComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
 
   users: AdminUserRow[] = [];
   readonly skeletonRows = Array.from({ length: 8 }, (_, index) => index);
   readonly skeletonCells = Array.from({ length: 7 }, (_, index) => index);
 
-  readonly roleOptions: readonly { label: string; value: string }[] = [
-    { label: 'All roles', value: '' },
-    { label: 'Student', value: 'STUDENT' },
-    { label: 'Teacher', value: 'TEACHER' },
-    { label: 'Admin', value: 'ADMIN' }
+  readonly roleOptions: readonly { labelFr: string; labelEn: string; value: string }[] = [
+    { labelFr: 'Tous les rôles', labelEn: 'All roles', value: '' },
+    { labelFr: 'Étudiant', labelEn: 'Student', value: 'STUDENT' },
+    { labelFr: 'Enseignant', labelEn: 'Teacher', value: 'TEACHER' },
+    { labelFr: 'Admin', labelEn: 'Admin', value: 'ADMIN' }
   ];
 
-  readonly statusOptions: readonly { label: string; value: string }[] = [
-    { label: 'All', value: '' },
-    { label: 'Active', value: 'active' },
-    { label: 'Banned', value: 'banned' }
+  readonly statusOptions: readonly { labelFr: string; labelEn: string; value: string }[] = [
+    { labelFr: 'Tous', labelEn: 'All', value: '' },
+    { labelFr: 'Actifs', labelEn: 'Active', value: 'active' },
+    { labelFr: 'Bannis', labelEn: 'Banned', value: 'banned' }
   ];
 
   loading = true;
@@ -726,10 +730,16 @@ export class AdminUsersComponent implements OnInit {
     forkJoin(requests).subscribe({
       next: () => {
         this.userToManage = null;
-        this.actionSuccessMessage = `Classes updated for ${user.username}.`;
+        const msg = this.i18n.pick(`Classes mises à jour pour ${user.username}.`, `Classes updated for ${user.username}.`);
+        this.actionSuccessMessage = msg;
+        this.toast.success(this.i18n.pick('Inscriptions mises à jour', 'Classes updated'), msg);
         this.loadUsers();
       },
-      error: () => (this.manageError = 'Unable to update class memberships.')
+      error: (err) => {
+        const msg = this.toast.extractApiError(err, 'Impossible de mettre à jour les classes.', 'Unable to update class memberships.');
+        this.manageError = msg;
+        this.toast.error(this.i18n.pick('Erreur', 'Update failed'), msg);
+      }
     });
   }
 
@@ -745,10 +755,14 @@ export class AdminUsersComponent implements OnInit {
     this.http.patch<void>(`/api/admin/users/${u.id}/role`, { role: newRole }).subscribe({
       next: () => {
         u.role = newRole;
-        this.actionSuccessMessage = `Role updated for ${u.username}.`;
+        const msg = this.i18n.pick(`Rôle de ${u.username} modifié en ${newRole}.`, `Role updated for ${u.username}.`);
+        this.actionSuccessMessage = msg;
+        this.toast.success(this.i18n.pick('Rôle mis à jour', 'Role updated'), msg);
       },
       error: (err) => {
-        this.actionErrorMessage = err?.error?.message || 'Unable to update user role.';
+        const msg = this.toast.extractApiError(err, 'Impossible de modifier le rôle.', 'Unable to update user role.');
+        this.actionErrorMessage = msg;
+        this.toast.error(this.i18n.pick('Erreur', 'Role update failed'), msg);
       }
     });
   }
@@ -762,11 +776,15 @@ export class AdminUsersComponent implements OnInit {
         this.banPending = false;
         u.active = false;
         this.userToBan = null;
-        this.actionSuccessMessage = `${u.username} was banned.`;
+        const msg = this.i18n.pick(`Le compte ${u.username} a été banni.`, `${u.username} was banned.`);
+        this.actionSuccessMessage = msg;
+        this.toast.warning(this.i18n.pick('Compte suspendu', 'User banned'), msg);
       },
       error: (err) => {
         this.banPending = false;
-        this.actionErrorMessage = err?.error?.message || 'Unable to ban user.';
+        const msg = this.toast.extractApiError(err, 'Impossible de bannir cet utilisateur.', 'Unable to ban user.');
+        this.actionErrorMessage = msg;
+        this.toast.error(this.i18n.pick('Erreur', 'Ban failed'), msg);
       }
     });
   }
@@ -777,10 +795,14 @@ export class AdminUsersComponent implements OnInit {
     this.http.post<void>(`/api/admin/users/${u.id}/unban`, {}).subscribe({
       next: () => {
         u.active = true;
-        this.actionSuccessMessage = `${u.username} was unbanned.`;
+        const msg = this.i18n.pick(`Le compte ${u.username} a été réactivé.`, `${u.username} was unbanned.`);
+        this.actionSuccessMessage = msg;
+        this.toast.success(this.i18n.pick('Compte réactivé', 'User unbanned'), msg);
       },
       error: (err) => {
-        this.actionErrorMessage = err?.error?.message || 'Unable to unban user.';
+        const msg = this.toast.extractApiError(err, 'Impossible de débannir cet utilisateur.', 'Unable to unban user.');
+        this.actionErrorMessage = msg;
+        this.toast.error(this.i18n.pick('Erreur', 'Unban failed'), msg);
       }
     });
   }

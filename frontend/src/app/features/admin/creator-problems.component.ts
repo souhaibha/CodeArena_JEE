@@ -2,6 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { ClassDto, CreatorStats, ProblemStatus, ProblemSummary } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { RoleIconComponent } from '../../shared/role-icon.component';
@@ -18,25 +20,25 @@ import { forkJoin, Observable } from 'rxjs';
         <div class="flex flex-col gap-xs">
           <div class="flex items-center gap-2 font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-muted">
             <app-role-icon role="TEACHER" size="sm" [framed]="false" />
-            <span>Instructor · Authoring</span>
+            <span>{{ i18n.pick('Enseignant · Rédaction', 'Instructor · Authoring') }}</span>
           </div>
           <h1 class="font-title font-semibold text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.035em] text-on-surface">
-            My <span class="font-editorial font-normal text-[38px] sm:text-[44px]">Problems.</span>
+            {{ i18n.pick('Mes', 'My') }} <span class="font-editorial font-normal text-[38px] sm:text-[44px]">{{ i18n.pick('Exercices.', 'Problems.') }}</span>
           </h1>
-          <p class="font-body text-body-sm text-on-surface-muted">Author exercises, manage test suites, and track publication status.</p>
+          <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Rédigez des exercices, gérez les jeux de tests et suivez leur statut de publication.', 'Author exercises, manage test suites, and track publication status.') }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <a routerLink="/creator/progress" class="ca-action-btn !h-10 !px-4">
             <svg class="w-4 h-4 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
             </svg>
-            <span>Chapter progress</span>
+            <span>{{ i18n.pick('Progression chapitres', 'Chapter progress') }}</span>
           </a>
           <a
             routerLink="/creator/problems/new"
             class="inline-flex items-center justify-center h-10 px-xl rounded ca-btn-primary font-label text-label-md"
           >
-            + New problem
+            {{ i18n.pick('+ Nouvel exercice', '+ New problem') }}
           </a>
         </div>
       </div>
@@ -54,19 +56,19 @@ import { forkJoin, Observable } from 'rxjs';
       } @else if (stats) {
         <section aria-label="Problem statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-lg ca-stagger">
           <div class="min-h-24 ca-card ca-card-interactive px-xl py-lg flex flex-col justify-center gap-xs">
-            <span class="font-label text-label-sm text-on-surface-muted">Total submissions</span>
+            <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Total soumissions', 'Total submissions') }}</span>
             <span class="font-title font-extrabold text-[30px] text-on-surface tabular-nums">{{ stats.totalSubmissions }}</span>
           </div>
           @if (stats.averageAcceptance != null) {
             <div class="min-h-24 ca-card ca-card-interactive px-xl py-lg flex flex-col justify-center gap-xs">
-              <span class="font-label text-label-sm text-on-surface-muted">Average acceptance</span>
+              <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Acceptation moyenne', 'Average acceptance') }}</span>
               <span class="font-title font-extrabold text-[30px] text-on-verdict-accepted-bg tabular-nums">{{ stats.averageAcceptance | number:'1.0-1' }}%</span>
             </div>
           }
           <div class="min-h-24 ca-card ca-card-interactive border-l-4 border-l-rose-400 px-xl py-lg flex flex-col justify-center gap-xs">
             <div class="flex items-center justify-between gap-sm">
-              <span class="font-label text-label-sm text-on-surface-muted">Needs changes</span>
-              <button type="button" (click)="activeFilter = 'DRAFT'" class="ca-action-btn !h-7 !px-2.5">View ↗</button>
+              <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Modifications demandées', 'Needs changes') }}</span>
+              <button type="button" (click)="activeFilter = 'DRAFT'" class="ca-action-btn !h-7 !px-2.5">{{ i18n.pick('Voir ↗', 'View ↗') }}</button>
             </div>
             <span class="font-title font-extrabold text-[30px] text-on-verdict-wa-bg tabular-nums">{{ stats.changesRequested }}</span>
           </div>
@@ -88,7 +90,7 @@ import { forkJoin, Observable } from 'rxjs';
             [ngClass]="activeFilter === tab.value ? 'border-primary text-primary' : 'border-transparent text-on-surface-muted hover:text-on-surface'"
             class="pb-md border-b-2 font-label text-label-md transition-colors duration-state-change"
           >
-            {{ tab.label }}
+            {{ i18n.pick(tab.labelFr, tab.labelEn) }}
             @if (loading) {
               <span class="inline-block h-3 w-6 rounded-sm bg-surface-subtle ml-xs" aria-hidden="true"></span>
             } @else {
@@ -145,14 +147,14 @@ import { forkJoin, Observable } from 'rxjs';
       } @else if (filteredProblems.length === 0) {
         <div class="min-h-64 rounded-md border border-outline bg-surface py-section px-xl sm:px-2xl flex flex-col items-center justify-center text-center gap-md">
           <h2 class="font-title text-section-heading text-on-surface">
-            {{ activeFilter === 'ALL' ? 'No problems yet' : 'No problems in this category' }}
+            {{ activeFilter === 'ALL' ? i18n.pick('Aucun exercice pour le moment', 'No problems yet') : i18n.pick('Aucun exercice dans cette catégorie', 'No problems in this category') }}
           </h2>
-          <p class="font-body text-body-sm text-on-surface-muted">Create a problem draft to get started.</p>
+          <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Créez un premier brouillon pour commencer.', 'Create a problem draft to get started.') }}</p>
           <a
             routerLink="/creator/problems/new"
             class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md"
           >
-            Create a problem
+            {{ i18n.pick('Créer un exercice', 'Create a problem') }}
           </a>
         </div>
       } @else {
@@ -161,13 +163,13 @@ import { forkJoin, Observable } from 'rxjs';
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="px-lg py-3.5 min-w-[240px] font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Problem</th>
-                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Difficulty</th>
-                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Status</th>
-                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden md:table-cell">Limits</th>
-                <th scope="col" class="px-md py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden sm:table-cell">Activity</th>
-                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Assigned to</th>
-                <th scope="col" class="px-lg py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">Actions</th>
+                <th scope="col" class="px-lg py-3.5 min-w-[240px] font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">{{ i18n.pick('Exercice', 'Problem') }}</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">{{ i18n.pick('Difficulté', 'Difficulty') }}</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">{{ i18n.pick('Statut', 'Status') }}</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden md:table-cell">{{ i18n.pick('Limites', 'Limits') }}</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted hidden sm:table-cell">{{ i18n.pick('Activité', 'Activity') }}</th>
+                <th scope="col" class="px-md py-3.5 whitespace-nowrap font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">{{ i18n.pick('Assigné à', 'Assigned to') }}</th>
+                <th scope="col" class="px-lg py-3.5 whitespace-nowrap text-right font-code text-[11px] uppercase tracking-[0.08em] text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline/80">
@@ -252,7 +254,7 @@ import { forkJoin, Observable } from 'rxjs';
                       </div>
                     } @else if (p.status === 'PUBLISHED') {
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border border-verdict-tle bg-verdict-tle-bg font-code text-[11px] text-on-verdict-tle-bg whitespace-nowrap">
-                        Not assigned
+                        {{ i18n.pick('Non assigné', 'Not assigned') }}
                       </span>
                     } @else {
                       <span class="font-code text-code-sm text-on-surface-muted">—</span>
@@ -266,31 +268,31 @@ import { forkJoin, Observable } from 'rxjs';
                         <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                         </svg>
-                        <span>Edit</span>
+                        <span>{{ i18n.pick('Modifier', 'Edit') }}</span>
                       </a>
                       @if (p.status === 'PUBLISHED') {
                         <a [routerLink]="['/creator/problems', p.id, 'preview']" class="ca-action-btn !h-8 !px-2.5">
                           <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                           </svg>
-                          <span>Preview</span>
+                          <span>{{ i18n.pick('Aperçu', 'Preview') }}</span>
                         </a>
-                        <a [routerLink]="['/creator/problems', p.id, 'flags']" class="ca-action-btn !h-8 !px-2.5" title="Review integrity signals and flagged attempts">
+                        <a [routerLink]="['/creator/problems', p.id, 'flags']" class="ca-action-btn !h-8 !px-2.5" [title]="i18n.pick('Consulter les alertes d’intégrité', 'Review integrity signals and flagged attempts')">
                           <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
                           </svg>
-                          <span>Flags</span>
+                          <span>{{ i18n.pick('Alertes', 'Flags') }}</span>
                         </a>
                         <button type="button" (click)="openAssignment(p)" class="ca-action-btn-primary !h-8 !px-3">
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
                           </svg>
-                          <span>Assign</span>
+                          <span>{{ i18n.pick('Assigner', 'Assign') }}</span>
                         </button>
                       }
                       @if (p.status === 'DRAFT' || p.status === 'CHANGES_REQUESTED' || p.status === 'RETIRED') {
                         <button type="button" (click)="submitForReview(p)" class="ca-action-btn-primary !h-8 !px-3">
-                          <span>Submit</span>
+                          <span>{{ i18n.pick('Soumettre', 'Submit') }}</span>
                           <span aria-hidden="true">↗</span>
                         </button>
                       }
@@ -307,8 +309,8 @@ import { forkJoin, Observable } from 'rxjs';
           <section role="dialog" aria-modal="true" aria-labelledby="assign-problem-title" (click)="$event.stopPropagation()" class="w-full max-w-lg rounded-md border border-outline-strong bg-surface shadow-2xl overflow-hidden ca-animate-scale">
             <div class="px-xl py-lg border-b border-outline flex items-center justify-between gap-md">
               <div class="flex flex-col gap-0.5 min-w-0">
-                <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">Class Assignment</span>
-                <h2 id="assign-problem-title" class="font-title font-semibold text-[18px] text-on-surface truncate">Assign {{ ap.title }}</h2>
+                <span class="font-code text-[10.5px] uppercase tracking-[0.14em] text-on-surface-muted">{{ i18n.pick('Affectation aux classes', 'Class Assignment') }}</span>
+                <h2 id="assign-problem-title" class="font-title font-semibold text-[18px] text-on-surface truncate">{{ i18n.pick('Assigner', 'Assign') }} {{ ap.title }}</h2>
               </div>
               <button type="button" (click)="assignmentProblem = null" aria-label="Close" class="ca-action-btn !px-2.5">✕</button>
             </div>
@@ -342,8 +344,8 @@ import { forkJoin, Observable } from 'rxjs';
               }
             </div>
             <div class="px-xl py-md border-t border-outline bg-surface-subtle flex justify-end gap-sm">
-              <button type="button" (click)="assignmentProblem = null" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">Cancel</button>
-              <button type="button" (click)="saveAssignments()" [disabled]="classesLoading" class="px-lg py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md">Save assignments</button>
+              <button type="button" (click)="assignmentProblem = null" class="px-lg py-sm rounded ca-btn-secondary font-label text-label-md">{{ i18n.pick('Annuler', 'Cancel') }}</button>
+              <button type="button" (click)="saveAssignments()" [disabled]="classesLoading" class="px-lg py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md">{{ i18n.pick('Enregistrer', 'Save assignments') }}</button>
             </div>
           </section>
         </div>
@@ -353,6 +355,8 @@ import { forkJoin, Observable } from 'rxjs';
 })
 export class CreatorProblemsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
 
   problems: ProblemSummary[] = [];
   stats: CreatorStats | null = null;
@@ -372,12 +376,12 @@ export class CreatorProblemsComponent implements OnInit {
   selectedClassIds = new Set<number>();
   assignmentError = '';
 
-  readonly tabs: { label: string; value: 'ALL' | ProblemStatus }[] = [
-    { label: 'All', value: 'ALL' },
-    { label: 'Draft', value: 'DRAFT' },
-    { label: 'Pending review', value: 'PENDING' },
-    { label: 'Published', value: 'PUBLISHED' },
-    { label: 'Retired', value: 'RETIRED' }
+  readonly tabs: { labelFr: string; labelEn: string; value: 'ALL' | ProblemStatus }[] = [
+    { labelFr: 'Tous', labelEn: 'All', value: 'ALL' },
+    { labelFr: 'Brouillons', labelEn: 'Draft', value: 'DRAFT' },
+    { labelFr: 'En validation', labelEn: 'Pending review', value: 'PENDING' },
+    { labelFr: 'Publiés', labelEn: 'Published', value: 'PUBLISHED' },
+    { labelFr: 'Retirés', labelEn: 'Retired', value: 'RETIRED' }
   ];
 
   get filteredProblems(): ProblemSummary[] {
@@ -420,7 +424,22 @@ export class CreatorProblemsComponent implements OnInit {
     const calls: Observable<unknown>[]=[...this.selectedClassIds].filter(id=>!oldIds.has(id)).map(id=>this.api.assignClassProblem(id,problem.id));
     calls.push(...[...oldIds].filter(id=>!this.selectedClassIds.has(id)).map(id=>this.api.unassignClassProblem(id,problem.id)));
     if(!calls.length){this.assignmentProblem=null;return;}
-    forkJoin(calls).subscribe({next:()=>{this.assignmentProblem=null;this.loadProblems();},error:()=>this.assignmentError='Some class assignments could not be saved.'});
+    forkJoin(calls).subscribe({
+      next: () => {
+        const title = problem.title;
+        this.assignmentProblem = null;
+        this.toast.success(
+          this.i18n.pick('Affectations enregistrées', 'Assignments saved'),
+          this.i18n.pick(`Les classes de « ${title} » ont été mises à jour.`, `Class assignments updated for "${title}".`)
+        );
+        this.loadProblems();
+      },
+      error: (err) => {
+        const msg = this.toast.extractApiError(err, 'Certaines affectations n’ont pas pu être enregistrées.', 'Some class assignments could not be saved.');
+        this.assignmentError = msg;
+        this.toast.error(this.i18n.pick('Erreur d’affectation', 'Assignment failed'), msg);
+      }
+    });
   }
 
   loadProblems() {
@@ -486,22 +505,32 @@ export class CreatorProblemsComponent implements OnInit {
     this.errorMessage = '';
     this.api.submitForValidation(p.id).subscribe({
       next: () => {
-        this.feedbackMessage = `Problem "${p.title}" submitted for admin review.`;
+        const msg = this.i18n.pick(
+          `L’exercice « ${p.title} » a été soumis pour validation admin.`,
+          `Problem "${p.title}" submitted for admin review.`
+        );
+        this.feedbackMessage = msg;
+        this.toast.success(
+          this.i18n.pick('Soumis pour validation !', 'Submitted for review!'),
+          msg
+        );
         this.loadProblems();
       },
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Failed to submit problem for review.';
+        const msg = this.toast.extractApiError(err, 'Impossible de soumettre cet exercice pour validation.', 'Failed to submit problem for review.');
+        this.errorMessage = msg;
+        this.toast.error(this.i18n.pick('Échec de la soumission', 'Submission failed'), msg);
       }
     });
   }
 
   statusLabel(status: ProblemStatus): string {
     switch (status) {
-      case 'DRAFT': return 'Draft';
-      case 'CHANGES_REQUESTED': return 'Draft';
-      case 'PENDING': return 'Pending review';
-      case 'PUBLISHED': return 'Published';
-      case 'RETIRED': return 'Retired';
+      case 'DRAFT': return this.i18n.pick('Brouillon', 'Draft');
+      case 'CHANGES_REQUESTED': return this.i18n.pick('À corriger', 'Draft');
+      case 'PENDING': return this.i18n.pick('En validation', 'Pending review');
+      case 'PUBLISHED': return this.i18n.pick('Publié', 'Published');
+      case 'RETIRED': return this.i18n.pick('Retiré', 'Retired');
     }
   }
 

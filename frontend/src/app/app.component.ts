@@ -6,22 +6,24 @@ import { NavbarComponent } from './shared/navbar.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { BrandLogoComponent } from './shared/brand-logo.component';
 import { RobotMascotGuideComponent } from './shared/robot-mascot-guide.component';
+import { ToastStackComponent } from './shared/toast-stack.component';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
+import { I18nService } from './core/i18n.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent, BrandLogoComponent, RobotMascotGuideComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, CommandPaletteComponent, BrandLogoComponent, RobotMascotGuideComponent, ToastStackComponent],
   template: `
-    @if (isAuthPage) {
-      <router-outlet />
-    } @else {
-      <div class="min-h-screen flex flex-col bg-surface-subtle text-on-surface font-body">
+    <div [ngClass]="isAuthPage ? '' : 'min-h-screen flex flex-col bg-surface-subtle text-on-surface font-body'">
+      @if (!isAuthPage) {
         <app-navbar />
-        <div class="ca-vt-main flex-1 min-h-0">
-          <router-outlet />
-        </div>
+      }
+      <div [ngClass]="isAuthPage ? '' : 'ca-vt-main flex-1 min-h-0'">
+        <router-outlet />
+      </div>
+      @if (!isAuthPage) {
         <footer class="ca-vt-footer w-full border-t border-outline bg-surface">
           <div class="max-w-[1440px] mx-auto px-page-x py-lg flex flex-wrap items-center justify-between gap-md">
             <app-brand-logo size="sm" />
@@ -30,10 +32,11 @@ import { ThemeService } from './core/theme.service';
             </span>
           </div>
         </footer>
-      </div>
-    }
+      }
+    </div>
     <app-command-palette />
     <app-robot-mascot-guide />
+    <app-toast-stack />
 
     <!-- Sleek Full-Viewport Sign-Out Transition Overlay -->
     @if (auth.logoutState() !== 'idle') {
@@ -92,18 +95,20 @@ import { ThemeService } from './core/theme.service';
 
           <div class="flex flex-col gap-1.5">
             <span class="font-code text-[10.5px] uppercase tracking-[0.16em] text-on-surface-muted">
-              {{ auth.logoutState() === 'closing' ? 'Closing session' : 'Session cleared' }}
+              {{ auth.logoutState() === 'closing' ? i18n.pick('Fermeture de session', 'Closing session') : i18n.pick('Session fermée', 'Session cleared') }}
             </span>
             <h2 class="font-title text-[26px] font-semibold tracking-[-0.025em] text-on-surface">
               @if (auth.logoutState() === 'closing') {
-                Signing <span class="font-editorial font-normal">out…</span>
+                {{ i18n.pick('Déconnexion', 'Signing') }} <span class="font-editorial font-normal">{{ i18n.pick('en cours…', 'out…') }}</span>
               } @else {
-                See you <span class="font-editorial font-normal">soon.</span>
+                {{ i18n.pick('À très', 'See you') }} <span class="font-editorial font-normal">{{ i18n.pick('bientôt.', 'soon.') }}</span>
               }
             </h2>
             @if (auth.logoutUsername()) {
               <p class="font-body text-[13px] text-on-surface-muted">
-                {{ auth.logoutState() === 'closing' ? 'Saving drafts & revoking session for ' + auth.logoutUsername() : 'Signed out safely from ' + auth.logoutUsername() }}
+                {{ auth.logoutState() === 'closing'
+                  ? i18n.pick('Sauvegarde des brouillons et fermeture de ' + auth.logoutUsername(), 'Saving drafts & revoking session for ' + auth.logoutUsername())
+                  : i18n.pick('Déconnecté en toute sécurité de ' + auth.logoutUsername(), 'Signed out safely from ' + auth.logoutUsername()) }}
               </p>
             }
           </div>
@@ -123,8 +128,9 @@ import { ThemeService } from './core/theme.service';
 export class AppComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  // Instantiate ThemeService eagerly on boot so saved Light/Dark preference applies immediately
+  // Instantiate ThemeService & I18nService eagerly on boot so saved preferences apply immediately
   readonly theme = inject(ThemeService);
+  readonly i18n = inject(I18nService);
 
   isAuthPage = false;
 

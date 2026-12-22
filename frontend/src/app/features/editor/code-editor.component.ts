@@ -28,6 +28,8 @@ import { python } from '@codemirror/lang-python';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { LanguageDto, RunResultDto, SubmissionDetail } from '../../core/models';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
 import { Subscription, timer, switchMap, takeWhile } from 'rxjs';
@@ -170,7 +172,7 @@ const EDITOR_DARK_THEME = [
                 [ngClass]="saveState === 'saving' ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'"
                 aria-hidden="true"
               ></span>
-              <span>{{ saveState === 'saving' ? 'Saving…' : 'Saved' }}</span>
+              <span>{{ saveState === 'saving' ? i18n.pick('Enregistrement…', 'Saving…') : i18n.pick('Enregistré', 'Saved') }}</span>
             </span>
           }
           <span class="hidden sm:inline font-code text-[11px] text-on-surface-muted tabular-nums">
@@ -179,15 +181,15 @@ const EDITOR_DARK_THEME = [
           <button
             type="button"
             (click)="resetTemplate()"
-            aria-label="Reset code to template"
-            title="Reset code"
+            [attr.aria-label]="i18n.pick('Réinitialiser le code au modèle', 'Reset code to template')"
+            [title]="i18n.pick('Réinitialiser le code', 'Reset code')"
             class="inline-flex items-center gap-xs px-md py-1.5 rounded text-on-surface-muted hover:bg-surface hover:text-on-surface border border-transparent hover:border-outline transition-colors font-label text-label-sm"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
             </svg>
-            <span>Reset</span>
+            <span>{{ i18n.pick('Réinitialiser', 'Reset') }}</span>
           </button>
         </div>
       </div>
@@ -229,13 +231,13 @@ const EDITOR_DARK_THEME = [
       @if (errorBanner || runResult || activeSubmission) {
         <div class="flex flex-col border-b border-outline bg-surface max-h-80 overflow-y-auto">
           <div class="px-lg py-sm border-b border-outline bg-surface-subtle flex items-center justify-between">
-            <span class="font-code text-[11px] font-semibold text-on-surface-muted uppercase tracking-wider">Test Results</span>
+            <span class="font-code text-[11px] font-semibold text-on-surface-muted uppercase tracking-wider">{{ i18n.pick('Résultats des tests', 'Test Results') }}</span>
             @if (activeSubmission) {
               <a
                 [routerLink]="['/submissions', activeSubmission.id]"
                 class="ca-action-btn !h-7"
               >
-                <span>Submission #{{ activeSubmission.id }}</span>
+                <span>{{ i18n.pick('Soumission', 'Submission') }} #{{ activeSubmission.id }}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             }
@@ -253,7 +255,7 @@ const EDITOR_DARK_THEME = [
                 <div class="flex items-center gap-md">
                   <app-verdict-badge [verdict]="rr.verdict" />
                   <span class="font-code text-code-sm text-on-surface tabular-nums">
-                    {{ rr.passedCount }}/{{ rr.totalCount }} sample tests passed
+                    {{ rr.passedCount }}/{{ rr.totalCount }} {{ i18n.pick('exemples réussis', 'sample tests passed') }}
                   </span>
                 </div>
                 <span class="font-code text-code-sm text-on-surface-muted tabular-nums">{{ rr.runtimeMs }} ms</span>
@@ -267,7 +269,7 @@ const EDITOR_DARK_THEME = [
                 <div class="p-md rounded border border-outline bg-surface-subtle flex flex-col gap-sm">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-md">
-                      <span class="font-label text-label-md text-on-surface">Sample {{ t.testNumber }}</span>
+                      <span class="font-label text-label-md text-on-surface">{{ i18n.pick('Exemple', 'Sample') }} {{ t.testNumber }}</span>
                       <app-verdict-badge [verdict]="t.verdict" />
                     </div>
                     <span class="font-code text-code-sm text-on-surface-muted tabular-nums">
@@ -278,11 +280,11 @@ const EDITOR_DARK_THEME = [
                   @if (t.verdict !== 'AC' && (t.expectedOutput || t.actualOutput)) {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
                       <div class="flex flex-col gap-xs">
-                        <span class="font-label text-label-sm text-on-surface-muted">Expected</span>
+                        <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Attendu', 'Expected') }}</span>
                         <pre class="px-md py-sm rounded border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto">{{ t.expectedOutput }}</pre>
                       </div>
                       <div class="flex flex-col gap-xs">
-                        <span class="font-label text-label-sm text-on-surface-muted">Your output</span>
+                        <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Votre sortie', 'Your output') }}</span>
                         <pre class="px-md py-sm rounded border border-verdict-wa bg-verdict-wa-bg font-code text-code-sm text-on-verdict-wa-bg overflow-x-auto">{{ t.actualOutput }}</pre>
                       </div>
                     </div>
@@ -297,11 +299,11 @@ const EDITOR_DARK_THEME = [
                   <app-verdict-badge [verdict]="sub.verdict" [status]="sub.status" />
                   @if (sub.status === 'DONE') {
                     <span class="font-code text-code-sm text-on-surface tabular-nums">
-                      {{ sub.passedCount }}/{{ sub.totalCount }} tests passed
+                      {{ sub.passedCount }}/{{ sub.totalCount }} {{ i18n.pick('tests réussis', 'tests passed') }}
                     </span>
                   } @else {
                     <span class="font-body text-body-sm text-on-surface-muted">
-                      Running in isolated Docker sandbox...
+                      {{ i18n.pick('Exécution dans le conteneur Docker isolé…', 'Running in isolated Docker sandbox...') }}
                     </span>
                   }
                 </div>
@@ -321,17 +323,17 @@ const EDITOR_DARK_THEME = [
       <!-- Bottom Action Bar -->
       <div class="px-lg py-md bg-surface-subtle flex flex-wrap items-center justify-between gap-md shrink-0">
         <span class="font-body text-label-sm text-on-surface-muted">
-          {{ previewMode ? 'Preview mode · only sample tests can be run.' : 'Tab indents · Submit evaluates all visible & hidden tests.' }}
+          {{ previewMode ? i18n.pick('Mode aperçu · seuls les tests d’exemple peuvent être exécutés.', 'Preview mode · only sample tests can be run.') : i18n.pick('Tab indente · Soumettre évalue tous les tests visibles et cachés.', 'Tab indents · Submit evaluates all visible & hidden tests.') }}
         </span>
         <div class="flex items-center gap-md">
           <button
             type="button"
             (click)="runSamples()"
             [disabled]="busy"
-            title="Run sample tests (Ctrl+Enter)"
+            [title]="i18n.pick('Tester les exemples (Ctrl+Entrée)', 'Run sample tests (Ctrl+Enter)')"
             class="inline-flex items-center justify-center gap-2 px-lg py-sm rounded ca-btn-secondary disabled:opacity-50 font-label text-label-md"
           >
-            <span>{{ running ? 'Running...' : 'Run Samples' }}</span>
+            <span>{{ running ? i18n.pick('Exécution…', 'Running...') : i18n.pick('Tester les exemples', 'Run Samples') }}</span>
             @if (!running) {
               <kbd class="hidden sm:inline-flex ca-kbd">{{ modKey }}↵</kbd>
             }
@@ -340,10 +342,10 @@ const EDITOR_DARK_THEME = [
             type="button"
             (click)="submitCode()"
             [disabled]="busy || attemptLocked"
-            title="Submit solution (Ctrl+Shift+Enter)"
+            [title]="i18n.pick('Soumettre la solution (Ctrl+Maj+Entrée)', 'Submit solution (Ctrl+Shift+Enter)')"
             class="inline-flex items-center justify-center gap-2 px-xl py-sm rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
           >
-            <span>{{ submitting ? 'Submitting...' : 'Submit Solution' }}</span>
+            <span>{{ submitting ? i18n.pick('Évaluation…', 'Submitting...') : i18n.pick('Soumettre', 'Submit Solution') }}</span>
             @if (!submitting) {
               <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-sm border border-current/25 font-code text-[10px] opacity-80">⇧{{ modKey }}↵</span>
             }
@@ -357,6 +359,8 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly themeService = inject(ThemeService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
 
   @ViewChild('editorHost') editorHost!: ElementRef<HTMLDivElement>;
 
@@ -566,6 +570,11 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
     this.saveState = 'idle';
     const template = this.defaultTemplateFor(this.activeLanguage);
     this.setEditorContent(template, this.activeLanguage);
+    this.toast.info(
+      this.i18n.pick('Code réinitialisé', 'Code reset'),
+      this.i18n.pick('Le modèle de départ a été restauré.', 'Starter template restored.'),
+      2600
+    );
   }
 
   private defaultTemplateFor(code: string): string {
@@ -745,7 +754,9 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
 
   runSamples() {
     if (!this.sourceCode.trim()) {
-      this.errorBanner = 'Please enter source code before running.';
+      const msg = this.i18n.pick('Veuillez saisir du code source avant d’exécuter.', 'Please enter source code before running.');
+      this.errorBanner = msg;
+      this.toast.warning(this.i18n.pick('Code vide', 'Empty code'), msg);
       return;
     }
     this.stopPolling();
@@ -758,21 +769,38 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
       next: (res) => {
         this.running = false;
         this.runResult = res;
+        if (res.verdict === 'AC') {
+          this.toast.success(
+            this.i18n.pick('Exemples réussis !', 'Sample tests passed!'),
+            `${res.passedCount}/${res.totalCount} · ${res.runtimeMs} ms`
+          );
+        } else {
+          this.toast.warning(
+            this.i18n.pick(`Exemples : ${res.verdict}`, `Samples: ${res.verdict}`),
+            `${res.passedCount}/${res.totalCount} ${this.i18n.pick('exemples validés.', 'samples passed.')}`
+          );
+        }
       },
       error: (err) => {
         this.running = false;
-        this.errorBanner = err?.error?.message || 'Error running sample tests.';
+        const msg = this.toast.extractApiError(err, 'Erreur lors de l’exécution des exemples.', 'Error running sample tests.');
+        this.errorBanner = msg;
+        this.toast.error(this.i18n.pick('Échec de l’exécution', 'Execution failed'), msg);
       }
     });
   }
 
   submitCode() {
     if (this.attemptLocked) {
-      this.errorBanner = 'Submissions are locked for this supervised session.';
+      const msg = this.i18n.pick('Les soumissions sont verrouillées pour cette séance surveillée.', 'Submissions are locked for this supervised session.');
+      this.errorBanner = msg;
+      this.toast.error(this.i18n.pick('Soumission verrouillée', 'Submission locked'), msg);
       return;
     }
     if (!this.sourceCode.trim()) {
-      this.errorBanner = 'Please enter source code before submitting.';
+      const msg = this.i18n.pick('Veuillez saisir du code source avant de soumettre.', 'Please enter source code before submitting.');
+      this.errorBanner = msg;
+      this.toast.warning(this.i18n.pick('Code vide', 'Empty code'), msg);
       return;
     }
     if (!this.previewMode && this.auth.role() === 'STUDENT') {
@@ -798,18 +826,39 @@ export class CodeEditorComponent implements OnInit, AfterViewInit, OnChanges, On
                 this.submitting = false;
                 if (sub.verdict === 'AC') {
                   this.solvedChange.emit();
+                  this.toast.success(
+                    this.i18n.pick('Solution acceptée !', 'Accepted!'),
+                    this.i18n.pick(
+                      `${sub.passedCount}/${sub.totalCount} tests réussis${sub.runtimeMs != null ? ' (' + sub.runtimeMs + ' ms)' : ''}.`,
+                      `${sub.passedCount}/${sub.totalCount} tests passed${sub.runtimeMs != null ? ' (' + sub.runtimeMs + ' ms)' : ''}.`
+                    )
+                  );
+                } else if (sub.verdict === 'TLE' || sub.verdict === 'MLE') {
+                  this.toast.warning(
+                    sub.verdict === 'TLE' ? this.i18n.pick('Temps dépassé (TLE)', 'Time Limit Exceeded') : this.i18n.pick('Mémoire dépassée (MLE)', 'Memory Limit Exceeded'),
+                    `${sub.passedCount}/${sub.totalCount} ${this.i18n.pick('tests réussis.', 'tests passed.')}`
+                  );
+                } else {
+                  this.toast.error(
+                    this.i18n.pick(`Verdict : ${sub.verdict || 'Échec'}`, `Verdict: ${sub.verdict || 'Failed'}`),
+                    `${sub.passedCount}/${sub.totalCount} ${this.i18n.pick('tests réussis.', 'tests passed.')}`
+                  );
                 }
               }
             },
             error: (err) => {
               this.submitting = false;
-              this.errorBanner = err?.error?.message || 'Error retrieving verdict.';
+              const msg = this.toast.extractApiError(err, 'Erreur lors de la récupération du verdict.', 'Error retrieving verdict.');
+              this.errorBanner = msg;
+              this.toast.error(this.i18n.pick('Erreur du juge', 'Judge error'), msg);
             }
           });
       },
       error: (err) => {
         this.submitting = false;
-        this.errorBanner = err?.error?.message || 'Submission failed.';
+        const msg = this.toast.extractApiError(err, 'La soumission a échoué.', 'Submission failed.');
+        this.errorBanner = msg;
+        this.toast.error(this.i18n.pick('Soumission échouée', 'Submission failed'), msg);
       }
     });
   }

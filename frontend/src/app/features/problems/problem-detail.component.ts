@@ -2,6 +2,8 @@ import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angul
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { LanguageDto, ProblemDetail, SubmissionHistoryItem } from '../../core/models';
 import { DifficultyBadgeComponent } from '../../shared/difficulty-badge.component';
 import { VerdictBadgeComponent } from '../../shared/verdict-badge.component';
@@ -16,7 +18,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
     @if (loading) {
       <div class="max-w-[1360px] mx-auto px-page-x py-section min-h-[calc(100vh-7rem)]">
         <div class="min-h-40 rounded-md border border-outline bg-surface flex items-center justify-center px-xl text-center font-body text-body-sm text-on-surface-muted">
-          Loading problem...
+          {{ i18n.pick('Chargement de l’exercice…', 'Loading problem...') }}
         </div>
       </div>
     } @else if (errorMessage) {
@@ -36,11 +38,11 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
         <section aria-label="Problem description" class="ca-split-left flex flex-col border-b lg:border-b-0 bg-surface lg:h-full lg:overflow-hidden">
           <!-- Problem Header -->
           <div class="px-xl pt-xl pb-lg border-b border-outline flex flex-col gap-md">
-            @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">Preview, submissions are disabled</p>}
+            @if(previewMode){<p role="status" class="rounded border border-outline-strong bg-surface-subtle p-md">{{ i18n.pick('Mode aperçu — les soumissions sont désactivées.', 'Preview, submissions are disabled') }}</p>}
             <nav aria-label="Breadcrumb" class="flex items-center gap-sm font-body text-body-sm text-on-surface-muted">
               <a [routerLink]="previewMode ? '/creator/problems' : '/problems'" class="ca-action-btn !h-7">
                 <span aria-hidden="true">←</span>
-                <span>{{ previewMode ? 'My problems' : 'Problems' }}</span>
+                <span>{{ previewMode ? i18n.pick('Mes exercices', 'My problems') : i18n.pick('Exercices', 'Problems') }}</span>
               </a>
               <span aria-hidden="true">/</span>
               <span class="text-on-surface truncate">{{ p.id }}. {{ p.title }}</span>
@@ -53,7 +55,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
-                  Solved
+                  {{ i18n.pick('Résolu', 'Solved') }}
                 </span>
               }
             </div>
@@ -106,7 +108,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               [ngClass]="activeTab === 'statement' ? 'bg-primary-tint text-on-primary-tint shadow-sm' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface'"
               class="px-md py-1.5 rounded font-label text-label-md transition-all duration-state-change"
             >
-              Statement
+              {{ i18n.pick('Énoncé', 'Statement') }}
             </button>
             @if(!previewMode){<button
               type="button"
@@ -116,7 +118,7 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
               [ngClass]="activeTab === 'submissions' ? 'bg-primary-tint text-on-primary-tint shadow-sm' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface'"
               class="px-md py-1.5 rounded font-label text-label-md transition-all duration-state-change"
             >
-              Submissions
+              {{ i18n.pick('Soumissions', 'Submissions') }}
             </button>}
           </div>
 
@@ -130,54 +132,54 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
                 <div class="flex flex-col gap-md pt-sm border-t border-outline">
                   <h3 class="font-title font-bold text-[15px] text-on-surface flex items-center gap-2">
                     <span class="w-1 h-4 rounded-full bg-on-surface" aria-hidden="true"></span>
-                    Examples
+                    {{ i18n.pick('Exemples', 'Examples') }}
                   </h3>
                   @for (sample of p.sampleTests; track sample.id) {
                     <div class="rounded-lg border border-outline bg-surface-subtle/70 p-md flex flex-col gap-md">
-                      <span class="font-code text-[11px] font-bold uppercase tracking-wider text-on-surface-muted">Example {{ sample.position }}</span>
+                      <span class="font-code text-[11px] font-bold uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Exemple', 'Example') }} {{ sample.position }}</span>
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
                         <div class="flex flex-col gap-xs">
                           <div class="flex items-center justify-between">
-                            <span class="font-label text-label-sm text-on-surface-muted">Input</span>
+                            <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Entrée', 'Input') }}</span>
                             <button
                               type="button"
                               (click)="copyText(sample.input, 'in-' + sample.position)"
-                              [attr.aria-label]="'Copy sample input ' + sample.position"
+                              [attr.aria-label]="i18n.pick('Copier l’entrée ', 'Copy sample input ') + sample.position"
                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-label transition-colors"
                               [ngClass]="copiedKey === 'in-' + sample.position ? 'bg-verdict-accepted-bg text-on-verdict-accepted-bg' : 'text-on-surface-muted hover:bg-surface hover:text-on-surface'"
                             >
                               @if (copiedKey === 'in-' + sample.position) {
-                                <span>✓ Copied</span>
+                                <span>{{ i18n.pick('✓ Copié', '✓ Copied') }}</span>
                               } @else {
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                 </svg>
-                                <span>Copy</span>
+                                <span>{{ i18n.pick('Copier', 'Copy') }}</span>
                               }
                             </button>
                           </div>
-                          <pre class="p-md rounded-md border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.input || '(empty)' }}</code></pre>
+                          <pre class="p-md rounded-md border border-outline bg-surface font-code text-code-sm text-on-surface overflow-x-auto"><code>{{ sample.input || i18n.pick('(vide)', '(empty)') }}</code></pre>
                         </div>
 
                         <div class="flex flex-col gap-xs">
                           <div class="flex items-center justify-between">
-                            <span class="font-label text-label-sm text-on-surface-muted">Expected output</span>
+                            <span class="font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Sortie attendue', 'Expected output') }}</span>
                             <button
                               type="button"
                               (click)="copyText(sample.expectedOutput, 'out-' + sample.position)"
-                              [attr.aria-label]="'Copy sample output ' + sample.position"
+                              [attr.aria-label]="i18n.pick('Copier la sortie ', 'Copy sample output ') + sample.position"
                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-label transition-colors"
                               [ngClass]="copiedKey === 'out-' + sample.position ? 'bg-verdict-accepted-bg text-on-verdict-accepted-bg' : 'text-on-surface-muted hover:bg-surface hover:text-on-surface'"
                             >
                               @if (copiedKey === 'out-' + sample.position) {
-                                <span>✓ Copied</span>
+                                <span>{{ i18n.pick('✓ Copié', '✓ Copied') }}</span>
                               } @else {
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                 </svg>
-                                <span>Copy</span>
+                                <span>{{ i18n.pick('Copier', 'Copy') }}</span>
                               }
                             </button>
                           </div>
@@ -194,27 +196,31 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
                 <span>
-                  <strong>{{ p.totalTestsCount }}</strong> total test case{{ p.totalTestsCount !== 1 ? 's' : '' }} configured ({{ p.sampleTests.length }} visible sample{{ p.sampleTests.length !== 1 ? 's' : '' }}, {{ p.totalTestsCount - p.sampleTests.length }} hidden Docker test{{ (p.totalTestsCount - p.sampleTests.length) !== 1 ? 's' : '' }}).
+                  @if (i18n.isFr()) {
+                    <strong>{{ p.totalTestsCount }}</strong> cas de test configurés ({{ p.sampleTests.length }} exemple(s) visible(s), {{ p.totalTestsCount - p.sampleTests.length }} test(s) caché(s) Docker).
+                  } @else {
+                    <strong>{{ p.totalTestsCount }}</strong> total test case{{ p.totalTestsCount !== 1 ? 's' : '' }} configured ({{ p.sampleTests.length }} visible sample{{ p.sampleTests.length !== 1 ? 's' : '' }}, {{ p.totalTestsCount - p.sampleTests.length }} hidden Docker test{{ (p.totalTestsCount - p.sampleTests.length) !== 1 ? 's' : '' }}).
+                  }
                 </span>
               </div>
             </div>
           } @else {
             <div class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-md">
               @if (loadingSubmissions) {
-                <p class="font-body text-body-sm text-on-surface-muted">Loading submissions...</p>
+                <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Chargement des soumissions…', 'Loading submissions...') }}</p>
               } @else if (submissionErrorMessage) {
                 <p role="alert" class="font-body text-body-sm text-on-verdict-wa-bg">{{ submissionErrorMessage }}</p>
               } @else if (problemSubmissions.length === 0) {
-                <p class="font-body text-body-sm text-on-surface-muted">No submissions for this problem yet.</p>
+                <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Aucune soumission pour cet exercice.', 'No submissions for this problem yet.') }}</p>
               } @else {
                 <div class="w-full overflow-x-auto rounded border border-outline bg-surface">
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-surface-subtle border-b border-outline">
                         <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">ID</th>
-                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Verdict</th>
-                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">Language</th>
-                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted text-right">Runtime</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Verdict', 'Verdict') }}</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Langage', 'Language') }}</th>
+                        <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-muted text-right">{{ i18n.pick('Temps', 'Runtime') }}</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-outline">
@@ -284,6 +290,8 @@ import { CodeEditorComponent } from '../editor/code-editor.component';
 export class ProblemDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ApiService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly splitStorageKey = 'codearena-split-pct';
 
   @ViewChild('splitContainer') splitContainer?: ElementRef<HTMLDivElement>;
@@ -356,6 +364,7 @@ export class ProblemDetailComponent implements OnInit {
   copyText(text: string, key = '') {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(() => {
+        this.toast.info(this.i18n.pick('Exemple copié', 'Sample copied'), undefined, 2200);
         if (key) {
           this.copiedKey = key;
           window.setTimeout(() => {

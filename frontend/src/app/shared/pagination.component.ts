@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../core/i18n.service';
 
 @Component({
   selector: 'app-pagination',
@@ -9,9 +10,9 @@ import { CommonModule } from '@angular/common';
     @if (totalPages > 1) {
       <div class="flex items-center justify-between pt-md border-t border-outline mt-md">
         <span class="font-body text-body-sm text-on-surface-muted tabular-nums">
-          Page <span class="font-medium text-on-surface">{{ page + 1 }}</span> of
+          Page <span class="font-medium text-on-surface">{{ page + 1 }}</span> {{ i18n.pick('sur', 'of') }}
           <span class="font-medium text-on-surface">{{ totalPages }}</span>
-          <span class="hidden sm:inline"> ({{ totalElements }} items)</span>
+          <span class="hidden sm:inline"> ({{ totalElements }} {{ i18n.pick('éléments', 'items') }})</span>
         </span>
         <div class="flex items-center gap-sm">
           <button
@@ -20,7 +21,7 @@ import { CommonModule } from '@angular/common';
             [disabled]="page <= 0"
             class="inline-flex items-center gap-xs px-md py-sm rounded ca-btn-secondary disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md"
           >
-            ← Previous
+            {{ i18n.pick('← Précédent', '← Previous') }}
           </button>
           <button
             type="button"
@@ -28,7 +29,7 @@ import { CommonModule } from '@angular/common';
             [disabled]="page + 1 >= totalPages"
             class="inline-flex items-center gap-xs px-md py-sm rounded ca-btn-secondary disabled:opacity-40 disabled:cursor-not-allowed font-label text-label-md"
           >
-            Next →
+            {{ i18n.pick('Suivant →', 'Next →') }}
           </button>
         </div>
       </div>
@@ -36,6 +37,7 @@ import { CommonModule } from '@angular/common';
   `
 })
 export class PaginationComponent {
+  readonly i18n = inject(I18nService);
   @Input() page = 0;
   @Input() totalPages = 0;
   @Input() totalElements = 0;

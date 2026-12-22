@@ -5,21 +5,27 @@ import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { I18nService } from '../../core/i18n.service';
+import { ToastService } from '../../core/toast.service';
 import { StudentOnboardingService } from '../../core/student-onboarding.service';
 import { BrandLogoComponent } from '../../shared/brand-logo.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { LangToggleComponent } from '../../shared/lang-toggle.component';
 import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, BinaryMatrixBgComponent],
+  imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, LangToggleComponent, BinaryMatrixBgComponent],
   template: `
     <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
       <!-- Bidirectional Matrix Binary (0/1) Rising & Falling Background -->
       <app-binary-matrix-bg />
 
-      <app-theme-toggle class="fixed top-5 right-5 z-20" />
+      <div class="fixed top-5 right-5 z-20 flex items-center gap-2">
+        <app-lang-toggle />
+        <app-theme-toggle />
+      </div>
 
       <main class="relative z-10 w-full max-w-md ca-animate-scale">
         <section aria-labelledby="register-title" class="w-full ca-card p-xl sm:p-2xl flex flex-col gap-xl shadow-2xl border-outline-strong/80">
@@ -30,16 +36,16 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
             </a>
             <div class="flex flex-col gap-xs pt-xs">
               <h1 id="register-title" class="font-title text-[28px] leading-[34px] font-semibold tracking-[-0.03em] text-on-surface">
-                Create an <span class="font-editorial font-normal text-[34px]">account.</span>
+                {{ i18n.pick('Créer un', 'Create an') }} <span class="font-editorial font-normal text-[34px]">{{ i18n.pick('compte.', 'account.') }}</span>
               </h1>
-              <p class="font-body text-body-sm text-on-surface-muted">Join your engineering classes and start solving problems.</p>
+              <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Rejoignez vos cours d’ingénierie et commencez à résoudre des exercices.', 'Join your engineering classes and start solving problems.') }}</p>
             </div>
           </div>
 
           <!-- Form -->
           <form (ngSubmit)="submit()" class="flex flex-col gap-lg" novalidate>
             <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Username</span>
+              <span class="font-label text-label-md text-on-surface">{{ i18n.pick('Nom d’utilisateur', 'Username') }}</span>
               <input
                 type="text"
                 name="username"
@@ -68,7 +74,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
             </label>
 
             <div class="flex flex-col gap-xs">
-              <label for="register-password" class="font-label text-label-md text-on-surface">Password</label>
+              <label for="register-password" class="font-label text-label-md text-on-surface">{{ i18n.pick('Mot de passe', 'Password') }}</label>
               <div class="relative flex items-center">
                 <input
                   id="register-password"
@@ -91,11 +97,11 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
                   </svg>
                 </button>
               </div>
-              <span id="password-hint" class="font-body text-body-sm text-on-surface-muted">At least 8 characters.</span>
+              <span id="password-hint" class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Au moins 8 caractères.', 'At least 8 characters.') }}</span>
             </div>
 
             <div class="flex flex-col gap-xs">
-              <label for="register-confirm-password" class="font-label text-label-md text-on-surface">Confirm password</label>
+              <label for="register-confirm-password" class="font-label text-label-md text-on-surface">{{ i18n.pick('Confirmer le mot de passe', 'Confirm password') }}</label>
               <div class="relative flex items-center">
                 <input
                   id="register-confirm-password"
@@ -125,22 +131,22 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
               </div>
             }
 
-            <p class="font-body text-body-sm text-on-surface-muted">New accounts are created with the Student role.</p>
+            <p class="font-body text-body-sm text-on-surface-muted">{{ i18n.pick('Les nouveaux comptes sont créés avec le rôle Étudiant.', 'New accounts are created with the Student role.') }}</p>
 
             <button
               type="submit"
               [disabled]="submitting"
               class="w-full inline-flex items-center justify-center px-lg py-2.5 rounded ca-btn-primary disabled:opacity-50 font-label text-label-md"
             >
-              {{ submitting ? 'Creating account...' : 'Create account ↗' }}
+              {{ submitting ? i18n.pick('Création du compte…', 'Creating account...') : i18n.pick('Créer le compte ↗', 'Create account ↗') }}
             </button>
           </form>
 
           <!-- Footer link -->
           <div class="pt-md border-t border-outline text-center">
             <p class="font-body text-body-sm text-on-surface-muted">
-              Already have an account?
-              <a routerLink="/login" class="font-label text-label-md text-on-surface underline underline-offset-4 ml-xs">Sign in</a>
+              {{ i18n.pick('Déjà un compte ?', 'Already have an account?') }}
+              <a routerLink="/login" class="font-label text-label-md text-on-surface underline underline-offset-4 ml-xs">{{ i18n.pick('Se connecter', 'Sign in') }}</a>
             </p>
           </div>
         </section>
@@ -151,6 +157,8 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
 export class RegisterComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly onboarding = inject(StudentOnboardingService);
   private readonly router = inject(Router);
 
@@ -173,19 +181,19 @@ export class RegisterComponent implements OnInit {
     this.formError = '';
 
     if (!this.username.trim()) {
-      this.usernameError = 'Username is required.';
+      this.usernameError = this.i18n.pick('Le nom d’utilisateur est obligatoire.', 'Username is required.');
       return;
     }
     if (!this.email.trim()) {
-      this.formError = 'Email is required.';
+      this.formError = this.i18n.pick('L’adresse email est obligatoire.', 'Email is required.');
       return;
     }
     if (this.password.length < 8) {
-      this.formError = 'Password must be at least 8 characters.';
+      this.formError = this.i18n.pick('Le mot de passe doit contenir au moins 8 caractères.', 'Password must be at least 8 characters.');
       return;
     }
     if (this.password !== this.confirmPassword) {
-      this.formError = 'Passwords do not match.';
+      this.formError = this.i18n.pick('Les mots de passe ne correspondent pas.', 'Passwords do not match.');
       return;
     }
 
@@ -219,6 +227,10 @@ export class RegisterComponent implements OnInit {
           if (user.role === 'STUDENT' && user.username) {
             this.onboarding.queueForNewStudent(user.username);
           }
+          this.toast.success(
+            this.i18n.pick('Compte créé avec succès !', 'Account created!'),
+            this.i18n.pick(`Bienvenue sur CodeArena, ${user.username}.`, `Welcome to CodeArena, ${user.username}.`)
+          );
           this.router.navigateByUrl(destination);
         });
       },
