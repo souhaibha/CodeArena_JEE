@@ -83,7 +83,7 @@ export interface AdminUserRow {
           <span class="font-title font-semibold text-[28px] leading-none text-on-surface tabular-nums">
             {{ countByRole('TEACHER') + countByRole('ADMIN') }}
             <span class="font-body text-[12px] font-normal text-on-surface-muted ml-1">
-              ({{ countByRole('TEACHER') }} profs · {{ countByRole('ADMIN') }} admins)
+              ({{ countByRole('TEACHER') }} {{ i18n.pick('profs', 'teachers') }} · {{ countByRole('ADMIN') }} admins)
             </span>
           </span>
         </div>
@@ -116,7 +116,7 @@ export interface AdminUserRow {
               type="search"
               [(ngModel)]="searchQuery"
               aria-label="Search by username or email"
-              [placeholder]="i18n.pick('Rechercher par nom, email ou classe…', 'Search by username, email, or class...')"
+              [placeholder]="i18n.pick('Rechercher…', 'Search name, email, class…')"
               class="w-full pl-9 pr-8 py-2 rounded border border-outline bg-surface-subtle text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-on-surface focus:outline-none transition-colors"
             />
             @if (searchQuery) {
@@ -232,17 +232,18 @@ export interface AdminUserRow {
         </div>
       } @else {
         <!-- Users Table -->
-        <div class="w-full overflow-x-auto ca-card overflow-hidden">
+        <div class="w-full ca-card overflow-hidden">
+          <div class="w-full overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="pl-lg pr-sm py-3 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">User</th>
+                <th scope="col" class="pl-md xl:pl-lg pr-sm py-3 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">User</th>
                 <th scope="col" class="px-sm py-3 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Classes</th>
-                <th scope="col" class="px-sm py-3 w-32 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Role</th>
+                <th scope="col" class="px-sm py-3 w-28 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Role</th>
                 <th scope="col" class="px-sm py-3 w-24 font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Status</th>
-                <th scope="col" class="px-sm py-3 w-16 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted hidden md:table-cell">Subs</th>
+                <th scope="col" class="px-sm py-3 w-16 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted hidden xl:table-cell">Subs</th>
                 <th scope="col" class="px-sm py-3 w-28 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted hidden xl:table-cell">Joined</th>
-                <th scope="col" class="pl-sm pr-lg py-3 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Actions</th>
+                <th scope="col" class="pl-sm pr-md xl:pr-lg py-3 text-right font-label text-[11.5px] uppercase tracking-wider text-on-surface-muted">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline/70 ca-list-stagger">
@@ -306,7 +307,7 @@ export interface AdminUserRow {
                   </td>
 
                   <!-- Submissions Count -->
-                  <td class="px-sm py-3 align-middle text-right font-code text-[12.5px] tabular-nums hidden md:table-cell" [ngClass]="u.submissionsCount > 0 ? 'text-on-surface font-semibold' : 'text-on-surface-muted'">
+                  <td class="px-sm py-3 align-middle text-right font-code text-[12.5px] tabular-nums hidden xl:table-cell" [ngClass]="u.submissionsCount > 0 ? 'text-on-surface font-semibold' : 'text-on-surface-muted'">
                     {{ u.submissionsCount }}
                   </td>
 
@@ -316,7 +317,7 @@ export interface AdminUserRow {
                   </td>
 
                   <!-- Clean Single-Line Action Buttons (fits cleanly without horizontal overflow!) -->
-                  <td class="pl-sm pr-lg py-3 align-middle text-right">
+                  <td class="pl-sm pr-md xl:pr-lg py-3 align-middle text-right">
                     <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                       @if (u.role === 'STUDENT') {
                         <button
@@ -360,6 +361,7 @@ export interface AdminUserRow {
               }
             </tbody>
           </table>
+          </div>
         </div>
       }
 

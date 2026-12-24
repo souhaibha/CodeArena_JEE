@@ -18,7 +18,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, LangToggleComponent, BinaryMatrixBgComponent],
   template: `
-    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
+    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex flex-col items-center justify-center p-lg pt-20 sm:p-2xl sm:pt-24 overflow-hidden">
       <!-- Bidirectional Matrix Binary (0/1) Rising & Falling Background -->
       <app-binary-matrix-bg />
 

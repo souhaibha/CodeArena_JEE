@@ -17,7 +17,7 @@ import { BinaryMatrixBgComponent } from '../../shared/binary-matrix-bg.component
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, BrandLogoComponent, ThemeToggleComponent, LangToggleComponent, BinaryMatrixBgComponent],
   template: `
-    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex items-center justify-center p-lg sm:p-2xl overflow-hidden">
+    <div class="relative min-h-screen bg-surface-subtle text-on-surface font-body flex flex-col items-center justify-center p-lg pt-20 sm:p-2xl sm:pt-24 overflow-hidden">
       <!-- Bidirectional Matrix Binary (0/1) Rising & Falling Background -->
       <app-binary-matrix-bg />
 
@@ -162,7 +162,7 @@ export class LoginComponent implements OnInit {
     this.errorMsg = '';
     this.bannedAccount = false;
     if (!this.identifier.trim() || !this.password) {
-      this.errorMsg = this.i18n.pick('Identifiant ou mot de passe invalide.', 'Invalid username or password.');
+      this.errorMsg = this.i18n.pick('Veuillez saisir votre identifiant et votre mot de passe.', 'Please enter your username/email and password.');
       return;
     }
 

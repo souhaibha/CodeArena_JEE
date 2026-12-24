@@ -50,7 +50,7 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
   template: `
     <header class="sticky top-0 z-40 w-full bg-surface border-b border-outline ca-vt-header">
       <app-seasonal-ambience />
-      <nav aria-label="Primary navigation" class="relative z-30 max-w-[1440px] mx-auto px-page-x h-16 flex items-center justify-between gap-md">
+      <nav aria-label="Primary navigation" class="relative z-30 max-w-[1440px] mx-auto px-3 sm:px-page-x h-16 flex items-center justify-between gap-2 sm:gap-md">
         <div class="flex items-center gap-md xl:gap-lg min-w-0">
           <a routerLink="/" class="flex shrink-0 items-center text-on-surface">
             <app-brand-logo />
@@ -120,11 +120,11 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
           }
         </div>
 
-        <div class="flex shrink-0 items-center gap-sm">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-sm">
           <!-- Automatic Live Date, Clock & Seasonal Ambience Enable/Disable Toggle (All Profiles) -->
           <div
             [title]="seasonService.fullDateTime() + ' · ' + seasonService.seasonLabel(seasonService.activeSeason())"
-            class="inline-flex items-center gap-2 h-9 pl-1.5 pr-1.5 md:pr-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
+            class="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-1.5 md:pr-3 rounded-full border border-outline bg-surface-subtle text-on-surface-muted select-none"
           >
             <button
               type="button"
@@ -358,16 +358,16 @@ const NAVIGATION: Record<'STUDENT' | 'TEACHER' | 'ADMIN', readonly NavigationIte
           } @else {
             <a
               routerLink="/login"
-              class="inline-flex items-center justify-center h-9 px-4 rounded ca-btn-secondary font-label text-label-md"
+              class="inline-flex items-center justify-center h-9 px-2.5 sm:px-4 rounded ca-btn-secondary font-label text-label-sm sm:text-label-md whitespace-nowrap"
             >
               {{ i18n.pick('Connexion', 'Sign in') }}
             </a>
             <a
               routerLink="/register"
-              class="group inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded ca-btn-primary font-label text-label-md"
+              class="group inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 px-2.5 sm:px-4 rounded ca-btn-primary font-label text-label-sm sm:text-label-md whitespace-nowrap"
             >
-              <span>{{ i18n.pick('Commencer', 'Get started') }}</span>
-              <span class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
+              <span>{{ i18n.pick('Commencer', 'Start') }}<span class="hidden sm:inline">{{ i18n.pick('', ' now') }}</span></span>
+              <span class="hidden sm:inline transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
             </a>
           }
         </div>

@@ -136,7 +136,7 @@ interface VerdictIndexRow {
       </section>
 
       <!-- ==================== ANIMATED 4-STEP USER JOURNEY ==================== -->
-      <section aria-label="How CodeArena works" class="w-full border-b border-outline bg-surface-subtle overflow-hidden">
+      <section [attr.aria-label]="i18n.pick('Comment fonctionne CodeArena', 'How CodeArena works')" class="w-full border-b border-outline bg-surface-subtle overflow-hidden">
         <div class="max-w-[1440px] mx-auto px-page-x py-10 relative">
           <!-- Continuous hairline signal track (desktop) -->
           <div class="hidden md:block absolute left-0 right-0 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">

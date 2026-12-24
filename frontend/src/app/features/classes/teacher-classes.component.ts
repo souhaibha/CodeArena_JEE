@@ -48,30 +48,31 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           <button type="button" (click)="openCreate()" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md hover:bg-primary-hover">{{ i18n.pick('Nouvelle classe', 'New class') }}</button>
         </section>
       } @else {
-        <div class="w-full overflow-x-auto ca-card overflow-hidden">
+        <div class="w-full ca-card overflow-hidden">
+          <div class="w-full overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-subtle border-b border-outline">
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Nom de la classe', 'Class name') }}</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</th>
-                <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Code d’accès', 'Join code') }}</th>
-                <th scope="col" class="px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Créée le', 'Created') }}</th>
-                <th scope="col" class="px-lg py-md text-right font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
+                <th scope="col" class="px-md xl:px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Nom de la classe', 'Class name') }}</th>
+                <th scope="col" class="px-md xl:px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</th>
+                <th scope="col" class="px-md xl:px-lg py-md text-right font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</th>
+                <th scope="col" class="px-md xl:px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Code d’accès', 'Join code') }}</th>
+                <th scope="col" class="hidden xl:table-cell px-lg py-md font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Créée le', 'Created') }}</th>
+                <th scope="col" class="px-md xl:px-lg py-md text-right font-label text-label-sm text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-outline">
               @for (item of sortedClasses(); track item.id) {
                 <tr [class.bg-surface-subtle]="item.archived" [class.text-on-surface-muted]="item.archived">
-                  <td class="px-lg py-md font-label text-label-md">
+                  <td class="px-md xl:px-lg py-md font-label text-label-md">
                     <span>{{ item.name }}</span>
                     @if (item.archived) {
                       <span class="ml-sm inline-flex rounded-sm border border-outline-strong px-sm py-xs text-label-sm">{{ i18n.pick('Archivée', 'Archived') }}</span>
                     }
                   </td>
-                  <td class="px-lg py-md font-body text-body-sm">{{ item.subjectName }}</td>
-                  <td class="px-lg py-md text-right font-code text-code-sm tabular-nums">{{ item.studentCount }}</td>
-                  <td class="px-lg py-md">
+                  <td class="px-md xl:px-lg py-md font-body text-body-sm">{{ item.subjectName }}</td>
+                  <td class="px-md xl:px-lg py-md text-right font-code text-code-sm tabular-nums">{{ item.studentCount }}</td>
+                  <td class="px-md xl:px-lg py-md">
                     <div class="flex items-center gap-sm">
                       <span class="font-code text-code-sm tabular-nums">{{ item.joinCode || '—' }}</span>
                       <button
@@ -88,8 +89,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                       </button>
                     </div>
                   </td>
-                  <td class="px-lg py-md font-body text-body-sm">{{ item.createdAt | date:'mediumDate' }}</td>
-                  <td class="px-lg py-md text-right">
+                  <td class="hidden xl:table-cell px-lg py-md font-body text-body-sm">{{ item.createdAt | date:'mediumDate' }}</td>
+                  <td class="px-md xl:px-lg py-md text-right">
                     <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
                       <a [routerLink]="['/classes', item.id]" [queryParams]="{ tab: 'ranking' }" class="ca-action-btn">
                         <svg class="w-3.5 h-3.5 text-on-surface-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -110,6 +111,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
               }
             </tbody>
           </table>
+          </div>
         </div>
       }
 
@@ -140,7 +142,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 @if (dialogError()) { <p role="alert" class="text-body-sm text-on-verdict-wa-bg">{{ dialogError() }}</p> }
                 <div class="flex justify-end gap-sm">
                   <button type="button" (click)="closeCreate()" class="rounded border border-outline px-lg py-sm font-label text-label-md">{{ i18n.pick('Annuler', 'Cancel') }}</button>
-                  <button type="submit" [disabled]="saving() || !selectedSubjectId" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md disabled:opacity-50">{{ saving() ? i18n.pick('Création…', 'Creating…') : i18n.pick('Créer la classe', 'Create class') }}</button>
+                  <button type="submit" [disabled]="saving() || !selectedSubjectId || !newClassName.trim()" class="rounded bg-primary px-lg py-sm text-on-primary font-label text-label-md disabled:opacity-50">{{ saving() ? i18n.pick('Création…', 'Creating…') : i18n.pick('Créer la classe', 'Create class') }}</button>
                 </div>
               </form>
             } @else {

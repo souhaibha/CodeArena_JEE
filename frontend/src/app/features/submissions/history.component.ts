@@ -14,7 +14,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VerdictBadgeComponent, PaginationComponent, RoleIconComponent],
   template: `
-    <div class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
+    <main class="w-full max-w-[1360px] mx-auto px-page-x py-2xl flex flex-col gap-xl ca-animate-in">
       <!-- Editorial Header -->
       <div class="flex flex-wrap items-end justify-between gap-md pb-lg border-b border-outline">
         <div class="flex flex-col gap-xs">
@@ -207,7 +207,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           (pageChange)="onPageChange($event)"
         />
       }
-    </div>
+    </main>
   `
 })
 export class SubmissionHistoryComponent implements OnInit {

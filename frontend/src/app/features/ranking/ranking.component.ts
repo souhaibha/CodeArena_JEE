@@ -107,7 +107,7 @@ import { SpotlightCardDirective } from '../../shared/spotlight-card.directive';
             <div class="flex flex-wrap items-center gap-2xl">
               <div class="flex flex-col gap-0.5">
                 <span class="font-label text-label-sm opacity-70">{{ i18n.pick('Total points', 'Total Points') }}</span>
-                <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.myPoints }} pts</span>
+                <span class="font-code font-semibold text-[22px] tabular-nums">{{ data.myPoints }} {{ data.myPoints === 1 ? 'pt' : 'pts' }}</span>
               </div>
               <div class="flex flex-col gap-0.5">
                 <span class="font-label text-label-sm opacity-70">{{ i18n.pick('Exercices résolus', 'Problems Solved') }}</span>

@@ -98,35 +98,36 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
           </div>
         } @else {
           <!-- Classes Table with Real Styled Action Buttons -->
-          <div class="w-full overflow-x-auto ca-card overflow-hidden">
+          <div class="w-full ca-card overflow-hidden">
+            <div class="w-full overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-surface-subtle border-b border-outline">
-                  <th scope="col" class="px-lg py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Classe', 'Class') }}</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Enseignant', 'Teacher') }}</th>
-                  <th scope="col" class="px-md py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</th>
-                  <th scope="col" class="px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Statut', 'Status') }}</th>
-                  <th scope="col" class="px-lg py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
+                  <th scope="col" class="px-md xl:px-lg py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Classe', 'Class') }}</th>
+                  <th scope="col" class="px-sm xl:px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Matière', 'Subject') }}</th>
+                  <th scope="col" class="px-sm xl:px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Enseignant', 'Teacher') }}</th>
+                  <th scope="col" class="px-sm xl:px-md py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Étudiants', 'Students') }}</th>
+                  <th scope="col" class="px-sm xl:px-md py-3 font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Statut', 'Status') }}</th>
+                  <th scope="col" class="px-md xl:px-lg py-3 text-right font-code text-[11px] uppercase tracking-wider text-on-surface-muted">{{ i18n.pick('Actions', 'Actions') }}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-outline/70 ca-stagger">
                 @for (c of filtered(); track c.id) {
                   <tr class="ca-row-hover transition-colors">
-                    <td class="px-lg py-3.5 font-title font-medium text-[15px] text-on-surface">{{ c.name }}</td>
-                    <td class="px-md py-3.5">
+                    <td class="px-md xl:px-lg py-3.5 font-title font-medium text-[15px] text-on-surface">{{ c.name }}</td>
+                    <td class="px-sm xl:px-md py-3.5">
                       <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-outline bg-surface-subtle font-code text-[11px] text-on-surface-muted">
                         {{ c.subjectName }}
                       </span>
                     </td>
-                    <td class="px-md py-3.5">
+                    <td class="px-sm xl:px-md py-3.5">
                       <span class="inline-flex items-center gap-2 font-body text-[13.5px] font-medium text-on-surface">
                         <app-role-icon role="TEACHER" size="xs" />
                         <span>{{ c.teacherUsername }}</span>
                       </span>
                     </td>
-                    <td class="px-md py-3.5 text-right font-code text-code-sm font-semibold text-on-surface tabular-nums">{{ c.studentCount }}</td>
-                    <td class="px-md py-3.5">
+                    <td class="px-sm xl:px-md py-3.5 text-right font-code text-code-sm font-semibold text-on-surface tabular-nums">{{ c.studentCount }}</td>
+                    <td class="px-sm xl:px-md py-3.5">
                       @if (!c.archived) {
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-verdict-accepted bg-verdict-accepted-bg text-on-verdict-accepted-bg font-code text-[11px]">
                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
@@ -138,8 +139,8 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                         </span>
                       }
                     </td>
-                    <td class="px-lg py-3.5 text-right">
-                      <div class="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                    <td class="px-md xl:px-lg py-3.5 text-right">
+                      <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <a [routerLink]="['/classes', c.id]" class="ca-action-btn-primary">
                           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -167,6 +168,7 @@ import { RoleIconComponent } from '../../shared/role-icon.component';
                 }
               </tbody>
             </table>
+            </div>
           </div>
         }
 

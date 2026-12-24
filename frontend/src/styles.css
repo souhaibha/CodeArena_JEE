@@ -1251,6 +1251,18 @@
   100% { stroke-dashoffset: 0; opacity: 0.2; }
 }
 
+/* Cross-browser single custom chevron for select.appearance-none */
+select.appearance-none {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+select.appearance-none::-ms-expand {
+  display: none;
+}
+
 /* Split-Pane Layout placed outside @layer components so Tailwind utilities never override it */
 .ca-split-left {
   width: 100%;
