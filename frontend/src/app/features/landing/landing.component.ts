@@ -344,7 +344,7 @@ interface VerdictIndexRow {
               {{ i18n.pick('Prêt à', 'Ready to') }} <span class="font-editorial font-normal text-[46px] sm:text-[64px]">{{ i18n.pick('commencer ?', 'begin?') }}</span>
             </h2>
             <p class="font-body text-[15.5px] text-on-surface-muted">
-              {{ i18n.pick('Rejoignez votre classe avec le code de votre enseignant, ouvrez l’éditeur et soumettez vos solutions vérifiées par Docker.', 'Join your class with your instructor\'s code, open the split-pane editor, and ship verified solutions.') }}
+              {{ i18n.pick('Rejoignez votre classe avec le code de votre enseignant, ouvrez l’éditeur et soumettez vos solutions vérifiées par Docker.', 'Join your class with your instructor’s code, open the split-pane editor, and ship verified solutions.') }}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
