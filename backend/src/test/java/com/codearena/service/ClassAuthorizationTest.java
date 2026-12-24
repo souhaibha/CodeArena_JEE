@@ -1,6 +1,5 @@
 package com.codearena.service;
 
-import com.codearena.model.ClassMember;
 import com.codearena.model.Role;
 import com.codearena.model.SchoolClass;
 import com.codearena.model.User;
@@ -11,7 +10,6 @@ import com.codearena.repository.SubmissionRepository;
 import com.codearena.repository.UserProblemProgressRepository;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;

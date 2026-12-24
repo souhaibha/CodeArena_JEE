@@ -16,7 +16,6 @@ import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,7 +52,6 @@ class ProblemAvailabilityTest {
     @Test
     void teacherCannotCreatePersistedSubmissions() {
         ProblemRepository problems = mock(ProblemRepository.class);
-        Problem problem = problem(ProblemStatus.CHANGES_REQUESTED, 7L);
 
         CodeExecutionRequest request = new CodeExecutionRequest();
         request.setLanguageCode("java");

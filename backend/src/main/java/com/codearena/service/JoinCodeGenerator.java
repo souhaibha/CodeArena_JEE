@@ -3,7 +3,6 @@ package com.codearena.service;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.security.SecureRandom;
-import java.util.Locale;
 import java.util.function.Predicate;
 
 /**

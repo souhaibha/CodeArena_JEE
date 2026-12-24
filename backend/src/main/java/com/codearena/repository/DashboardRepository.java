@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Stateless
+@SuppressWarnings("unchecked")
 public class DashboardRepository {
     @PersistenceContext(unitName = "codearenaPU") private EntityManager em;
 

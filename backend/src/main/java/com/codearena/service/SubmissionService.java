@@ -8,7 +8,6 @@ import com.codearena.dto.TestResultDto;
 import com.codearena.judge.JudgeRequest;
 import com.codearena.judge.JudgeResult;
 import com.codearena.judge.TestCaseData;
-import com.codearena.judge.TestOutcome;
 import com.codearena.model.Language;
 import com.codearena.model.Problem;
 import com.codearena.model.ProblemStatus;
